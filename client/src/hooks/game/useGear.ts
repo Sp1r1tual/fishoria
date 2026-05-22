@@ -274,12 +274,13 @@ export function useGear() {
 
   const confirmDelete = useCallback(async () => {
     if (phase !== 'idle') return;
+    const uid = deleteModal.uid;
+    setDeleteModal((p) => ({ ...p, isOpen: false }));
     try {
-      await deleteMutation.mutateAsync({ uid: deleteModal.uid });
+      await deleteMutation.mutateAsync({ uid });
     } catch (error) {
       console.error('Failed to delete', error);
     }
-    setDeleteModal((p) => ({ ...p, isOpen: false }));
   }, [phase, deleteModal.uid, deleteMutation]);
 
   const handleRepair = useCallback(
