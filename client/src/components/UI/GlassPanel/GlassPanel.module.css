@@ -1,6 +1,5 @@
 .panel {
-  padding: 6px;
-  overflow-x: auto;
-  white-space: nowrap;
+  padding: 6px 10px;
   margin-bottom: 4px;
+  overflow: hidden;
 }

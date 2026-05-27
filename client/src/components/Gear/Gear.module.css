@@ -40,16 +40,24 @@
 .gear__tabs_wrapper {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px;
 }
 
 .gear__tabs {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   overflow-x: auto;
   overflow-y: hidden;
   flex-wrap: nowrap;
   -webkit-overflow-scrolling: touch;
+  padding: 4px 2px 6px 2px;
+  margin: -4px -2px -6px -2px;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.gear__tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .gear__tab {
