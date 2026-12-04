@@ -40,11 +40,20 @@ export function getNotificationPermission(): NotificationPermission {
   return Notification.permission;
 }
 
+/** How long to wait for the service worker before showing without it. */
+const SW_READY_TIMEOUT_MS = 3000;
+
 async function getRegistration(): Promise<ServiceWorkerRegistration | null> {
   if (!('serviceWorker' in navigator)) return null;
   try {
     await navigator.serviceWorker.register(SW_URL);
-    return await navigator.serviceWorker.ready;
+    // `ready` never settles if the worker does not activate: not forever.
+    return await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<null>((resolve) =>
+        setTimeout(() => resolve(null), SW_READY_TIMEOUT_MS),
+      ),
+    ]);
   } catch (error) {
     console.warn('Notification service worker failed:', error);
     return null;
@@ -78,15 +87,11 @@ async function closeBiteNotifications() {
   shown?.forEach((notification) => notification.close());
 }
 
-/** Shows the bite notification if the page is hidden and it is allowed. */
-export async function showBiteNotification(title: string, body: string) {
-  if (!document.hidden) return;
-  if (getNotificationPermission() !== 'granted') return;
-
-  const now = Date.now();
-  if (now - lastShownAt < MIN_INTERVAL_MS) return;
-  lastShownAt = now;
-
+/** Through the service worker where there is one, else from the page. */
+async function displayNotification(
+  title: string,
+  body: string,
+): Promise<boolean> {
   // `renotify`: a new bite alerts again even though it replaces the last one.
   const options = {
     body,
@@ -99,7 +104,7 @@ export async function showBiteNotification(title: string, body: string) {
     const registration = await getRegistration();
     if (registration) {
       await registration.showNotification(title, options);
-      return;
+      return true;
     }
     pageNotification?.close();
     pageNotification = new Notification(title, options);
@@ -107,9 +112,37 @@ export async function showBiteNotification(title: string, body: string) {
       window.focus();
       pageNotification?.close();
     };
+    return true;
   } catch (error) {
     console.warn('Failed to show bite notification:', error);
+    return false;
   }
+}
+
+/** Shows the bite notification if the page is hidden and it is allowed. */
+export async function showBiteNotification(title: string, body: string) {
+  if (!document.hidden) return;
+  if (getNotificationPermission() !== 'granted') return;
+
+  const now = Date.now();
+  if (now - lastShownAt < MIN_INTERVAL_MS) return;
+  lastShownAt = now;
+
+  await displayNotification(title, body);
+}
+
+/**
+ * From the settings: shows one now, even with the game on screen, so the
+ * player sees whether the browser and the system let it through (Windows
+ * Focus / Do not disturb, the browser's own notification switch).
+ */
+export async function showTestNotification(
+  title: string,
+  body: string,
+): Promise<boolean> {
+  if (getNotificationPermission() !== 'granted') return false;
+  lastShownAt = Date.now();
+  return displayNotification(title, body);
 }
 
 // Back in the game: the notification has done its job.

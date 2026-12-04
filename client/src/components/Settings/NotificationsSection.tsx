@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DefaultButton } from '../UI/buttons/DefaultButton/DefaultButton';
+
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { updateSettings } from '@/store/slices/settingsSlice';
 
@@ -9,6 +11,7 @@ import {
   enableBiteNotifications,
   getBiteNotificationSupport,
   getNotificationPermission,
+  showTestNotification,
 } from '@/common/notifications/bite-notification';
 
 import styles from './Settings.module.css';
@@ -21,6 +24,7 @@ export function NotificationsSection() {
     (s) => s.settings.biteNotifications === true,
   );
   const [isBlocked, setIsBlocked] = useState(false);
+  const [testFailed, setTestFailed] = useState(false);
 
   const support = getBiteNotificationSupport();
   const isOn = biteNotifications && getNotificationPermission() === 'granted';
@@ -33,6 +37,14 @@ export function NotificationsSection() {
     const granted = await enableBiteNotifications();
     setIsBlocked(!granted);
     dispatch(updateSettings({ biteNotifications: granted }));
+  };
+
+  const handleTest = async () => {
+    const shown = await showTestNotification(
+      t('notifications.bite.title'),
+      t('settings.biteNotificationsTestBody'),
+    );
+    setTestFailed(!shown);
   };
 
   let note: string | null = null;
@@ -74,6 +86,24 @@ export function NotificationsSection() {
             <p className={styles['settings__hint']}>
               {t('settings.biteNotificationsIosLimit')}
             </p>
+          )}
+          {isOn && (
+            <>
+              <DefaultButton
+                variant="secondary"
+                size="sm"
+                className={styles['settings__test-button']}
+                label={t('settings.biteNotificationsTest')}
+                onClick={handleTest}
+              />
+              <p className={styles['settings__hint']}>
+                {t(
+                  testFailed
+                    ? 'settings.biteNotificationsTestFailed'
+                    : 'settings.biteNotificationsTestHint',
+                )}
+              </p>
+            </>
           )}
         </div>
       )}

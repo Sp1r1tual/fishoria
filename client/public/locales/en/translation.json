@@ -62,6 +62,10 @@
     "biteNotificationsUnsupported": "This browser does not support notifications.",
     "biteNotificationsIos": "On iPhone and iPad notifications work only in the game added to the Home Screen (iOS 16.4+): Share → Add to Home Screen, then open the game from its icon.",
     "biteNotificationsIosLimit": "iOS keeps the game running in the background only for a short while: a bite after that cannot be notified.",
+    "biteNotificationsTest": "Test notification",
+    "biteNotificationsTestBody": "This is how a bite notification looks.",
+    "biteNotificationsTestHint": "Don’t see it? Check that the system allows notifications from the browser and that Do not disturb is off.",
+    "biteNotificationsTestFailed": "The browser could not show the notification.",
     "sections": {
       "network": "Network"
     },
