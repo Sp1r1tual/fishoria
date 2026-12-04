@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { DefaultButton } from '../UI/buttons/DefaultButton/DefaultButton';
+import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { updateSettings } from '@/store/slices/settingsSlice';
@@ -89,13 +89,14 @@ export function NotificationsSection() {
           )}
           {isOn && (
             <>
-              <DefaultButton
-                variant="secondary"
-                size="sm"
-                className={styles['settings__test-button']}
-                label={t('settings.biteNotificationsTest')}
-                onClick={handleTest}
-              />
+              <div className={styles['settings__button-row']}>
+                <WoodyButton
+                  variant="brown"
+                  size="md"
+                  label={t('settings.biteNotificationsTest')}
+                  onClick={handleTest}
+                />
+              </div>
               <p className={styles['settings__hint']}>
                 {t(
                   testFailed
