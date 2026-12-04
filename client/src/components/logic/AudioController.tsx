@@ -4,7 +4,7 @@ import { useLocation } from 'react-router';
 import { useMenuAudio } from '@/hooks/audio/useMenuAudio';
 import { useAppSelector } from '@/hooks/core/useAppStore';
 
-import { syncSharedSfxVolume } from '@/common/media/audio-context';
+import { setBusVolume } from '@/common/media/audio-engine';
 
 export function AudioController() {
   const location = useLocation();
@@ -15,13 +15,29 @@ export function AudioController() {
 
   useMenuAudio(!isInGame);
 
-  // Centralized SFX volume sync – single source of truth for all SFX hooks
+  // The settings are the volumes of the three buses: the single source of
+  // truth for every sound in the game.
+  const musicEnabled = useAppSelector((s) => s.settings.musicEnabled);
+  const musicVolume = useAppSelector((s) => s.settings.musicVolume);
   const sfxEnabled = useAppSelector((s) => s.settings.sfxEnabled);
   const sfxVolume = useAppSelector((s) => s.settings.sfxVolume);
+  const ambientEnabled = useAppSelector((s) => s.settings.ambientEnabled);
+  const ambientVolume = useAppSelector((s) => s.settings.ambientVolume);
 
   useEffect(() => {
-    syncSharedSfxVolume(sfxEnabled, sfxVolume);
+    setBusVolume('music', musicEnabled ? musicVolume / 100 : 0);
+  }, [musicEnabled, musicVolume]);
+
+  useEffect(() => {
+    setBusVolume('sfx', sfxEnabled ? sfxVolume / 100 : 0);
   }, [sfxEnabled, sfxVolume]);
+
+  useEffect(() => {
+    setBusVolume(
+      'ambient',
+      ambientEnabled !== false ? (ambientVolume ?? 60) / 100 : 0,
+    );
+  }, [ambientEnabled, ambientVolume]);
 
   return null;
 }
