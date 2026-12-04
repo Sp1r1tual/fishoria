@@ -40,6 +40,13 @@
   color: #fff;
 }
 
+.settings__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.65);
+}
+
 .settings__select {
   appearance: none;
   -webkit-appearance: none;

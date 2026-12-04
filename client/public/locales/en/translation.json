@@ -55,6 +55,12 @@
     "logoutConfirmTitle": "Logout",
     "logoutConfirmMessage": "Are you sure you want to logout from your account?",
     "iosAudioWarning": "There may be sound issues on iOS, the team is working on a fix",
+    "notifications": "Notifications",
+    "biteNotifications": "Bite notifications",
+    "biteNotificationsHint": "While the game is in a background tab it is silent: the browser tells you about a bite.",
+    "biteNotificationsBlocked": "Notifications are blocked in the browser. Allow them for this site in the browser settings.",
+    "biteNotificationsUnsupported": "This browser does not support notifications.",
+    "biteNotificationsIos": "Bite notifications are not available on iPhone and iPad: iOS pauses the game while it is in the background.",
     "sections": {
       "network": "Network"
     },
@@ -1250,5 +1256,11 @@
     "dayShort": "D {{day}}",
     "coins": "Coins",
     "claim": "Claim"
+  },
+  "notifications": {
+    "bite": {
+      "title": "A bite!",
+      "body": "A fish is biting. Come back to the game to hook it."
+    }
   }
 }

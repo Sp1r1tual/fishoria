@@ -8,4 +8,5 @@ export interface ISettingsState {
   debugMode?: boolean;
   language?: 'en' | 'uk';
   onlineMode?: boolean;
+  biteNotifications?: boolean;
 }

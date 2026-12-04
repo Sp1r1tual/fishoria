@@ -23,6 +23,7 @@ const loadSettings = (): ISettingsState => {
     debugMode: false,
     language: getInitialLanguage(),
     onlineMode: true,
+    biteNotifications: false,
   };
 
   try {

@@ -6,6 +6,11 @@ import { isIOS } from '@/common/utils/device.util';
 
 import BackgroundTimerWorker from './workers/backgroundTimer.worker?worker';
 
+/** The longest simulation step; Pixi's ticker caps its frames the same. */
+const MAX_BACKGROUND_STEP_SEC = 0.1;
+/** The longest background gap that is still simulated. */
+const MAX_BACKGROUND_CATCHUP_SEC = 1;
+
 export class Game {
   private app!: Application;
   private currentScene: IScene | null = null;
@@ -57,9 +62,22 @@ export class Game {
     });
 
     this.worker = new BackgroundTimerWorker();
-    this.worker.onmessage = (e) => {
-      if (document.hidden && !this.isDestroyed) {
-        this.currentScene?.update(e.data.dt);
+    this.worker.onmessage = (e: MessageEvent<{ dt: number }>) => {
+      if (!document.hidden || this.isDestroyed) return;
+
+      // A hidden tab ticks every 100 ms, up to 1 s when the browser
+      // throttles it: simulated in steps like the visible ticker's.
+      // A longer gap is a frozen page (iOS, Android, a sleeping laptop):
+      // skipped, as the ticker does, not simulated in one huge step that
+      // would break the line or teleport the fish.
+      let remaining =
+        e.data.dt > MAX_BACKGROUND_CATCHUP_SEC
+          ? MAX_BACKGROUND_STEP_SEC
+          : e.data.dt;
+      while (remaining > 0 && this.currentScene) {
+        const step = Math.min(remaining, MAX_BACKGROUND_STEP_SEC);
+        this.currentScene.update(step);
+        remaining -= step;
       }
     };
 

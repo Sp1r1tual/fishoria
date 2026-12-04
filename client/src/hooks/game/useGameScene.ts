@@ -34,6 +34,7 @@ import { GameEvents } from '@/game/engine/GameEvents';
 
 import { getLakeById, GAME_CHANCES } from '@/common/configs/game';
 import { getSafeAreaInsets } from '@/common/utils/device.util';
+import { showBiteNotification } from '@/common/notifications/bite-notification';
 import {
   resolveActiveBait,
   resolveEquippedGear,
@@ -203,6 +204,13 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           },
           onBite: () => {
             audioRef.current.onBite();
+            // The hidden game is silent: the browser tells the player.
+            if (store.getState().settings.biteNotifications) {
+              showBiteNotification(
+                tRef.current('notifications.bite.title'),
+                tRef.current('notifications.bite.body'),
+              );
+            }
             if (typeof navigator !== 'undefined' && navigator.vibrate) {
               navigator.vibrate([200, 100, 200]);
             }

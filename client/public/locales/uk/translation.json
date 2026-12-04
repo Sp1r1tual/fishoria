@@ -55,6 +55,12 @@
     "logoutConfirmTitle": "Вихід",
     "logoutConfirmMessage": "Ви впевнені, що хочете вийти зі свого акаунта?",
     "iosAudioWarning": "У грі можливі проблеми зі звуком на iOS, команда працює над виправленням",
+    "notifications": "Сповіщення",
+    "biteNotifications": "Сповіщення про клювання",
+    "biteNotificationsHint": "Коли гра у фоновій вкладці, звуку немає: про клювання повідомить браузер.",
+    "biteNotificationsBlocked": "Сповіщення заблоковані в браузері. Дозволь їх для цього сайту в налаштуваннях браузера.",
+    "biteNotificationsUnsupported": "Цей браузер не підтримує сповіщення.",
+    "biteNotificationsIos": "На iPhone і iPad сповіщення про клювання недоступні: iOS зупиняє гру, коли вона у фоні.",
     "sections": {
       "network": "Мережа"
     },
@@ -1250,5 +1256,11 @@
     "dayShort": "{{day}} д.",
     "coins": "Монети",
     "claim": "Забрати нагороду"
+  },
+  "notifications": {
+    "bite": {
+      "title": "Клює!",
+      "body": "Риба клює. Повернись у гру, щоб підсікти."
+    }
   }
 }

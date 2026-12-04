@@ -1,5 +1,3 @@
-import { isIOS } from '@/common/utils/device.util';
-
 /**
  * The game's whole sound: one AudioContext, one GainNode per settings
  * channel, and AudioBuffers only (no <audio> elements).
@@ -15,6 +13,10 @@ import { isIOS } from '@/common/utils/device.util';
  * on a call or Siri, and comes back some time after the page is visible
  * again. A one-shot that cannot play now is dropped: playing it late is
  * wrong anyway.
+ *
+ * A hidden page is silent on every platform: the context is suspended
+ * until the page is shown again (a bite in the background is a browser
+ * notification instead, see bite-notification.ts).
  */
 
 export type AudioBusType = 'music' | 'ambient' | 'sfx';
@@ -23,6 +25,11 @@ const BUS_TYPES: AudioBusType[] = ['music', 'ambient', 'sfx'];
 
 /** Music and ambience come back with a fade when the page is shown. */
 const SHOW_FADE_SEC = 0.6;
+const BUS_SHOW_FADE_SEC: Record<AudioBusType, number> = {
+  music: SHOW_FADE_SEC,
+  ambient: SHOW_FADE_SEC,
+  sfx: 0.05,
+};
 /** Volume slider and toggle changes. */
 const VOLUME_FADE_SEC = 0.1;
 
@@ -34,7 +41,7 @@ const busLevels: Record<AudioBusType, number> = {
   sfx: 0,
 };
 
-/** The page suspended the context itself because it went to the background. */
+/** The page suspended the context itself because it was hidden. */
 let suspendedWhileHidden = false;
 /** The context has run once, so a user gesture has allowed it. */
 let hasRun = false;
@@ -66,10 +73,7 @@ function setAudioSessionType() {
 }
 
 function effectiveLevel(bus: AudioBusType): number {
-  // SFX may still play in a background tab (a bite while the player is in
-  // another tab); music and ambience do not.
-  if (bus !== 'sfx' && document.hidden) return 0;
-  return busLevels[bus];
+  return document.hidden ? 0 : busLevels[bus];
 }
 
 function getAudioGraph(): {
@@ -165,14 +169,15 @@ function handlePageVisibility() {
   if (!ctx || !buses) return;
 
   if (document.hidden) {
+    // Muted first, so the sound stops at once and comes back with a fade.
     const now = ctx.currentTime;
-    for (const bus of ['music', 'ambient'] as const) {
+    for (const bus of BUS_TYPES) {
       buses[bus].gain.cancelScheduledValues(now);
       buses[bus].gain.setValueAtTime(0, now);
     }
     // iOS stops a background page's audio anyway; suspending it ourselves
-    // keeps the state known, so nothing is started in the meantime.
-    if (isIOS && ctx.state !== 'closed' && !suspendedWhileHidden) {
+    // keeps the state known everywhere, so nothing is started meanwhile.
+    if (ctx.state !== 'closed' && !suspendedWhileHidden) {
       suspendedWhileHidden = true;
       ctx.suspend().catch(noop);
     }
@@ -185,8 +190,7 @@ function handlePageVisibility() {
   } else if (hasRun && ctx.state !== 'running') {
     resumeContext();
   }
-  applyBusLevel('music', SHOW_FADE_SEC);
-  applyBusLevel('ambient', SHOW_FADE_SEC);
+  for (const bus of BUS_TYPES) applyBusLevel(bus, BUS_SHOW_FADE_SEC[bus]);
 }
 
 /**
