@@ -85,20 +85,22 @@ export class NewsService {
   }
 
   async createNews(data: {
-    title: { [key: string]: string };
-    content: { [key: string]: string };
+    title: Partial<Record<string, string>>;
+    content: Partial<Record<string, string>>;
     imageUrl?: string;
     isPublished?: boolean;
   }) {
-    const languages = Object.keys(data.title);
+    const languages = Object.keys(data.title).filter(
+      (lang) => data.title[lang],
+    );
     const createInput: Prisma.NewsCreateInput = {
       imageUrl: data.imageUrl,
       isPublished: data.isPublished,
       translations: {
         create: languages.map((lang) => ({
           language: lang,
-          title: data.title[lang],
-          content: data.content[lang],
+          title: data.title[lang] ?? '',
+          content: data.content[lang] ?? '',
         })),
       },
     };

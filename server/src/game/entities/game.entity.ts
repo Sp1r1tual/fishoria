@@ -1,4 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+} from '@nestjs/common';
 import { PlayerProfile, Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma/prisma.service';
@@ -8,7 +13,21 @@ import { PlayerEntity } from '../../player/entities/player.entity';
 import { FULL_PROFILE_INCLUDE } from '../../player/constants/player.constants';
 import { CatchDto } from '../dto/catch.dto';
 import { BreakDto } from '../dto/break-gear.dto';
-import { TRASH_ITEMS } from '../../common/configs/game.config';
+
+/** A catch after server-side checks: weight, length and flags are trusted. */
+export type VerifiedCatch = Omit<
+  CatchDto,
+  'maxWeight' | 'sizeRank' | 'isReleased' | 'rodDamage' | 'reelDamage'
+> & {
+  isReleased: boolean;
+  isTrash: boolean;
+  isTrophy: boolean;
+  rodDamage: number;
+  reelDamage: number;
+  tackleStrengthExceeded: boolean;
+};
+
+const CATCH_COOLDOWN_MS = 5000;
 
 @Injectable()
 export class GameEntity {
@@ -39,34 +58,61 @@ export class GameEntity {
     });
   }
 
-  async findRecentCatch(profileId: string) {
-    const fiveSecondsAgo = new Date(Date.now() - 5000);
-
-    return this.prisma.fishCatch.findFirst({
-      where: {
-        profileId,
-        caughtAt: { gte: fiveSecondsAgo },
-      },
-    });
-  }
-
   async executeCatchFishTx(
     profile: PlayerProfile,
-    body: CatchDto,
+    body: VerifiedCatch,
     xpGain: number,
     _language: string = 'en',
   ) {
     await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profile.id} FOR UPDATE`;
 
-      const fiveSecondsAgo = new Date(Date.now() - 5000);
+      const cooldownStart = new Date(Date.now() - CATCH_COOLDOWN_MS);
       const recent = await tx.fishCatch.findFirst({
-        where: { profileId: profile.id, caughtAt: { gte: fiveSecondsAgo } },
+        where: { profileId: profile.id, caughtAt: { gte: cooldownStart } },
       });
 
       if (recent) {
-        return;
+        // Tell the client, so it does not show a fish that was not saved.
+        throw new HttpException(
+          'game.errors.catchTooFast',
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
       }
+
+      // The bait or lure must really be in the inventory.
+      if (body.baitUsed.startsWith('lure_')) {
+        const lure = await tx.gearItem.findFirst({
+          where: { profileId: profile.id, itemId: body.baitUsed },
+          select: { uid: true },
+        });
+        if (!lure) {
+          throw new BadRequestException('game.errors.invalidCatch');
+        }
+      } else {
+        const bait = await tx.consumableItem.findFirst({
+          where: {
+            profileId: profile.id,
+            itemId: body.baitUsed,
+            itemType: 'bait',
+            quantity: { gt: 0 },
+          },
+          select: { id: true },
+        });
+        if (!bait) {
+          throw new BadRequestException('game.errors.invalidCatch');
+        }
+      }
+
+      // Released fish and trash are only kept for the cooldown check above;
+      // drop the older ones so the table does not grow forever.
+      await tx.fishCatch.deleteMany({
+        where: {
+          profileId: profile.id,
+          isReleased: true,
+          caughtAt: { lt: cooldownStart },
+        },
+      });
 
       await tx.fishCatch.create({
         data: {
@@ -79,7 +125,7 @@ export class GameEntity {
           lakeName: body.lakeName,
           baitUsed: body.baitUsed,
           method: body.method,
-          isReleased: body.isReleased ?? false,
+          isReleased: body.isReleased,
         },
       });
 
@@ -89,7 +135,7 @@ export class GameEntity {
         lakeId: body.lakeId,
       });
 
-      if (body.baitUsed && !body.baitUsed.startsWith('lure_')) {
+      if (!body.baitUsed.startsWith('lure_')) {
         await tx.consumableItem.updateMany({
           where: {
             profileId: profile.id,
@@ -103,19 +149,27 @@ export class GameEntity {
 
       await this.playerEntity.addXp(tx, profile.id, xpGain);
 
-      const rodDamage = body.rodDamage ?? 0;
-      const reelDamage = body.reelDamage ?? 0;
+      // Re-read under the lock: an equip may have landed since `profile` was read.
+      const current = await tx.playerProfile.findUnique({
+        where: { id: profile.id },
+        select: { equippedRodUid: true, equippedReelUid: true },
+      });
+      const equippedRodUid = current?.equippedRodUid ?? null;
+      const equippedReelUid = current?.equippedReelUid ?? null;
 
-      if (rodDamage > 0 && profile.equippedRodUid) {
+      const rodDamage = body.rodDamage;
+      const reelDamage = body.reelDamage;
+
+      if (rodDamage > 0 && equippedRodUid) {
         const rodItem = await tx.gearItem.findUnique({
-          where: { uid: profile.equippedRodUid },
+          where: { uid: equippedRodUid },
         });
 
         if (rodItem?.condition !== null && rodItem?.condition !== undefined) {
           const newCondition = Math.max(0, rodItem.condition - rodDamage);
 
           await tx.gearItem.update({
-            where: { uid: profile.equippedRodUid },
+            where: { uid: equippedRodUid },
             data: { condition: newCondition, isBroken: newCondition === 0 },
           });
 
@@ -128,16 +182,16 @@ export class GameEntity {
         }
       }
 
-      if (reelDamage > 0 && profile.equippedReelUid) {
+      if (reelDamage > 0 && equippedReelUid) {
         const reelItem = await tx.gearItem.findUnique({
-          where: { uid: profile.equippedReelUid },
+          where: { uid: equippedReelUid },
         });
 
         if (reelItem?.condition !== null && reelItem?.condition !== undefined) {
           const newCondition = Math.max(0, reelItem.condition - reelDamage);
 
           await tx.gearItem.update({
-            where: { uid: profile.equippedReelUid },
+            where: { uid: equippedReelUid },
             data: { condition: newCondition, isBroken: newCondition === 0 },
           });
 
@@ -150,9 +204,7 @@ export class GameEntity {
         }
       }
 
-      const isTrash = TRASH_ITEMS.includes(body.speciesId);
-
-      if (!isTrash) {
+      if (!body.isTrash) {
         const existingStat = await tx.lakeStatistic.findUnique({
           where: {
             profileId_lakeId: { profileId: profile.id, lakeId: body.lakeId },
@@ -209,15 +261,10 @@ export class GameEntity {
         }
       }
 
-      const isTrophy =
-        body.sizeRank === 'trophy' ||
-        (body.maxWeight && body.weight >= body.maxWeight * 0.75) ||
-        false;
-
       await this.achievementEntity.checkAndAssignCatchAchievements(
         tx,
         profile.id,
-        isTrophy,
+        body.isTrophy,
       );
 
       if (body.tackleStrengthExceeded) {

@@ -356,7 +356,8 @@
     },
     "titles": {
       "goHome": "Exit"
-    }
+    },
+    "online": "Players online"
   },
   "lakeSelect": {
     "title": "Select Location",
@@ -394,7 +395,12 @@
     "buyItem": "Purchase Item",
     "perEach": "/ ea",
     "ownedCount": "Owned: {{count}}",
-    "totalCost": "Total Cost:"
+    "totalCost": "Total Cost:",
+    "errors": {
+      "unknownItem": "This item is not sold in the shop.",
+      "invalidQuantity": "Invalid quantity.",
+      "freeItemOwned": "You already have this free item."
+    }
   },
   "news": {
     "title": "News & Updates",
@@ -457,7 +463,8 @@
       "tooLarge": "Image must be under 5 MB",
       "uploadFailed": "Failed to upload avatar. Please try again.",
       "avatarNotice": "Uploading inappropriate content may result in blocking. For details, see ",
-      "avatarNoticeLink": "Terms of Service"
+      "avatarNoticeLink": "Terms of Service",
+      "invalid": "This avatar can't be used. Pick one of ours or upload your own image."
     },
     "role": "Role",
     "level": "Level",
@@ -1085,7 +1092,10 @@
         "userAlreadyExists": "User with this email already exists.",
         "generic": "Something went wrong. Please try again.",
         "accountActivated": "Your account has been activated, you can now log in."
-      }
+      },
+      "resendActivation": "Resend activation email",
+      "activationResent": "If this account still needs activation, we've sent a new link to your email.",
+      "registerSuccess": "Account created. Check your email to activate it."
     },
     "branding": {
       "ariaLabel": "Developer information",
@@ -1153,7 +1163,11 @@
   "game": {
     "groundbait_expired": "Groundbait effect has expired!",
     "bait_fell_off": "Bait fell off!",
-    "overload_warning": "This fish is too heavy! Your gear might not hold!"
+    "overload_warning": "This fish is too heavy! Your gear might not hold!",
+    "errors": {
+      "invalidCatch": "The server did not accept this catch.",
+      "catchTooFast": "Too many catches in a row. Please wait a moment."
+    }
   },
   "auth": {
     "resetLinkSent": "If an account exists, a reset link has been sent",

@@ -1,7 +1,8 @@
 import { Module, MiddlewareConsumer, NestModule } from '@nestjs/common';
-import { APP_FILTER, APP_GUARD } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ZodValidationPipe } from 'nestjs-zod';
 
 import { ShopModule } from './shop/shop.module';
 import { AuthModule } from './auth/auth.module';
@@ -55,6 +56,12 @@ import { validateEnv } from './common/configs/env.validation';
     {
       provide: APP_FILTER,
       useClass: AllExceptionsFilter,
+    },
+    {
+      // Validate every `@Body() dto: SomeZodDto` even when a controller
+      // forgets to pass its own ZodValidationPipe.
+      provide: APP_PIPE,
+      useClass: ZodValidationPipe,
     },
     {
       provide: APP_GUARD,

@@ -1,6 +1,5 @@
 declare global {
   interface Window {
-    currentUserId: string | null;
     checkSwagger: () => Promise<void>;
     showDocMessage: (title: string, message: string) => void;
     showModalContent: (html: string) => void;
@@ -19,8 +18,6 @@ declare global {
 }
 
 export const AdminDashboardScript = () => {
-  let currentUserId: string | null = null;
-
   const getCookie = (name: string) => {
     const value = `; ${document.cookie}`;
     const parts = value.split(`; ${name}=`);
@@ -126,6 +123,7 @@ export const AdminDashboardScript = () => {
     'landing.auth.errors.accountBanned': 'This account is banned.',
     'landing.auth.errors.googleAccount': 'This account requires Google login.',
     'landing.auth.errors.emailNotActivated': 'Email address is not activated.',
+    'auth.errors.cannotBanSelf': '🛡️ Safety First: You cannot ban yourself!',
     Unauthorized: 'Unauthorized. Please check your credentials.',
     Forbidden: 'You do not have permission to perform this action.',
   };
@@ -209,17 +207,13 @@ export const AdminDashboardScript = () => {
       });
       const data = await res.json();
       if (res.ok) {
-        currentUserId = data.user?.id || data.id;
+        if (data.user?.role !== 'MODERATOR') {
+          window.showApiError('login', 'Forbidden');
+          return;
+        }
 
-        const btnLogin = document.getElementById('btn-login-mod');
-        const btnBan = document.getElementById('btn-ban-user');
-        const btnUnban = document.getElementById('btn-unban-user');
-
-        if (btnLogin) btnLogin.style.display = 'none';
-        if (btnBan) btnBan.style.display = 'inline-block';
-        if (btnUnban) btnUnban.style.display = 'inline-block';
-
-        window.closeDoc();
+        // Reload so the server renders the moderator view with the new cookie.
+        window.location.reload();
       } else {
         window.showApiError('login', data.message || 'Login failed');
       }
@@ -268,11 +262,6 @@ export const AdminDashboardScript = () => {
     }
 
     if (hasError) return;
-
-    if (userId === currentUserId) {
-      window.showApiError('ban', '🛡️ Safety First: You cannot ban yourself!');
-      return;
-    }
 
     setLoading('btn-submit-ban', true, 'BAN USER');
 

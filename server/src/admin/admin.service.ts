@@ -92,11 +92,15 @@ export class AdminService {
     };
   }
 
-  getDocFiles(): { filename: string; title: string }[] {
+  private getDocsPath(): string {
     const localDocsPath = path.join(process.cwd(), 'docs');
-    const docsPath = fs.existsSync(localDocsPath)
+    return fs.existsSync(localDocsPath)
       ? localDocsPath
       : path.join(__dirname, '..', '..', 'docs');
+  }
+
+  getDocFiles(): { filename: string; title: string }[] {
+    const docsPath = this.getDocsPath();
 
     if (fs.existsSync(docsPath)) {
       return fs
@@ -111,15 +115,14 @@ export class AdminService {
   }
 
   async getRenderedDoc(filename: string) {
-    const localDocsPath = path.join(process.cwd(), 'docs');
-    const docsPath = fs.existsSync(localDocsPath)
-      ? localDocsPath
-      : path.join(__dirname, '..', '..', 'docs');
-    const filePath = path.join(docsPath, filename);
-
-    if (!fs.existsSync(filePath)) {
+    // Only files that are actually listed in the docs folder may be read.
+    // Never build a path from user input: `..%2F` is decoded by Express.
+    const allowed = this.getDocFiles().find((f) => f.filename === filename);
+    if (!allowed) {
       throw new NotFoundException('Documentation file not found');
     }
+
+    const filePath = path.join(this.getDocsPath(), allowed.filename);
 
     const { marked } = await (import('marked') as Promise<{
       marked: typeof MarkedType;
@@ -128,7 +131,7 @@ export class AdminService {
 
     return {
       html: await marked.parse(content),
-      filename,
+      filename: allowed.filename,
     };
   }
 }

@@ -12,6 +12,7 @@ import {
   MaxFileSizeValidator,
   FileTypeValidator,
   BadRequestException,
+  ParseUUIDPipe,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ConfigService } from '@nestjs/config';
@@ -57,8 +58,10 @@ export class PlayerController {
 
   @UseGuards(JwtAuthGuard)
   @Get('profile/:userId')
-  async getOtherProfile(@Param('userId') targetUserId: string) {
-    return this.playerService.getProfile(targetUserId);
+  async getOtherProfile(
+    @Param('userId', new ParseUUIDPipe()) targetUserId: string,
+  ) {
+    return this.playerService.getPublicProfile(targetUserId);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -68,7 +71,11 @@ export class PlayerController {
     @GetUserId() modId: string,
     @Body(new ZodValidationPipe(AddMoneyDto)) body: AddMoneyDto,
   ) {
-    return this.playerService.addMoney(body.targetUserId || modId, body.amount);
+    return this.playerService.addMoney(
+      modId,
+      body.targetUserId || modId,
+      body.amount,
+    );
   }
 
   @UseGuards(JwtAuthGuard)

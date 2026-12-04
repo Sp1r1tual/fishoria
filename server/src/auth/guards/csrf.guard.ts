@@ -8,14 +8,15 @@ import { Request } from 'express';
 
 @Injectable()
 export class CsrfGuard implements CanActivate {
-  private readonly publicPaths = [
+  private readonly publicPaths = new Set([
     '/auth/login',
     '/auth/register',
+    '/auth/resend-activation',
     '/auth/forgot-password',
     '/auth/verify-reset-token',
     '/auth/reset-password',
     '/auth/refresh',
-  ];
+  ]);
 
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<Request>();
@@ -24,8 +25,11 @@ export class CsrfGuard implements CanActivate {
       return true;
     }
 
-    // Skip CSRF for public auth routes that may be accessed before cookie is set
-    if (this.publicPaths.some((path) => request.url?.includes(path))) {
+    // Skip CSRF for public auth routes that may be accessed before cookie is set.
+    // Match the path exactly: `request.url` also contains the query string,
+    // so `/player/reset?/auth/login` must not count as a public route.
+    const path = (request.path || '').replace(/\/+$/, '') || '/';
+    if (this.publicPaths.has(path)) {
       return true;
     }
 

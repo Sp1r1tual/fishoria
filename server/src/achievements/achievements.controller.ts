@@ -6,6 +6,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 import { AchievementsService } from './achievements.service';
 import { AchievementResponseDto } from './dto/achievement-response.dto';
+import { normalizeLanguage } from '../common/utils/language.util';
 
 @Throttle({ default: { limit: 100, ttl: 60000 } })
 @Controller('achievements')
@@ -19,7 +20,7 @@ export class AchievementsController {
     @Query('lang') queryLanguage?: string,
   ): Promise<AchievementResponseDto[]> {
     return this.achievementsService.getAllAchievements(
-      queryLanguage || tokenLanguage,
+      normalizeLanguage(queryLanguage, tokenLanguage),
     );
   }
 }

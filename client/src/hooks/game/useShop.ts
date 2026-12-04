@@ -161,7 +161,7 @@ export function useShop() {
           onPurchase();
         } catch (error: unknown) {
           const err = error as { response?: { data?: { message?: string } } };
-          notifyError(err.response?.data?.message || t('errors.unknown'));
+          notifyError(t(err.response?.data?.message || 'errors.unknown'));
         }
       },
     );
@@ -211,7 +211,7 @@ export function useShop() {
           onPurchase();
         } catch (error: unknown) {
           const err = error as { response?: { data?: { message?: string } } };
-          notifyError(err.response?.data?.message || t('errors.unknown'));
+          notifyError(t(err.response?.data?.message || 'errors.unknown'));
         }
       },
     );
@@ -256,7 +256,7 @@ export function useShop() {
           onPurchase();
         } catch (error: unknown) {
           const err = error as { response?: { data?: { message?: string } } };
-          notifyError(err.response?.data?.message || t('errors.unknown'));
+          notifyError(t(err.response?.data?.message || 'errors.unknown'));
         }
       },
     );

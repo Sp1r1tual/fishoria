@@ -114,3 +114,15 @@ export interface IPlayerProfile {
   dailyReward?: IDailyReward;
   createdAt: string;
 }
+
+/** What the server returns for someone else's profile. */
+export interface IPublicPlayerProfile {
+  id: string;
+  level: number;
+  createdAt: string;
+  user: Pick<IUser, 'id' | 'username' | 'avatar' | 'role' | 'createdAt'>;
+  playerAchievements: Pick<
+    IPlayerAchievement,
+    'id' | 'achievementId' | 'createdAt'
+  >[];
+}

@@ -1,4 +1,7 @@
-import type { IPlayerProfile } from '@/common/types/player.types';
+import type {
+  IPlayerProfile,
+  IPublicPlayerProfile,
+} from '@/common/types/player.types';
 
 import { $mainApi } from '@/http/axios';
 
@@ -11,7 +14,7 @@ export class PlayerService {
   }
 
   static async getOtherProfile(userId: string) {
-    const { data } = await $mainApi.get<IPlayerProfile>(
+    const { data } = await $mainApi.get<IPublicPlayerProfile>(
       `/player/profile/${userId}`,
     );
     return data;

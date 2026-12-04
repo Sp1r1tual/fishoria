@@ -432,6 +432,7 @@ export class LakeScene implements IScene {
     }
 
     if (this.phase !== 'idle') {
+      this.flushGearWear();
       const shouldAbort = this.callbacks.onResetCast?.(this.phase);
       const isSnagged = this.resetCast(true);
       if (shouldAbort || isSnagged) return;
@@ -673,7 +674,14 @@ export class LakeScene implements IScene {
 
       const config = FISH_SPECIES[this.activeFollower.speciesId];
       if (config) {
-        bestFish = new Fish(config, this.hookX, this.hookY, { min: 1, max: 2 });
+        // Early strikes land a 1–2 kg fish, but never outside what the
+        // species can weigh (the server rejects heavier catches).
+        const { min, max } = config.weightRange;
+        const clamp = (w: number) => Math.min(max, Math.max(min, w));
+        bestFish = new Fish(config, this.hookX, this.hookY, {
+          min: clamp(1),
+          max: clamp(2),
+        });
         bestFish.interestLevel = maxInterest;
         bestFish.setState(FISH_STATES.Interested);
       }
@@ -703,8 +711,19 @@ export class LakeScene implements IScene {
     }
   }
 
+  /** Hands wear accumulated below the flush threshold to the callbacks. */
+  private flushGearWear(): void {
+    if (this.accumRodWear > 0 || this.accumReelWear > 0) {
+      this.callbacks.onGearDamaged?.(this.accumRodWear, this.accumReelWear);
+      this.accumRodWear = 0;
+      this.accumReelWear = 0;
+    }
+  }
+
   resetCast(suppressPhaseEvent = false): boolean {
     if (!suppressPhaseEvent) {
+      // Flush first, so onResetCast sees all the wear of this cast.
+      this.flushGearWear();
       this.callbacks.onResetCast?.(this.phase);
     }
     this.clearResetTimer();
@@ -762,11 +781,7 @@ export class LakeScene implements IScene {
     this.retrievePauseTime = 0;
     this.currentRetrieveType = 'steady';
 
-    if (this.accumRodWear > 0 || this.accumReelWear > 0) {
-      this.callbacks.onGearDamaged?.(this.accumRodWear, this.accumReelWear);
-      this.accumRodWear = 0;
-      this.accumReelWear = 0;
-    }
+    this.flushGearWear();
     return false;
   }
 

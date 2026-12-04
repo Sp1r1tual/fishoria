@@ -7,31 +7,23 @@ import {
   OnGatewayConnection,
   OnGatewayInit,
 } from '@nestjs/websockets';
-import { Logger, UseGuards, UsePipes } from '@nestjs/common';
-import { Server, Socket } from 'socket.io';
+import { Logger, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
+import { Namespace, Server, Socket } from 'socket.io';
 import { ZodValidationPipe } from 'nestjs-zod';
 
 import { GameService } from './game.service';
 import { WsAuthGuard } from '../auth/guards/ws-auth.guard';
+import { AuthService } from '../auth/auth.service';
+import { createWsAuthMiddleware } from '../auth/ws-auth.middleware';
 import { RequireRoles, WsRolesGuard } from '../auth/guards/ws-roles.guard';
 
 import { SetTimeDto } from './dto/set-time.dto';
+import { WS_GATEWAY_OPTIONS } from '../common/configs/ws.config';
+import { WsExceptionsFilter } from '../common/filters/ws-exceptions.filter';
 import { SetWeatherDto } from './dto/set-weather.dto';
 
-@WebSocketGateway({
-  cors: {
-    origin: (
-      origin: string,
-      callback: (err: Error | null, allow?: boolean) => void,
-    ) => {
-      callback(null, true);
-    },
-    credentials: true,
-  },
-  pingTimeout: 60000,
-  pingInterval: 25000,
-  namespace: '/game',
-})
+@WebSocketGateway({ ...WS_GATEWAY_OPTIONS, namespace: '/game' })
+@UseFilters(new WsExceptionsFilter())
 @UsePipes(new ZodValidationPipe())
 export class GameGateway implements OnGatewayInit, OnGatewayConnection {
   private readonly logger = new Logger(GameGateway.name);
@@ -39,9 +31,17 @@ export class GameGateway implements OnGatewayInit, OnGatewayConnection {
   @WebSocketServer()
   server: Server;
 
-  constructor(private readonly gameService: GameService) {}
+  constructor(
+    private readonly gameService: GameService,
+    private readonly authService: AuthService,
+  ) {}
 
-  afterInit() {
+  afterInit(namespace: Namespace) {
+    // Time and weather sync is public; only admin events need a user.
+    namespace.use(
+      createWsAuthMiddleware(this.authService, { required: false }),
+    );
+
     this.logger.log('Game gateway initialized on /game namespace');
 
     setInterval(() => {

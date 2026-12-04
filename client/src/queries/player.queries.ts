@@ -53,11 +53,23 @@ export const useOtherPlayerQuery = (userId: string | null) => {
 
 export const useAddMoneyMutation = () => {
   const queryClient = useQueryClient();
+  const currentUserId = useAppSelector((state) => state.auth.user?.id);
 
   return useMutation({
     mutationFn: (payload: { amount: number; targetUserId?: string }) =>
       PlayerService.addMoney(payload),
-    onSuccess: (data) => {
+    onSuccess: (data, payload) => {
+      const targetUserId = payload.targetUserId;
+
+      // For another player the server returns their public profile: it must
+      // not replace the moderator's own cached profile.
+      if (targetUserId && targetUserId !== currentUserId) {
+        queryClient.invalidateQueries({
+          queryKey: PLAYER_KEYS.otherProfile(targetUserId),
+        });
+        return;
+      }
+
       queryClient.setQueryData(
         PLAYER_KEYS.profile(),
         (old: IPlayerProfile | undefined) =>

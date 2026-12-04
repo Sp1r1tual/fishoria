@@ -22,6 +22,7 @@ import {
   setLossEvent,
   setCurrentLake,
   resetGame,
+  clearPendingEquips,
 } from '@/store/slices/gameSlice';
 import { navigateTo, addToast } from '@/store/slices/uiSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
@@ -30,6 +31,7 @@ import {
   useBreakGearMutation,
 } from '@/queries/game.queries';
 import { useEquipMutation } from '@/queries/inventory.queries';
+import { InventoryService } from '@/services/inventory.service';
 
 import { Game } from '@/game/engine/Game';
 import { LakeScene } from '@/game/engine/scenes/LakeScene';
@@ -476,6 +478,12 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
             const activeBait = player.activeBait;
             const isLure = activeBait?.startsWith('lure_');
+            const rodDamage = rodDamageRef.current;
+            const reelDamage = reelDamageRef.current;
+
+            // The wear is sent once, here: the next cast starts from zero.
+            rodDamageRef.current = 0;
+            reelDamageRef.current = 0;
 
             if (
               activeBait &&
@@ -485,14 +493,23 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               breakMutationRef.current.mutate({
                 type: 'bait',
                 baitId: activeBait,
-                rodDamage: rodDamageRef.current,
-                reelDamage: reelDamageRef.current,
+                rodDamage,
+                reelDamage,
               });
 
               dispatch(
                 addToast({ type: 'info', message: t('game.bait_fell_off') }),
               );
               return true;
+            }
+
+            // Reeling in early must still wear the gear.
+            if (rodDamage > 0 || reelDamage > 0) {
+              breakMutationRef.current.mutate({
+                type: 'bait',
+                rodDamage,
+                reelDamage,
+              });
             }
             return false;
           },
@@ -507,6 +524,11 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       );
 
       await game.loadScene(scene);
+
+      // Left the lake while the scene was loading: the cleanup already
+      // destroyed the game, and Game.loadScene disposed of the scene.
+      if (!isMounted) return;
+
       sceneRef.current = scene;
 
       const p = playerRef.current;
@@ -589,6 +611,16 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
         state.game.weatherForecast,
         state.game.lastWeatherUpdateHour,
       );
+
+      // Same as the exit button: otherwise stale gear changes stay queued
+      // and overwrite whatever is picked in the menu on the next catch.
+      const pendingEquips = state.game.pendingEquips;
+      if (pendingEquips && pendingEquips.length > 0) {
+        InventoryService.equip({ equips: pendingEquips }).catch((err) =>
+          console.error('Failed to flush gears on exit', err),
+        );
+        dispatch(clearPendingEquips());
+      }
 
       sceneRef.current?.resetCast();
       dispatch(setGroundbaitExpiry(null));

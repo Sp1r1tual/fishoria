@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 
 import { RedisService } from '../common/redis/redis.service';
@@ -11,12 +16,17 @@ import {
   STARTER_XP,
   STARTER_GEAR_ITEMS,
   STARTER_CONSUMABLES,
+  PRESET_AVATARS,
 } from '../common/configs/starter-kit';
 
 import { mapPlayerProfile } from './mappers/player.mapper';
 import { UpdateProfileDto } from './dto/update-profile.dto';
-import { DAILY_REWARDS } from '../common/configs/daily-rewards.config';
+import {
+  DAILY_REWARDS,
+  DailyReward,
+} from '../common/configs/daily-rewards.config';
 import { getDaysDifference } from '../common/utils/date.util';
+import { normalizeLanguage } from '../common/utils/language.util';
 
 const QUEST_COUNT_CACHE_KEY = 'cache:quest_count';
 const QUEST_COUNT_TTL = 300;
@@ -26,6 +36,7 @@ export class PlayerService {
   constructor(
     private readonly playerEntity: PlayerEntity,
     private readonly redis: RedisService,
+    private readonly configService: ConfigService,
   ) {}
 
   async getProfile(
@@ -38,7 +49,7 @@ export class PlayerService {
       throw new NotFoundException('User not found');
     }
 
-    const lang = language || user.language;
+    const lang = normalizeLanguage(language, user.language);
 
     const rawProfile = await this.playerEntity.findProfile(userId, lang);
 
@@ -103,50 +114,18 @@ export class PlayerService {
     }
 
     if (isMe && profile) {
-      const now = new Date();
-      const profileDto = profile as PlayerProfileResponseDto;
-      const lastLoginAtStr = profileDto.lastLoginAt;
-      const lastLogin = lastLoginAtStr
-        ? new Date(lastLoginAtStr as string)
-        : null;
-      let consecutiveDays = (profileDto.consecutiveDays as number) || 0;
-      let grantReward = false;
+      const granted = await this.playerEntity.applyDailyRewardIfDue(
+        profile.id,
+        (state) => this.getDueDailyReward(state, new Date()),
+      );
 
-      if (!lastLogin) {
-        grantReward = true;
-        consecutiveDays = 1;
-      } else {
-        const diffDays = getDaysDifference(now, lastLogin);
-
-        if (diffDays === 1) {
-          grantReward = true;
-          consecutiveDays += 1;
-          if (consecutiveDays > 7) consecutiveDays = 1;
-        } else if (diffDays > 1) {
-          grantReward = true;
-          consecutiveDays = 1;
-        }
-      }
-
-      if (grantReward) {
-        const rewardConfig =
-          DAILY_REWARDS.find((r) => r.day === consecutiveDays) ||
-          DAILY_REWARDS[0];
-
-        const updatedRawProfile = await this.playerEntity.applyDailyReward(
-          profile.id,
-          consecutiveDays,
-          rewardConfig,
-        );
-
-        profile = mapPlayerProfile(
-          updatedRawProfile,
-          lang,
-        ) as unknown as PlayerProfileResponseDto;
-
+      if (granted) {
         profile = {
-          ...profile,
-          dailyReward: rewardConfig,
+          ...(mapPlayerProfile(
+            granted.profile,
+            lang,
+          ) as unknown as PlayerProfileResponseDto),
+          dailyReward: granted.reward,
         } as unknown as PlayerProfileResponseDto;
       }
 
@@ -157,6 +136,63 @@ export class PlayerService {
       throw new NotFoundException('Player profile not found');
     }
 
+    return profile;
+  }
+
+  /** Returns the reward to grant now, or null if it was already granted today. */
+  private getDueDailyReward(
+    state: { lastLoginAt: Date | null; consecutiveDays: number },
+    now: Date,
+  ): { consecutiveDays: number; reward: DailyReward } | null {
+    let consecutiveDays = state.consecutiveDays || 0;
+
+    if (!state.lastLoginAt) {
+      consecutiveDays = 1;
+    } else {
+      const diffDays = getDaysDifference(now, state.lastLoginAt);
+
+      if (diffDays === 1) {
+        consecutiveDays += 1;
+        if (consecutiveDays > 7) consecutiveDays = 1;
+      } else if (diffDays > 1) {
+        consecutiveDays = 1;
+      } else {
+        return null;
+      }
+    }
+
+    const reward =
+      DAILY_REWARDS.find((r) => r.day === consecutiveDays) || DAILY_REWARDS[0];
+
+    return { consecutiveDays, reward };
+  }
+
+  /**
+   * Other players load this URL, so it must not point anywhere the user
+   * likes (that would leak their IPs). Allowed: a built-in avatar, the
+   * user's own upload in our storage, or the value they already have.
+   */
+  private isAllowedAvatar(
+    userId: string,
+    avatar: string,
+    currentAvatar: string | null,
+  ): boolean {
+    if (avatar === currentAvatar) return true;
+    if (PRESET_AVATARS.includes(avatar)) return true;
+
+    const supabaseUrl = this.configService.get<string>('SUPABASE_URL');
+    if (!supabaseUrl) return false;
+
+    const ownUploadPrefix = `${supabaseUrl.replace(/\/+$/, '')}/storage/v1/object/public/avatars/${userId}.`;
+    return avatar.startsWith(ownUploadPrefix) && !avatar.includes('..');
+  }
+
+  /** Profile as other players see it: no email, inventory or rewards. */
+  async getPublicProfile(userId: string) {
+    const profile = await this.playerEntity.findPublicProfile(userId);
+    if (!profile) {
+      throw new NotFoundException('Player profile not found');
+    }
     return profile;
   }
 
@@ -194,9 +230,14 @@ export class PlayerService {
     }
   }
 
-  async addMoney(userId: string, amount: number) {
-    await this.playerEntity.incrementMoney(userId, amount);
-    return this.getProfile(userId);
+  async addMoney(moderatorId: string, targetUserId: string, amount: number) {
+    await this.playerEntity.incrementMoney(targetUserId, amount);
+
+    // The moderator gets back their own profile, never the target's full one.
+    if (targetUserId === moderatorId) {
+      return this.getProfile(moderatorId);
+    }
+    return this.getPublicProfile(targetUserId);
   }
 
   async updateLanguage(userId: string, language: string) {
@@ -217,7 +258,15 @@ export class PlayerService {
     const data: Prisma.UserUpdateInput = {};
 
     if (dto.username) data.username = dto.username;
-    if (dto.avatar) data.avatar = dto.avatar;
+    if (dto.avatar) {
+      const user = await this.playerEntity.findUser(userId);
+      if (!user) throw new NotFoundException('User not found');
+
+      if (!this.isAllowedAvatar(userId, dto.avatar, user.avatar)) {
+        throw new BadRequestException('profile.avatarErrors.invalid');
+      }
+      data.avatar = dto.avatar;
+    }
 
     await this.playerEntity.updateUser(userId, data);
 

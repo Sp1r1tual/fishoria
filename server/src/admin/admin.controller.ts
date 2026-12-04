@@ -14,6 +14,7 @@ import { Throttle } from '@nestjs/throttler';
 import { AdminService } from './admin.service';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../auth/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 
@@ -27,15 +28,25 @@ export class AdminController {
   constructor(private readonly adminService: AdminService) {}
 
   @Get()
-  async getDashboard(@Res() res: express.Response) {
-    const stats = await this.adminService.getStats();
-    const docFiles = this.adminService.getDocFiles();
+  @UseGuards(OptionalJwtAuthGuard)
+  async getDashboard(
+    @Req() req: express.Request,
+    @Res() res: express.Response,
+  ) {
+    const user = req.user as { role?: string } | null | undefined;
+    const isModerator = user?.role === 'MODERATOR';
 
-    const html = getAdminDashboardTemplate(stats, docFiles);
+    // Without a moderator session the page only offers the login form.
+    const stats = isModerator ? await this.adminService.getStats() : null;
+    const docFiles = isModerator ? this.adminService.getDocFiles() : [];
+
+    const html = getAdminDashboardTemplate(stats, docFiles, isModerator);
     res.send(html);
   }
 
   @Get('api/docs-content/:filename')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MODERATOR')
   async getDocContent(@Param('filename') filename: string) {
     return await this.adminService.getRenderedDoc(filename);
   }

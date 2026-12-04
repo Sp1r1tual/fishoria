@@ -28,3 +28,10 @@ export const useRegisterMutation = (
     onError,
   });
 };
+
+export const useResendActivationMutation = () => {
+  return useMutation({
+    mutationFn: ({ email, language }: { email: string; language?: string }) =>
+      AuthService.resendActivation(email, language).then((res) => res.data),
+  });
+};

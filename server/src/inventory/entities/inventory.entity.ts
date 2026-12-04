@@ -24,6 +24,13 @@ export class InventoryEntity {
     });
   }
 
+  async findGearByItemId(profileId: string, itemId: string) {
+    return this.prisma.gearItem.findFirst({
+      where: { profileId, itemId },
+      select: { uid: true },
+    });
+  }
+
   async findConsumableItem(
     profileId: string,
     itemId: string,

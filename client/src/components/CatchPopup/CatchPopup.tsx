@@ -9,10 +9,7 @@ import { UniversalModal } from '@/components/UI/modals/UniversalModal/UniversalM
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 
 import { useAppDispatch } from '@/hooks/core/useAppStore';
-import {
-  useCatchFishMutation,
-  useBreakGearMutation,
-} from '@/queries/game.queries';
+import { useCatchFishMutation } from '@/queries/game.queries';
 import { resetGame } from '@/store/slices/gameSlice';
 
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
@@ -33,7 +30,6 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
   const { t } = useTranslation();
   const playClick = useClickSound();
   const catchMutation = useCatchFishMutation();
-  const breakMutation = useBreakGearMutation();
 
   const handleKeep = () => {
     playClick();
@@ -103,21 +99,14 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
         baitUsed: trash.baitUsed,
         method: trash.method,
         isReleased: true,
+        // /game/catch already applies this wear; do not send it again.
         rodDamage: trash.rodDamage || 0,
         reelDamage: trash.reelDamage || 0,
       });
-
-      if (trash.rodDamage || trash.reelDamage) {
-        breakMutation.mutate({
-          type: 'bait',
-          rodDamage: trash.rodDamage || 0,
-          reelDamage: trash.reelDamage || 0,
-        });
-      }
     }
   };
 
-  const isPending = catchMutation.isPending || breakMutation.isPending;
+  const isPending = catchMutation.isPending;
 
   if (result.type === 'trash') {
     return (

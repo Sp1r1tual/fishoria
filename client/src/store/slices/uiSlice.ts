@@ -3,7 +3,7 @@ import { createSlice, type PayloadAction, nanoid } from '@reduxjs/toolkit';
 import type {
   ScreenType,
   IToast,
-  IPlayerProfile,
+  IPublicPlayerProfile,
   IModalConfig,
 } from '@/common/types';
 
@@ -14,7 +14,7 @@ interface IUiState {
   gameAssetsLoaded: boolean;
   profileModal: {
     isOpen: boolean;
-    player: IPlayerProfile | null;
+    player: IPublicPlayerProfile | null;
     isError: boolean;
   };
   isWeatherModalOpen: boolean;
@@ -70,7 +70,7 @@ const uiSlice = createSlice({
     openProfileModal(
       state,
       action: PayloadAction<{
-        player: IPlayerProfile | null;
+        player: IPublicPlayerProfile | null;
         isError?: boolean;
       }>,
     ) {

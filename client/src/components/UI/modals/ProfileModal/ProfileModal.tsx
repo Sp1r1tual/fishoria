@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import type {
-  IPlayerProfile,
+  IPublicPlayerProfile,
   UserRole,
   ConnectionStatusType,
 } from '@/common/types';
@@ -23,7 +23,7 @@ import styles from './ProfileModal.module.css';
 interface IProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
-  player: IPlayerProfile | null;
+  player: IPublicPlayerProfile | null;
   isError?: boolean;
 }
 

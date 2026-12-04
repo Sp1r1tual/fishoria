@@ -175,10 +175,12 @@ const authInterceptors = (axiosInstance: AxiosInstance) => {
         return Promise.reject(error);
       }
 
-      if (
-        error.response.status === 404 &&
-        originalRequest.url?.includes('/player/profile')
-      ) {
+      // Only the own profile: a 404 for someone else's profile (e.g. a
+      // deleted player opened from chat) says nothing about this session.
+      const isOwnProfileRequest = /\/player\/profile\/?(\?|$)/.test(
+        originalRequest.url ?? '',
+      );
+      if (error.response.status === 404 && isOwnProfileRequest) {
         localStorage.removeItem('hasSession');
         localStorage.removeItem('authExpiry');
         store.dispatch(clearAuth());

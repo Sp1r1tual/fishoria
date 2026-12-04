@@ -15,6 +15,12 @@ export class ShopEntity {
     });
   }
 
+  async countUnbrokenGear(profileId: string, itemId: string) {
+    return this.prisma.gearItem.count({
+      where: { profileId, itemId, isBroken: false },
+    });
+  }
+
   async findProfileWithCatches(userId: string) {
     return this.prisma.playerProfile.findUnique({
       where: { userId },
@@ -106,22 +112,20 @@ export class ShopEntity {
       });
 
       if (itemId !== 'echo_sounder') {
-        for (let i = 0; i < qty; i++) {
-          await tx.gearItem.create({
-            data: {
-              profileId,
-              itemType: itemId === 'repair_kit' ? 'repair_kit' : itemType,
-              itemId,
-              condition:
-                itemType === 'rod' ||
-                itemType === 'reel' ||
-                itemId === 'repair_kit'
-                  ? 100
-                  : null,
-              meters: itemType === 'line' ? 300 : null,
-            },
-          });
-        }
+        await tx.gearItem.createMany({
+          data: Array.from({ length: qty }, () => ({
+            profileId,
+            itemType: itemId === 'repair_kit' ? 'repair_kit' : itemType,
+            itemId,
+            condition:
+              itemType === 'rod' ||
+              itemType === 'reel' ||
+              itemId === 'repair_kit'
+                ? 100
+                : null,
+            meters: itemType === 'line' ? 300 : null,
+          })),
+        });
       }
     });
 

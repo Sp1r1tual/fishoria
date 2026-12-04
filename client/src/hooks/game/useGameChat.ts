@@ -9,7 +9,11 @@ import {
 
 import { useOnlineChat } from '@/hooks/game/useOnlineChat';
 
-import type { IChatMessage, IPlayerProfile, ChatTabType } from '@/common/types';
+import type {
+  IChatMessage,
+  IPublicPlayerProfile,
+  ChatTabType,
+} from '@/common/types';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 import { PlayerService } from '@/services/player.service';
@@ -60,9 +64,8 @@ export function useGameChat(
   const { sendMessage, markAsRead, deleteMessage } =
     useOnlineChat(currentLakeId);
 
-  const [selectedPlayer, setSelectedPlayer] = useState<IPlayerProfile | null>(
-    null,
-  );
+  const [selectedPlayer, setSelectedPlayer] =
+    useState<IPublicPlayerProfile | null>(null);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [profileError, setProfileError] = useState(false);
 

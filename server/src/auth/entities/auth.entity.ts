@@ -8,9 +8,11 @@ export class AuthEntity {
   constructor(private readonly prisma: PrismaService) {}
 
   async findUserByGoogleOrEmail(googleId: string, email: string) {
-    return this.prisma.user.findFirst({
-      where: { OR: [{ googleId }, { email }] },
-    });
+    // Prefer the account already linked to this Google id.
+    const linked = await this.prisma.user.findUnique({ where: { googleId } });
+    if (linked) return linked;
+
+    return this.prisma.user.findUnique({ where: { email } });
   }
 
   async updateUser(userId: string, data: Prisma.UserUpdateInput) {
@@ -22,6 +24,10 @@ export class AuthEntity {
 
   async createUser(data: Prisma.UserCreateInput) {
     return this.prisma.user.create({ data });
+  }
+
+  async deleteUser(userId: string) {
+    return this.prisma.user.delete({ where: { id: userId } });
   }
 
   async findActiveBan(userId: string) {
@@ -125,6 +131,11 @@ export class AuthEntity {
       });
 
       await tx.passwordResetToken.deleteMany({
+        where: { userId },
+      });
+
+      // A new password ends every existing session.
+      await tx.refreshToken.deleteMany({
         where: { userId },
       });
     });

@@ -36,6 +36,7 @@ import {
   getGameSocket,
   connectGame,
   disconnectGame,
+  reconnectSocketsWithFreshAuth,
 } from '@/services/socket.service';
 import { isPublicRoute } from '@/common/constants/routes';
 
@@ -47,6 +48,7 @@ export function useGlobalSockets() {
   const isSessionOffline = useAppSelector((s) => s.online.isSessionOffline);
   const lastToastTimeRef = useRef<Record<string, number>>({});
   const isSessionOfflineRef = useRef(isSessionOffline);
+  const lastAuthRetryRef = useRef(0);
   const locationRef = useRef(location);
 
   useEffect(() => {
@@ -147,8 +149,38 @@ export function useGlobalSockets() {
     };
     const onChatDisconnect = () => dispatch(setChatConnectionStatus('offline'));
 
-    const onConnectionError = (err: unknown) => {
+    // The server checks the token once, when a socket connects. When it is
+    // rejected (expired cookie), refresh the session and reconnect. At most
+    // one try per 30s, so a cookie the server keeps rejecting does not turn
+    // into a refresh loop.
+    const recoverAuth = async (): Promise<boolean> => {
+      const canRetry = Date.now() - lastAuthRetryRef.current > 30000;
+      if (
+        !canRetry ||
+        !isAuthenticated ||
+        localStorage.getItem('hasSession') !== 'true' ||
+        isPublicRoute(locationRef.current.pathname)
+      ) {
+        return false;
+      }
+
+      lastAuthRetryRef.current = Date.now();
+      try {
+        await refreshToken();
+        reconnectSocketsWithFreshAuth();
+        return true;
+      } catch (refreshErr) {
+        console.error('[Online] Token refresh failed:', refreshErr);
+        return false;
+      }
+    };
+
+    const onConnectionError = async (err: Error) => {
       console.warn('[Online] Connection error:', err);
+
+      if (err?.message === 'error.socket.auth_error' && (await recoverAuth())) {
+        return;
+      }
 
       // Proactively ping on error to wake up server if it's still asleep
       OnlineService.pingStatus();
@@ -172,31 +204,15 @@ export function useGlobalSockets() {
       const rawMsg = err?.message || err?.error || 'unknown';
 
       const isAuthError =
+        rawMsg === 'error.socket.auth_error' ||
         rawMsg === 'Unauthorized' ||
         rawMsg === 'Invalid token' ||
         rawMsg === 'Token expired' ||
         rawMsg.toLowerCase().includes('unauthorized') ||
         rawMsg.toLowerCase().includes('token expired');
 
-      if (isAuthError) {
-        const isCurrentlyPublic = isPublicRoute(locationRef.current.pathname);
-
-        if (
-          isAuthenticated &&
-          localStorage.getItem('hasSession') === 'true' &&
-          !isCurrentlyPublic
-        ) {
-          try {
-            await refreshToken();
-
-            statusSocket.disconnect().connect();
-            chatSocket.disconnect().connect();
-            gameSocket.disconnect().connect();
-            return;
-          } catch (refreshErr) {
-            console.error('[Online] Token refresh failed:', refreshErr);
-          }
-        }
+      if (isAuthError && (await recoverAuth())) {
+        return;
       }
 
       const msgMap: Record<string, string> = {

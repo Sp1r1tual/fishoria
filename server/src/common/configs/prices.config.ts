@@ -126,6 +126,45 @@ export const FISH_SPECIES_MULTIPLIERS: Record<string, number> = {
   hake: 3.8,
 };
 
+export type ShopItemType =
+  | 'rod'
+  | 'reel'
+  | 'line'
+  | 'hook'
+  | 'bait'
+  | 'groundbait'
+  | 'gadget'
+  | 'repair_kit';
+
+const BAIT_IDS = new Set([
+  'worm',
+  'maggot',
+  'bread',
+  'corn',
+  'dough',
+  'live_bait',
+]);
+const GROUNDBAIT_IDS = new Set(['vanillin', 'peas', 'dried_blood']);
+
+export const isBaitId = (itemId: string) => BAIT_IDS.has(itemId);
+export const isGroundbaitId = (itemId: string) => GROUNDBAIT_IDS.has(itemId);
+
+/** The one item type a shop item may be bought as, or null if it is not sold. */
+export function getShopItemType(itemId: string): ShopItemType | null {
+  if (!(itemId in ITEM_PRICES)) return null;
+
+  if (BAIT_IDS.has(itemId)) return 'bait';
+  if (GROUNDBAIT_IDS.has(itemId)) return 'groundbait';
+  if (itemId === 'echo_sounder') return 'gadget';
+  if (itemId === 'repair_kit') return 'repair_kit';
+  if (itemId.startsWith('rod_')) return 'rod';
+  if (itemId.startsWith('reel_')) return 'reel';
+  if (itemId.startsWith('line_')) return 'line';
+  if (itemId.startsWith('hook_') || itemId.startsWith('lure_')) return 'hook';
+
+  return null;
+}
+
 export function getItemPrice(itemId: string): number {
   const price = ITEM_PRICES[itemId];
 

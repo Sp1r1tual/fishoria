@@ -78,6 +78,18 @@ export class Game {
       this.currentScene = null;
     }
     await scene.init(this.app.stage, this.app);
+
+    // destroy() ran while the scene was loading: do not leave it running
+    // (with its keyboard listeners) on a dead game.
+    if (this.isDestroyed) {
+      try {
+        scene.destroy();
+      } catch {
+        void 0;
+      }
+      return;
+    }
+
     this.currentScene = scene;
   }
 

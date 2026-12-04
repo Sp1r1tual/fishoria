@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma/prisma.service';
-import { FULL_PROFILE_INCLUDE } from '../constants/player.constants';
+import {
+  FULL_PROFILE_INCLUDE,
+  PUBLIC_PROFILE_SELECT,
+} from '../constants/player.constants';
 import { getXpNeededForLevel } from '../utils/player-experience.util';
 import { DailyReward } from '../../common/configs/daily-rewards.config';
 
@@ -17,10 +20,17 @@ export class PlayerEntity {
     });
   }
 
+  async findPublicProfile(userId: string) {
+    return this.prisma.playerProfile.findUnique({
+      where: { userId },
+      select: PUBLIC_PROFILE_SELECT,
+    });
+  }
+
   async findUser(userId: string) {
     return this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, language: true },
+      select: { id: true, language: true, avatar: true },
     });
   }
 
@@ -46,12 +56,32 @@ export class PlayerEntity {
     });
   }
 
-  async applyDailyReward(
+  /**
+   * Grants the daily reward at most once per day. The decision is made
+   * inside the transaction, after locking the profile row, so parallel
+   * requests cannot each see the old `lastLoginAt` and all get paid.
+   */
+  async applyDailyRewardIfDue(
     profileId: string,
-    consecutiveDays: number,
-    reward: DailyReward,
+    decide: (state: {
+      lastLoginAt: Date | null;
+      consecutiveDays: number;
+    }) => { consecutiveDays: number; reward: DailyReward } | null,
   ) {
     return this.prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profileId} FOR UPDATE`;
+
+      const current = await tx.playerProfile.findUnique({
+        where: { id: profileId },
+        select: { lastLoginAt: true, consecutiveDays: true },
+      });
+      if (!current) return null;
+
+      const decision = decide(current);
+      if (!decision) return null;
+
+      const { consecutiveDays, reward } = decision;
+
       const updateData: Prisma.PlayerProfileUpdateInput = {
         lastLoginAt: new Date(),
         consecutiveDays,
@@ -109,10 +139,12 @@ export class PlayerEntity {
         }
       }
 
-      return tx.playerProfile.findUnique({
+      const profile = await tx.playerProfile.findUnique({
         where: { id: profileId },
         include: FULL_PROFILE_INCLUDE,
       });
+
+      return profile ? { profile, reward } : null;
     });
   }
 

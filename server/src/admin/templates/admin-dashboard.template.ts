@@ -4,8 +4,9 @@ export const getAdminDashboardTemplate = (
   stats: {
     playersCount: number;
     version: string;
-  },
+  } | null,
   docFiles: { filename: string; title: string }[] = [],
+  isModerator = false,
 ) => {
   return `
     <!DOCTYPE html>
@@ -336,6 +337,11 @@ export const getAdminDashboardTemplate = (
       <main>
         <div class="sidebar">
           <div class="sidebar-title">Internal Wiki</div>
+            ${
+              isModerator
+                ? ''
+                : '<div class="doc-link"><span>Log in as a moderator to read the docs.</span></div>'
+            }
             ${docFiles
               .map(
                 (doc) => `
@@ -351,7 +357,7 @@ export const getAdminDashboardTemplate = (
         <div class="dashboard-content">
           <div class="card">
             <div class="stat-label">Total Registered Players</div>
-            <div class="stat-value">${stats.playersCount.toLocaleString()}</div>
+            <div class="stat-value">${stats ? stats.playersCount.toLocaleString() : '&mdash;'}</div>
           </div>
           
           <a href="javascript:void(0)" onclick="checkSwagger()" class="btn">EXPLORE API ENDPOINTS</a>
@@ -359,9 +365,9 @@ export const getAdminDashboardTemplate = (
           <div class="card" style="margin-top: 2rem; padding: 2rem;">
             <div class="stat-label" style="margin-bottom: 1.5rem;">Moderator Tools</div>
             <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-              <a href="javascript:void(0)" id="btn-login-mod" onclick="openLoginModal()" class="btn" style="padding: 12px 24px; font-size: 0.9rem;">LOGIN</a>
-              <a href="javascript:void(0)" id="btn-ban-user" onclick="openBanModal()" class="btn" style="display: none; background: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 12px 24px; font-size: 0.9rem;">BAN USER</a>
-              <a href="javascript:void(0)" id="btn-unban-user" onclick="openUnbanModal()" class="btn" style="display: none; background: rgba(245, 158, 11, 0.1); color: #f59e0b; padding: 12px 24px; font-size: 0.9rem;">UNBAN USER</a>
+              <a href="javascript:void(0)" id="btn-login-mod" onclick="openLoginModal()" class="btn" style="display: ${isModerator ? 'none' : 'inline-block'}; padding: 12px 24px; font-size: 0.9rem;">LOGIN</a>
+              <a href="javascript:void(0)" id="btn-ban-user" onclick="openBanModal()" class="btn" style="display: ${isModerator ? 'inline-block' : 'none'}; background: rgba(239, 68, 68, 0.1); color: #ef4444; padding: 12px 24px; font-size: 0.9rem;">BAN USER</a>
+              <a href="javascript:void(0)" id="btn-unban-user" onclick="openUnbanModal()" class="btn" style="display: ${isModerator ? 'inline-block' : 'none'}; background: rgba(245, 158, 11, 0.1); color: #f59e0b; padding: 12px 24px; font-size: 0.9rem;">UNBAN USER</a>
             </div>
           </div>
         </div>
@@ -377,7 +383,7 @@ export const getAdminDashboardTemplate = (
       </div>
 
       <footer>
-        <div>v${stats.version} &bull; Developed by <b class="highlight">Atmosphoria Software</b></div>
+        <div>${stats ? `v${stats.version} &bull; ` : ''} Developed by <b class="highlight">Atmosphoria Software</b></div>
         <div>
           <a href="mailto:atmosphoria.software@gmail.com" class="footer-link">Support Inbox</a>
         </div>

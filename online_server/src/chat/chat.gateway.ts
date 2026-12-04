@@ -8,21 +8,25 @@ import {
   ConnectedSocket,
   MessageBody,
 } from '@nestjs/websockets';
-import { Logger, UsePipes, UseGuards } from '@nestjs/common';
-import { Server, Socket } from 'socket.io';
+import { Logger, UseFilters, UsePipes, UseGuards } from '@nestjs/common';
+import { Namespace, Server, Socket } from 'socket.io';
 import { ZodValidationPipe } from 'nestjs-zod';
 
 import type { IChatUser } from './types/chat.types';
 import { WsAuthGuard } from '../auth/guards/ws-auth.guard';
 
 import { ChatService } from './chat.service';
-import type { IJwtPayload } from '../auth/auth.service';
+import { AuthService, type IJwtPayload } from '../auth/auth.service';
+import { createWsAuthMiddleware } from '../auth/ws-auth.middleware';
 
 import { JoinDto } from './dto/join.dto';
 import { SendMessageDto } from './dto/send-message.dto';
 import { DeleteMessageDto } from './dto/delete-message.dto';
 import { CatchEventDto } from './dto/catch-event.dto';
 import { MarkReadDto } from './dto/mark-read.dto';
+
+import { WS_GATEWAY_OPTIONS } from '../common/configs/ws.config';
+import { WsExceptionsFilter } from '../common/filters/ws-exceptions.filter';
 
 interface ISocketMeta {
   user: IChatUser;
@@ -33,25 +37,8 @@ interface IAuthenticatedSocket extends Socket {
   user: IJwtPayload;
 }
 
-@WebSocketGateway({
-  cors: {
-    origin: (
-      origin: string,
-      callback: (err: Error | null, allow?: boolean) => void,
-    ) => {
-      const allowed = process.env['CLIENT_URL'] ?? 'http://localhost:5173';
-      if (!origin || origin === allowed) {
-        callback(null, true);
-      } else {
-        callback(null, true);
-      }
-    },
-    credentials: true,
-  },
-  pingTimeout: 60000,
-  pingInterval: 25000,
-  namespace: '/chat',
-})
+@WebSocketGateway({ ...WS_GATEWAY_OPTIONS, namespace: '/chat' })
+@UseFilters(new WsExceptionsFilter())
 export class ChatGateway
   implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
 {
@@ -61,9 +48,15 @@ export class ChatGateway
   @WebSocketServer()
   server: Server;
 
-  constructor(private readonly chatService: ChatService) {}
+  constructor(
+    private readonly chatService: ChatService,
+    private readonly authService: AuthService,
+  ) {}
 
-  afterInit() {
+  afterInit(namespace: Namespace) {
+    // Chat needs a user: reject anonymous sockets at connect time.
+    namespace.use(createWsAuthMiddleware(this.authService, { required: true }));
+
     this.logger.log('Chat gateway initialized on /chat namespace');
   }
 
@@ -77,9 +70,7 @@ export class ChatGateway
     if (!meta) return;
 
     const { user, lakeId } = meta;
-    this.socketMeta.delete(client.id);
-
-    await this.chatService.removeOnlineUser(lakeId, user.id);
+    await this.detachSocket(client.id, user.id, lakeId);
 
     const roomState = await this.chatService.getLakeRoomState(lakeId);
     this.server.to(lakeId).emit('chat:room_state', roomState);
@@ -89,6 +80,21 @@ export class ChatGateway
     this.logger.debug(
       `User ${user.username} left lake ${lakeId} (${client.id})`,
     );
+  }
+
+  /**
+   * Forgets one socket. The user stays in the lake's online list while any
+   * other tab of theirs is still in that lake.
+   */
+  private async detachSocket(socketId: string, userId: string, lakeId: string) {
+    this.socketMeta.delete(socketId);
+
+    const stillInLake = [...this.socketMeta.values()].some(
+      (m) => m.user.id === userId && m.lakeId === lakeId,
+    );
+    if (!stillInLake) {
+      await this.chatService.removeOnlineUser(lakeId, userId);
+    }
   }
 
   private async broadcastAllLakesStats() {
@@ -114,7 +120,7 @@ export class ChatGateway
 
     const existing = this.socketMeta.get(client.id);
     if (existing) {
-      await this.chatService.removeOnlineUser(existing.lakeId, chatUser.id);
+      await this.detachSocket(client.id, chatUser.id, existing.lakeId);
       client.leave(existing.lakeId);
 
       const oldRoomState = await this.chatService.getLakeRoomState(
@@ -159,10 +165,9 @@ export class ChatGateway
     if (!meta) return;
 
     const { user, lakeId } = meta;
-    this.socketMeta.delete(client.id);
     client.leave(lakeId);
 
-    await this.chatService.removeOnlineUser(lakeId, user.id);
+    await this.detachSocket(client.id, user.id, lakeId);
 
     const roomState = await this.chatService.getLakeRoomState(lakeId);
     this.server.to(lakeId).emit('chat:room_state', roomState);
@@ -246,8 +251,20 @@ export class ChatGateway
     }
     this.lastCatchEvent.set(meta.user.id, now);
 
-    const catchMessage = this.chatService.createCatchEvent(meta.user, payload);
-    this.server.to(payload.lakeId).emit('chat:event', catchMessage);
+    // Only into the lake this socket has joined, never the one it names.
+    const lakeId = meta.lakeId;
+    if (payload.lakeId !== lakeId) {
+      this.logger.warn(
+        `User ${meta.user.username} sent a catch event for another lake`,
+      );
+      return;
+    }
+
+    const catchMessage = this.chatService.createCatchEvent(meta.user, {
+      ...payload,
+      lakeId,
+    });
+    this.server.to(lakeId).emit('chat:event', catchMessage);
   }
 
   @UseGuards(WsAuthGuard)

@@ -33,6 +33,14 @@ export class AuthService {
     return response;
   }
 
+  static async resendActivation(email: string, language?: string) {
+    const response = await $mainApi.post<{ success: boolean; message: string }>(
+      '/auth/resend-activation',
+      { email, language },
+    );
+    return response;
+  }
+
   static async forgotPassword(email: string, language?: string) {
     const response = await $mainApi.post<{ message: string }>(
       '/auth/forgot-password',

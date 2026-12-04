@@ -1,7 +1,8 @@
 export const FULL_PROFILE_INCLUDE = {
   gearItems: true,
   consumables: true,
-  fishCatches: true,
+  // Only the keepnet: released fish and trash are not part of the profile.
+  fishCatches: { where: { isReleased: false } },
   lakeStats: true,
   playerQuests: {
     include: {
@@ -30,6 +31,30 @@ export const FULL_PROFILE_INCLUDE = {
       role: true,
       isActivated: true,
       language: true,
+      createdAt: true,
+    },
+  },
+} as const;
+
+/** What other players may see. No email, inventory or catches. */
+export const PUBLIC_PROFILE_SELECT = {
+  id: true,
+  userId: true,
+  level: true,
+  createdAt: true,
+  user: {
+    select: {
+      id: true,
+      username: true,
+      avatar: true,
+      role: true,
+      createdAt: true,
+    },
+  },
+  playerAchievements: {
+    select: {
+      id: true,
+      achievementId: true,
       createdAt: true,
     },
   },

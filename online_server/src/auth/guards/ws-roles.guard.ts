@@ -2,9 +2,9 @@ import {
   CanActivate,
   ExecutionContext,
   Injectable,
-  ForbiddenException,
   SetMetadata,
 } from '@nestjs/common';
+import { WsException } from '@nestjs/websockets';
 import { Reflector } from '@nestjs/core';
 
 export const ROLES_KEY = 'roles';
@@ -29,13 +29,11 @@ export class WsRolesGuard implements CanActivate {
     const user = client.user;
 
     if (!user || !user.role) {
-      throw new ForbiddenException('Role not found');
+      throw new WsException('Forbidden resource');
     }
 
     if (!requiredRoles.includes(user.role)) {
-      throw new ForbiddenException(
-        `Requires one of roles: ${requiredRoles.join(', ')}`,
-      );
+      throw new WsException('Forbidden resource');
     }
 
     return true;

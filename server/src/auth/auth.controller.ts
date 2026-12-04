@@ -17,7 +17,6 @@ import type { Request, Response } from 'express';
 import ms from 'ms';
 
 import { AuthService } from './auth.service';
-import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { RolesGuard } from './guards/roles.guard';
 import { Roles } from './decorators/roles.decorator';
 import { GoogleAuthPayloadDto } from './dto/google-payload.dto';
@@ -25,6 +24,8 @@ import { RegisterDto } from './dto/register.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { LoginDto } from './dto/login.dto';
+import { ResendActivationDto } from './dto/resend-activation.dto';
+import { VerifyResetTokenDto } from './dto/verify-reset-token.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -109,8 +110,9 @@ export class AuthController {
     });
   }
 
+  // No JwtAuthGuard: logout must work with an expired access token,
+  // otherwise the Refresh cookie survives and the session comes back.
   @Post('logout')
-  @UseGuards(JwtAuthGuard)
   async logout(@Req() req: Request, @Res() res: Response) {
     const refreshToken = req.cookies?.Refresh || req.body?.refreshToken;
 
@@ -136,8 +138,9 @@ export class AuthController {
   }
 
   @Post('verify-reset-token')
-  async verifyResetToken(@Body('token') token: string) {
-    return await this.authService.verifyPasswordResetToken(token);
+  @Throttle({ default: { limit: 10, ttl: 60000 } })
+  async verifyResetToken(@Body() dto: VerifyResetTokenDto) {
+    return await this.authService.verifyPasswordResetToken(dto.token);
   }
 
   @Post('reset-password')
@@ -152,6 +155,14 @@ export class AuthController {
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   async register(@Body() dto: RegisterDto) {
     return await this.authService.register(dto);
+  }
+
+  @Post('resend-activation')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
+  async resendActivation(@Body() dto: ResendActivationDto) {
+    await this.authService.resendActivation(dto.email, dto.language);
+
+    return { success: true, message: 'landing.auth.activationResent' };
   }
 
   @Post('login')

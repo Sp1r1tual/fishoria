@@ -21,9 +21,11 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
     done: VerifyCallback,
   ): Promise<void> {
     const { id, emails, displayName, photos } = profile;
+    // Only trust an address Google has verified.
+    const primaryEmail = emails?.find((e) => e.verified !== false);
     const user = {
       googleId: id,
-      email: emails?.[0]?.value,
+      email: primaryEmail?.value,
       displayName,
       picture: photos?.[0]?.value,
       accessToken,

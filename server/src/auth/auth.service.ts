@@ -31,6 +31,12 @@ export class AuthService {
   ) {}
 
   async validateOAuthUser(user: GoogleAuthPayloadDto) {
+    // Without an email we cannot safely match an existing account:
+    // `{ email: undefined }` in a Prisma OR would match any user.
+    if (!user?.googleId || !user.email) {
+      throw new UnauthorizedException('auth.errors.generic');
+    }
+
     let internalUser = await this.authEntity.findUserByGoogleOrEmail(
       user.googleId,
       user.email,
@@ -46,12 +52,22 @@ export class AuthService {
           )) || user.picture;
       }
 
+      // Google has just proven ownership of this email. If the account was
+      // never activated, its password was set by whoever registered it, not
+      // necessarily by the owner: drop it so it cannot be used to sign in.
+      const wasActivated = internalUser.isActivated;
+
       internalUser = await this.authEntity.updateUser(internalUser.id, {
         googleId: user.googleId,
         username: internalUser.username || user.displayName,
         avatar,
         isActivated: true,
+        ...(!wasActivated && { password: null, activationLink: null }),
       });
+
+      if (!wasActivated) {
+        await this.authEntity.deleteRefreshTokensByUser(internalUser.id);
+      }
     } else {
       internalUser = await this.authEntity.createUser({
         googleId: user.googleId,
@@ -139,13 +155,46 @@ export class AuthService {
       language: dto.language,
     });
 
-    await this.mailService.sendActivationMail(
-      user.email,
-      `${this.configService.get('API_URL')}/auth/activate/${activationLink}`,
-      user.language,
-    );
+    try {
+      await this.sendActivationMail(user.email, activationLink, user.language);
+    } catch (error) {
+      // Do not leave behind an account nobody can activate: it would block
+      // this email from registering again.
+      await this.authEntity.deleteUser(user.id).catch(() => null);
+      throw error;
+    }
 
-    return user;
+    // Never return the user record: it holds the password hash and the
+    // activation link.
+    return { success: true, message: 'landing.auth.registerSuccess' };
+  }
+
+  async resendActivation(email: string, language?: string) {
+    const user = await this.authEntity.findUserByEmail(email);
+
+    // Same answer whether or not the account exists.
+    if (!user || user.isActivated || !user.password) return;
+
+    const activationLink = randomBytes(32).toString('hex');
+    await this.authEntity.updateUser(user.id, { activationLink });
+
+    await this.sendActivationMail(
+      user.email,
+      activationLink,
+      language || user.language,
+    );
+  }
+
+  private async sendActivationMail(
+    email: string,
+    activationLink: string,
+    language: string,
+  ) {
+    await this.mailService.sendActivationMail(
+      email,
+      `${this.configService.get('API_URL')}/auth/activate/${activationLink}`,
+      language,
+    );
   }
 
   async activate(activationLink: string) {

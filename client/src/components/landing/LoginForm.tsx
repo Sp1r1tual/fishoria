@@ -9,7 +9,10 @@ import type { ILoginResponse, IAuthForm } from '@/common/types';
 import { DefaultButton } from '@/components/UI/buttons/DefaultButton/DefaultButton';
 import { EyeIconOpen, EyeIconClosed } from '@/components/UI/icons/EyeIcons';
 
-import { useLoginMutation } from '@/queries/auth.queries';
+import {
+  useLoginMutation,
+  useResendActivationMutation,
+} from '@/queries/auth.queries';
 
 import styles from './AuthForm.module.css';
 
@@ -26,7 +29,7 @@ export const LoginForm = ({
   onSuccess,
   onRegister,
 }: LoginFormProps) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [searchParams] = useSearchParams();
@@ -36,10 +39,15 @@ export const LoginForm = ({
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors },
   } = useForm<IAuthForm>({
     mode: 'onSubmit',
   });
+
+  const resendActivation = useResendActivationMutation();
+  const needsActivation =
+    serverError === 'landing.auth.errors.emailNotActivated';
 
   const { mutate, isPending } = useLoginMutation(
     (data) => onSuccess(data),
@@ -79,6 +87,29 @@ export const LoginForm = ({
             : t(serverError)}
         </div>
       )}
+
+      {needsActivation &&
+        (resendActivation.isSuccess ? (
+          <div className={styles.serverSuccess} role="status">
+            {t('landing.auth.activationResent')}
+          </div>
+        ) : (
+          <button
+            type="button"
+            className={styles.forgotPassword}
+            disabled={resendActivation.isPending}
+            onClick={() =>
+              resendActivation.mutate({
+                email: getValues('email'),
+                language: i18n.language,
+              })
+            }
+          >
+            {resendActivation.isPending
+              ? t('common.loading')
+              : t('landing.auth.resendActivation')}
+          </button>
+        ))}
 
       <div className={styles.formGroup}>
         <label htmlFor="login-email" className={styles.formLabel}>

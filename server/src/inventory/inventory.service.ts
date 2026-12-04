@@ -2,6 +2,9 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 
 import { InventoryEntity } from './entities/inventory.entity';
 import { PlayerService } from '../player/player.service';
+import { isBaitId, isGroundbaitId } from '../common/configs/prices.config';
+
+const NO_GROUNDBAIT = 'none';
 
 type InventoryTargetType =
   | 'rod'
@@ -37,12 +40,35 @@ export class InventoryService {
 
     for (const action of equips) {
       if (action.targetType === 'bait') {
-        updateData.activeBait = action.targetId || action.uid || null;
+        // activeBait is NOT NULL: an empty value is a bad request, not a 500.
+        const baitId = action.targetId || action.uid;
+        if (!baitId) {
+          throw new BadRequestException('Bait is required');
+        }
+
+        if (baitId.startsWith('lure_')) {
+          const lure = await this.inventoryEntity.findGearByItemId(
+            profile.id,
+            baitId,
+          );
+          if (!lure) {
+            throw new BadRequestException(`Lure not in inventory: ${baitId}`);
+          }
+        } else if (!isBaitId(baitId)) {
+          throw new BadRequestException(`Unknown bait: ${baitId}`);
+        }
+
+        updateData.activeBait = baitId;
         continue;
       }
 
       if (action.targetType === 'groundbait') {
-        updateData.activeGroundbait = action.targetId || action.uid || null;
+        const groundbaitId = action.targetId || action.uid || NO_GROUNDBAIT;
+        if (groundbaitId !== NO_GROUNDBAIT && !isGroundbaitId(groundbaitId)) {
+          throw new BadRequestException(`Unknown groundbait: ${groundbaitId}`);
+        }
+
+        updateData.activeGroundbait = groundbaitId;
         continue;
       }
 
