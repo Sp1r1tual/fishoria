@@ -142,8 +142,7 @@
 
   .hud__bottom-bar {
     gap: 20px;
-    padding: 4px calc(var(--hud-side) + var(--hud-debug-space))
-      calc(8px + var(--safe-bottom));
+    padding: 4px calc(var(--hud-side) + var(--hud-debug-space)) 8px;
     border-top-width: 2px;
   }
 }

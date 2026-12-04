@@ -35,9 +35,7 @@
 }
 
 .game-canvas__hud-tray {
-  /* The home indicator area is added on top: the bar pads it, so the slots
-     keep their full height above it. */
-  height: calc(86px + var(--safe-bottom));
+  height: 86px;
   flex-shrink: 0;
   position: relative;
   z-index: 10001;
@@ -46,13 +44,13 @@
 
 @media (max-width: 1080px) {
   .game-canvas__hud-tray {
-    height: calc(60px + var(--safe-bottom));
+    height: 60px;
   }
 }
 
 @media (max-width: 480px) {
   .game-canvas__hud-tray {
-    height: calc(54px + var(--safe-bottom));
+    height: 54px;
   }
 }
 
