@@ -5,8 +5,10 @@ import { isIOS } from '@/common/utils/device.util';
  * game is silent then, see audio-engine.ts). Local notifications from the
  * page: the bite is simulated in this tab, no push server is involved.
  *
- * iOS freezes a hidden page, so the bite does not happen until the player
- * comes back: there is nothing to notify about.
+ * iOS allows notifications only to a web app added to the Home Screen
+ * (16.4+), through a service worker, and runs a hidden page only for a
+ * short while before freezing it: a bite after that is not simulated until
+ * the player comes back, so it cannot be notified.
  */
 
 const SW_URL = '/notification-sw.js';
@@ -18,14 +20,19 @@ const MIN_INTERVAL_MS = 5000;
 let lastShownAt = 0;
 let pageNotification: Notification | null = null;
 
-export type BiteNotificationSupportType = 'supported' | 'unsupported' | 'ios';
+/** 'ios-browser': iOS outside a Home Screen web app, which has no API. */
+export type BiteNotificationSupportType =
+  | 'supported'
+  | 'unsupported'
+  | 'ios-browser';
 
 export function getBiteNotificationSupport(): BiteNotificationSupportType {
-  if (isIOS) return 'ios';
-  if (typeof window === 'undefined' || !('Notification' in window)) {
-    return 'unsupported';
+  const hasApi = typeof window !== 'undefined' && 'Notification' in window;
+  if (isIOS) {
+    // iOS shows them only through a service worker, never `new Notification`.
+    return hasApi && 'serviceWorker' in navigator ? 'supported' : 'ios-browser';
   }
-  return 'supported';
+  return hasApi ? 'supported' : 'unsupported';
 }
 
 export function getNotificationPermission(): NotificationPermission {

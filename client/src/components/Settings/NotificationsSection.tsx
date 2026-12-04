@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { updateSettings } from '@/store/slices/settingsSlice';
 
+import { isIOS } from '@/common/utils/device.util';
 import {
   enableBiteNotifications,
   getBiteNotificationSupport,
@@ -35,7 +36,7 @@ export function NotificationsSection() {
   };
 
   let note: string | null = null;
-  if (support === 'ios') note = t('settings.biteNotificationsIos');
+  if (support === 'ios-browser') note = t('settings.biteNotificationsIos');
   else if (support === 'unsupported') {
     note = t('settings.biteNotificationsUnsupported');
   } else if (isBlocked || getNotificationPermission() === 'denied') {
@@ -69,6 +70,11 @@ export function NotificationsSection() {
           <p className={styles['settings__hint']}>
             {t('settings.biteNotificationsHint')}
           </p>
+          {isIOS && (
+            <p className={styles['settings__hint']}>
+              {t('settings.biteNotificationsIosLimit')}
+            </p>
+          )}
         </div>
       )}
 

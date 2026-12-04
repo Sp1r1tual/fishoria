@@ -14,9 +14,13 @@
  * again. A one-shot that cannot play now is dropped: playing it late is
  * wrong anyway.
  *
- * A hidden page is silent on every platform: the context is suspended
- * until the page is shown again (a bite in the background is a browser
- * notification instead, see bite-notification.ts).
+ * A hidden page is silent on every platform: its buses are muted and no
+ * one-shot starts (a bite in the background is a browser notification
+ * instead, see bite-notification.ts). The page does not suspend the
+ * context itself: on iOS that kept WebKit from restarting its output when
+ * the app came back. iOS interrupts the context in the background and
+ * resumes it on return; a context that says 'running' but renders nothing
+ * afterwards (currentTime stands still) is restarted (verifyRendering).
  */
 
 export type AudioBusType = 'music' | 'ambient' | 'sfx';
@@ -41,8 +45,13 @@ const busLevels: Record<AudioBusType, number> = {
   sfx: 0,
 };
 
-/** The page suspended the context itself because it was hidden. */
-let suspendedWhileHidden = false;
+/** Says 'running' but its clock stands still: it renders nothing. */
+let isStalled = false;
+/** Back from the background, rendering not seen yet: no one-shots. */
+let awaitingRender = false;
+/** Restarts tried without a gesture since rendering was last seen. */
+let restartAttempts = 0;
+let renderCheckTimer: ReturnType<typeof setTimeout> | undefined;
 /** The context has run once, so a user gesture has allowed it. */
 let hasRun = false;
 /** Inside the dispatch of a user gesture (see handleGesture). */
@@ -144,59 +153,96 @@ function resumeContext() {
 
 /**
  * Starts the context from a user gesture. Old iOS also needs a sound
- * started inside the gesture, hence the one silent sample.
+ * started inside the gesture, hence the one silent sample. A stalled
+ * context is suspended first: resume() alone does nothing to one that
+ * already says 'running'.
  */
 function resumeInGesture(context: AudioContext) {
-  resumeContext();
+  if (isStalled && context.state === 'running') context.suspend().catch(noop);
+  context.resume().catch(noop);
   const source = context.createBufferSource();
   source.buffer = context.createBuffer(1, 1, 22050);
   source.connect(context.destination);
   source.start();
 }
 
+/** How long the clock of a running context must move to count as alive. */
+const RENDER_CHECK_MS = 300;
+const MAX_RESTART_ATTEMPTS = 2;
+
+/**
+ * WebKit can leave the context 'running' after the app comes back from the
+ * background while its output never restarted: the clock stands still and
+ * every sound waits. Seen that way, the context is restarted (suspend, then
+ * resume); after two tries without luck the next tap does it.
+ */
+function verifyRendering() {
+  clearTimeout(renderCheckTimer);
+  if (!ctx || document.hidden || ctx.state !== 'running') return;
+
+  const context = ctx;
+  const before = context.currentTime;
+  renderCheckTimer = setTimeout(() => {
+    if (document.hidden || context.state !== 'running') return;
+    if (context.currentTime !== before) {
+      isStalled = false;
+      awaitingRender = false;
+      restartAttempts = 0;
+      return;
+    }
+    isStalled = true;
+    if (restartAttempts >= MAX_RESTART_ATTEMPTS) return;
+    restartAttempts++;
+    // statechange to 'running' checks it again.
+    context
+      .suspend()
+      .then(() => context.resume())
+      .catch(noop);
+  }, RENDER_CHECK_MS);
+}
+
 function handleStateChange() {
   if (!ctx) return;
   if (ctx.state === 'running') {
     hasRun = true;
+    verifyRendering();
     return;
   }
-  // iOS stopped it ('interrupted': a call, Siri, an alarm). resume() waits
-  // for the interruption to end; if iOS wants a gesture, the next tap does it.
-  if (hasRun && !suspendedWhileHidden && !document.hidden) resumeContext();
+  // iOS stopped it ('interrupted': the background, a call, Siri, an alarm).
+  // resume() waits for the interruption to end; if iOS wants a gesture, the
+  // next tap does it.
+  if (hasRun && !document.hidden) resumeContext();
 }
 
 function handlePageVisibility() {
   if (!ctx || !buses) return;
 
   if (document.hidden) {
-    // Muted first, so the sound stops at once and comes back with a fade.
+    // Muted at once; the sound comes back with a fade.
+    clearTimeout(renderCheckTimer);
     const now = ctx.currentTime;
     for (const bus of BUS_TYPES) {
       buses[bus].gain.cancelScheduledValues(now);
       buses[bus].gain.setValueAtTime(0, now);
     }
-    // iOS stops a background page's audio anyway; suspending it ourselves
-    // keeps the state known everywhere, so nothing is started meanwhile.
-    if (ctx.state !== 'closed' && !suspendedWhileHidden) {
-      suspendedWhileHidden = true;
-      ctx.suspend().catch(noop);
-    }
     return;
   }
 
-  if (suspendedWhileHidden) {
-    suspendedWhileHidden = false;
-    resumeContext();
-  } else if (hasRun && ctx.state !== 'running') {
+  for (const bus of BUS_TYPES) applyBusLevel(bus, BUS_SHOW_FADE_SEC[bus]);
+  if (!hasRun) return;
+  awaitingRender = true;
+  if (ctx.state === 'running') {
+    verifyRendering();
+  } else {
     resumeContext();
   }
-  for (const bus of BUS_TYPES) applyBusLevel(bus, BUS_SHOW_FADE_SEC[bus]);
 }
 
 /**
- * Every user gesture may start a context that is not running: the first
- * one, and again after iOS refused to resume it without a gesture.
- * Capture phase on window, so it runs before the app's own handlers.
+ * Every user gesture may start a context that is not running or renders
+ * nothing: the first one, and again after iOS refused to resume it without
+ * a gesture. Capture phase on window, so it runs before the app's own
+ * handlers.
  */
 function handleGesture() {
   if (!inGesture) {
@@ -206,7 +252,14 @@ function handleGesture() {
       inGesture = false;
     }, 0);
   }
-  if (ctx && ctx.state !== 'running' && !document.hidden) resumeInGesture(ctx);
+  if (!ctx || document.hidden) return;
+  if (ctx.state !== 'running' || isStalled) {
+    resumeInGesture(ctx);
+    // One restart per tap (a tap is several events); the statechange to
+    // 'running' checks the clock again.
+    isStalled = false;
+    restartAttempts = 0;
+  }
 }
 
 if (typeof window !== 'undefined') {
@@ -233,10 +286,12 @@ export function unlockAudioContext() {
 /**
  * Whether a one-shot started now plays now. In a gesture the context may
  * still be starting (resume() is async): that sound is the one the player
- * just asked for, so it may wait the few milliseconds.
+ * just asked for, so it may wait the few milliseconds. A hidden page, a
+ * stalled context and one not yet seen rendering after the background play
+ * none: they would all come at once later.
  */
 function canPlayOneShot(context: AudioContext): boolean {
-  if (suspendedWhileHidden) return false;
+  if (document.hidden || isStalled || awaitingRender) return false;
   return context.state === 'running' || inGesture;
 }
 

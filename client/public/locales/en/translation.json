@@ -60,7 +60,8 @@
     "biteNotificationsHint": "While the game is in a background tab it is silent: the browser tells you about a bite.",
     "biteNotificationsBlocked": "Notifications are blocked in the browser. Allow them for this site in the browser settings.",
     "biteNotificationsUnsupported": "This browser does not support notifications.",
-    "biteNotificationsIos": "Bite notifications are not available on iPhone and iPad: iOS pauses the game while it is in the background.",
+    "biteNotificationsIos": "On iPhone and iPad notifications work only in the game added to the Home Screen (iOS 16.4+): Share → Add to Home Screen, then open the game from its icon.",
+    "biteNotificationsIosLimit": "iOS keeps the game running in the background only for a short while: a bite after that cannot be notified.",
     "sections": {
       "network": "Network"
     },
