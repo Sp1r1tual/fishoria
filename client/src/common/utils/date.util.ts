@@ -1,4 +1,4 @@
-export type DateFormatType = 'date' | 'time' | 'dateTime';
+type DateFormatType = 'date' | 'time' | 'dateTime';
 
 export function formatDate(
   date: string | Date | undefined,

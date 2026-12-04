@@ -117,7 +117,6 @@ export function useGlobalSockets() {
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        console.log('[Online] Page became visible - checking connection...');
         // Force ping on visibility change to ensure quick wakeup
         OnlineService.pingStatus(true);
 
@@ -246,7 +245,6 @@ export function useGlobalSockets() {
       weatherForecast: WeatherType[];
       lastWeatherUpdateHour: number;
     }) => {
-      console.log('[Online] Game Sync received:', state.weather);
       TimeManager.restoreSession(state.virtualTime);
 
       dispatch(setWeatherForecast(state.weatherForecast));

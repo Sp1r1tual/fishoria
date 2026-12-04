@@ -40,7 +40,7 @@ export const ScrollToTop = () => {
         ref={buttonRef}
         className={`${styles.scrollToTop} ${isVisible ? styles.visible : ''}`}
         onClick={scrollToTop}
-        aria-label={t('landing.scrollToTop', 'Scroll to top')}
+        aria-label={t('landing.scrollToTop')}
         type="button"
       >
         <svg

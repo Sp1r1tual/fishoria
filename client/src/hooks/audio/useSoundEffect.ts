@@ -11,7 +11,7 @@ import {
 // ---------------------------------------------------------------------------
 // Pre-defined sound URLs & preload helpers
 // ---------------------------------------------------------------------------
-export const SOUND_URLS = {
+const SOUND_URLS = {
   click: new URL('../../assets/music/click.wav', import.meta.url).href,
   ding: new URL('../../assets/music/ding.mp3', import.meta.url).href,
   achievement: new URL('../../assets/music/achievements.mp3', import.meta.url)
@@ -43,7 +43,7 @@ function eagerFetchSound(url: string) {
  * Pre-decode an audio file into the buffer cache.
  * Must be called after AudioContext is unlocked (e.g. from unlockAudio).
  */
-export async function preloadSoundBuffer(url: string) {
+async function preloadSoundBuffer(url: string) {
   if (bufferCache.has(url)) return;
   try {
     const ctx = getSharedAudioContext();
@@ -61,7 +61,7 @@ export async function preloadSoundBuffer(url: string) {
  * useSoundEffect – universal hook for playing a one-shot SFX via Web Audio API.
  * Returns a stable `play` callback that respects the global sfxEnabled setting.
  */
-export function useSoundEffect(url: string, eager = false) {
+function useSoundEffect(url: string, eager = false) {
   const sfxEnabled = useAppSelector((s) => s.settings.sfxEnabled);
 
   const sfxEnabledRef = useRef(sfxEnabled);

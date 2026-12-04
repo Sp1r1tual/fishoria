@@ -71,8 +71,9 @@ export const useAuthInitialization = () => {
 
         const isBan =
           status === 403 &&
-          (error as { response?: { data?: { message?: string } } })?.response
-            ?.data?.message === 'ACCOUNT_BANNED';
+          (
+            error as { response?: { data?: { message?: string } } }
+          )?.response?.data?.message?.startsWith('ACCOUNT_BANNED');
 
         if (isBan) {
           localStorage.removeItem('hasSession');
@@ -81,14 +82,14 @@ export const useAuthInitialization = () => {
           return;
         }
 
+        // A server outage is handled by the query client
+        // (server-unavailable page).
         const isAuthError = status === 401 || status === 403 || status === 404;
 
         if (isAuthError) {
           localStorage.removeItem('hasSession');
           localStorage.removeItem('authExpiry');
           dispatch(clearAuth());
-        } else if (!status || (status && status >= 500)) {
-          navigate('/server-unavailable');
         }
       } finally {
         dispatch(setInitialized());

@@ -9,7 +9,7 @@ export interface INews {
   updatedAt: string;
 }
 
-export interface IPaginatedNews {
+interface IPaginatedNews {
   data: INews[];
   hasMore: boolean;
 }

@@ -4,13 +4,6 @@ export type FishingMethodType = RigTypeType;
 
 export type ChatMessageTypeType = 'chat' | 'system';
 
-export interface IServerStatus {
-  status: string;
-  message: string;
-  uptime: number;
-  timestamp?: string;
-}
-
 export interface IChatUser {
   id: string;
   username: string;

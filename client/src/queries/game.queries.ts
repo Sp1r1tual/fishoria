@@ -9,10 +9,8 @@ import type {
 
 import { PLAYER_KEYS } from './player.queries';
 import { QUEST_KEYS } from './quest.queries';
-import { store } from '@/store/store';
-import { clearPendingEquips } from '@/store/slices/gameSlice';
+import { flushPendingEquips } from './inventory.queries';
 
-import { InventoryService } from '../services/inventory.service';
 import { GameService } from '../services/game.service';
 
 import { updateProfilePreservingGear } from '@/common/utils/gear.util';
@@ -28,17 +26,11 @@ export const useCatchFishMutation = () => {
     { previousPlayer: IPlayerProfile | undefined }
   >({
     mutationFn: async (payload: ICatchFishPayload) => {
-      const state = store.getState();
-      const equipsToFlush = state.game.pendingEquips;
-
-      if (equipsToFlush && equipsToFlush.length > 0) {
-        store.dispatch(clearPendingEquips());
-        try {
-          await InventoryService.equip({ equips: equipsToFlush });
-        } catch (error) {
-          console.error('Failed to flush gears before catch:', error);
-        }
-      }
+      // The server judges the catch by the gear it knows: send pending
+      // changes first. A failed flush stays queued for the next try.
+      await flushPendingEquips({ keepOnFailure: true }).catch((error) =>
+        console.error('Failed to flush gears before catch:', error),
+      );
       return GameService.catchFish(payload);
     },
     onMutate: async (newCatch) => {
@@ -123,17 +115,11 @@ export const useBreakGearMutation = () => {
     { previousPlayer: IPlayerProfile | undefined }
   >({
     mutationFn: async (payload: IBreakGearPayload) => {
-      const state = store.getState();
-      const equipsToFlush = state.game.pendingEquips;
-
-      if (equipsToFlush && equipsToFlush.length > 0) {
-        store.dispatch(clearPendingEquips());
-        try {
-          await InventoryService.equip({ equips: equipsToFlush });
-        } catch (error) {
-          console.error('Failed to flush gears before break:', error);
-        }
-      }
+      // The server judges the break by the gear it knows: send pending
+      // changes first. A failed flush stays queued for the next try.
+      await flushPendingEquips({ keepOnFailure: true }).catch((error) =>
+        console.error('Failed to flush gears before break:', error),
+      );
       return GameService.breakGear(payload);
     },
     onMutate: async (variables) => {

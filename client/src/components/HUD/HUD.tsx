@@ -16,19 +16,10 @@ import { DebugLegend } from '@/components/UI/DebugLegend/DebugLegend';
 import { OverloadOverlay } from './OverloadOverlay/OverloadOverlay';
 import { GameChat } from './GameChat/GameChat';
 
-import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
-import { navigateTo } from '@/store/slices/uiSlice';
-import {
-  clearPendingEquips,
-  setCurrentLake,
-  setGroundbaitExpiry,
-  resetGame,
-} from '@/store/slices/gameSlice';
-import { useEquipMutation } from '@/queries/inventory.queries';
+import { useAppSelector } from '@/hooks/core/useAppStore';
+import { useExitLake } from '@/hooks/game/useExitLake';
 import { usePlayerQuery } from '@/queries/player.queries';
-import { store } from '@/store/store';
 
-import { InventoryService } from '@/services/inventory.service';
 import { GameEvents } from '@/game/engine/GameEvents';
 import { TimeManager } from '@/game/managers/TimeManager';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
@@ -54,11 +45,9 @@ export function HUD({
   debugActive = false,
   isLoading = false,
 }: IHUDProps) {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { data: player } = usePlayerQuery();
-  const equipMutation = useEquipMutation();
 
   const currentLakeId = useAppSelector((s) => s.game.currentLakeId);
 
@@ -124,37 +113,10 @@ export function HUD({
     };
   }, [sceneRef, debugActive]);
 
+  const exitLake = useExitLake(sceneRef);
+
   const handleExit = () => {
-    const state = store.getState();
-    TimeManager.saveSessionData(
-      state.game.weather,
-      state.game.weatherForecast,
-      state.game.lastWeatherUpdateHour,
-    );
-
-    const pendingEquips = state.game.pendingEquips;
-    if (pendingEquips && pendingEquips.length > 0) {
-      InventoryService.equip({ equips: pendingEquips }).catch((e) =>
-        console.error('Failed to flush gears on exit', e),
-      );
-      dispatch(clearPendingEquips());
-    }
-
-    sceneRef.current?.resetCast();
-    dispatch(setGroundbaitExpiry(null));
-    sceneRef.current?.setActiveGroundbait('none', null);
-
-    dispatch(setCurrentLake(null));
-
-    if (player?.activeGroundbait && player.activeGroundbait !== 'none') {
-      equipMutation.mutate({
-        targetType: 'groundbait',
-        targetId: 'none',
-      });
-    }
-
-    dispatch(resetGame());
-    dispatch(navigateTo('mainMenu'));
+    exitLake();
     navigate('/');
   };
 

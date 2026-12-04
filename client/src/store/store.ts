@@ -16,13 +16,6 @@ export const store = configureStore({
     news: newsReducer,
     online: onlineReducer,
   },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({
-      serializableCheck: {
-        ignoredActions: ['ui/openConfirmModal'],
-        ignoredPaths: ['ui.confirmModal.onConfirm', 'ui.confirmModal.onCancel'],
-      },
-    }),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

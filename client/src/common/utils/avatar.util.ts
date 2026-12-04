@@ -14,7 +14,7 @@ export const AVATARS = [
   { id: 'profile_06.webp', img: profile06 },
 ];
 
-export const avatarMap: Record<string, string> = AVATARS.reduce(
+const avatarMap: Record<string, string> = AVATARS.reduce(
   (acc, avatar) => {
     acc[avatar.id] = avatar.img;
     return acc;

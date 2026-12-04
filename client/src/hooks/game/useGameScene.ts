@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQueryClient } from '@tanstack/react-query';
 
 import type {
-  IOwnedGearItem,
+  IPlayerProfile,
   CatchResultType,
   BaitTypeType,
   GroundbaitTypeType,
@@ -20,33 +19,34 @@ import {
   setCatch,
   setGroundbaitExpiry,
   setLossEvent,
-  setCurrentLake,
-  resetGame,
-  clearPendingEquips,
 } from '@/store/slices/gameSlice';
-import { navigateTo, addToast } from '@/store/slices/uiSlice';
+import { addToast } from '@/store/slices/uiSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
 import {
   useCatchFishMutation,
   useBreakGearMutation,
 } from '@/queries/game.queries';
-import { useEquipMutation } from '@/queries/inventory.queries';
-import { InventoryService } from '@/services/inventory.service';
+import { useExitLake } from '@/hooks/game/useExitLake';
 
 import { Game } from '@/game/engine/Game';
 import { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { GameEvents } from '@/game/engine/GameEvents';
-import { TimeManager } from '@/game/managers/TimeManager';
 
+import { getLakeById, GAME_CHANCES } from '@/common/configs/game';
 import {
-  getLakeById,
-  BAITS,
-  SHOP_RODS,
-  SHOP_REELS,
-  SHOP_LINES,
-  SHOP_HOOKS,
-  GAME_CHANCES,
-} from '@/common/configs/game';
+  resolveActiveBait,
+  resolveEquippedGear,
+} from '@/common/utils/gear.util';
+
+/** Gear, line and bait from the profile. */
+function applyPlayerToScene(scene: LakeScene, player: IPlayerProfile): void {
+  const gear = resolveEquippedGear(player);
+  scene.setGear(gear.rod, gear.reel, gear.line, gear.hook);
+  scene.setAvailableLineLength(gear.lineMeters);
+
+  const bait = resolveActiveBait(player);
+  scene.setActiveBait(bait.id as BaitTypeType, bait.name, bait.isAvailable);
+}
 
 interface UseGameSceneOptions {
   currentLakeId: string | null;
@@ -58,12 +58,14 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
   const sceneRef = useRef<LakeScene | null>(null);
   const gameRef = useRef<Game | null>(null);
   const isReelingRef = useRef(false);
+  // A ref, not an effect dependency: a language change must not rebuild
+  // the whole game in the middle of a cast.
   const { t } = useTranslation();
+  const tRef = useRef(t);
 
   const { data: player, isLoading: isPlayerLoading } = usePlayerQuery();
   const catchMutation = useCatchFishMutation();
   const breakMutation = useBreakGearMutation();
-  const queryClient = useQueryClient();
 
   const rodDamageRef = useRef(0);
   const reelDamageRef = useRef(0);
@@ -80,7 +82,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
   const [isSnagActive, setIsSnagActive] = useState(false);
   const [isEchoSounderActive, setIsEchoSounderActive] = useState(false);
 
-  const equipMutation = useEquipMutation();
+  const exitLake = useExitLake(sceneRef);
 
   const weather = useAppSelector((s) => s.game.weather);
 
@@ -92,15 +94,16 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
   const catchMutationRef = useRef(catchMutation);
   const breakMutationRef = useRef(breakMutation);
-  const equipMutationRef = useRef(equipMutation);
+  const exitLakeRef = useRef(exitLake);
   const playerRef = useRef(player);
 
   useEffect(() => {
     catchMutationRef.current = catchMutation;
     breakMutationRef.current = breakMutation;
-    equipMutationRef.current = equipMutation;
+    exitLakeRef.current = exitLake;
     playerRef.current = player;
-  }, [catchMutation, breakMutation, equipMutation, player]);
+    tRef.current = t;
+  }, [catchMutation, breakMutation, exitLake, player, t]);
 
   const handleResize = useCallback(() => {
     if (!containerRef.current || !gameRef.current) return;
@@ -115,6 +118,23 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
     if (!containerRef.current || !currentLakeId || isPlayerLoading) return;
 
     let isMounted = true;
+
+    // Names of the tackle that a break or an escape takes with it.
+    const describeTackle = () => {
+      const p = playerRef.current;
+      const activeBait = p?.activeBait || 'worm';
+      const isLure = activeBait.startsWith('lure_');
+      const hookItemId = p ? resolveEquippedGear(p).hookItemId : null;
+
+      const hookName = hookItemId
+        ? tRef.current(`gear_items.${hookItemId}.name`)
+        : tRef.current('gear.hook');
+      const baitName = isLure
+        ? hookName
+        : tRef.current(`baits.${activeBait}.name`);
+
+      return { activeBait, isLure, hookName, baitName };
+    };
 
     async function start() {
       if (!containerRef.current || !currentLakeId || !playerRef.current) return;
@@ -159,7 +179,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               dispatch(
                 addToast({
                   type: 'warning',
-                  message: t('game.overload_warning'),
+                  message: tRef.current('game.overload_warning'),
                 }),
               );
             }
@@ -207,44 +227,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
             const p = playerRef.current;
             if (p && res.type === 'fish') {
-              const rodInst = p.gearItems.find(
-                (g: IOwnedGearItem) => g.uid === p.equippedRodUid,
-              );
-              const reelInst = p.gearItems.find(
-                (g: IOwnedGearItem) => g.uid === p.equippedReelUid,
-              );
-              const lineInst = p.gearItems.find(
-                (g: IOwnedGearItem) => g.uid === p.equippedLineUid,
-              );
-              const hookInst = p.gearItems.find(
-                (g: IOwnedGearItem) => g.uid === p.equippedHookUid,
-              );
-
-              const rodCfg = rodInst
-                ? SHOP_RODS.find((r) => r.id === rodInst.itemId)
-                : null;
-              const reelCfg = reelInst
-                ? SHOP_REELS.find((r) => r.id === reelInst.itemId)
-                : null;
-              const lineCfg = lineInst
-                ? SHOP_LINES.find((l) => l.id === lineInst.itemId)
-                : null;
-              const hookCfg = hookInst
-                ? SHOP_HOOKS.find((h) => h.id === hookInst.itemId)
-                : null;
-
-              const rodMax = rodCfg?.maxWeight ?? Infinity;
-              const reelMax = reelCfg?.maxWeight ?? Infinity;
-              const lineMax = lineCfg?.maxWeight ?? Infinity;
-              const hookMax = hookCfg?.maxWeight ?? Infinity;
-
-              const tackleMaxWeight = Math.min(
-                rodMax,
-                reelMax,
-                lineMax,
-                hookMax,
-              );
-              res.tackleStrengthExceeded = res.weight > tackleMaxWeight;
+              res.tackleStrengthExceeded =
+                res.weight > resolveEquippedGear(p).maxWeight;
             }
 
             dispatch(setCatch(result));
@@ -252,18 +236,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           onLineBroke: (meters, type = 'line') => {
             const lostMeters = Math.round(meters);
             audioRef.current.onLineBroke();
-            const activeBait = playerRef.current?.activeBait || 'worm';
-            const isLure = activeBait.startsWith('lure_');
-
-            const currentHookUid = playerRef.current?.equippedHookUid;
-            const hookInstance = playerRef.current?.gearItems.find(
-              (g: IOwnedGearItem) => g.uid === currentHookUid,
-            );
-            const hookName = hookInstance
-              ? t(`gear_items.${hookInstance.itemId}.name`)
-              : 'Hook';
-
-            const baitName = isLure ? hookName : t(`baits.${activeBait}.name`);
+            const { activeBait, isLure, hookName, baitName } = describeTackle();
 
             dispatch(
               setLossEvent({
@@ -284,26 +257,19 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           onGearBroke: (type?: 'rod' | 'reel') => {
             audioRef.current.onLineBroke();
 
-            const rodInstance = playerRef.current?.gearItems.find(
-              (g: IOwnedGearItem) =>
-                g.uid === playerRef.current?.equippedRodUid,
-            );
-            const reelInstance = playerRef.current?.gearItems.find(
-              (g: IOwnedGearItem) =>
-                g.uid === playerRef.current?.equippedReelUid,
-            );
+            const p = playerRef.current;
+            const gear = p ? resolveEquippedGear(p) : null;
 
-            const rodCondition = rodInstance?.condition ?? Infinity;
-            const reelCondition = reelInstance?.condition ?? Infinity;
+            const rodCondition = gear?.rod?.condition ?? Infinity;
+            const reelCondition = gear?.reel?.condition ?? Infinity;
 
             const targetType: 'rod' | 'reel' =
               type ?? (rodCondition <= reelCondition ? 'rod' : 'reel');
 
-            const brokenInstance =
-              targetType === 'rod' ? rodInstance : reelInstance;
-            const brokenName = brokenInstance
-              ? t(`gear_items.${brokenInstance.itemId}.name`)
-              : 'Fishing Gear';
+            const brokenItem = gear?.[targetType];
+            const brokenName = brokenItem
+              ? tRef.current(`gear_items.${brokenItem.itemId}.name`)
+              : tRef.current(`gear.${targetType}`);
 
             dispatch(
               setLossEvent({
@@ -321,8 +287,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           onPhaseChange: (phase, wasHooked, isScaredAway) => {
             audioRef.current.onPhaseChange(phase);
             if (phase === 'escaped') {
-              const activeBait = playerRef.current?.activeBait || 'worm';
-              const isLure = activeBait.startsWith('lure_');
+              const { activeBait, isLure, hookName, baitName } =
+                describeTackle();
 
               let shouldLoseHook = false;
               let shouldLoseBait = false;
@@ -345,7 +311,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               if (!isScaredAway && !isItemLost) {
                 dispatch(
                   addToast({
-                    message: t('hud.escaped'),
+                    message: tRef.current('hud.escaped'),
                     type: 'warning',
                   }),
                 );
@@ -357,18 +323,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
                   rodDamageRef.current > 0 ||
                   reelDamageRef.current > 0)
               ) {
-                const currentHookUid = playerRef.current?.equippedHookUid;
-                const hookInstance = playerRef.current?.gearItems.find(
-                  (g: IOwnedGearItem) => g.uid === currentHookUid,
-                );
-                const hookName = hookInstance
-                  ? t(`gear_items.${hookInstance.itemId}.name`)
-                  : 'Hook';
-
-                const baitName = isLure
-                  ? hookName
-                  : t(`baits.${activeBait}.name`);
-
                 breakMutationRef.current.mutate({
                   type: shouldLoseHook ? 'hook' : 'bait',
                   baitId: isItemLost ? activeBait : undefined,
@@ -428,20 +382,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             GameEvents.emit('snagEnd', success);
             if (!success) {
               audioRef.current.onLineBroke();
-              const activeBait = playerRef.current?.activeBait || 'worm';
-              const isLure = activeBait.startsWith('lure_');
-
-              const currentHookUid = playerRef.current?.equippedHookUid;
-              const hookInstance = playerRef.current?.gearItems.find(
-                (g: IOwnedGearItem) => g.uid === currentHookUid,
-              );
-              const hookName = hookInstance
-                ? t(`gear_items.${hookInstance.itemId}.name`)
-                : 'Hook';
-
-              const baitName = isLure
-                ? hookName
-                : t(`baits.${activeBait}.name`);
+              const { activeBait, isLure, hookName, baitName } =
+                describeTackle();
 
               dispatch(
                 setLossEvent({
@@ -463,7 +405,9 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           onCastError: (msgId) => {
             if (shownWarningsRef.current.has(msgId)) return;
             shownWarningsRef.current.add(msgId);
-            dispatch(addToast({ type: 'warning', message: t(msgId) }));
+            dispatch(
+              addToast({ type: 'warning', message: tRef.current(msgId) }),
+            );
           },
           onResetCast: (prevPhase) => {
             if (
@@ -498,7 +442,10 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               });
 
               dispatch(
-                addToast({ type: 'info', message: t('game.bait_fell_off') }),
+                addToast({
+                  type: 'info',
+                  message: tRef.current('game.bait_fell_off'),
+                }),
               );
               return true;
             }
@@ -516,7 +463,10 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           onGroundbaitExpired: () => {
             dispatch(setGroundbaitExpiry(null));
             dispatch(
-              addToast({ type: 'info', message: t('game.groundbait_expired') }),
+              addToast({
+                type: 'info',
+                message: tRef.current('game.groundbait_expired'),
+              }),
             );
           },
         },
@@ -532,68 +482,11 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       sceneRef.current = scene;
 
       const p = playerRef.current;
-      if (p) {
-        const rodInst = p.gearItems.find(
-          (g: IOwnedGearItem) => g.uid === p.equippedRodUid,
-        );
-        const reelInst = p.gearItems.find(
-          (g: IOwnedGearItem) => g.uid === p.equippedReelUid,
-        );
-        const lineInst = p.gearItems.find(
-          (g: IOwnedGearItem) => g.uid === p.equippedLineUid,
-        );
-        const hookInst = p.gearItems.find(
-          (g: IOwnedGearItem) => g.uid === p.equippedHookUid,
-        );
+      if (p) applyPlayerToScene(scene, p);
 
-        const rodConfig = rodInst
-          ? SHOP_RODS.find((r) => r.id === rodInst.itemId)
-          : null;
-        const reelConfig = reelInst
-          ? SHOP_REELS.find((r) => r.id === reelInst.itemId)
-          : null;
-        const lineConfig = lineInst
-          ? SHOP_LINES.find((l) => l.id === lineInst.itemId)
-          : null;
-        const hookConfig = hookInst
-          ? SHOP_HOOKS.find((h) => h.id === hookInst.itemId)
-          : null;
-
-        scene.setGear(
-          rodConfig ? { ...rodConfig, ...rodInst } : null,
-          reelConfig ? { ...reelConfig, ...reelInst } : null,
-          lineConfig ? { ...lineConfig, ...lineInst } : null,
-          hookConfig ? { ...hookConfig, ...hookInst } : null,
-        );
-
-        const state = store.getState();
-        const activeBait = p.activeBait || 'worm';
-
-        const isLure = activeBait.startsWith('lure_');
-        const baitName = isLure
-          ? SHOP_HOOKS.find((h) => h.id === activeBait)?.name || 'Lure'
-          : BAITS[activeBait]?.name || 'Bait';
-
-        const baitAvailable = isLure
-          ? p.gearItems.some((gi: IOwnedGearItem) => gi.itemId === activeBait)
-          : (p.consumables.find(
-              (c: { itemId: string; itemType: string; quantity: number }) =>
-                c.itemId === activeBait && c.itemType === 'bait',
-            )?.quantity ?? 0) > 0;
-
-        scene.setActiveBait(
-          activeBait as BaitTypeType,
-          baitName,
-          baitAvailable,
-        );
-        scene.setWeather(state.game.weather);
-        scene.setAvailableLineLength(
-          lineInst?.meters ?? lineConfig?.totalLength ?? 0,
-        );
-
-        const savedBaseDepth = state.game.baseDepth;
-        scene.setBaseDepth(savedBaseDepth);
-      }
+      const { game: gameState } = store.getState();
+      scene.setWeather(gameState.weather);
+      scene.setBaseDepth(gameState.baseDepth);
 
       if (isMounted) setIsLoading(false);
     }
@@ -603,43 +496,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
     // ── Keyboard ──────────────────────────────────────────────────────────
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      const state = store.getState();
-      if (state.ui.screen !== 'game') return;
-
-      TimeManager.saveSessionData(
-        state.game.weather,
-        state.game.weatherForecast,
-        state.game.lastWeatherUpdateHour,
-      );
-
-      // Same as the exit button: otherwise stale gear changes stay queued
-      // and overwrite whatever is picked in the menu on the next catch.
-      const pendingEquips = state.game.pendingEquips;
-      if (pendingEquips && pendingEquips.length > 0) {
-        InventoryService.equip({ equips: pendingEquips }).catch((err) =>
-          console.error('Failed to flush gears on exit', err),
-        );
-        dispatch(clearPendingEquips());
-      }
-
-      sceneRef.current?.resetCast();
-      dispatch(setGroundbaitExpiry(null));
-      sceneRef.current?.setActiveGroundbait('none', null);
-
-      dispatch(setCurrentLake(null));
-
-      if (
-        playerRef.current?.activeGroundbait &&
-        playerRef.current.activeGroundbait !== 'none'
-      ) {
-        equipMutationRef.current.mutate({
-          targetType: 'groundbait',
-          targetId: 'none',
-        });
-      }
-
-      dispatch(resetGame());
-      dispatch(navigateTo('mainMenu'));
+      if (store.getState().ui.screen !== 'game') return;
+      exitLakeRef.current();
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -669,31 +527,12 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       gameRef.current = null;
       sceneRef.current = null;
     };
-  }, [currentLakeId, dispatch, handleResize, t, isPlayerLoading, queryClient]);
+  }, [currentLakeId, dispatch, handleResize, isPlayerLoading]);
 
   // ── Gear & Bait Dynamic Synchronization ──────────────────────────────────
   useEffect(() => {
-    if (!player || !sceneRef.current) return;
-
-    const isLure = player.activeBait.startsWith('lure_');
-    const baitName = isLure
-      ? SHOP_HOOKS.find((h) => h.id === player.activeBait)?.name || 'Lure'
-      : BAITS[player.activeBait]?.name || 'Bait';
-
-    const baitCount = isLure
-      ? player.gearItems.filter(
-          (gi: IOwnedGearItem) => gi.itemId === player.activeBait,
-        ).length
-      : (player.consumables.find(
-          (c: { itemId: string; itemType: string; quantity: number }) =>
-            c.itemId === player.activeBait && c.itemType === 'bait',
-        )?.quantity ?? 0);
-
-    sceneRef.current.setActiveBait(
-      player.activeBait as BaitTypeType,
-      baitName,
-      baitCount > 0,
-    );
+    if (player && sceneRef.current)
+      applyPlayerToScene(sceneRef.current, player);
   }, [player]);
 
   const groundbaitExpiresAt = useAppSelector((s) => s.game.groundbaitExpiresAt);
@@ -706,42 +545,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       groundbaitExpiresAt,
     );
   }, [player, groundbaitExpiresAt]);
-
-  useEffect(() => {
-    if (!player || !sceneRef.current) return;
-
-    const p = player;
-    const getInst = (uid: string | null) =>
-      p.gearItems.find((g: IOwnedGearItem) => g.uid === uid);
-
-    const rodInst = getInst(p.equippedRodUid);
-    const reelInst = getInst(p.equippedReelUid);
-    const lineInst = getInst(p.equippedLineUid);
-    const hookInst = getInst(p.equippedHookUid);
-
-    const rodCfg = rodInst
-      ? SHOP_RODS.find((r) => r.id === rodInst.itemId)
-      : null;
-    const reelCfg = reelInst
-      ? SHOP_REELS.find((r) => r.id === reelInst.itemId)
-      : null;
-    const lineCfg = lineInst
-      ? SHOP_LINES.find((l) => l.id === lineInst.itemId)
-      : null;
-    const hookCfg = hookInst
-      ? SHOP_HOOKS.find((h) => h.id === hookInst.itemId)
-      : null;
-
-    sceneRef.current.setGear(
-      rodCfg ? { ...rodCfg, ...rodInst } : null,
-      reelCfg ? { ...reelCfg, ...reelInst } : null,
-      lineCfg ? { ...lineCfg, ...lineInst } : null,
-      hookCfg ? { ...hookCfg, ...hookInst } : null,
-    );
-    sceneRef.current.setAvailableLineLength(
-      lineInst?.meters ?? lineCfg?.totalLength ?? 0,
-    );
-  }, [player]);
 
   return {
     containerRef,

@@ -1,22 +1,45 @@
 import { QueryClient, QueryCache, MutationCache } from '@tanstack/react-query';
 
-const handleGlobalError = (error: unknown) => {
-  const axiosError = error as { response?: { status?: number } };
-  const status = axiosError.response?.status;
+import i18n from '@/i18n';
+import { store } from '@/store/store';
+import { addToast } from '@/store/slices/uiSlice';
+import { isServerDownError } from '@/common/utils/http.util';
 
-  if (!status || status >= 500) {
-    if (window.location.pathname !== '/server-unavailable') {
-      window.location.href = '/server-unavailable';
+const SERVER_UNAVAILABLE_PATH = '/server-unavailable';
+
+const openServerUnavailablePage = () => {
+  // Imported lazily: the router pulls in the whole app, which uses this file.
+  void import('@/router/router').then(({ router }) => {
+    if (router.state.location.pathname !== SERVER_UNAVAILABLE_PATH) {
+      void router.navigate(SERVER_UNAVAILABLE_PATH);
     }
-  }
+  });
 };
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
-    onError: handleGlobalError,
+    // Only when there is nothing to show: a failed background refetch keeps
+    // the cached data on screen.
+    onError: (error, query) => {
+      if (isServerDownError(error) && query.state.data === undefined) {
+        openServerUnavailablePage();
+      }
+    },
   }),
   mutationCache: new MutationCache({
-    onError: handleGlobalError,
+    // A failed action (a catch, a purchase) must not take the player out of
+    // the game: the mutation rolls its optimistic update back, and a toast
+    // says why.
+    onError: (error) => {
+      if (isServerDownError(error)) {
+        store.dispatch(
+          addToast({
+            type: 'error',
+            message: i18n.t('common.serverUnavailable'),
+          }),
+        );
+      }
+    },
   }),
   defaultOptions: {
     queries: {

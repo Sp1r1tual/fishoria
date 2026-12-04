@@ -18,10 +18,12 @@ export default defineConfig({
             if (id.includes('pixi.js') || id.includes('@pixi')) {
               return 'pixi';
             }
+            // Exact package names: a substring check for 'react' would also
+            // pull react-markdown and friends into this eager chunk.
             if (
-              id.includes('react') ||
-              id.includes('react-dom') ||
-              id.includes('react-router')
+              /\/node_modules\/(react|react-dom|react-router|scheduler)\//.test(
+                id,
+              )
             ) {
               return 'vendor';
             }
@@ -34,13 +36,11 @@ export default defineConfig({
             if (id.includes('i18next')) {
               return 'i18n';
             }
-            if (
-              id.includes('react-markdown') ||
-              id.includes('socket.io-client')
-            ) {
+            if (id.includes('socket.io-client')) {
               return 'utils';
             }
-            return 'libs';
+            // Everything else stays with the code that imports it, so
+            // packages used by lazy pages only (markdown) load with them.
           }
         },
       },

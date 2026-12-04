@@ -49,7 +49,9 @@ export function useGear() {
   const playClick = useClickSound();
   const dispatch = useAppDispatch();
   const { data: player } = usePlayerQuery();
-  const { phase, currentLakeId } = useAppSelector((s) => s.game);
+  // Separate fields: the whole game slice changes with every tension tick.
+  const phase = useAppSelector((s) => s.game.phase);
+  const currentLakeId = useAppSelector((s) => s.game.currentLakeId);
   const [bufferedEquips, setBufferedEquips] = useState<
     Record<string, IGearAction>
   >({});

@@ -14,9 +14,6 @@ export const isWindows =
 
 export const isMobile = isIOS || isAndroid;
 
-export const isLandscape = () =>
-  typeof window !== 'undefined' && window.innerWidth > window.innerHeight;
-
 export const isSafari =
   typeof navigator !== 'undefined' &&
   (/^((?!chrome|android).)*safari/i.test(navigator.userAgent) || isIOS);

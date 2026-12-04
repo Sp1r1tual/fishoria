@@ -22,6 +22,7 @@ import { addToast } from '@/store/slices/uiSlice';
 import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useBuyMutation } from '@/queries/shop.queries';
+import { isServerDownError } from '@/common/utils/http.util';
 
 const UNIQUE_GADGET_IDS = ['echo_sounder'] as const;
 const isUniqueGadget = (id: string) =>
@@ -160,6 +161,8 @@ export function useShop() {
           );
           onPurchase();
         } catch (error: unknown) {
+          // A server outage already has its own toast (query client).
+          if (isServerDownError(error)) return;
           const err = error as { response?: { data?: { message?: string } } };
           notifyError(t(err.response?.data?.message || 'errors.unknown'));
         }
@@ -210,6 +213,8 @@ export function useShop() {
           );
           onPurchase();
         } catch (error: unknown) {
+          // A server outage already has its own toast (query client).
+          if (isServerDownError(error)) return;
           const err = error as { response?: { data?: { message?: string } } };
           notifyError(t(err.response?.data?.message || 'errors.unknown'));
         }
@@ -255,6 +260,8 @@ export function useShop() {
           );
           onPurchase();
         } catch (error: unknown) {
+          // A server outage already has its own toast (query client).
+          if (isServerDownError(error)) return;
           const err = error as { response?: { data?: { message?: string } } };
           notifyError(t(err.response?.data?.message || 'errors.unknown'));
         }

@@ -35,6 +35,10 @@ const gameSlice = createSlice({
     clearPendingEquips(state) {
       state.pendingEquips = [];
     },
+    /** Puts back changes whose flush failed, ahead of anything queued since. */
+    requeuePendingEquips(state, action: PayloadAction<IGearAction[]>) {
+      state.pendingEquips.unshift(...action.payload);
+    },
 
     setCurrentLake(state, action: PayloadAction<string | null>) {
       state.currentLakeId = action.payload;
@@ -68,9 +72,6 @@ const gameSlice = createSlice({
 
     setCatch(state, action: PayloadAction<CatchResultType>) {
       state.lastCatch = action.payload;
-    },
-    clearCatch(state) {
-      state.lastCatch = null;
     },
 
     setLossEvent(state, action: PayloadAction<ILossEvent>) {
@@ -106,13 +107,13 @@ const gameSlice = createSlice({
 export const {
   addPendingEquips,
   clearPendingEquips,
+  requeuePendingEquips,
   setCurrentLake,
   setPhase,
   setTension,
   setDepth,
   setGroundbaitExpiry,
   setCatch,
-  clearCatch,
   setLossEvent,
   clearLossEvent,
   setWeather,

@@ -1,7 +1,6 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 
 import type {
-  IServerStatus,
   IChatMessage,
   IChatRoomState,
   ConnectionStatusType,
@@ -11,7 +10,6 @@ import type {
 const MAX_MESSAGES = 100;
 
 interface OnlineState {
-  serverStatus: IServerStatus | null;
   connectionStatus: ConnectionStatusType;
   chatConnectionStatus: ConnectionStatusType;
   messages: IChatMessage[];
@@ -23,7 +21,6 @@ interface OnlineState {
 }
 
 const initialState: OnlineState = {
-  serverStatus: null,
   connectionStatus: 'offline',
   chatConnectionStatus: 'offline',
   messages: [],
@@ -38,10 +35,6 @@ const onlineSlice = createSlice({
   name: 'online',
   initialState,
   reducers: {
-    setServerStatus(state, action: PayloadAction<IServerStatus>) {
-      state.serverStatus = action.payload;
-    },
-
     setConnectionStatus(state, action: PayloadAction<ConnectionStatusType>) {
       state.connectionStatus = action.payload;
     },
@@ -138,7 +131,6 @@ export const selectGlobalConnectionStatus = (state: {
 };
 
 export const {
-  setServerStatus,
   setConnectionStatus,
   setChatConnectionStatus,
   addChatMessage,

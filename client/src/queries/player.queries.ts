@@ -39,18 +39,6 @@ export const usePlayerQuery = () => {
   });
 };
 
-export const useOtherPlayerQuery = (userId: string | null) => {
-  return useQuery({
-    queryKey: PLAYER_KEYS.otherProfile(userId || ''),
-    queryFn: () =>
-      userId
-        ? PlayerService.getOtherProfile(userId)
-        : Promise.reject('No userId provided'),
-    enabled: !!userId,
-    staleTime: 5 * 60 * 1000,
-  });
-};
-
 export const useAddMoneyMutation = () => {
   const queryClient = useQueryClient();
   const currentUserId = useAppSelector((state) => state.auth.user?.id);

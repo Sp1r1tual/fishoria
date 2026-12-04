@@ -59,13 +59,6 @@ export interface IUpdateContext {
   allowedCastArea?: import('./lake.types').IAllowedCastArea;
 }
 
-export interface IFishBehavior {
-  update(
-    fish: import('../../game/domain/fish/Fish').Fish,
-    context: IUpdateContext,
-  ): void;
-}
-
 export type FishStateType =
   | 'Idle'
   | 'Interested'

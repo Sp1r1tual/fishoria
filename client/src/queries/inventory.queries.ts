@@ -9,7 +9,11 @@ import type {
 
 import { store } from '@/store/store';
 
-import { addPendingEquips } from '@/store/slices/gameSlice';
+import {
+  addPendingEquips,
+  clearPendingEquips,
+  requeuePendingEquips,
+} from '@/store/slices/gameSlice';
 import { PLAYER_KEYS } from './player.queries';
 import { QUEST_KEYS } from './quest.queries';
 import { updateProfilePreservingGear } from '@/common/utils/gear.util';
@@ -19,6 +23,31 @@ import { InventoryService } from '../services/inventory.service';
 export const INVENTORY_KEYS = {
   all: ['inventory'] as const,
 };
+
+/**
+ * Sends the gear changes queued while fishing.
+ *
+ * With `keepOnFailure` a failed batch goes back to the front of the queue,
+ * so the next flush retries it instead of the change being lost. Leaving the
+ * lake passes false: the queue is dead by then (outside a lake changes go
+ * straight to the server), and a stale batch would overwrite them later.
+ */
+export async function flushPendingEquips({
+  keepOnFailure,
+}: {
+  keepOnFailure: boolean;
+}): Promise<void> {
+  const equips = store.getState().game.pendingEquips;
+  if (equips.length === 0) return;
+
+  store.dispatch(clearPendingEquips());
+  try {
+    await InventoryService.equip({ equips });
+  } catch (error) {
+    if (keepOnFailure) store.dispatch(requeuePendingEquips(equips));
+    throw error;
+  }
+}
 
 type EquipPayload = (IGearAction | { equips: IGearAction[] }) & {
   buffer?: boolean;
@@ -50,6 +79,10 @@ export const useEquipMutation = () => {
       );
     },
     onMutate: async (payload) => {
+      // Cancel first: a profile fetch still in flight would otherwise land
+      // after the optimistic update and undo it.
+      await queryClient.cancelQueries({ queryKey: PLAYER_KEYS.profile() });
+
       const previousProfile = queryClient.getQueryData<IPlayerProfile>(
         PLAYER_KEYS.profile(),
       );
@@ -76,7 +109,6 @@ export const useEquipMutation = () => {
         }
 
         queryClient.setQueryData(PLAYER_KEYS.profile(), updatedProfile);
-        await queryClient.cancelQueries({ queryKey: PLAYER_KEYS.profile() });
       }
 
       return { previousProfile };

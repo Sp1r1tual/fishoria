@@ -6,7 +6,7 @@ import type {
 import { pointInPolygon } from '@/game/utils/MathUtils';
 import { POPULATION } from '@/common/configs/game';
 
-export interface ISector {
+interface ISector {
   nx: number;
   ny: number;
   depthM: number;

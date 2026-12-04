@@ -91,7 +91,7 @@ export function ProfileModal({
                 target="_blank"
                 rel="noreferrer"
                 className={styles.avatarLink}
-                title={t('profile.viewOriginalAvatar', 'View original avatar')}
+                title={t('profile.viewOriginalAvatar')}
               >
                 <div className={styles.avatarWrapper}>
                   <SkeletonImage

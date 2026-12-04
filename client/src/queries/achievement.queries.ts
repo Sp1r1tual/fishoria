@@ -7,7 +7,7 @@ export const ACHIEVEMENT_KEYS = {
   all: ['achievements'] as const,
 };
 
-export const AchievementService = {
+const AchievementService = {
   getAchievements: async (lang?: string) => {
     const { data } = await $mainApi.get('/achievements', {
       params: lang ? { lang } : {},

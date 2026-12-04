@@ -49,12 +49,3 @@ export async function resumeSharedAudioContext(): Promise<void> {
       .catch((error) => console.warn('Failed to resume AudioContext:', error));
   }
 }
-
-export async function suspendSharedAudioContext(): Promise<void> {
-  const ctx = getSharedAudioContext();
-  if (ctx.state === 'running') {
-    await ctx
-      .suspend()
-      .catch((error) => console.warn('Failed to suspend AudioContext:', error));
-  }
-}

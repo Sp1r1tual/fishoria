@@ -19,9 +19,11 @@ export class Game {
     const W = container.clientWidth || window.innerWidth;
     const H = container.clientHeight || window.innerHeight;
 
+    // Phones report a DPR of 3-4: at full density, with antialiasing, the
+    // scene draws 9-16x the pixels for little visible gain. iOS keeps 3.
     const maxResolution = isIOS
       ? Math.min(window.devicePixelRatio || 2, 3)
-      : window.devicePixelRatio || 1;
+      : Math.min(window.devicePixelRatio || 1, 2);
 
     await this.app.init({
       width: W,

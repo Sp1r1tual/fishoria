@@ -41,7 +41,7 @@ export class ProgressTracker {
   }
 }
 
-export const WOOD_PATTERN_URL =
+const WOOD_PATTERN_URL =
   'https://www.transparenttextures.com/patterns/wood-pattern.png';
 
 export function discoverAssets(): string[] {

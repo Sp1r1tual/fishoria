@@ -622,9 +622,6 @@ export class LakeScene implements IScene {
   }
 
   setWeather(type: WeatherType): void {
-    console.log(
-      `[LakeScene] Setting weather to: ${type} (TimeOfDay: ${this.timeOfDay})`,
-    );
     this.weather = type;
     if (this.weatherLayer) {
       this.weatherLayer.setWeather(type);

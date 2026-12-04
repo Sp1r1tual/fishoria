@@ -1,4 +1,4 @@
-export interface DailyReward {
+interface DailyReward {
   day: number;
   money?: number;
   consumables?: { itemType: string; itemId: string; quantity: number }[];

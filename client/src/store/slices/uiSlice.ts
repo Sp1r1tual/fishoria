@@ -1,11 +1,6 @@
 import { createSlice, type PayloadAction, nanoid } from '@reduxjs/toolkit';
 
-import type {
-  ScreenType,
-  IToast,
-  IPublicPlayerProfile,
-  IModalConfig,
-} from '@/common/types';
+import type { ScreenType, IToast, IPublicPlayerProfile } from '@/common/types';
 
 interface IUiState {
   screen: ScreenType;
@@ -18,7 +13,6 @@ interface IUiState {
     isError: boolean;
   };
   isWeatherModalOpen: boolean;
-  confirmModal: IModalConfig | null;
   isNetworkOffline: boolean;
 }
 
@@ -33,7 +27,6 @@ const INITIAL_STATE: IUiState = {
     isError: false,
   },
   isWeatherModalOpen: false,
-  confirmModal: null,
   isNetworkOffline:
     typeof navigator !== 'undefined' ? !navigator.onLine : false,
 };
@@ -89,12 +82,6 @@ const uiSlice = createSlice({
     closeWeatherModal(state) {
       state.isWeatherModalOpen = false;
     },
-    openConfirmModal(state, action: PayloadAction<IModalConfig>) {
-      state.confirmModal = action.payload;
-    },
-    closeConfirmModal(state) {
-      state.confirmModal = null;
-    },
     setNetworkOffline(state, action: PayloadAction<boolean>) {
       state.isNetworkOffline = action.payload;
     },
@@ -110,8 +97,6 @@ export const {
   closeProfileModal,
   openWeatherModal,
   closeWeatherModal,
-  openConfirmModal,
-  closeConfirmModal,
   setNetworkOffline,
 } = uiSlice.actions;
 
