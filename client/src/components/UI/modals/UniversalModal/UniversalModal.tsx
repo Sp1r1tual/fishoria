@@ -1,6 +1,8 @@
+import { useId } from 'react';
 import { createPortal } from 'react-dom';
 
 import type { UniversalModalType } from '@/common/types';
+import { useDialog } from '@/hooks/ui/useDialog';
 
 import { BluredOverlay } from '../../BluredOverlay/BluredOverlay';
 
@@ -29,6 +31,9 @@ export function UniversalModal({
   description,
   large = false,
 }: UniversalModalProps) {
+  const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
+  const titleId = useId();
+
   if (!isOpen) return null;
 
   return createPortal(
@@ -36,6 +41,11 @@ export function UniversalModal({
       <BluredOverlay opacity={0.65} blurSize="12px" onClick={onClose} />
 
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
         className={`
           ${styles.modal} 
           ${styles[`modal--${type}`]} 
@@ -50,7 +60,11 @@ export function UniversalModal({
 
         <div className={styles.content}>
           <div className={styles.titleGroup}>
-            {title && <h2 className={styles.title}>{title}</h2>}
+            {title && (
+              <h2 id={titleId} className={styles.title}>
+                {title}
+              </h2>
+            )}
             {description && (
               <div className={styles.description}>{description}</div>
             )}

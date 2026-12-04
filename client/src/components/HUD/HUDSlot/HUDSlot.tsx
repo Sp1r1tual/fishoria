@@ -1,3 +1,5 @@
+import { activateOnKey } from '@/common/utils/a11y.util';
+
 import styles from './HUDSlot.module.css';
 
 interface IHUDSlotProps {
@@ -9,6 +11,8 @@ interface IHUDSlotProps {
   active?: boolean;
   disabled?: boolean;
   title?: string;
+  /** Accessible name when there is no `title`. */
+  label?: string;
   attention?: boolean;
   id?: string;
 }
@@ -22,6 +26,7 @@ export function HUDSlot({
   active = false,
   disabled = false,
   title = '',
+  label,
   attention = false,
   id,
 }: IHUDSlotProps) {
@@ -41,7 +46,11 @@ export function HUDSlot({
         className={circleClass}
         onClick={!disabled ? onClick : undefined}
         title={title}
+        aria-label={label || title || undefined}
         role="button"
+        tabIndex={disabled ? -1 : 0}
+        aria-disabled={disabled || undefined}
+        onKeyDown={activateOnKey}
       >
         {children}
         {attention && (

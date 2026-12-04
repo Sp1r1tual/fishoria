@@ -24,8 +24,25 @@
   --font-sans: 'Nunito', sans-serif;
   --font-display: 'Nunito', sans-serif;
   --font-accent: 'Nunito', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  --focus-ring: #fcd34d;
+
+  /* Page-level layers, lowest to highest. */
+  --z-modal: 1000;
+  --z-modal-top: 2000; /* modals opened over the HUD, cookie banner */
+  --z-welcome: 9999;
+  --z-loader: 10000; /* preloaders, fullscreen tip */
+  --z-blocking: 99999; /* confirm dialog, offline and error overlays */
+  --z-toast: 100000;
 
   --transition: 0.2s ease;
+
+  /* Notch, rounded corners and the home indicator (needs viewport-fit=cover).
+     In landscape the notch is on the left or right. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
   --pattern-wood-url: url('https://www.transparenttextures.com/patterns/wood-pattern.png');
 }
 
@@ -43,8 +60,9 @@ html {
 }
 
 body {
-  min-height: 100dvh;
+  /* Fallback first: the later declaration wins where it is supported. */
   min-height: -webkit-fill-available;
+  min-height: 100dvh;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -119,7 +137,7 @@ button img,
   flex-direction: column;
   align-items: center;
   position: relative;
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--safe-top);
   overflow-x: hidden;
   contain: paint;
 }
@@ -261,4 +279,43 @@ button img,
   html {
     font-size: 14px;
   }
+}
+
+/* Keyboard focus ring. Components reset `outline`, so this one wins on purpose.
+   Text fields are left out: they show focus with their own border styles. */
+:is(
+  a,
+  button,
+  select,
+  summary,
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'],
+  input[type='file'],
+  [role='button'],
+  [role='option'],
+  [role='tab'],
+  [role='switch'],
+  [role='combobox'],
+  [tabindex]:not([tabindex='-1'])
+):focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+[role='dialog']:focus {
+  outline: none;
 }

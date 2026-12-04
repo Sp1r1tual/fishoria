@@ -10,8 +10,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  z-index: 10000;
-  font-family: var(--font-primary, system-ui, sans-serif);
+  z-index: var(--z-loader);
+  font-family: var(--font-sans);
 }
 
 .container {
@@ -61,7 +61,7 @@
   margin: 12px 0 0 0;
   letter-spacing: 1.5px;
   font-style: italic;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .loaderContainer {

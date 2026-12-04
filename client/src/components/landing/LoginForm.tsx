@@ -63,7 +63,6 @@ export const LoginForm = ({
       className={styles.authForm}
       onSubmit={handleSubmit((data) => mutate(data))}
       noValidate
-      autoComplete="off"
       aria-label={t('landing.login.title')}
     >
       <h2 className={styles.formTitle}>{t('landing.login.title')}</h2>
@@ -118,6 +117,8 @@ export const LoginForm = ({
         <input
           id="login-email"
           type="email"
+          autoComplete="username"
+          inputMode="email"
           className={`${styles.formInput} ${errors.email ? styles.formInputError : ''}`}
           placeholder="mail@example.com"
           aria-invalid={!!errors.email}
@@ -155,7 +156,7 @@ export const LoginForm = ({
             aria-describedby={
               errors.password ? 'login-password-error' : undefined
             }
-            autoComplete="off"
+            autoComplete="current-password"
             {...register('password', {
               required: t('validation.required'),
             })}

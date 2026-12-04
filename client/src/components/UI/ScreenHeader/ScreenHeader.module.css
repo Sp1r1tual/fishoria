@@ -26,9 +26,14 @@
 }
 
 .header {
-  display: flex;
+  /* Three columns instead of an absolutely centred title: the sides grow
+     equally, so the title stays centred, and a long title takes the
+     remaining space (wrapping if needed) instead of covering the buttons. */
+  display: grid;
+  grid-template-columns:
+    minmax(max-content, 1fr) minmax(0, auto)
+    minmax(max-content, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
   width: 100%;
@@ -37,15 +42,20 @@
   border: none;
 }
 
+.back_wrapper {
+  justify-self: start;
+}
+
+.header_extra {
+  justify-self: end;
+}
+
 .title_group {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
-  white-space: nowrap;
+  min-width: 0;
   pointer-events: none;
   z-index: 1;
 }
@@ -63,6 +73,10 @@
 
 .title {
   font-family: var(--font-sans);
+  text-align: center;
+  line-height: 1.15;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   font-size: 1.3rem;
   font-weight: 700;
   color: #fff;

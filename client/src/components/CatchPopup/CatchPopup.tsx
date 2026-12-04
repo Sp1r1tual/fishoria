@@ -116,7 +116,7 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
         title={t(`trash.${result.name}.name`)}
         header={
           <div className={styles.trashImageContainer}>
-            <img src={trashIcon} alt="Trash" className={styles.trashImage} />
+            <img src={trashIcon} alt="" className={styles.trashImage} />
           </div>
         }
         actions={

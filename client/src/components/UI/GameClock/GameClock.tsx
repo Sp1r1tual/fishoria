@@ -54,7 +54,7 @@ export function GameClock({
     <div className={`${styles.clock} ${className}`}>
       <img
         src={clockIcon}
-        alt="time"
+        alt=""
         className={`${styles.clock__icon} ${iconClassName}`}
       />
       <span ref={timeTextRef} className={styles.clock__text}></span>

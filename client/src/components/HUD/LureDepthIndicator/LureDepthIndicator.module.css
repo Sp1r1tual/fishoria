@@ -1,6 +1,6 @@
 .depth-indicator {
   position: fixed;
-  bottom: 110px;
+  bottom: calc(110px + var(--safe-bottom));
   width: 45px;
   height: 180px;
   display: flex;
@@ -21,17 +21,17 @@
 }
 
 .depth-indicator--right {
-  right: 20px;
+  right: calc(20px + var(--safe-right));
   left: auto;
 }
 
 .depth-indicator--left {
-  left: 20px;
+  left: calc(20px + var(--safe-left));
   right: auto;
 }
 
 .depth-indicator--shifted {
-  right: 95px;
+  right: calc(95px + var(--safe-right));
 }
 
 @keyframes fadeIn {
@@ -78,7 +78,7 @@
 
 @media (max-width: 1080px) {
   .depth-indicator {
-    bottom: 90px;
+    bottom: calc(90px + var(--safe-bottom));
     height: 120px;
     width: 28px;
     padding: 6px 2px;
@@ -87,15 +87,15 @@
   }
 
   .depth-indicator--right {
-    right: 8px;
+    right: calc(8px + var(--safe-right));
   }
 
   .depth-indicator--left {
-    left: 8px;
+    left: calc(8px + var(--safe-left));
   }
 
   .depth-indicator--shifted {
-    right: 55px;
+    right: calc(55px + var(--safe-right));
   }
 
   .depth-indicator__line {

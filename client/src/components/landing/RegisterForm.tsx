@@ -50,7 +50,6 @@ export const RegisterForm = ({ onBack, onSuccess }: RegisterFormProps) => {
         mutate({ ...data, language: i18n.language });
       })}
       noValidate
-      autoComplete="off"
       aria-label={t('landing.register.title')}
     >
       <h2 className={styles.formTitle}>{t('landing.register.title')}</h2>
@@ -68,6 +67,9 @@ export const RegisterForm = ({ onBack, onSuccess }: RegisterFormProps) => {
         <input
           id="reg-username"
           type="text"
+          autoComplete="nickname"
+          autoCapitalize="none"
+          spellCheck={false}
           className={`${styles.formInput} ${errors.username ? styles.formInputError : ''}`}
           placeholder="Fisher_123"
           aria-invalid={!!errors.username}
@@ -98,6 +100,8 @@ export const RegisterForm = ({ onBack, onSuccess }: RegisterFormProps) => {
         <input
           id="reg-email"
           type="email"
+          autoComplete="email"
+          inputMode="email"
           className={`${styles.formInput} ${errors.email ? styles.formInputError : ''}`}
           placeholder="mail@example.com"
           aria-invalid={!!errors.email}
@@ -135,7 +139,7 @@ export const RegisterForm = ({ onBack, onSuccess }: RegisterFormProps) => {
             aria-describedby={
               errors.password ? 'reg-password-error' : undefined
             }
-            autoComplete="off"
+            autoComplete="new-password"
             {...register('password', {
               required: t('validation.required'),
               minLength: {
@@ -183,7 +187,7 @@ export const RegisterForm = ({ onBack, onSuccess }: RegisterFormProps) => {
             aria-describedby={
               errors.confirmPassword ? 'reg-confirm-password-error' : undefined
             }
-            autoComplete="off"
+            autoComplete="new-password"
             {...register('confirmPassword', {
               required: t('validation.required'),
               validate: (val) =>

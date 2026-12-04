@@ -11,6 +11,7 @@ import { useEquipMutation } from '@/queries/inventory.queries';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
 import { GROUNDBAITS, GROUNDBAIT_IDS } from '@/common/configs/game';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './Picker.module.css';
 
@@ -57,10 +58,10 @@ export function GroundbaitPicker({ sceneRef, phase }: IGroundbaitPickerProps) {
 
   const currentGBConfig = GROUNDBAITS[activeGroundbait];
 
-  const getGBIcon = (id: string, config: { icon?: string }) => {
+  const getGBIcon = (config: { icon?: string }) => {
     const icon = config?.icon || '';
     if (icon.includes('/')) {
-      return <img src={icon} alt={id} className={styles['picker__icon-img']} />;
+      return <img src={icon} alt="" className={styles['picker__icon-img']} />;
     }
     return <span className={styles['picker__icon-emoji']}>{icon}</span>;
   };
@@ -69,11 +70,7 @@ export function GroundbaitPicker({ sceneRef, phase }: IGroundbaitPickerProps) {
     const icon = config?.icon || '';
     if (icon.includes('/')) {
       return (
-        <img
-          src={icon}
-          alt="groundbait"
-          className={styles['picker__slot-icon-img']}
-        />
+        <img src={icon} alt="" className={styles['picker__slot-icon-img']} />
       );
     }
     return <span style={{ fontSize: '1.8rem' }}>{icon}</span>;
@@ -100,6 +97,10 @@ export function GroundbaitPicker({ sceneRef, phase }: IGroundbaitPickerProps) {
                   <div
                     key={id}
                     className={`${styles['picker__step']} ${styles['picker__step--gb']} ${activeGroundbait === id ? styles['picker__step--active'] : ''}`}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={activateOnKey}
+                    aria-pressed={activeGroundbait === id}
                     onClick={() => {
                       const gb = id as GroundbaitTypeType;
                       equipMutation.mutate({
@@ -110,7 +111,7 @@ export function GroundbaitPicker({ sceneRef, phase }: IGroundbaitPickerProps) {
                       setIsOpen(false);
                     }}
                   >
-                    {getGBIcon(id, item)}
+                    {getGBIcon(item)}
                     <span>
                       {t(`groundbaits.${id}.name`)}{' '}
                       {id !== 'none' ? `(${count})` : ''}
@@ -126,6 +127,7 @@ export function GroundbaitPicker({ sceneRef, phase }: IGroundbaitPickerProps) {
       )}
 
       <HUDSlot
+        label={t('hud.groundbait')}
         active={actualOpen}
         disabled={phase !== 'idle'}
         onClick={() => {

@@ -198,7 +198,7 @@
   background: rgba(255, 255, 255, 0.1);
   padding: 0.2em 0.4em;
   border-radius: 4px;
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 0.9em;
   color: #fcd34d;
 }
@@ -258,8 +258,8 @@
 
 .news__topLoader {
   position: fixed;
-  top: 16px;
-  right: 20px;
+  top: calc(16px + var(--safe-top));
+  right: calc(20px + var(--safe-right));
   transform: translateY(-60px);
   opacity: 0;
   z-index: 1000;

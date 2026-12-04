@@ -129,7 +129,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
           >
             <img
               src={coinIcon}
-              alt="coins"
+              alt=""
               className={styles['inventory__stat-icon']}
             />{' '}
             {totalValue}
@@ -148,7 +148,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
           >
             <img
               src={coinIcon}
-              alt="coins"
+              alt=""
               className={styles['inventory__stat-icon']}
             />{' '}
             {money}
@@ -205,7 +205,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
                       <td className={styles['inventory__value']}>
                         <img
                           src={coinIcon}
-                          alt="coins"
+                          alt=""
                           className={styles['inventory__coin-icon-sm']}
                         />{' '}
                         {(() => {

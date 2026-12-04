@@ -52,6 +52,7 @@
   font-size: 1.1rem;
   color: #f1f5f9;
   text-align: justify;
+  hyphens: auto;
 }
 
 .privacy__text {
@@ -67,5 +68,12 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Justified text on a narrow screen leaves wide gaps between words. */
+@media (max-width: 600px) {
+  .privacy__text-block {
+    text-align: left;
   }
 }

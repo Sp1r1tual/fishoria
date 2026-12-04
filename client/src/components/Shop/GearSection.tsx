@@ -126,7 +126,7 @@ export function GearSection({
                       <>
                         <img
                           src={coinIcon}
-                          alt="coins"
+                          alt=""
                           className={styles['shop-item__coin-icon-sm']}
                         />
                         {item.price}

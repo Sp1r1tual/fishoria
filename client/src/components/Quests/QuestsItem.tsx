@@ -12,6 +12,7 @@ import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { useClaimQuestReward } from '@/queries/quest.queries';
 
 import coinIcon from '@/assets/ui/coin.webp';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './Quests.module.css';
 
@@ -66,6 +67,10 @@ export function QuestItem({
           <>
             <div
               className={`${styles.quest_condition} ${styles['quest_condition--toggle']}`}
+              role="button"
+              tabIndex={0}
+              onKeyDown={activateOnKey}
+              aria-expanded={isExpanded}
               onClick={onToggle}
             >
               <div className={styles.quest_condition__label}>

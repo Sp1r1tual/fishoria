@@ -27,6 +27,7 @@ import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { getLakeById } from '@/common/configs/game';
 import { SHOP_HOOKS, SHOP_RODS } from '@/common/configs/game';
 import { TIME_SYSTEM } from '@/common/configs/game/system.config';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './HUD.module.css';
 
@@ -255,8 +256,13 @@ export function HUD({
 
           <div
             className={`${styles['hud__debug-btn']} ${localDebugActive ? styles['hud__debug-btn--active'] : ''}`}
+            role="button"
+            tabIndex={0}
+            onKeyDown={activateOnKey}
+            aria-pressed={localDebugActive}
             onClick={() => sceneRef.current?.toggleDebug()}
             title="Toggle Debug"
+            aria-label="Toggle Debug"
           >
             &lt;/&gt;
           </div>

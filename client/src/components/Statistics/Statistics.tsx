@@ -19,6 +19,7 @@ import mountainRiverDay from '@/assets/locations/05_mountain_river_day.webp';
 import blackSeaDay from '@/assets/locations/06_black_sea_day.webp';
 
 import statisticsIcon from '@/assets/ui/statistics.webp';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './Statistics.module.css';
 
@@ -120,6 +121,10 @@ export function Statistics() {
 
                 <div
                   className={styles['stats-card__toggle']}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={activateOnKey}
+                  aria-expanded={isExpanded}
                   onClick={() => setExpandedLakeId(isExpanded ? null : lake.id)}
                 >
                   <span>{t('statistics.details')}</span>

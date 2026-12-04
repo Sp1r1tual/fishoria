@@ -1,5 +1,8 @@
+import { useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+
+import { useDialog } from '@/hooks/ui/useDialog';
 
 import { WoodyButton } from '../../buttons/WoodyButton/WoodyButton';
 import { CircleButton } from '../../buttons/CircleButton/CircleButton';
@@ -39,6 +42,11 @@ export function ConfirmChoiceModal({
   confirmButtonVariant = 'green',
 }: IConfirmChoiceModalProps) {
   const { t } = useTranslation();
+  const dialogRef = useDialog<HTMLDivElement>(
+    isOpen,
+    isLoading ? undefined : onCancel,
+  );
+  const titleId = useId();
 
   if (!isOpen) return null;
 
@@ -49,11 +57,18 @@ export function ConfirmChoiceModal({
     <div className={styles.modal} onClick={onCancel}>
       <BluredOverlay opacity={0.6} blurSize="8px" onClick={onCancel} />
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         className={`${styles.modal__inner} fade-in`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className={styles.modal__header}>
-          <h2 className={styles.modal__title}>{title}</h2>
+          <h2 id={titleId} className={styles.modal__title}>
+            {title}
+          </h2>
           <CircleButton
             variant={closeButtonVariant}
             size="sm"
@@ -85,7 +100,7 @@ export function ConfirmChoiceModal({
 
           {price !== undefined && coinIcon && (
             <div className={styles.modal__price}>
-              {t('shop.totalCost')} <img src={coinIcon} alt="coins" /> {price}
+              {t('shop.totalCost')} <img src={coinIcon} alt="" /> {price}
             </div>
           )}
 

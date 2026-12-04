@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { IChatMessage } from '@/common/types';
 
 import { formatDate } from '@/common/utils/date.util';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './GameChat.module.css';
 
@@ -34,6 +35,9 @@ export const ChatMessage = ({
         className={`${styles.message__user} ${
           msg.isModerator ? styles['message__user--mod'] : ''
         }`}
+        role="button"
+        tabIndex={0}
+        onKeyDown={activateOnKey}
         onClick={() => onOpenProfile(msg.userId)}
       >
         {msg.user}:

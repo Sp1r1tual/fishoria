@@ -16,6 +16,7 @@ import { useEquipMutation } from '@/queries/inventory.queries';
 
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { BAITS, BAIT_IDS, SHOP_HOOKS } from '@/common/configs/game';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './Picker.module.css';
 
@@ -85,10 +86,10 @@ export function BaitPicker({
     ? currentHook
     : BAITS[activeBait] || currentHook;
 
-  const getBaitIcon = (id: string, config: IBaitConfig | IHookConfig) => {
+  const getBaitIcon = (config: IBaitConfig | IHookConfig) => {
     const icon = config?.icon || '';
     if (icon.includes('/')) {
-      return <img src={icon} alt={id} className={styles['picker__icon-img']} />;
+      return <img src={icon} alt="" className={styles['picker__icon-img']} />;
     }
     return <span className={styles['picker__icon-emoji']}>{icon}</span>;
   };
@@ -97,11 +98,7 @@ export function BaitPicker({
     const icon = config?.icon || '';
     if (icon.includes('/')) {
       return (
-        <img
-          src={icon}
-          alt="bait"
-          className={styles['picker__slot-icon-img']}
-        />
+        <img src={icon} alt="" className={styles['picker__slot-icon-img']} />
       );
     }
     return <span style={{ fontSize: '1.8rem' }}>{icon}</span>;
@@ -148,6 +145,10 @@ export function BaitPicker({
                   <div
                     key={id}
                     className={`${styles['picker__step']} ${styles['picker__step--bait']} ${activeBait === id ? styles['picker__step--active'] : ''}`}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={activateOnKey}
+                    aria-pressed={activeBait === id}
                     onClick={() => {
                       const bait = id as BaitTypeType;
 
@@ -179,7 +180,7 @@ export function BaitPicker({
                       setIsOpen(false);
                     }}
                   >
-                    {getBaitIcon(id, item)}
+                    {getBaitIcon(item)}
                     <span>
                       {isLureItem
                         ? t(`gear_items.${id}.name`)
@@ -197,6 +198,7 @@ export function BaitPicker({
       )}
 
       <HUDSlot
+        label={t('hud.bait')}
         active={actualOpen}
         disabled={phase !== 'idle'}
         attention={baitNeedsAttention}

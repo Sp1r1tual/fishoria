@@ -24,9 +24,7 @@ export const EditButton = ({
       onClick={onClick}
       className={`${styles.edit_btn} ${className}`}
       title={title}
-      icon={
-        <img src={pencilIcon} alt="Edit" className={styles.edit_btn__icon} />
-      }
+      icon={<img src={pencilIcon} alt="" className={styles.edit_btn__icon} />}
     />
   );
 };

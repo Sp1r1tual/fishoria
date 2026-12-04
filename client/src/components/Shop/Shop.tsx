@@ -75,11 +75,7 @@ export function Shop() {
         width="lg"
         headerExtra={
           <div className={styles['shop__balance']}>
-            <img
-              src={coinIcon}
-              alt="coins"
-              className={styles['shop__coin-icon']}
-            />
+            <img src={coinIcon} alt="" className={styles['shop__coin-icon']} />
             {money}
           </div>
         }
@@ -123,7 +119,7 @@ export function Shop() {
                             <div className={styles['shop-item__price']}>
                               <img
                                 src={coinIcon}
-                                alt="coins"
+                                alt=""
                                 className={styles['shop-item__coin-icon-sm']}
                               />
                               {bait.price} {t('shop.perEach')}
@@ -209,7 +205,7 @@ export function Shop() {
                             <div className={styles['shop-item__price']}>
                               <img
                                 src={coinIcon}
-                                alt="coins"
+                                alt=""
                                 className={styles['shop-item__coin-icon-sm']}
                               />
                               {gb.price} {t('shop.perEach')}

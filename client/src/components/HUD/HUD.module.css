@@ -1,5 +1,9 @@
 .hud {
-  font-family: 'Inter', sans-serif;
+  /* Room kept free on both sides of the bottom bar for the debug button
+     (both sides, so the slots stay centred), plus the notch in landscape. */
+  --hud-debug-space: 44px;
+  --hud-side: max(var(--safe-left), var(--safe-right));
+  font-family: var(--font-sans);
   z-index: 100;
   pointer-events: none;
   user-select: none;
@@ -94,8 +98,10 @@
 }
 
 @media (max-width: 1080px) {
+  /* Phones: smaller gaps, but still clear of the notch and rounded corners. */
   .hud__top {
-    padding: 8px 12px;
+    padding: max(8px, var(--safe-top)) max(12px, var(--safe-right)) 8px
+      max(12px, var(--safe-left));
   }
 }
 
@@ -119,7 +125,8 @@
   height: 100%;
   background: var(--pattern-wood-url), #3d2b1f;
   border-top: 4px solid #2b1d12;
-  padding: 8px 12px calc(12px + env(safe-area-inset-bottom)) 12px;
+  padding: 8px calc(var(--hud-side) + var(--hud-debug-space))
+    calc(12px + var(--safe-bottom));
   box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.5);
   position: relative;
   user-select: none;
@@ -129,10 +136,22 @@
 }
 
 @media (max-width: 1080px) {
+  .hud {
+    --hud-debug-space: 38px;
+  }
+
   .hud__bottom-bar {
     gap: 20px;
-    padding: 4px 8px 8px 8px;
+    padding: 4px calc(var(--hud-side) + var(--hud-debug-space))
+      calc(8px + var(--safe-bottom));
     border-top-width: 2px;
+  }
+}
+
+/* Too narrow to keep the side free: the debug button moves above the bar. */
+@media (max-width: 600px) {
+  .hud {
+    --hud-debug-space: 8px;
   }
 }
 
@@ -160,16 +179,16 @@
 
 .hud__legend-container {
   position: fixed;
-  bottom: 110px;
-  right: 75px;
+  bottom: calc(110px + var(--safe-bottom));
+  right: calc(75px + var(--safe-right));
   z-index: 10000;
   pointer-events: all;
 }
 
 .hud__debug-btn {
   position: absolute;
-  left: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom));
+  left: calc(12px + var(--safe-left));
+  bottom: calc(12px + var(--safe-bottom));
   width: 32px;
   height: 32px;
   background: rgba(255, 255, 255, 0.15);
@@ -225,14 +244,27 @@
 
 @media (max-width: 1080px) {
   .hud__legend-container {
-    bottom: 120px;
-    right: 30px;
+    bottom: calc(120px + var(--safe-bottom));
+    right: calc(30px + var(--safe-right));
   }
   .hud__debug-btn {
     width: 22px;
     height: 22px;
     font-size: 10px;
-    left: 8px;
-    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: calc(8px + var(--safe-left));
+    bottom: calc(8px + var(--safe-bottom));
+  }
+
+  /* A bigger invisible hit area than the 22px icon. */
+  .hud__debug-btn::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .hud__debug-btn {
+    bottom: calc(100% + 8px);
   }
 }

@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+
+import { useDialog } from '@/hooks/ui/useDialog';
 
 import { CircleButton } from '../../buttons/CircleButton/CircleButton';
 
@@ -28,6 +30,9 @@ export function Modal({
   closeButtonVariant = 'red',
   disableScroll = false,
 }: IModalProps) {
+  const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
+  const titleId = useId();
+
   if (!isOpen) return null;
 
   return createPortal(
@@ -36,6 +41,11 @@ export function Modal({
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
         className={styles.modal}
         style={
           {
@@ -46,7 +56,11 @@ export function Modal({
       >
         {(title || showCloseButton) && (
           <div className={styles.header}>
-            {title && <h2 className={styles.title}>{title}</h2>}
+            {title && (
+              <h2 id={titleId} className={styles.title}>
+                {title}
+              </h2>
+            )}
             {showCloseButton && (
               <CircleButton
                 variant={closeButtonVariant}

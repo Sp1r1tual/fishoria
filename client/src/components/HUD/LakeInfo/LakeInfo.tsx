@@ -17,6 +17,7 @@ import { GameEvents } from '@/game/engine/GameEvents';
 import { TimeManager } from '@/game/managers/TimeManager';
 
 import { GROUNDBAITS } from '@/common/configs/game';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './LakeInfo.module.css';
 
@@ -107,11 +108,14 @@ export function LakeInfo({ sceneRef, isDebugActive }: ILakeInfoProps) {
         {!isActive ? (
           <div
             className={styles['lake-info__activate-gb']}
+            role="button"
+            tabIndex={0}
+            onKeyDown={activateOnKey}
             onClick={handleActivateGroundbait}
             title={t('hud.throwMix')}
           >
             {GROUNDBAITS[activeGroundbait]?.icon?.includes('/') ? (
-              <img src={GROUNDBAITS[activeGroundbait]?.icon} alt="groundbait" />
+              <img src={GROUNDBAITS[activeGroundbait]?.icon} alt="" />
             ) : (
               <span style={{ fontSize: '1.2rem', margin: '0 4px' }}>
                 {GROUNDBAITS[activeGroundbait]?.icon}

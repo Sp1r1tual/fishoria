@@ -253,9 +253,9 @@
   flex-direction: row;
   justify-content: flex-start;
   text-align: center;
-  padding-left: 12px;
-  padding-right: 12px;
-  gap: 6px;
+  padding-left: 10px;
+  padding-right: 10px;
+  gap: 4px;
 }
 
 .square-style {
@@ -299,26 +299,10 @@
   min-width: 60px;
 }
 
-@media (max-width: 380px) {
-  .tile-style {
-    padding-left: 8px;
-    padding-right: 8px;
-    gap: 4px;
-  }
-
-  .tile-style .label {
-    font-size: 0.65rem;
-    letter-spacing: 0.02em;
-  }
-
-  .tile-style .icon {
-    width: 24px;
-    height: 24px;
-  }
-}
-
 .tile-style .label {
   flex: 1;
+  /* The default 0.08em spacing truncates "Налаштування" in the menu tile. */
+  letter-spacing: 0.03em;
 }
 
 .tile-style .icon {
@@ -328,8 +312,47 @@
 
 @media (min-width: 768px) {
   .tile-style .icon {
-    width: 44px;
-    height: 44px;
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* Phones: long labels ("Налаштування", "Спорядження") must fit the tile. */
+@media (max-width: 480px) {
+  .tile-style {
+    padding-left: 10px;
+    padding-right: 10px;
+    gap: 4px;
+  }
+
+  .tile-style .label {
+    letter-spacing: 0.02em;
+  }
+
+  .tile-style .icon {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* Too narrow for icon and label side by side: stack them. */
+@media (max-width: 380px) {
+  .tile-style {
+    flex-direction: column;
+    justify-content: center;
+    padding: 6px;
+    gap: 2px;
+  }
+
+  .tile-style .label {
+    flex: none;
+    width: 100%;
+    font-size: 0.65rem;
+  }
+
+  .tile-style .icon {
+    width: 24px;
+    height: 24px;
   }
 }
 

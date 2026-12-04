@@ -4,6 +4,7 @@ import type { IGearItemBase, IGearItemDisplay } from '@/common/types';
 
 import { CircleButton } from '@/components/UI/buttons/CircleButton/CircleButton';
 import { ConditionBar } from '@/components/Gear/ConditionBar';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 interface IGearItemProps {
   item: IGearItemBase;
@@ -62,6 +63,10 @@ export function GearItem({
       ]
         .filter(Boolean)
         .join(' ')}
+      role="button"
+      tabIndex={0}
+      onKeyDown={activateOnKey}
+      aria-pressed={isSelected}
       onClick={() => {
         if (!readOnly && !isSelected && !isBroken && onEquip) {
           onEquip(item);

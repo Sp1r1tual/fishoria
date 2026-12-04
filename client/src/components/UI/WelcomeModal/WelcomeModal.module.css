@@ -7,8 +7,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
-  padding: 20px;
+  z-index: var(--z-welcome);
+  padding: calc(20px + var(--safe-top)) calc(20px + var(--safe-right))
+    calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
   animation: fade-in 0.4s ease-out;
 }
 
@@ -16,6 +17,7 @@
   width: 100%;
   max-width: 800px;
   max-height: 90vh;
+  max-height: 90dvh;
   background: rgba(15, 23, 42, 0.95);
   backdrop-filter: blur(25px);
   -webkit-backdrop-filter: blur(25px);
@@ -276,7 +278,8 @@
 
 @media (max-height: 400px) {
   .welcome-overlay {
-    padding: 8px;
+    padding: calc(8px + var(--safe-top)) calc(8px + var(--safe-right))
+      calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));
   }
   .welcome-modal {
     padding: 12px;
@@ -284,6 +287,7 @@
     border-radius: 16px;
     max-width: 400px;
     max-height: 75vh;
+    max-height: 75dvh;
   }
   .welcome-title {
     font-size: 1.1rem;

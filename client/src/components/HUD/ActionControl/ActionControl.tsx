@@ -8,6 +8,7 @@ import { GameEvents } from '@/game/engine/GameEvents';
 
 import reelIcon from '@/assets/ui/reel.webp';
 import extractIcon from '@/assets/ui/extract.webp';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './ActionControl.module.css';
 
@@ -140,6 +141,7 @@ export const ActionControl = React.memo(function ActionControl({
         <div
           ref={reelBtnRef}
           role="button"
+          aria-label={t('hud.reel')}
           className={[
             styles['action__slot-circle'],
             styles['action__reel-btn'],
@@ -167,7 +169,7 @@ export const ActionControl = React.memo(function ActionControl({
         >
           <img
             src={reelIcon}
-            alt="reel"
+            alt=""
             className={[
               styles['action__reel-icon'],
               styles['action__slot-icon'],
@@ -188,12 +190,14 @@ export const ActionControl = React.memo(function ActionControl({
           <div
             className={styles['action__slot-circle']}
             role="button"
+            tabIndex={0}
+            onKeyDown={activateOnKey}
             onClick={handleCancelCast}
             title={t('hud.extract')}
           >
             <img
               src={extractIcon}
-              alt="extract"
+              alt=""
               className={styles['action__slot-icon']}
             />
           </div>

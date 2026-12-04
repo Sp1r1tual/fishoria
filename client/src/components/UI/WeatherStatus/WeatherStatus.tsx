@@ -6,6 +6,7 @@ import { useAppSelector } from '@/hooks/core/useAppStore';
 import { TimeManager } from '@/game/managers/TimeManager';
 import { GameEvents } from '@/game/engine/GameEvents';
 import { TIME_SYSTEM } from '@/common/configs/game/system.config';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 interface IWeatherStatusProps {
   className?: string;
@@ -58,7 +59,14 @@ export function WeatherStatus({
   })();
 
   return (
-    <div className={className} onClick={onClick} title={title}>
+    <div
+      className={className}
+      onClick={onClick}
+      title={title}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? activateOnKey : undefined}
+    >
       {weatherLabel}
     </div>
   );

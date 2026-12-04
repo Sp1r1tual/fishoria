@@ -4,6 +4,7 @@ import type { IGearItemBase } from '@/common/types';
 
 import { UniversalModal } from '@/components/UI/modals/UniversalModal/UniversalModal';
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 interface IRepairModalProps {
   repairableItems: IGearItemBase[];
@@ -55,6 +56,9 @@ export function RepairModal({
               <div
                 key={item.uid}
                 className={styles['gear__repair-item']}
+                role="button"
+                tabIndex={0}
+                onKeyDown={activateOnKey}
                 onClick={() => {
                   if (
                     kitUid &&

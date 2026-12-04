@@ -149,7 +149,7 @@ export function DailyRewardModal() {
                         <img
                           key={idx}
                           src={icon}
-                          alt={`reward-icon-${idx}`}
+                          alt=""
                           className={styles.stackedIcon}
                         />
                       ))}
@@ -157,7 +157,7 @@ export function DailyRewardModal() {
                   ) : (
                     <img
                       src={preview.icons[0]}
-                      alt={`day-${d}`}
+                      alt=""
                       className={styles.calendarCellIcon}
                     />
                   )}

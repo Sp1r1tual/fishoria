@@ -143,7 +143,7 @@ export const AuthBox = ({ onModeChange }: AuthBoxProps) => {
             playSound={false}
             onClick={() => AuthService.googleLogin()}
           >
-            <img src={googleIcon} alt="Google" className={styles.googleIcon} />
+            <img src={googleIcon} alt="" className={styles.googleIcon} />
             {t('landing.auth.google_short', 'Google')}
           </DefaultButton>
         </div>

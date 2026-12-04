@@ -29,6 +29,12 @@
   text-overflow: ellipsis;
 }
 
+@media (pointer: coarse) {
+  .tab-button {
+    padding: 12px 0 6px;
+  }
+}
+
 .tab-button:hover {
   color: rgba(255, 255, 255, 0.9);
 }

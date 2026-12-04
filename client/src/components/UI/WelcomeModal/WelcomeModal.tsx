@@ -48,7 +48,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ onClose }) => {
             <div className={styles['tutorial-step']}>
               <div className={styles['step-header']}>
                 <div className={styles['step-icon']}>
-                  <img src={lakeIcon} alt="Lakes" />
+                  <img src={lakeIcon} alt="" />
                 </div>
                 <strong>{t('welcome.depth_title')}</strong>
               </div>
@@ -58,7 +58,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ onClose }) => {
             <div className={styles['tutorial-step']}>
               <div className={styles['step-header']}>
                 <div className={styles['step-icon']}>
-                  <img src={weatherIcon} alt="Weather" />
+                  <img src={weatherIcon} alt="" />
                 </div>
                 <strong>{t('welcome.weather_title')}</strong>
               </div>
@@ -68,7 +68,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ onClose }) => {
             <div className={styles['tutorial-step']}>
               <div className={styles['step-header']}>
                 <div className={styles['step-icon']}>
-                  <img src={spinningIcon} alt="Spinning" />
+                  <img src={spinningIcon} alt="" />
                 </div>
                 <strong>{t('welcome.spinning_title')}</strong>
               </div>
@@ -78,7 +78,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ onClose }) => {
             <div className={styles['tutorial-step']}>
               <div className={styles['step-header']}>
                 <div className={styles['step-icon']}>
-                  <img src={shopIcon} alt="Shop" />
+                  <img src={shopIcon} alt="" />
                 </div>
                 <strong>{t('welcome.economy_title')}</strong>
               </div>

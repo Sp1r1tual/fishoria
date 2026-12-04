@@ -283,6 +283,7 @@
 }
 
 .gear-item__name {
+  overflow-wrap: anywhere;
   font-size: 1.1rem;
   font-weight: 800;
   color: #fff;
@@ -422,6 +423,11 @@
   z-index: 20;
 }
 
+/* Keep the name clear of the remove button in the corner. */
+.gear-item:has(.gear-item__delete-btn) .gear-item__name {
+  padding-right: 34px;
+}
+
 .gear__empty {
   padding: 32px;
   text-align: center;
@@ -435,11 +441,12 @@
 .gear__repair-modal {
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: var(--z-modal-top);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right))
+    calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
 }
 
 .gear__repair-modal-inner {

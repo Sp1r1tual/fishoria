@@ -1,4 +1,5 @@
 import { useCallback, type MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useClickSound } from '@/hooks/audio/useSoundEffect';
 
@@ -11,6 +12,8 @@ interface ICircleButtonProps {
   icon?: React.ReactNode;
   className?: string;
   title?: string;
+  /** Accessible name. Defaults to `title`, or to "Close" for the ✕ icon. */
+  ariaLabel?: string;
   disabled?: boolean;
 }
 
@@ -21,8 +24,10 @@ export const CircleButton = ({
   icon = '✕',
   className = '',
   title,
+  ariaLabel,
   disabled = false,
 }: ICircleButtonProps) => {
+  const { t } = useTranslation();
   const playClick = useClickSound();
 
   const handleClick = useCallback(
@@ -38,10 +43,15 @@ export const CircleButton = ({
       className={`${styles.circle_btn} ${styles[`circle_btn--${variant}`]} ${styles[`circle_btn--${size}`]} ${className}`}
       onClick={handleClick}
       title={title}
+      aria-label={
+        ariaLabel ?? title ?? (icon === '✕' ? t('common.close') : undefined)
+      }
       disabled={disabled}
       type="button"
     >
-      <span className={styles.circle_btn__icon}>{icon}</span>
+      <span className={styles.circle_btn__icon} aria-hidden="true">
+        {icon}
+      </span>
     </button>
   );
 };

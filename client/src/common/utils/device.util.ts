@@ -17,3 +17,27 @@ export const isMobile = isIOS || isAndroid;
 export const isSafari =
   typeof navigator !== 'undefined' &&
   (/^((?!chrome|android).)*safari/i.test(navigator.userAgent) || isIOS);
+
+/**
+ * The notch / rounded-corner insets in CSS pixels, read from the
+ * `--safe-*` variables (env(safe-area-inset-*)); zeros where unsupported.
+ */
+export const getSafeAreaInsets = () => {
+  const zero = { top: 0, right: 0, bottom: 0, left: 0 };
+  if (typeof document === 'undefined') return zero;
+
+  const probe = document.createElement('div');
+  probe.style.cssText =
+    'position:fixed;visibility:hidden;pointer-events:none;' +
+    'padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)';
+  document.body.appendChild(probe);
+  const cs = getComputedStyle(probe);
+  const insets = {
+    top: parseFloat(cs.paddingTop) || 0,
+    right: parseFloat(cs.paddingRight) || 0,
+    bottom: parseFloat(cs.paddingBottom) || 0,
+    left: parseFloat(cs.paddingLeft) || 0,
+  };
+  probe.remove();
+  return insets;
+};

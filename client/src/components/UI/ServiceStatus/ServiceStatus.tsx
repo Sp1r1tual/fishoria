@@ -1,4 +1,5 @@
 import type { ConnectionStatusType } from '@/common/types';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import { OnlineDot } from '../OnlineDot/OnlineDot';
 
@@ -22,6 +23,8 @@ export function ServiceStatus({
       className={`${styles.container} ${styles[`container--${status}`]} ${className}`}
       onClick={onClick}
       role={onClick ? 'button' : 'presentation'}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? activateOnKey : undefined}
     >
       <OnlineDot status={status} />
       {label && <span className={styles.label}>{label}</span>}

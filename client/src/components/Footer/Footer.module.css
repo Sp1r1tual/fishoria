@@ -1,7 +1,7 @@
 .footer {
   width: 100%;
-  padding: 12px 16px;
-  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  padding: 12px calc(16px + var(--safe-right)) calc(20px + var(--safe-bottom))
+    calc(16px + var(--safe-left));
   margin-top: auto;
 
   background: linear-gradient(
@@ -104,7 +104,8 @@
 
 @media (min-width: 680px) {
   .footer {
-    padding: 18px 32px;
+    padding: 18px calc(32px + var(--safe-right)) calc(18px + var(--safe-bottom))
+      calc(32px + var(--safe-left));
   }
 
   .footer__content {
@@ -154,8 +155,8 @@
 }
 @media (max-height: 480px) {
   .footer {
-    padding: 10px 12px;
-    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+    padding: 10px calc(12px + var(--safe-right)) calc(6px + var(--safe-bottom))
+      calc(12px + var(--safe-left));
   }
   .footer__info,
   .footer__link,

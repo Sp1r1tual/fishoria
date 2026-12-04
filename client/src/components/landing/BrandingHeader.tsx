@@ -9,7 +9,7 @@ export const BrandingHeader = () => {
     <header className={styles.branding}>
       <h1 className={styles.title}>
         - Fishoria -
-        <br /> A fishing simulator
+        <br /> {t('landing.hero.tagline')}
       </h1>
       <p className={styles.subtitle}>{t('landing.hero.subtitle')}</p>
     </header>

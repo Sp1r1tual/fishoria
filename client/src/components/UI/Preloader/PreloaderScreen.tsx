@@ -127,7 +127,7 @@ export function PreloaderScreen({
       <div className={styles.container}>
         <div className={styles.header}>
           <h1 className={styles.title}>Fishoria</h1>
-          <p className={styles.tagline}>a fishing simulator</p>
+          <p className={styles.tagline}>{t('common.tagline')}</p>
           <p className={styles.subtitle}>by Atmosphoria Software</p>
         </div>
 

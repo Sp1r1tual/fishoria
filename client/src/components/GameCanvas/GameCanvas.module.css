@@ -35,7 +35,9 @@
 }
 
 .game-canvas__hud-tray {
-  height: 86px;
+  /* The home indicator area is added on top: the bar pads it, so the slots
+     keep their full height above it. */
+  height: calc(86px + var(--safe-bottom));
   flex-shrink: 0;
   position: relative;
   z-index: 10001;
@@ -44,13 +46,13 @@
 
 @media (max-width: 1080px) {
   .game-canvas__hud-tray {
-    height: 60px;
+    height: calc(60px + var(--safe-bottom));
   }
 }
 
 @media (max-width: 480px) {
   .game-canvas__hud-tray {
-    height: 54px;
+    height: calc(54px + var(--safe-bottom));
   }
 }
 
@@ -65,9 +67,10 @@
   justify-content: center;
   gap: 20px;
   color: #e8e4df;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   text-align: center;
-  padding: 32px;
+  padding: calc(32px + var(--safe-top)) calc(32px + var(--safe-right))
+    calc(32px + var(--safe-bottom)) calc(32px + var(--safe-left));
 }
 
 .game-canvas__portrait-overlay .rotate-icon {

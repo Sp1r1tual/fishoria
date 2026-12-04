@@ -1,11 +1,12 @@
 .modal {
   position: fixed;
   inset: 0;
-  z-index: 99999;
+  z-index: var(--z-blocking);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: calc(20px + var(--safe-top)) calc(20px + var(--safe-right))
+    calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
 }
 
 .modal__inner {

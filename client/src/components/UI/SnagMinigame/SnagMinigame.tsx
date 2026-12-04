@@ -164,7 +164,7 @@ export function SnagMinigame({ onComplete }: Props) {
           >
             <img
               src={isWon ? gearSuccess : gearFail}
-              alt={isWon ? 'success' : 'fail'}
+              alt={isWon ? t('snag.success') : t('snag.fail')}
               className={styles.resultImage}
             />
           </div>

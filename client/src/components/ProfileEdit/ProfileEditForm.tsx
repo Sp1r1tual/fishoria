@@ -15,6 +15,7 @@ import { useUpdateProfileMutation } from '@/queries/player.queries';
 import { AvatarService } from '@/services/avatar.service';
 
 import { AVATARS, isExternalAvatarUrl } from '@/common/utils/avatar.util';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './ProfileEdit.module.css';
 
@@ -161,23 +162,35 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
       <div className={styles.inputGroup}>
         <label className={styles.label}>{t('profile.avatar')}</label>
         <div className={styles.avatarGrid}>
-          {AVATARS.map((av) => (
+          {AVATARS.map((av, index) => (
             <div
               key={av.id}
               className={`${styles.avatarItem} ${selectedAvatar === av.id ? styles.avatarItemActive : ''}`}
+              role="button"
+              tabIndex={0}
+              onKeyDown={activateOnKey}
+              aria-pressed={selectedAvatar === av.id}
               onClick={() => {
                 if (isPending) return;
                 playClick();
                 setSelectedAvatar(av.id);
               }}
             >
-              <img src={av.img} alt="Avatar" className={styles.avatarImg} />
+              <img
+                src={av.img}
+                alt={`${t('profile.avatar')} ${index + 1}`}
+                className={styles.avatarImg}
+              />
             </div>
           ))}
 
           {customPreview && (
             <div
               className={`${styles.avatarItem} ${selectedAvatar === 'custom' ? styles.avatarItemActive : ''}`}
+              role="button"
+              tabIndex={0}
+              onKeyDown={activateOnKey}
+              aria-pressed={selectedAvatar === 'custom'}
               onClick={() => {
                 if (isPending) return;
                 playClick();
@@ -186,7 +199,7 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
             >
               <SkeletonImage
                 src={customPreview}
-                alt="Custom Avatar"
+                alt={t('profile.uploadAvatar')}
                 className={styles.avatarImg}
                 imgProps={{ referrerPolicy: 'no-referrer' }}
               />
@@ -195,6 +208,9 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
 
           <div
             className={`${styles.avatarItem} ${styles.avatarUpload}`}
+            role="button"
+            tabIndex={0}
+            onKeyDown={activateOnKey}
             onClick={() => {
               if (isPending) return;
               playClick();

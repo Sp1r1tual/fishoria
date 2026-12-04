@@ -5,6 +5,9 @@
 }
 
 .woody-select__trigger {
+  width: 100%;
+  font: inherit;
+  text-align: left;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -125,6 +128,7 @@
   border-bottom: none;
 }
 
+.woody-select__option--active,
 .woody-select__option:hover {
   background: rgba(251, 191, 36, 0.1);
   color: #fff;
@@ -159,6 +163,7 @@
   font-size: 0.75rem;
   padding: 0 16px;
 }
+.woody-select--sm .woody-select__option--active,
 .woody-select--sm .woody-select__option:hover {
   padding-left: 20px;
 }
@@ -168,4 +173,10 @@
 }
 .woody-select--sm .woody-select__check {
   font-size: 0.95rem;
+}
+
+.woody-select__dropdown-inner {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }

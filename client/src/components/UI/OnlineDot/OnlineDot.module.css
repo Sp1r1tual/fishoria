@@ -5,7 +5,7 @@
   line-height: 1;
   user-select: none;
   flex: none;
-  font-family: Arial, sans-serif;
+  font-family: var(--font-sans);
 }
 
 .dot--md {

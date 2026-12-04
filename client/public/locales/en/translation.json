@@ -1062,6 +1062,7 @@
     "or_continue_with": "Or continue with",
     "title": "Fishoria – Online Fishing Simulator",
     "hero": {
+      "tagline": "A fishing simulator",
       "subtitle": "Fishing simulator in your browser! Authorize to start the game",
       "ariaLabel": "Game introduction"
     },
@@ -1212,6 +1213,7 @@
     "status": "Status",
     "error": "Error",
     "serverUnavailable": "Server currently unavailable",
+    "tagline": "a fishing simulator",
     "retry": "Retry",
     "delete": "Delete",
     "loading": "Loading...",

@@ -4,8 +4,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 10000;
-  padding: 10px;
+  z-index: var(--z-loader);
+  padding: calc(10px + var(--safe-top)) calc(10px + var(--safe-right))
+    calc(10px + var(--safe-bottom)) calc(10px + var(--safe-left));
   animation: fade-in 0.4s ease-out;
 }
 

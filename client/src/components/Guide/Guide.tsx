@@ -49,6 +49,7 @@ export function Guide() {
             {t('guide.filterByLake', 'Filter by Lake')}:
           </label>
           <WoodySelect
+            id="lake-filter"
             size="sm"
             value={selectedLake}
             onChange={(val) => setSelectedLake(val)}

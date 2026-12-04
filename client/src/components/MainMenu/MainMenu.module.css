@@ -29,8 +29,9 @@
 
 .main-menu__news-btn {
   position: absolute;
-  top: 20px;
-  right: 20px;
+  /* Absolute: the parent's safe-area padding does not move it. */
+  top: calc(20px + var(--safe-top));
+  right: calc(20px + var(--safe-right));
   width: 44px;
   height: 44px;
   border-radius: 50%;

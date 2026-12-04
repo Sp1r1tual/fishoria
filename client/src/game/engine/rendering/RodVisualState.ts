@@ -11,6 +11,8 @@ interface IRodVisualInput {
   bobberY?: number;
   canvasWidth: number;
   canvasHeight: number;
+  /** Left screen inset (notch in landscape): the rod butt stays clear of it. */
+  safeLeft: number;
   renderScale: number;
   tension: ITensionState;
   isSpinning: boolean;
@@ -47,6 +49,7 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     bobberX,
     bobberY,
     canvasHeight: H,
+    safeLeft,
     renderScale,
     tension,
     isSpinning,
@@ -62,14 +65,12 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
   } = input;
 
   const isCombat = phase === 'reeling';
+  const minBaseX = safeLeft + 70 * renderScale;
   const baseX = isCast
     ? isCombat
-      ? Math.max(
-          70 * renderScale,
-          castX - 150 * renderScale + (hookX - castX) * 0.15,
-        )
-      : Math.max(70 * renderScale, hookX - 150 * renderScale)
-    : 70 * renderScale;
+      ? Math.max(minBaseX, castX - 150 * renderScale + (hookX - castX) * 0.15)
+      : Math.max(minBaseX, hookX - 150 * renderScale)
+    : minBaseX;
   const baseY = H;
 
   const aimX = isCast ? (phase === 'reeling' ? hookX : castX) : baseX;

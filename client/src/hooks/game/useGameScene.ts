@@ -33,6 +33,7 @@ import { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { GameEvents } from '@/game/engine/GameEvents';
 
 import { getLakeById, GAME_CHANCES } from '@/common/configs/game';
+import { getSafeAreaInsets } from '@/common/utils/device.util';
 import {
   resolveActiveBait,
   resolveEquippedGear,
@@ -112,6 +113,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
     if (w > 0 && h > 0) {
       gameRef.current.resize(w, h);
     }
+    // Rotating the phone moves the notch from one side to the other.
+    sceneRef.current?.setSafeAreaLeft(getSafeAreaInsets().left);
   }, []);
 
   useEffect(() => {
@@ -480,6 +483,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       if (!isMounted) return;
 
       sceneRef.current = scene;
+      scene.setSafeAreaLeft(getSafeAreaInsets().left);
 
       const p = playerRef.current;
       if (p) applyPlayerToScene(scene, p);

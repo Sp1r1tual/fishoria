@@ -159,6 +159,7 @@ export class LakeScene implements IScene {
 
   private castDistanceM = 0;
   private availableLineM = 100;
+  private safeLeft = 0;
 
   private resetDelayTimer: ReturnType<typeof setTimeout> | null = null;
   private biteUpdateTimer = 0;
@@ -408,6 +409,11 @@ export class LakeScene implements IScene {
     this.debugLayer.setVisible(isVisible, this.debugActive);
     this.debugLayer.setLabelsVisible(this.debugActive);
     this.bgRenderer.setDebugVisible(this.debugActive);
+  }
+
+  /** Left screen inset in CSS px (the notch in landscape). */
+  setSafeAreaLeft(px: number): void {
+    this.safeLeft = px;
   }
 
   setAvailableLineLength(meters: number): void {
@@ -1043,6 +1049,7 @@ export class LakeScene implements IScene {
       bobberY: this.hookY,
       canvasWidth: W,
       canvasHeight: H,
+      safeLeft: this.safeLeft,
       renderScale,
       tension: this.tension,
       isSpinning: this.hookConfig?.rigType === 'spinning',

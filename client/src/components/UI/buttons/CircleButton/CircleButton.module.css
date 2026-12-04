@@ -38,6 +38,15 @@
   font-size: 0.85rem;
 }
 
+/* Fingers need a bigger target than a mouse. */
+@media (pointer: coarse) {
+  .circle_btn--xs,
+  .circle_btn--sm {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 .circle_btn--md {
   width: 32px;
   height: 32px;

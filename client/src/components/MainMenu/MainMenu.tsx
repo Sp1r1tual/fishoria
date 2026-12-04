@@ -33,6 +33,7 @@ import mainBg from '@/assets/ui/main_menu_background.webp';
 import coinIcon from '@/assets/ui/coin.webp';
 import boatIcon from '@/assets/ui/boat.webp';
 import newsIcon from '@/assets/ui/news.webp';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './MainMenu.module.css';
 
@@ -87,7 +88,7 @@ export function MainMenu() {
         onClick={() => navigate('/news')}
         badge={hasUnread}
       >
-        <img src={newsIcon} alt="News" />
+        <img src={newsIcon} alt="" />
       </WoodyButton>
 
       <div className={`${styles['main-menu__content']} fade-in`}>
@@ -112,6 +113,9 @@ export function MainMenu() {
                 <div className={styles['main-menu__name-group']}>
                   <div
                     className={styles['main-menu__player-name']}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={activateOnKey}
                     onClick={() => {
                       dispatch(openProfileModal({ player: player || null }));
                     }}
@@ -150,7 +154,7 @@ export function MainMenu() {
               <div className={styles['main-menu__money']}>
                 <img
                   src={coinIcon}
-                  alt="coins"
+                  alt=""
                   className={styles['main-menu__coin-icon']}
                 />
                 {money}

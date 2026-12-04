@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { HUDSlot } from '../HUDSlot/HUDSlot';
 import { BaitPicker } from '../BaitPicker/BaitPicker';
@@ -33,39 +34,40 @@ export const HUDActionButtons = React.memo(function HUDActionButtons({
   localEchoActive,
   onToggleEchoSounder,
 }: IHUDActionButtonsProps) {
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const phase = useAppSelector((s) => s.game.phase);
 
   return (
     <>
-      <HUDSlot onClick={() => dispatch(navigateTo('inventory'))}>
-        <img
-          src={keepnetIcon}
-          className={styles['hud__slot-icon']}
-          alt="keepnet"
-        />
+      <HUDSlot
+        label={t('mainMenu.keepnet')}
+        onClick={() => dispatch(navigateTo('inventory'))}
+      >
+        <img src={keepnetIcon} className={styles['hud__slot-icon']} alt="" />
       </HUDSlot>
 
       <HUDSlot
+        label={t('mainMenu.equipment')}
         onClick={() => {
           if (phase === 'idle') dispatch(navigateTo('gear'));
         }}
         attention={needsAttention}
         disabled={phase !== 'idle'}
       >
-        <img
-          src={equipmentIcon}
-          className={styles['hud__slot-icon']}
-          alt="equipment"
-        />
+        <img src={equipmentIcon} className={styles['hud__slot-icon']} alt="" />
       </HUDSlot>
 
       {hasEchoSounder && (
-        <HUDSlot onClick={onToggleEchoSounder} active={localEchoActive}>
+        <HUDSlot
+          label={t('gear_items.echo_sounder.name')}
+          onClick={onToggleEchoSounder}
+          active={localEchoActive}
+        >
           <img
             src={echoSounderIcon}
             className={styles['hud__slot-icon']}
-            alt="echo sounder"
+            alt=""
           />
         </HUDSlot>
       )}

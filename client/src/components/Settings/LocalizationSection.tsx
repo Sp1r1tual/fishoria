@@ -29,10 +29,11 @@ export function LocalizationSection() {
         {t('settings.localization')}
       </h3>
       <div className={styles['settings__field']}>
-        <label className={styles['settings__label']}>
+        <span id="language-select-label" className={styles['settings__label']}>
           {t('settings.selectLanguage')}
-        </label>
+        </span>
         <WoodySelect
+          ariaLabelledBy="language-select-label"
           size="sm"
           value={i18n.language ?? 'en'}
           onChange={(val) => handleLanguageChange(val as 'en' | 'uk')}

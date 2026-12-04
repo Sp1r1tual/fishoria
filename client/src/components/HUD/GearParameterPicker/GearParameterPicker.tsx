@@ -20,6 +20,7 @@ import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { SHOP_HOOKS, SHOP_RODS, getLakeById } from '@/common/configs/game';
 
 import depthIcon from '@/assets/ui/depth.webp';
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from '../DepthPicker/Picker.module.css';
 
@@ -140,6 +141,10 @@ export function GearParameterPicker({
                   <div
                     key={s.val}
                     className={`${styles['picker__step']} ${currentSpeed === s.val ? styles['picker__step--active'] : ''}`}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={activateOnKey}
+                    aria-pressed={currentSpeed === s.val}
                     onClick={() => onSetSpeed(s.val)}
                   >
                     {s.label}
@@ -149,6 +154,10 @@ export function GearParameterPicker({
                   <div
                     key={s.val}
                     className={`${styles['picker__step']} ${baseDepth === s.val ? styles['picker__step--active'] : ''}`}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={activateOnKey}
+                    aria-pressed={baseDepth === s.val}
                     onClick={() => onSetDepth(s.val)}
                   >
                     {s.label}
@@ -159,6 +168,7 @@ export function GearParameterPicker({
       )}
 
       <HUDSlot
+        label={isSpinning ? t('hud.retrievalSpeed') : t('hud.depth')}
         active={isOpen}
         disabled={!isActionEnabled}
         onClick={() => {
@@ -169,7 +179,7 @@ export function GearParameterPicker({
         <img
           src={depthIcon}
           className={styles['picker__slot-icon-img']}
-          alt="gear-meta"
+          alt=""
         />
       </HUDSlot>
     </div>

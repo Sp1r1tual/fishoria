@@ -89,7 +89,6 @@ export const ResetPasswordForm = () => {
       className={authStyles.authForm}
       onSubmit={handleSubmit((data) => mutate(data))}
       noValidate
-      autoComplete="off"
       aria-label={t('landing.resetPassword.title')}
       style={{ maxWidth: '520px' }}
     >
@@ -117,7 +116,7 @@ export const ResetPasswordForm = () => {
             aria-describedby={
               errors.password ? 'reset-password-error' : undefined
             }
-            autoComplete="off"
+            autoComplete="new-password"
             {...register('password', {
               required: t('validation.required'),
               minLength: {
@@ -170,7 +169,7 @@ export const ResetPasswordForm = () => {
                 ? 'reset-confirm-password-error'
                 : undefined
             }
-            autoComplete="off"
+            autoComplete="new-password"
             {...register('confirmPassword', {
               required: t('validation.required'),
               validate: (val) =>

@@ -71,6 +71,8 @@ export const ForgotPasswordForm = ({
         <input
           id="forgot-email"
           type="email"
+          autoComplete="email"
+          inputMode="email"
           className={`${styles.formInput} ${errors.email ? styles.formInputError : ''}`}
           placeholder="mail@example.com"
           aria-invalid={!!errors.email}
