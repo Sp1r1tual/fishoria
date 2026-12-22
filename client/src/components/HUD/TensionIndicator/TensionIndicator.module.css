@@ -79,6 +79,29 @@
   animation: tension-pulse 0.5s infinite alternate;
 }
 
+/* The fish runs: time to give line. */
+.tension__wrap--run {
+  border-color: rgba(251, 191, 36, 0.9);
+  box-shadow:
+    0 0 18px rgba(251, 191, 36, 0.45),
+    0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* Full tension: the hook is tearing out. */
+.tension__wrap--strain {
+  border-color: rgba(239, 68, 68, 0.95);
+  box-shadow:
+    0 0 25px rgba(239, 68, 68, 0.6),
+    0 8px 24px rgba(0, 0, 0, 0.5);
+  animation: tension-shake 0.16s infinite linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tension__wrap--strain {
+    animation: none;
+  }
+}
+
 @keyframes tension-pulse {
   from {
     border-color: rgba(239, 68, 68, 0.4);

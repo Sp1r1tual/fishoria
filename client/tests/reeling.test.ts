@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ILakeSceneCallbacks } from '@/common/types';
+import type { ILakeSceneCallbacks, ITensionState } from '@/common/types';
 import {
+  BITE_DETECTION,
   LAKES,
   SHOP_HOOKS,
   SHOP_LINES,
@@ -9,7 +10,11 @@ import {
   SHOP_RODS,
 } from '@/common/configs/game';
 import { updateReelingPhase } from '@/game/domain/mechanics/ReelingSession';
-import { TensionSystem } from '@/game/domain/mechanics/TensionSystem';
+import { createFight } from '@/game/domain/fish/FishFight';
+import {
+  createTension,
+  TensionSystem,
+} from '@/game/domain/mechanics/TensionSystem';
 import { LakeScene } from '@/game/engine/scenes/LakeScene';
 
 type ReelingParams = Parameters<typeof updateReelingPhase>[0];
@@ -35,8 +40,9 @@ const createParams = (weak: 'rod' | 'reel' | 'line' | 'hook') => {
       weight: 50,
       stateTimer: 5,
       position: { x: 10, y: 20 },
+      fight: createFight(),
     },
-    tension: { value: 0.999, isBroken: false },
+    tension: { ...createTension(), value: 0.999, strain: 0.99 },
     playerReeling: true,
     playerRelaxing: false,
     deltaTime: 0.1,
@@ -157,21 +163,51 @@ describe('LakeScene when the tackle is lost', () => {
   });
 });
 
+describe('LakeScene hints', () => {
+  /** Waits with a bait that nobody takes there; returns the hints. */
+  const waitForHints = (bait: string, availabilityList: [string, number][]) => {
+    const callbacks = { ...createCallbacks(), onHint: vi.fn() };
+    const scene = new LakeScene(
+      LAKES[0],
+      callbacks as unknown as ILakeSceneCallbacks,
+      'game',
+    );
+    Object.assign(scene, {
+      app: { screen: { width: 800, height: 600 } },
+      activeBait: bait,
+      hookConfig: { ...SHOP_HOOKS[0], rigType: 'float' },
+      sectorSystem: { getSectorAt: () => ({ availabilityList }) },
+    });
+    const { hintAtSilence } = scene as unknown as {
+      hintAtSilence(sec: number): void;
+    };
+    for (let sec = 0; sec < BITE_DETECTION.silentHintSec * 3; sec++) {
+      hintAtSilence.call(scene, 1);
+    }
+    return callbacks.onHint.mock.calls.flat();
+  };
+
+  it('says once what is wrong with a hopeless cast', () => {
+    const [{ speciesId }] = LAKES[0].fishSpawns.species ?? [];
+    expect(waitForHints('no_such_bait', [[speciesId, 1]])).toEqual(['bait']);
+    expect(waitForHints('worm', [['perch', 1]])).toEqual(['depth']);
+    expect(waitForHints('worm', [])).toEqual(['place']);
+  });
+});
+
 describe('TensionSystem', () => {
   const base = {
-    current: { value: 0.5, isBroken: false },
+    current: { ...createTension(), value: 0.5 },
     fishAggression: 0.5,
-    fishWeight: 1,
-    rodMaxWeight: 5,
-    reelMaxWeight: 5,
-    lineMaxWeight: 5,
-    hookMaxWeight: 5,
-    hookQuality: 1,
+    load: 0.6,
+    weakestGear: { type: 'line', load: 0.6 },
+    runPower: 0,
+    stamina: 1,
     timeHooked: 1,
     playerReeling: false,
     playerRelaxing: false,
     deltaTime: 0.1,
-  } as Parameters<typeof TensionSystem.update>[0];
+  } satisfies Parameters<typeof TensionSystem.update>[0];
 
   it('rises while reeling and falls while giving line', () => {
     const reeling = TensionSystem.update({ ...base, playerReeling: true });
@@ -180,20 +216,24 @@ describe('TensionSystem', () => {
     expect(relaxing.value).toBeLessThan(0.5);
   });
 
-  it('never breaks tackle that can hold the fish', () => {
-    let state = base.current;
-    for (let i = 0; i < 1000; i++) {
+  it('tears the hook out instead of breaking tackle that can hold', () => {
+    let state: ITensionState = base.current;
+    for (let i = 0; i < 1000 && !state.isEscaped; i++) {
       state = TensionSystem.update({
         ...base,
         current: state,
         playerReeling: true,
       });
     }
-    expect(state).toMatchObject({ value: 1, isBroken: false });
+    expect(state).toMatchObject({
+      isEscaped: true,
+      escapeReason: 'strain',
+      isBroken: false,
+    });
   });
 
   it('loses a fish that nobody fights', () => {
-    let state = base.current;
+    let state: ITensionState = base.current;
     for (let i = 0; i < 1000 && !state.isEscaped; i++) {
       state = TensionSystem.update({
         ...base,

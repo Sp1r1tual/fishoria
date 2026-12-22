@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BaitTypeType, IThrownGroundbait } from '@/common/types';
 import {
   BAITS,
+  BITE_DETECTION,
   CATCH_RESULT,
   ECONOMY,
   FISH_SPECIES,
@@ -76,13 +77,11 @@ describe('fish balance', () => {
           hookPixelY: spot.ny * 720,
           canvasWidth: 1280,
           canvasHeight: 720,
-          waterBoundaryY: lake.environment.waterBoundaryY,
           timeOfDay: 'evening',
           weather: 'cloudy',
           deltaTime: 5,
           hookDepthM,
           rigType: 'float',
-          retrieveType: 'steady',
           isMoving: false,
           isOnBottom: false,
           activeGroundbait: null,
@@ -108,6 +107,71 @@ describe('fish balance', () => {
       expect(value).toBeGreaterThan(bait * 1.5);
     },
   );
+
+  describe('waiting for a bite', () => {
+    const config = FISH_SPECIES.roach;
+    /** Checks the bait many times in a row and counts what happened. */
+    const check = (
+      extra: Partial<Parameters<typeof detectSectorBite>[0]>,
+      availability = 0.02,
+    ) => {
+      const seen = { bites: 0, touches: 0, silent: 0, species: new Set() };
+      for (let i = 0; i < 4000; i++) {
+        const result = detectSectorBite({
+          sectorSystem: {
+            getSectorAt: () => ({
+              availabilityList: [[config.id, availability]],
+            }),
+          } as unknown as SectorSystem,
+          follower: null,
+          baitType: config.preferredBaits[0],
+          hookPixelX: 1,
+          hookPixelY: 1,
+          canvasWidth: 2,
+          canvasHeight: 2,
+          timeOfDay: 'morning',
+          weather: 'clear',
+          deltaTime: 0.5,
+          hookDepthM: 1,
+          rigType: 'float',
+          isMoving: false,
+          isOnBottom: false,
+          activeGroundbait: null,
+          getPreferredDepthRange: () => ({ min: 0, max: 2 }),
+          ...extra,
+        });
+        if (result.biteSpeciesId) seen.bites++;
+        else if (result.progress > 0) seen.touches++;
+        if (result.isSilent) seen.silent++;
+        if (result.progressSpeciesId)
+          seen.species.add(result.progressSpeciesId);
+      }
+      return seen;
+    };
+
+    it('grows more likely the longer the bait lies there', () => {
+      const fresh = check({ waitingSec: 0 });
+      const patient = check({ waitingSec: 600 });
+      const count = (r: typeof fresh) => r.bites + r.touches;
+      expect(count(patient)).toBeGreaterThan(count(fresh) * 2);
+      expect(count(patient)).toBeLessThan(count(fresh) * 4);
+    });
+
+    it('lets the fish that touched the bait finish, and nobody else', () => {
+      const result = check({ potentialBiterSpeciesId: 'perch' }, 1);
+      expect([...result.species]).toEqual(['perch']);
+      expect(result.touches / 4000).toBeCloseTo(
+        BITE_DETECTION.followUpNibbleChance,
+        1,
+      );
+    });
+
+    it('knows when nobody can bite', () => {
+      expect(check({}).silent).toBe(0);
+      expect(check({ hookDepthM: 9 }).silent).toBe(4000);
+      expect(check({ baitType: 'live_bait' }).silent).toBe(4000);
+    });
+  });
 
   it('lists the lakes in the order they open', () => {
     const levels = LAKES.map((lake) => lake.unlockLevel);

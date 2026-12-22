@@ -17,6 +17,7 @@ const LOSS_ICON_MAP: Record<string, React.ReactNode> = {
   tension: <img src={tensionIcon} alt="tension" width={56} />,
   bite: <img src={biteIcon} alt="bite" width={56} />,
   escape: <img src={escapeIcon} alt="escape" width={56} />,
+  strain: <img src={escapeIcon} alt="strain" width={56} />,
   snag: <img src={snagIcon} alt="snag" width={56} />,
 };
 

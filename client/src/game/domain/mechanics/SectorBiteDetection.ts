@@ -20,7 +20,6 @@ interface ISectorBiteParams {
   hookPixelY: number;
   canvasWidth: number;
   canvasHeight: number;
-  waterBoundaryY: number;
   timeOfDay: TimeOfDayType;
   weather: WeatherType;
   deltaTime: number;
@@ -28,10 +27,11 @@ interface ISectorBiteParams {
   rigType?: RigTypeType;
   isMoving: boolean;
   isOnBottom: boolean;
-  retrieveType: string;
   activeGroundbait: IGroundbaitConfig | null;
   getPreferredDepthRange: (speciesId: string) => { min: number; max: number };
-  hasPotentialBiter?: boolean;
+  /** Seconds the bait has been lying in the water. */
+  waitingSec?: number;
+  /** The fish that has already touched the bait. */
   potentialBiterSpeciesId?: string | null;
 }
 
@@ -40,246 +40,175 @@ interface ISectorBiteResult {
   newFollower: LureFollower | null;
   progress: number;
   progressSpeciesId: string | null;
+  /** Nobody here takes this bait at this depth: waiting is useless. */
+  isSilent?: boolean;
 }
 
-export function detectSectorBite(params: ISectorBiteParams): ISectorBiteResult {
-  const nx = params.hookPixelX / params.canvasWidth;
-  const ny = params.hookPixelY / params.canvasHeight;
+interface ISpeciesChance {
+  id: string;
+  /** Chance per second. */
+  chance: number;
+}
 
-  const sector = params.sectorSystem.getSectorAt(nx, ny);
-  if (!sector)
-    return {
-      biteSpeciesId: null,
-      newFollower: params.follower,
-      progress: 0,
-      progressSpeciesId: null,
-    };
+const MIN_CHANCE = 0.001;
 
-  const dtSec = params.deltaTime;
-  let activeFollower = params.follower;
+/** 1 inside the range the species likes, less the further from it. */
+function getDepthScore(
+  depthM: number,
+  { min, max }: { min: number; max: number },
+): number {
+  if (depthM >= min && depthM <= max) return 1;
+  const gap = Math.min(Math.abs(depthM - min), Math.abs(depthM - max));
+  return Math.max(0, 1 - gap * BITE_DETECTION.verticalGapPenaltyFactor);
+}
 
-  if (activeFollower) {
-    activeFollower.update(params.deltaTime, params.isMoving);
-    if (activeFollower.state === 'attacking') {
-      return {
-        biteSpeciesId: activeFollower.speciesId,
-        newFollower: null,
-        progress: 1,
-        progressSpeciesId: activeFollower.speciesId,
-      };
-    }
-    if (activeFollower.state === 'lost') {
-      activeFollower = null;
-    }
-    return {
-      biteSpeciesId: null,
-      newFollower: activeFollower,
-      progress: activeFollower?.interest ?? 0,
-      progressSpeciesId: activeFollower?.speciesId ?? null,
-    };
-  }
+function getRigMultiplier(params: ISectorBiteParams): number {
+  if (params.rigType === 'spinning')
+    return BITE_DETECTION.spinningBiteMultiplier;
+  if (params.rigType === 'feeder') return BITE_DETECTION.feederBiteMultiplier;
+  return params.isOnBottom ? BITE_DETECTION.floatBottomBiteMultiplier : 1;
+}
 
-  let maxProgress = 0;
-  let progressSpeciesId: string | null = null;
+function getPatienceMultiplier(waitingSec: number): number {
+  const { graceSec, gainPerSec, maxMultiplier } = BITE_DETECTION.patience;
+  return Math.min(
+    maxMultiplier,
+    1 + Math.max(0, waitingSec - graceSec) * gainPerSec,
+  );
+}
+
+/** Everyone who can take this bait here, with the chance to do it. */
+function getCandidates(
+  params: ISectorBiteParams,
+  availabilityList: [string, number][],
+): ISpeciesChance[] {
   const isSpinning = params.rigType === 'spinning';
-  let speciesList = sector.availabilityList;
+  const rigMultiplier = getRigMultiplier(params);
+  const candidates: ISpeciesChance[] = [];
+
+  for (const [id, availability] of availabilityList) {
+    const config = FISH_SPECIES[id];
+    if (!config) continue;
+
+    const depthScore = getDepthScore(
+      params.hookDepthM,
+      params.getPreferredDepthRange(id),
+    );
+    if (depthScore < 0.1) continue;
+
+    const baitScore = isSpinning
+      ? getLureMultiplier(config, params.baitType)
+      : Number(config.preferredBaits.includes(params.baitType));
+
+    const chance =
+      availability *
+      depthScore *
+      baitScore *
+      (config.activityByTimeOfDay[params.timeOfDay] ?? 0.5) *
+      (config.activityByWeather[params.weather] ?? 1) *
+      getGroundbaitMultiplier(config, params.activeGroundbait) *
+      rigMultiplier;
+
+    if (chance >= MIN_CHANCE) candidates.push({ id, chance });
+  }
+  return candidates;
+}
+
+const nothing = (follower: LureFollower | null = null): ISectorBiteResult => ({
+  biteSpeciesId: null,
+  newFollower: follower,
+  progress: follower?.interest ?? 0,
+  progressSpeciesId: follower?.speciesId ?? null,
+});
+
+const bite = (speciesId: string): ISectorBiteResult => ({
+  biteSpeciesId: speciesId,
+  newFollower: null,
+  progress: 1,
+  progressSpeciesId: speciesId,
+});
+
+const touch = (
+  speciesId: string,
+  base: number,
+  range: number,
+): ISectorBiteResult => ({
+  biteSpeciesId: null,
+  newFollower: null,
+  progress: base + Math.random() * range,
+  progressSpeciesId: speciesId,
+});
+
+const nibble = (speciesId: string): ISectorBiteResult =>
+  touch(
+    speciesId,
+    BITE_DETECTION.nibbleProgressBase,
+    BITE_DETECTION.nibbleProgressRange,
+  );
+
+export function detectSectorBite(params: ISectorBiteParams): ISectorBiteResult {
+  const sector = params.sectorSystem.getSectorAt(
+    params.hookPixelX / params.canvasWidth,
+    params.hookPixelY / params.canvasHeight,
+  );
+  if (!sector) return nothing(params.follower);
+
+  if (params.follower) {
+    const { follower } = params;
+    follower.update(params.deltaTime, params.isMoving);
+    if (follower.state === 'attacking') return bite(follower.speciesId);
+    return nothing(follower.state === 'lost' ? null : follower);
+  }
+
   if (params.potentialBiterSpeciesId) {
-    const pId = params.potentialBiterSpeciesId;
-    const pEntry = speciesList.find(([id]) => id === pId);
-    if (pEntry) {
-      // Only clone if we need to modify the order for potential biter
-      speciesList = [...speciesList];
-      const idx = speciesList.indexOf(pEntry);
-      speciesList.splice(idx, 1);
-      speciesList.unshift(pEntry);
-    }
+    // The fish at the bait tries it again soon; others keep away from it.
+    return Math.random() < BITE_DETECTION.followUpNibbleChance
+      ? nibble(params.potentialBiterSpeciesId)
+      : nothing();
   }
 
-  if (isSpinning) {
-    for (const [speciesId, baseAvailability] of speciesList) {
-      const config = FISH_SPECIES[speciesId];
-      if (!config) continue;
+  const candidates = getCandidates(params, sector.availabilityList);
 
-      const depthRange = params.getPreferredDepthRange(speciesId);
-      const minD = depthRange.min;
-      const maxD = depthRange.max;
-      let depthScore =
-        params.hookDepthM >= minD && params.hookDepthM <= maxD ? 1.0 : 0.0;
+  if (params.rigType === 'spinning') {
+    if (!params.isMoving) return nothing();
 
-      if (depthScore === 0) {
-        const gap = Math.min(
-          Math.abs(params.hookDepthM - minD),
-          Math.abs(params.hookDepthM - maxD),
-        );
-        depthScore = Math.max(
-          0,
-          1 - gap * BITE_DETECTION.verticalGapPenaltyFactor,
-        );
-      }
-      if (depthScore < 0.1) continue;
-
-      const baitScore = getLureMultiplier(config, params.baitType);
-      if (baitScore <= 0) continue;
-
-      const timeScore = config.activityByTimeOfDay[params.timeOfDay] ?? 0.5;
-      const weatherScore = config.activityByWeather[params.weather] ?? 1.0;
-      const groundbaitMultiplier = getGroundbaitMultiplier(
-        config,
-        params.activeGroundbait,
-      );
-
-      const baseChance =
-        baseAvailability *
-        depthScore *
-        timeScore *
-        weatherScore *
-        baitScore *
-        groundbaitMultiplier *
-        BITE_DETECTION.spinningBiteMultiplier;
-
-      if (baseChance < 0.001) continue;
-
-      if (params.isMoving && Math.random() < baseChance * dtSec) {
-        const isImmediateBite =
-          Math.random() < BITE_DETECTION.spinningImmediateBiteChance;
-        if (isImmediateBite) {
-          return {
-            biteSpeciesId: speciesId,
-            newFollower: null,
-            progress: 1,
-            progressSpeciesId: speciesId,
-          };
-        }
-        activeFollower = new LureFollower(speciesId);
-        break;
-      }
+    for (const { id, chance } of candidates) {
+      if (Math.random() >= chance * params.deltaTime) continue;
+      return Math.random() < BITE_DETECTION.spinningImmediateBiteChance
+        ? bite(id)
+        : nothing(new LureFollower(id));
     }
-  } else {
-    interface ISpeciesChance {
-      id: string;
-      baseChance: number;
-    }
-    const candidates: ISpeciesChance[] = [];
-    let totalBaseChance = 0;
-
-    for (const [speciesId, baseAvailability] of speciesList) {
-      const config = FISH_SPECIES[speciesId];
-      if (!config) continue;
-
-      const depthRange = params.getPreferredDepthRange(speciesId);
-      const minD = depthRange.min;
-      const maxD = depthRange.max;
-      let depthScore =
-        params.hookDepthM >= minD && params.hookDepthM <= maxD ? 1.0 : 0.0;
-
-      if (depthScore === 0) {
-        const gap = Math.min(
-          Math.abs(params.hookDepthM - minD),
-          Math.abs(params.hookDepthM - maxD),
-        );
-        depthScore = Math.max(
-          0,
-          1 - gap * BITE_DETECTION.verticalGapPenaltyFactor,
-        );
-      }
-      if (depthScore < 0.1) continue;
-
-      const baitScore = config.preferredBaits.includes(params.baitType)
-        ? 1.0
-        : 0.0;
-      if (baitScore <= 0) continue;
-
-      const timeScore = config.activityByTimeOfDay[params.timeOfDay] ?? 0.5;
-      const weatherScore = config.activityByWeather[params.weather] ?? 1.0;
-      const groundbaitMultiplier = getGroundbaitMultiplier(
-        config,
-        params.activeGroundbait,
-      );
-
-      let rigMultiplier = 1.0;
-      if (params.rigType === 'feeder') {
-        rigMultiplier = BITE_DETECTION.feederBiteMultiplier;
-      } else if (params.rigType === 'float' && params.isOnBottom) {
-        rigMultiplier = BITE_DETECTION.floatBottomBiteMultiplier;
-      }
-
-      const baseChance =
-        baseAvailability *
-        depthScore *
-        timeScore *
-        weatherScore *
-        baitScore *
-        groundbaitMultiplier *
-        rigMultiplier;
-
-      if (baseChance >= 0.001) {
-        candidates.push({ id: speciesId, baseChance });
-        totalBaseChance += baseChance;
-      }
-    }
-
-    if (totalBaseChance > 0) {
-      const nibbleMultiplier = BITE_DETECTION.nibbleMultiplier;
-
-      const totalActionChance = totalBaseChance * dtSec;
-
-      if (Math.random() < totalActionChance) {
-        let r = Math.random() * totalBaseChance;
-        let selected: ISpeciesChance | null = null;
-        for (const c of candidates) {
-          r -= c.baseChance;
-          if (r <= 0) {
-            selected = c;
-            break;
-          }
-        }
-
-        if (selected) {
-          const actionRoll = Math.random();
-          if (actionRoll < nibbleMultiplier / (nibbleMultiplier + 1.0)) {
-            maxProgress =
-              BITE_DETECTION.nibbleProgressBase +
-              Math.random() * BITE_DETECTION.nibbleProgressRange;
-            progressSpeciesId = selected.id;
-          } else {
-            let biteProb: number = BITE_DETECTION.directBiteChance;
-            if (params.potentialBiterSpeciesId === selected.id) {
-              biteProb = Math.min(
-                1.0,
-                biteProb * BITE_DETECTION.potentialBiterMatchMultiplier,
-              );
-            } else if (params.hasPotentialBiter) {
-              biteProb *= BITE_DETECTION.potentialBiterMismatchMultiplier;
-            }
-
-            const depthRange = params.getPreferredDepthRange(selected.id);
-            if (params.isOnBottom && depthRange.max < params.hookDepthM - 1) {
-              biteProb *= BITE_DETECTION.outOfRangeBottomPenalty;
-            }
-
-            if (Math.random() < biteProb) {
-              return {
-                biteSpeciesId: selected.id,
-                newFollower: null,
-                progress: 1,
-                progressSpeciesId: selected.id,
-              };
-            } else {
-              maxProgress =
-                BITE_DETECTION.altProgressBase +
-                Math.random() * BITE_DETECTION.altProgressRange;
-              progressSpeciesId = selected.id;
-            }
-          }
-        }
-      }
-    }
+    return nothing();
   }
 
-  return {
-    biteSpeciesId: null,
-    newFollower: activeFollower,
-    progress: maxProgress,
-    progressSpeciesId,
-  };
+  const total = candidates.reduce((sum, { chance }) => sum + chance, 0);
+  if (total === 0) return { ...nothing(), isSilent: true };
+
+  const actionChance =
+    total * params.deltaTime * getPatienceMultiplier(params.waitingSec ?? 0);
+  if (Math.random() >= actionChance) return nothing();
+
+  let roll = Math.random() * total;
+  const { id } =
+    candidates.find(({ chance }) => (roll -= chance) <= 0) ?? candidates[0];
+
+  const { nibbleMultiplier } = BITE_DETECTION;
+  if (Math.random() < nibbleMultiplier / (nibbleMultiplier + 1)) {
+    return nibble(id);
+  }
+
+  const isTooDeep =
+    params.isOnBottom &&
+    params.getPreferredDepthRange(id).max < params.hookDepthM - 1;
+  const biteChance =
+    BITE_DETECTION.directBiteChance *
+    (isTooDeep ? BITE_DETECTION.outOfRangeBottomPenalty : 1);
+
+  return Math.random() < biteChance
+    ? bite(id)
+    : touch(
+        id,
+        BITE_DETECTION.altProgressBase,
+        BITE_DETECTION.altProgressRange,
+      );
 }

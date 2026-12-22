@@ -380,6 +380,8 @@ export function playOneShot(url: string, level = 1, bus: AudioBusType = 'sfx') {
 
 export interface IAudioLoop {
   stop(): void;
+  /** Playback speed, 1 is the recorded one. Changes glide, so call it freely. */
+  setRate(rate: number): void;
 }
 
 /**
@@ -414,7 +416,13 @@ export function startAudioLoop(
   source.start(0, loop.start);
 
   let stopped = false;
+  let lastRate = 1;
   return {
+    setRate(rate) {
+      if (stopped || Math.abs(rate - lastRate) < 0.02) return;
+      lastRate = rate;
+      source.playbackRate.setTargetAtTime(rate, context.currentTime, 0.08);
+    },
     stop() {
       if (stopped) return;
       stopped = true;

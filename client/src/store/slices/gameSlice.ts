@@ -10,6 +10,9 @@ import type {
   WeatherType,
 } from '@/common/types';
 
+import { getLakeById } from '@/common/configs/game';
+import { getDefaultFloatDepthCm } from '@/common/utils/float-depth.util';
+
 const INITIAL: IGameState & { pendingEquips: IGearAction[] } = {
   currentLakeId: null,
   phase: 'idle',
@@ -43,9 +46,8 @@ const gameSlice = createSlice({
 
     setCurrentLake(state, action: PayloadAction<string | null>) {
       state.currentLakeId = action.payload;
-      if (action.payload === null) {
-        state.baseDepth = 100;
-      }
+      const lake = action.payload ? getLakeById(action.payload) : null;
+      if (lake) state.baseDepth = getDefaultFloatDepthCm(lake);
     },
 
     setPhase(state, action: PayloadAction<GamePhaseType>) {

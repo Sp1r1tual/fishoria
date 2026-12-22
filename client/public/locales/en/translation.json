@@ -185,7 +185,7 @@
           },
           {
             "q": "What does aggression do?",
-            "a": "Aggression determines the frequency of nibbles before a full bite and the intensity of the fish's jerks during the fight."
+            "a": "An aggressive fish takes the bait almost at once, a calm one tries it first. On the hook an aggressive fish runs more often and stretches the line harder."
           },
           {
             "q": "What is curiosity?",
@@ -193,7 +193,7 @@
           },
           {
             "q": "How does fear affect the fish?",
-            "a": "Fear determines how unpredictable and erratic the fish's movements are during the struggle, making it harder to maintain steady tension."
+            "a": "A timid fish often runs sideways and not just away from the shore, so it is harder to lead."
           }
         ]
       },
@@ -206,7 +206,19 @@
           },
           {
             "q": "How does the tension system work?",
-            "a": "The tension bar shows the load on your gear. Red zone means risk of breaking. Empty zone means risk of fish escaping. Keep tension in the yellow-green zone."
+            "a": "The tension bar shows the load on your gear. Keep reeling with a full bar and in a moment the hook tears out, or the gear breaks if the fish is far too heavy. Stop reeling for long and the fish gets off. Small fish can be reeled in without pauses."
+          },
+          {
+            "q": "What do I do when the fish runs?",
+            "a": "The frame of the bar turns yellow, the reel buzzes and the rod nods: the fish pulls away from the shore. Let go of the reel and give it line, then reel again when it calms down. Every run tires it. A big fish often makes its last run right at the shore."
+          },
+          {
+            "q": "Why is nothing biting?",
+            "a": "Every fish has its own bait, depth, time of day and place. If nobody here takes your bait, the game tells you what to change. The longer the bait lies in the water, the more fish gather around it, so casting again every minute does not pay."
+          },
+          {
+            "q": "How do I lead a spoon, a vibrotail and a wobbler?",
+            "a": "A spoon and a vibrotail sink while you are not reeling: let them down to the fish and lead them with short pauses. A wobbler floats up in a pause and works at its own depth when reeled: the faster, the deeper. A predator catches up more often with a lure that moves and stops by turns."
           },
           {
             "q": "How do lures affect predator catches?",
@@ -1000,6 +1012,10 @@
       "title": "Fish got away!",
       "msg": "The fish got off the hook and took the bait with it."
     },
+    "strain": {
+      "title": "The hook tore out!",
+      "msg": "You pulled too hard. When the tension bar turns red, let go of the reel for a moment."
+    },
     "snag": {
       "title": "Snagged!",
       "msg": "Gear stuck in obstacle! While trying to free it, the line snapped."
@@ -1175,6 +1191,12 @@
     "locked": "Locked",
     "notification": "Achievement unlocked!",
     "empty": "No achievements available"
+  },
+  "hints": {
+    "run": "The fish is running! Let go of the reel while it pulls, then reel again when it calms down.",
+    "depth": "Nobody takes this bait at this depth. Change the depth of the float.",
+    "bait": "Nobody here eats this bait. Try another one.",
+    "place": "Nobody takes this bait in this spot. Cast somewhere else or change the bait."
   },
   "game": {
     "groundbait_expired": "Groundbait effect has expired!",

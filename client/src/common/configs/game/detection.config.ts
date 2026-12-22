@@ -41,10 +41,27 @@ export const BITE_DETECTION = {
   /** Random extra progress added for a nibble */
   nibbleProgressRange: 0.5,
 
-  /** Multiplier for bite chance if this fish was already the potential biter */
-  potentialBiterMatchMultiplier: 4.0,
-  /** Penalty multiplier for bite chance if another fish was the potential biter */
-  potentialBiterMismatchMultiplier: 0.15,
+  /** A fish that has touched the bait: chance to touch it again, per check */
+  followUpNibbleChance: 0.45,
+  /** ...or to swim away when it did not */
+  loseInterestChance: 0.12,
+  /** Chance that a nibble scares the fish off */
+  scareChance: 0.1,
+
+  /**
+   * A bait lying in the water gathers fish: after `graceSec` the chance grows
+   * by `gainPerSec` up to `maxMultiplier`. It shortens the longest waits and
+   * hardly touches good spots, where the fish bites sooner.
+   */
+  patience: {
+    graceSec: 15,
+    gainPerSec: 0.04,
+    maxMultiplier: 3,
+  },
+
+  /** Nobody can bite with this bait here: seconds before the player is told */
+  silentHintSec: 20,
+
   /** Penalty multiplier if fishing on the bottom but it's deeper than preferred */
   outOfRangeBottomPenalty: 0.1,
 
@@ -108,10 +125,6 @@ export const FISH_AI = {
   /** Bite timeout: base + random * range (seconds) – fish gives up if not hooked */
   biteTimeoutBase: 3.0,
   biteTimeoutRange: 7.0,
-
-  /** Fish struggle aggression multipliers for tension: aggression * Weight + Base */
-  struggleAggressionWeight: 0.8,
-  struggleAggressionBase: 0.2,
 } as const;
 
 export const POPULATION = {

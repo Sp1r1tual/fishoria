@@ -1,5 +1,6 @@
 import type { IFishSpeciesConfig, FishStateType } from '@/common/types';
 
+import { createFight, type IFightState } from './FishFight';
 import { FISH_STATES } from './FishState';
 
 import { FISH_AI, CATCH_RESULT } from '@/common/configs/game';
@@ -21,9 +22,7 @@ export class Fish {
     FISH_AI.biteTimeoutBase + Math.random() * FISH_AI.biteTimeoutRange;
   hasLostInterest: boolean = false;
 
-  combatAngle: number = Math.random() * Math.PI * 2;
-  combatSpeed: number = 0;
-  combatTimer: number = 0;
+  fight: IFightState = createFight();
 
   biteDriftX: number = 0;
   biteDriftY: number = 0;
@@ -53,6 +52,12 @@ export class Fish {
   }
 
   generateWeight(): void {
+    if (this.isTrash) {
+      const { min, max } = CATCH_RESULT.trashWeight;
+      this.weight = min + Math.random() * (max - min);
+      return;
+    }
+
     const wMin = this.weightRange.min;
     const wMax = this.weightRange.max;
     const range = wMax - wMin;

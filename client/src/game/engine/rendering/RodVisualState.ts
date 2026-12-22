@@ -24,7 +24,8 @@ interface IRodVisualInput {
   maxInterest: number;
   time: number;
   timeSinceCast: number;
-  fishMovingTowardsPlayer: boolean;
+  /** 0–1: how hard the hooked fish runs. */
+  runPower: number;
 }
 
 interface IRodVisualOutput {
@@ -61,7 +62,7 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     maxInterest,
     time,
     timeSinceCast,
-    fishMovingTowardsPlayer,
+    runPower,
   } = input;
 
   const isCombat = phase === 'reeling';
@@ -131,8 +132,12 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
   let lineSlack = 0;
 
   if (phase === 'reeling') {
-    rodTension = tension.value;
-    lineSlack = fishMovingTowardsPlayer && tension.value < 0.1 ? 0.5 : 0;
+    // The rod nods under the runs and trembles at its limit.
+    const nod = (Math.sin(time * 19) + Math.sin(time * 31)) * 0.035 * runPower;
+    const tremble = Math.sin(time * 70) * 0.03 * tension.strain;
+    rodTension = Math.max(0.06, tension.value + nod + tremble);
+    // The line sags while the fish is about to shake the hook off.
+    lineSlack = Math.min(0.6, tension.escapeProgress / 100);
   } else if (phase === 'bite') {
     if (rigType === 'feeder') {
       const biteWave = Math.sin(time * 12) * 0.03;

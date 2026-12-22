@@ -157,6 +157,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
       let lastTension = -1;
       let lastDepth = -1;
+      let lastStrainPulse = 0;
 
       const scene = new LakeScene(
         lakeConfig,
@@ -167,6 +168,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             isOverloaded,
             escapeProgress,
             isFishPulling,
+            strain = 0,
           ) => {
             audioRef.current.onTensionChange(
               value,
@@ -175,7 +177,18 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               escapeProgress,
               isFishPulling,
             );
-            GameEvents.emit('tension', { value, isOverloaded, escapeProgress });
+            GameEvents.emit('tension', {
+              value,
+              isOverloaded,
+              escapeProgress,
+              isFishPulling,
+              strain,
+            });
+            // The phone shivers while the hook is tearing out.
+            if (strain > 0 && Date.now() - lastStrainPulse > 200) {
+              lastStrainPulse = Date.now();
+              navigator.vibrate?.(35);
+            }
             if (isOverloaded && !shownWarningsRef.current.has('overload')) {
               shownWarningsRef.current.add('overload');
               scene.setPlayerReeling(false);
@@ -295,7 +308,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               reelDamage: reelDamageRef.current,
             });
           },
-          onPhaseChange: (phase, wasHooked, isScaredAway) => {
+          onPhaseChange: (phase, wasHooked, isScaredAway, escapeReason) => {
             audioRef.current.onPhaseChange(phase);
             if (phase === 'escaped') {
               const { activeBait, isLure, hookName, baitName } =
@@ -312,7 +325,12 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               } else {
                 shouldLoseBait = wasHooked ? true : Math.random() < 0.5;
 
-                if (wasHooked && Math.random() < 0.1) {
+                // Overpulled, the hook tears out and stays on the line.
+                if (
+                  wasHooked &&
+                  escapeReason !== 'strain' &&
+                  Math.random() < 0.1
+                ) {
                   shouldLoseHook = true;
                 }
               }
@@ -322,7 +340,11 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               if (!isScaredAway && !isItemLost) {
                 dispatch(
                   addToast({
-                    message: tRef.current('hud.escaped'),
+                    message: tRef.current(
+                      escapeReason === 'strain'
+                        ? 'loss.strain.msg'
+                        : 'hud.escaped',
+                    ),
                     type: 'warning',
                   }),
                 );
@@ -344,7 +366,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
                 if (isItemLost) {
                   dispatch(
                     setLossEvent({
-                      reason: 'escape',
+                      reason: escapeReason === 'strain' ? 'strain' : 'escape',
                       itemNames: shouldLoseHook
                         ? isLure
                           ? [hookName]
@@ -412,6 +434,17 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
                 reelDamage: reelDamageRef.current,
               });
             }
+          },
+          onHint: (hint) => {
+            if (hint === 'run') {
+              navigator.vibrate?.(60);
+              // Later the player knows what to do.
+              if ((playerRef.current?.level ?? 1) > 5) return;
+            }
+            const msgId = `hints.${hint}`;
+            if (shownWarningsRef.current.has(msgId)) return;
+            shownWarningsRef.current.add(msgId);
+            dispatch(addToast({ type: 'info', message: tRef.current(msgId) }));
           },
           onCastError: (msgId) => {
             if (shownWarningsRef.current.has(msgId)) return;

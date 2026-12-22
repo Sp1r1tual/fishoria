@@ -5,9 +5,18 @@
  */
 
 export const REELING_PHYSICS = {
-  /** Weight penalty: Math.pow(maxWeight, weightPenaltyExponent) * weightPenaltyFactor */
-  weightPenaltyFactor: 0.85,
-  weightPenaltyExponent: 0.6,
+  /**
+   * Heavy fish come in slower: speed / (1 + loadSlowdown * load ^ exponent),
+   * where load is the fish weight against the weakest piece of tackle.
+   */
+  loadSlowdown: 1.5,
+  loadSlowdownExponent: 0.7,
+  /** A tired fish hardly resists */
+  tiredPullBonus: 0.3,
+
+  /** Seconds for the reel to gain speed and to stop */
+  reelSpinUpSec: 0.35,
+  reelSpinDownSec: 0.15,
 
   /** Pixels-per-second base scale */
   pullSpeedScale: 65.0,
@@ -19,24 +28,81 @@ export const REELING_PHYSICS = {
 
   /** Side movement speed multiplier during fight */
   sideMovementSpeedMult: 0.7,
-  /** Overall autonomous movement speed scale during fight */
-  autonomousSpeedScale: 0.8,
+} as const;
+
+/** Runs, rests and tiredness of a hooked fish. */
+export const FIGHT = {
+  /** Fish lighter than this share of the tackle's limit never run */
+  minRunLoad: 0.15,
+
+  /** Calm seconds after the hook-up */
+  firstRest: { min: 0.8, range: 0.8 },
+  /** Seconds between runs: a calm fish waits longer than an aggressive one */
+  rest: { calm: 3.6, aggressive: 1.8, range: 1.2 },
+  /** Seconds of a run: longer for a mobile fish */
+  run: { base: 0.7, mobility: 0.6, range: 0.4 },
+
+  /** Runs build up and fade this fast (per second), so they can be felt */
+  runRampPerSec: 3.5,
+  /** Weakest and freshest run, by stamina */
+  runPowerTired: 0.45,
+
+  /** Speed of a run, px/s at the reference height: base + traits */
+  runSpeed: { base: 26, mobility: 58, aggression: 32 },
+  /** Share of that speed when the player holds the line */
+  runSpeedAgainstReel: 0.45,
+  /** Share of the reel's pull lost at the peak of a run */
+  runPullLoss: 0.85,
+
+  /** Seconds of pulling that tire the fish out: base + perLoad * load */
+  staminaSec: { base: 4, perLoad: 10, maxLoad: 1.5 },
+  /** Runs tire more; a fish left alone hardly tires */
+  staminaRunCost: 1.6,
+  staminaIdleCost: 0.35,
+
+  /** The last run, when a strong fish sees the shore (share of the water) */
+  shoreRunDistance: 0.16,
+  shoreRunMinLoad: 0.3,
+  shoreRunSec: 0.9,
 } as const;
 
 export const TENSION = {
-  /** Fish base force normalizer (divides weight to normalize force) */
-  forceNormalizer: 16,
-
-  /** Tension build rate while reeling */
-  reelingRate: 0.55,
-  /** Base tension added while reeling (minimal mechanical friction) */
+  /** Tension per second while reeling: base + load ^ exponent * loadRate * temper */
   reelingBase: 0.05,
+  loadRate: 0.4,
+  loadExponent: 0.8,
+  /** Temper: calm + aggression * aggressive */
+  temper: { calm: 0.4, aggressive: 0.6 },
+  /** Reeling against a run */
+  runMultiplier: 3,
+  /** Reeling in a fish that has no strength left */
+  tiredMultiplier: 0.6,
+  /** Above the limit of the tackle the rate grows by this per unit of load */
+  overloadGrowth: 6,
+  maxRate: 12,
+
+  /**
+   * A light fish cannot stretch the line: highest tension = base + load * perLoad.
+   * Anything under a third of the tackle's limit can be reeled in without care.
+   */
+  lightCeiling: { base: 0.2, perLoad: 2.4 },
 
   /** Tension drop rate when player is relaxing */
   relaxRate: 2.2,
+  /** Tension drop rate when the player just stops reeling */
+  releaseRate: 0.9,
+  /** Tension the running fish keeps on a free line: min(max, load * perLoad) */
+  runDrag: { perLoad: 0.5, max: 0.6 },
 
-  /** Idle rod: tension drop rate from tired fish */
-  idleTiredDropRate: 0.5,
+  /**
+   * Seconds of reeling at full tension before the hook tears out, or before
+   * the tackle breaks when the fish is far too heavy for it
+   */
+  strainLimitSec: 1.4,
+  strainLimitOverloadedSec: 0.9,
+  strainLimitBreakSec: 0.6,
+  /** How fast the hook hold recovers, against the same limit */
+  strainRecovery: 1.5,
 
   /** Escape progress: accumulation rate per second (inactive) – target ~8s to escape */
   escapeAccumulationRate: 15.0,
@@ -47,20 +113,8 @@ export const TENSION = {
   /** Escape threshold */
   escapeThreshold: 100,
 
-  /** Instant gear break threshold (weight / maxWeight) */
-  instantBreakMultiplier: 1.15,
-  /** Divisor for tackle strength calculation */
-  tackleStrengthDivisor: 60,
-
-  /** Max build rate when gear is overloaded */
-  maxBuildRateOverloaded: 12.0,
-  /** Max build rate when gear is not overloaded */
-  maxBuildRateNormal: 3.0,
-
-  /** Base overload ratio multiplier */
-  overloadRatioBase: 1.2,
-  /** Overload ratio scaling factor */
-  overloadRatioScale: 0.5,
+  /** Above this load (weight / maxWeight) the tackle breaks, not the hook hold */
+  breakLoad: 1.15,
 } as const;
 
 export const SNAG = {
@@ -83,10 +137,15 @@ export const SPINNING_LURE = {
   /** Shore boundary: fraction of canvas height (lure stops here) */
   shoreBoundaryFraction: 0.99,
 
+  /** The speeds below suit a lake this deep; deeper ones scale them up (meters) */
+  referenceDepthM: 3,
+
   /** Wobbler dive speed when reeling (depth per second multiplier) */
   wobblerDiveSpeed: 0.15,
   /** Wobbler float speed when idle (depth per second) */
   wobblerFloatSpeed: 0.075,
+  /** A wobbler works at its own depth (share of the depth here), not on the bottom */
+  wobblerRunningDepth: { slow: 0.35, normal: 0.6, fast: 0.85 },
 
   /** Vibrotail sink speed when idle (depth per second) */
   vibrotailSinkSpeed: 0.25,
@@ -95,7 +154,7 @@ export const SPINNING_LURE = {
   spoonSinkSpeed: 0.3,
 
   /** General rise speed when reeling (non-wobbler, depth per second multiplier) */
-  generalRiseSpeed: 0.2,
+  generalRiseSpeed: 0.12,
 
   /** Minimum depth (meters) */
   minDepth: 0.1,

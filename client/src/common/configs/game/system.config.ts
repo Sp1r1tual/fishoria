@@ -37,6 +37,8 @@ export const CATCH_RESULT = {
 
   /** Trash item IDs */
   trashItems: ['old_boot', 'rusty_can', 'tangled_line', 'driftwood'],
+  /** What trash weighs on the line (kg), whatever fish it took the bait from */
+  trashWeight: { min: 0.2, max: 1.2 },
 } as const;
 
 export const TIME_SYSTEM = {
@@ -65,26 +67,6 @@ export const SCENE_TIMING = {
 
   /** Bottom detection tolerance (meters) */
   bottomDetectionTolerance: 0.05,
-
-  /** Retrieve type timings (seconds) */
-  retrieve: {
-    pauseResetThreshold: 0.05,
-    steadyMinTime: 1.5,
-
-    stopAndGo: {
-      minReel: 0.3,
-      maxReel: 1.2,
-      minPause: 0.2,
-      maxPause: 1.0,
-    },
-
-    jigging: {
-      minReel: 0.05,
-      maxReel: 0.25,
-      minPause: 0.05,
-      maxPause: 0.3,
-    },
-  },
 } as const;
 
 export const EXPERIENCE = {

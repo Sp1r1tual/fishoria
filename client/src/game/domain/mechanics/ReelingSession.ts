@@ -1,4 +1,5 @@
 import type {
+  GearPartType,
   IHookConfig,
   ILakeSceneCallbacks,
   IReelingResult,
@@ -10,9 +11,10 @@ import type {
 } from '@/common/types';
 
 import { TensionSystem } from './TensionSystem';
-import { pullFishToShore, applyFishAutonomousMovement } from './ReelingPhysics';
+import { moveFish } from './ReelingPhysics';
 import { generateCatch } from './CatchResult';
 import type { Fish } from '@/game/domain/fish/Fish';
+import { updateFight } from '@/game/domain/fish/FishFight';
 
 import { GEAR_WEAR, REELING_PHYSICS } from '@/common/configs/game';
 
@@ -36,8 +38,27 @@ interface IReelingUpdateParams {
   lakeName: string;
   trashChance: number;
   waterBoundaryY: number;
-  getDepthAt: (nx: number, ny: number) => number;
+  /** Depth of the water at a point of the canvas. */
+  getDepthAt: (x: number, y: number) => number;
   isPositionAllowed?: (x: number, y: number) => boolean;
+}
+
+/** What gives way first, and how heavy the fish is for it. */
+function getWeakestGear(params: IReelingUpdateParams): {
+  type: GearPartType;
+  load: number;
+} {
+  const gears: { type: GearPartType; maxWeight: number }[] = [
+    { type: 'line', maxWeight: params.lineConfig?.maxWeight ?? 1 },
+    { type: 'hook', maxWeight: params.hookConfig?.maxWeight ?? 1 },
+    { type: 'reel', maxWeight: params.reelConfig?.maxWeight ?? 1 },
+    { type: 'rod', maxWeight: params.rodConfig?.maxWeight ?? 1 },
+  ];
+  const weakest = gears.reduce((a, b) => (b.maxWeight < a.maxWeight ? b : a));
+  return {
+    type: weakest.type,
+    load: params.hookedFish.weight / Math.max(0.01, weakest.maxWeight),
+  };
 }
 
 export function updateReelingPhase(
@@ -52,7 +73,6 @@ export function updateReelingPhase(
     canvasHeight: H,
     rodConfig,
     reelConfig,
-    lineConfig,
     hookConfig,
     castDistanceM,
     activeBaitId,
@@ -60,16 +80,31 @@ export function updateReelingPhase(
     lakeName,
   } = params;
 
+  const weakestGear = getWeakestGear(params);
+  const { load } = weakestGear;
+  const { fight } = hookedFish;
+
+  updateFight(fight, {
+    behavior: hookedFish.config.behavior,
+    load,
+    shoreDistance:
+      (H - hookedFish.position.y) /
+      Math.max(1, H * (1 - params.waterBoundaryY)),
+    isReeling: playerReeling,
+    isTrash: hookedFish.isTrash,
+    deltaTime,
+  });
+
   const tension = TensionSystem.update({
     current: params.tension,
-    fishAggression: hookedFish.config.behavior.aggression,
-    fishWeight: hookedFish.weight,
-    rodMaxWeight: rodConfig?.maxWeight ?? 1,
-    reelMaxWeight: reelConfig?.maxWeight ?? 1,
-    lineMaxWeight: lineConfig?.maxWeight ?? 1,
-    hookMaxWeight: hookConfig?.maxWeight ?? 1,
-    hookQuality: hookConfig?.quality ?? 0.1,
-    timeHooked: hookedFish.stateTimer,
+    fishAggression: hookedFish.isTrash
+      ? 0
+      : hookedFish.config.behavior.aggression,
+    load,
+    weakestGear,
+    runPower: fight.runPower,
+    stamina: fight.stamina,
+    timeHooked: fight.elapsed,
     playerReeling,
     playerRelaxing,
     deltaTime,
@@ -80,7 +115,8 @@ export function updateReelingPhase(
     tension.isBroken,
     tension.isOverloaded,
     tension.escapeProgress,
-    hookedFish.combatAngle < 0 && Math.sin(hookedFish.combatAngle) < -0.1,
+    fight.isRunning,
+    tension.strain,
   );
 
   const wearMulti = 1.0 + tension.value * GEAR_WEAR.tensionWearMultiplier;
@@ -144,51 +180,19 @@ export function updateReelingPhase(
     };
   }
 
-  if (playerReeling) {
-    const gearMaxWeight = Math.min(
-      rodConfig?.maxWeight ?? 1,
-      reelConfig?.maxWeight ?? 1,
-    );
-    pullFishToShore(
-      hookedFish,
-      hookedFish.position.x,
-      H,
-      reelConfig?.speed ?? 1.0,
-      gearMaxWeight,
-      deltaTime,
-      params.getDepthAt,
-      params.waterBoundaryY * H,
-      params.canvasWidth,
-      params.isPositionAllowed,
-    );
-    hookedFish.combatTimer = 0;
-  } else {
-    applyFishAutonomousMovement(
-      hookedFish,
-      deltaTime,
-      params.canvasWidth,
-      H,
-      params.waterBoundaryY,
-      params.isPositionAllowed,
-    );
-
-    const waterHeight = Math.max(1, H * (1 - params.waterBoundaryY));
-    const nx = Math.max(
-      0,
-      Math.min(1, hookedFish.position.x / params.canvasWidth),
-    );
-    const ny = Math.max(
-      0,
-      Math.min(
-        1,
-        (hookedFish.position.y - H * params.waterBoundaryY) / waterHeight,
-      ),
-    );
-    hookedFish.depth = params.getDepthAt(nx, ny);
-  }
+  moveFish(hookedFish, {
+    load,
+    reelSpeed: reelConfig?.speed ?? 1.0,
+    isReeling: playerReeling,
+    canvasWidth: params.canvasWidth,
+    canvasHeight: H,
+    deltaTime,
+    isPositionAllowed: params.isPositionAllowed,
+  });
 
   const hookX = hookedFish.position.x;
   const hookY = hookedFish.position.y;
+  hookedFish.depth = params.getDepthAt(hookX, hookY);
 
   const scale = H / REELING_PHYSICS.referenceHeight;
   const isAtShore =

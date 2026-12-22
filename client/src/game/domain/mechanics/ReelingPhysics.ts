@@ -1,170 +1,90 @@
 import type { Fish } from '@/game/domain/fish/Fish';
 
-import { REELING_PHYSICS } from '@/common/configs/game';
+import { FIGHT, REELING_PHYSICS } from '@/common/configs/game';
 
-export function pullFishToShore(
-  fish: Fish,
-  targetX: number,
-  targetY: number,
-  reelSpeed: number,
-  gearMaxWeight: number,
-  deltaTime: number,
-  getDepthAt: (nx: number, ny: number) => number,
-  horizonY: number,
-  canvasWidth: number,
-  isPositionAllowed?: (x: number, y: number) => boolean,
-): void {
-  const dtSec = deltaTime;
-  const fishWeight =
-    fish.weight ||
-    (fish.config.weightRange.min + fish.config.weightRange.max) / 2;
-
-  const effectivePull = reelSpeed;
-
-  const weightRatio = Math.max(0.1, fishWeight / Math.max(1, gearMaxWeight));
-
-  const weightPenalty = Math.max(
-    1,
-    Math.pow(weightRatio, REELING_PHYSICS.weightPenaltyExponent) *
-      REELING_PHYSICS.weightPenaltyFactor,
-  );
-
-  const scale = targetY / REELING_PHYSICS.referenceHeight;
-  let pullSpeedRaw =
-    (effectivePull / weightPenalty) * REELING_PHYSICS.pullSpeedScale;
-
-  const minSpeed = REELING_PHYSICS.minPullSpeed ?? 15.0;
-  pullSpeedRaw = Math.max(minSpeed, pullSpeedRaw);
-
-  const pullSpeed = pullSpeedRaw * dtSec * scale;
-
-  const dx = targetX - fish.position.x;
-  const dy = targetY - fish.position.y;
-  const dist = Math.sqrt(dx * dx + dy * dy);
-
-  if (dist > 1 * scale) {
-    const moveX = (dx / dist) * pullSpeed;
-    const moveY = (dy / dist) * pullSpeed;
-    const nextX = fish.position.x + moveX;
-    const nextY = fish.position.y + moveY;
-
-    if (isPositionAllowed) {
-      if (isPositionAllowed(nextX, nextY)) {
-        fish.position.x = nextX;
-        fish.position.y = nextY;
-      } else {
-        const slideSpeed = pullSpeed * 1.5;
-        const slideRightX = fish.position.x + slideSpeed;
-        if (isPositionAllowed(slideRightX, nextY)) {
-          fish.position.x = slideRightX;
-          fish.position.y = nextY;
-        } else if (isPositionAllowed(slideRightX, fish.position.y)) {
-          fish.position.x = slideRightX;
-        }
-      }
-    } else {
-      fish.position.x = nextX;
-      fish.position.y = nextY;
-    }
-
-    const waterHeight = Math.max(1, targetY - horizonY);
-    const nx = Math.max(
-      0,
-      Math.min(1, fish.position.x / Math.max(1, canvasWidth)),
-    );
-    const ny = Math.max(
-      0,
-      Math.min(1, (fish.position.y - horizonY) / waterHeight),
-    );
-
-    fish.depth = getDepthAt(nx, ny);
-  }
+interface IMoveFishParams {
+  /** Fish weight against the weakest piece of tackle. */
+  load: number;
+  reelSpeed: number;
+  isReeling: boolean;
+  canvasWidth: number;
+  canvasHeight: number;
+  deltaTime: number;
+  isPositionAllowed?: (x: number, y: number) => boolean;
 }
 
-export function applyFishAutonomousMovement(
-  fish: Fish,
-  deltaTime: number,
-  canvasWidth: number,
-  canvasHeight: number,
-  waterBoundaryY: number,
-  isPositionAllowed?: (x: number, y: number) => boolean,
-): void {
-  const dtSec = deltaTime;
+/** Speed of the reel against this fish, px/s at the reference height. */
+export function getPullSpeed(
+  reelSpeed: number,
+  load: number,
+  stamina: number,
+): number {
+  const slowdown =
+    1 +
+    REELING_PHYSICS.loadSlowdown *
+      Math.pow(load, REELING_PHYSICS.loadSlowdownExponent);
+  const tired = 1 + REELING_PHYSICS.tiredPullBonus * (1 - stamina);
 
-  fish.combatTimer -= dtSec;
-  if (fish.combatTimer <= 0) {
-    if (fish.isTrash) {
-      fish.combatTimer = 999.0;
-      fish.combatAngle = 0;
-      fish.combatSpeed = 0;
-    } else {
-      const traits = fish.config.behavior;
-      const aggression = traits.aggression ?? 0.5;
-      const mobility = traits.mobility ?? 0.5;
-      const fear = traits.fear ?? 0.5;
-      const curiosity = traits.curiosity ?? 0.5;
+  return Math.max(
+    REELING_PHYSICS.minPullSpeed,
+    (reelSpeed * REELING_PHYSICS.pullSpeedScale * tired) / slowdown,
+  );
+}
 
-      fish.combatTimer = (2.0 - mobility * 1.5 + Math.random() * 0.5) * 2.0;
+/** One step of the fight: the reel pulls to the shore, the fish runs. */
+export function moveFish(fish: Fish, params: IMoveFishParams): void {
+  const { load, isReeling, canvasWidth, canvasHeight, deltaTime } = params;
+  const { fight, position } = fish;
+  const { mobility, aggression } = fish.config.behavior;
 
-      const normalizedY =
-        (fish.position.y - canvasHeight * waterBoundaryY) /
-        (canvasHeight * (1 - waterBoundaryY));
-      const randomVal = Math.random();
+  const scale = canvasHeight / REELING_PHYSICS.referenceHeight;
+  const step = deltaTime * scale;
 
-      if (normalizedY < 0.15) {
-        if (randomVal < 0.7) {
-          fish.combatAngle =
-            Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.4;
-        } else {
-          fish.combatAngle =
-            (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() - 0.5) * 0.2;
-        }
-      } else {
-        const upWeight = 0.4 + aggression * 0.5;
-        const sideWeight = 0.2 + fear * 0.4;
-        const downWeight = 0.05 + curiosity * 0.2;
+  const pull =
+    fight.reelPower *
+    getPullSpeed(params.reelSpeed, load, fight.stamina) *
+    (1 - fight.runPower * FIGHT.runPullLoss);
 
-        const totalWeight = upWeight + sideWeight + downWeight;
-        const r = Math.random() * totalWeight;
+  // The far water is drawn smaller: the same run is shorter there.
+  const perspective = position.y / canvasHeight;
+  const { base, ...traits } = FIGHT.runSpeed;
+  const run =
+    (base + mobility * traits.mobility + aggression * traits.aggression) *
+    fight.runPower *
+    perspective *
+    (isReeling ? FIGHT.runSpeedAgainstReel : 1);
 
-        if (r < upWeight) {
-          fish.combatAngle =
-            -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.6;
-        } else if (r < upWeight + sideWeight) {
-          const baseAngle = Math.random() < 0.5 ? 0 : Math.PI;
-
-          fish.combatAngle =
-            baseAngle + (Math.random() - 0.5) * Math.PI * (0.2 + fear * 0.3);
-        } else {
-          fish.combatAngle =
-            Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 0.5;
-        }
-      }
-      const baseSpeed = (20 + mobility * 45 + aggression * 25) * 0.5;
-      fish.combatSpeed = baseSpeed * (0.8 + Math.random() * 0.4);
-    }
-  }
-
-  const perspectiveScale = fish.position.y / canvasHeight;
-  const baseSpeed =
-    fish.combatSpeed *
-    dtSec *
-    perspectiveScale *
-    REELING_PHYSICS.autonomousSpeedScale;
+  // Between runs the fish swings on the line instead of sliding straight.
+  const sway = fish.isTrash
+    ? 0
+    : Math.sin(fight.elapsed * (1.6 + mobility * 1.6)) *
+      (6 + 10 * mobility) *
+      perspective;
 
   const vx =
-    Math.cos(fish.combatAngle) *
-    baseSpeed *
-    REELING_PHYSICS.sideMovementSpeedMult;
-  const vy = Math.sin(fish.combatAngle) * baseSpeed;
+    Math.cos(fight.runAngle) * run * REELING_PHYSICS.sideMovementSpeedMult +
+    sway;
+  const vy = pull + Math.sin(fight.runAngle) * run;
 
-  const nextX = fish.position.x + vx;
-  const nextY = fish.position.y + vy;
+  const isAllowed = params.isPositionAllowed ?? (() => true);
+  const nextX = Math.max(0, Math.min(canvasWidth, position.x + vx * step));
+  const nextY = Math.max(0, Math.min(canvasHeight, position.y + vy * step));
 
-  if (isPositionAllowed && !isPositionAllowed(nextX, nextY)) {
-    fish.combatTimer = 0;
-  } else {
-    fish.position.x = Math.max(0, Math.min(canvasWidth, nextX));
-    fish.position.y = Math.max(0, Math.min(canvasHeight, nextY));
+  if (isAllowed(nextX, nextY)) {
+    position.x = nextX;
+    position.y = nextY;
+  } else if (isAllowed(position.x, nextY)) {
+    position.y = nextY;
+  } else if (isAllowed(nextX, position.y) && pull === 0) {
+    position.x = nextX;
+  } else if (pull > 0) {
+    // The bank is in the way (the river's is on the left): slide along it.
+    const slideX = position.x + pull * 1.5 * step;
+    if (isAllowed(slideX, nextY)) {
+      position.x = slideX;
+      position.y = nextY;
+    } else if (isAllowed(slideX, position.y)) {
+      position.x = slideX;
+    }
   }
 }

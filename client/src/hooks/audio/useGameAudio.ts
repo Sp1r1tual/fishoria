@@ -45,7 +45,7 @@ const SFX_LEVELS: Partial<Record<SfxKey, number>> = {
 };
 
 /** The reel gives line only after the fish has pulled for this long. */
-const UNWINDING_DELAY_MS = 250;
+const UNWINDING_DELAY_MS = 80;
 type LoopKey = 'winding' | 'unwinding';
 
 // ---------------------------------------------------------------------------
@@ -106,8 +106,6 @@ export function useGameAudio(manageAmbient = true) {
 
   const currentPhaseRef = useRef<GamePhaseType>('idle');
   const unwindingTimeoutRef = useRef<number | null>(null);
-  const playerReelingRef = useRef(false);
-  const isFishPullingRef = useRef(false);
 
   // One ambient track at a time: rain replaces the lake's own sound.
   const syncAmbient = useCallback(() => {
@@ -156,7 +154,7 @@ export function useGameAudio(manageAmbient = true) {
     stopLoop('unwinding');
   }, [stopLoop]);
 
-  /** The fish takes line: the reel sounds until the player reels again. */
+  /** The fish takes line: the reel buzzes until the run is over. */
   const scheduleUnwinding = useCallback(() => {
     if (activeLoops.unwinding || unwindingTimeoutRef.current !== null) return;
     unwindingTimeoutRef.current = window.setTimeout(() => {
@@ -218,21 +216,15 @@ export function useGameAudio(manageAmbient = true) {
 
   const onReelingState = useCallback(
     (playerReeling: boolean) => {
-      playerReelingRef.current = playerReeling;
       const isReelingInFish = currentPhaseRef.current === 'reeling';
       const isRetrievingLure = currentPhaseRef.current === 'waiting';
 
       if (!isReelingInFish && !isRetrievingLure) return;
 
-      if (playerReeling) {
-        stopUnwinding();
-        startLoop('winding');
-      } else {
-        stopLoop('winding');
-        if (isReelingInFish && isFishPullingRef.current) scheduleUnwinding();
-      }
+      if (playerReeling) startLoop('winding');
+      else stopLoop('winding');
     },
-    [scheduleUnwinding, startLoop, stopLoop, stopUnwinding],
+    [startLoop, stopLoop],
   );
 
   const onPhaseChange = useCallback(
@@ -246,18 +238,21 @@ export function useGameAudio(manageAmbient = true) {
 
   const onTensionChange = useCallback(
     (
-      _tension: number,
+      tension: number,
       _broken: boolean,
       _isOverloaded?: boolean,
       _escapeProgress?: number,
       isFishPulling?: boolean,
     ) => {
-      isFishPullingRef.current = !!isFishPulling;
-
-      if (!isFishPulling || playerReelingRef.current) {
+      if (!isFishPulling) {
         stopUnwinding();
       } else if (currentPhaseRef.current === 'reeling') {
         scheduleUnwinding();
+      }
+      // The reel labours under a heavy fish and spins freely with a light one.
+      if (currentPhaseRef.current === 'reeling') {
+        activeLoops.winding?.setRate(1.12 - tension * 0.42);
+        activeLoops.unwinding?.setRate(1 + tension * 0.3);
       }
     },
     [scheduleUnwinding, stopUnwinding],
