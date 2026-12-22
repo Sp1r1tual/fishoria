@@ -2,6 +2,7 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
 import { PrismaService } from '../common/prisma/prisma.service';
 import { RedisService } from '../common/redis/redis.service';
+import { Cooldown } from '../common/utils/cooldown';
 
 import type {
   IChatMessage,
@@ -25,7 +26,7 @@ const redisKeys = {
 @Injectable()
 export class ChatService implements OnModuleInit {
   private readonly logger = new Logger(ChatService.name);
-  private readonly cooldowns = new Map<string, number>();
+  private readonly messageCooldown = new Cooldown(MESSAGE_COOLDOWN_MS);
 
   constructor(
     private readonly prisma: PrismaService,
@@ -72,9 +73,7 @@ export class ChatService implements OnModuleInit {
     if (!text) return null;
 
     const now = Date.now();
-    const lastSent = this.cooldowns.get(chatUser.id) ?? 0;
-    if (now - lastSent < MESSAGE_COOLDOWN_MS) return null;
-    this.cooldowns.set(chatUser.id, now);
+    if (!this.messageCooldown.tryUse(chatUser.id, now)) return null;
 
     const message: IChatMessage = {
       id: `msg_${now}_${chatUser.id.slice(0, 8)}`,
@@ -111,9 +110,15 @@ export class ChatService implements OnModuleInit {
       timestamp: new Date().toISOString(),
     };
 
-    this.saveToHistory(payload.lakeId, message).then(() => {
-      this.markAsRead(payload.lakeId, chatUser.id, message.id, 'system');
-    });
+    // Not awaited: the event goes out at once. The promise still needs a
+    // catch, because an unhandled rejection stops the whole process.
+    void this.saveToHistory(payload.lakeId, message)
+      .then(() =>
+        this.markAsRead(payload.lakeId, chatUser.id, message.id, 'system'),
+      )
+      .catch((error) =>
+        this.logger.warn('Failed to store a catch event', error),
+      );
     return message;
   }
 

@@ -26,7 +26,10 @@ import { CatchEventDto } from './dto/catch-event.dto';
 import { MarkReadDto } from './dto/mark-read.dto';
 
 import { WS_GATEWAY_OPTIONS } from '../common/configs/ws.config';
+import { Cooldown } from '../common/utils/cooldown';
 import { WsExceptionsFilter } from '../common/filters/ws-exceptions.filter';
+
+const CATCH_EVENT_COOLDOWN_MS = 5000;
 
 interface ISocketMeta {
   user: IChatUser;
@@ -44,6 +47,7 @@ export class ChatGateway
 {
   private readonly logger = new Logger(ChatGateway.name);
   private readonly socketMeta = new Map<string, ISocketMeta>();
+  private readonly catchCooldown = new Cooldown(CATCH_EVENT_COOLDOWN_MS);
 
   @WebSocketServer()
   server: Server;
@@ -70,12 +74,19 @@ export class ChatGateway
     if (!meta) return;
 
     const { user, lakeId } = meta;
-    await this.detachSocket(client.id, user.id, lakeId);
 
-    const roomState = await this.chatService.getLakeRoomState(lakeId);
-    this.server.to(lakeId).emit('chat:room_state', roomState);
+    // The exceptions filter does not cover lifecycle hooks: a Redis failure
+    // here would be an unhandled rejection and stop the process.
+    try {
+      await this.detachSocket(client.id, user.id, lakeId);
 
-    await this.broadcastAllLakesStats();
+      const roomState = await this.chatService.getLakeRoomState(lakeId);
+      this.server.to(lakeId).emit('chat:room_state', roomState);
+
+      await this.broadcastAllLakesStats();
+    } catch (error) {
+      this.logger.error(`Failed to clean up after ${client.id}`, error);
+    }
 
     this.logger.debug(
       `User ${user.username} left lake ${lakeId} (${client.id})`,
@@ -227,8 +238,6 @@ export class ChatGateway
     }
   }
 
-  private readonly lastCatchEvent = new Map<string, number>();
-
   @UseGuards(WsAuthGuard)
   @UsePipes(new ZodValidationPipe())
   @SubscribeMessage('chat:catch_event')
@@ -242,14 +251,10 @@ export class ChatGateway
       return;
     }
 
-    const now = Date.now();
-    const lastTime = this.lastCatchEvent.get(meta.user.id) || 0;
-
-    if (now - lastTime < 5000) {
+    if (!this.catchCooldown.tryUse(meta.user.id)) {
       this.logger.warn(`User ${meta.user.username} spammed catch events`);
       return;
     }
-    this.lastCatchEvent.set(meta.user.id, now);
 
     // Only into the lake this socket has joined, never the one it names.
     const lakeId = meta.lakeId;
