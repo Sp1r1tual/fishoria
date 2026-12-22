@@ -28,14 +28,9 @@ export class AchievementsService {
   ): Promise<AchievementResponseDto[]> {
     const cacheKey = `cache:achievements:${language}`;
 
-    const cached = await this.redis.get(cacheKey);
-    if (cached) {
-      try {
-        return JSON.parse(cached as string) as AchievementResponseDto[];
-      } catch {
-        console.error('Corrupted cache for achievements');
-      }
-    }
+    const cached =
+      await this.redis.getCached<AchievementResponseDto[]>(cacheKey);
+    if (Array.isArray(cached)) return cached;
 
     const achievements = (await this.achievementEntity.findAll(
       language,
@@ -43,11 +38,7 @@ export class AchievementsService {
 
     const result = achievements.map((item) => this.mapLocalized(item));
 
-    await this.redis
-      .set(cacheKey, JSON.stringify(result), {
-        ex: ACHIEVEMENTS_CACHE_TTL,
-      })
-      .catch(() => null);
+    await this.redis.setCached(cacheKey, result, ACHIEVEMENTS_CACHE_TTL);
 
     return result;
   }

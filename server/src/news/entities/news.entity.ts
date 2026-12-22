@@ -19,9 +19,9 @@ export class NewsEntity {
     });
   }
 
-  async findById(id: string, language: string) {
-    return this.prisma.news.findUnique({
-      where: { id },
+  async findPublishedById(id: string, language: string) {
+    return this.prisma.news.findFirst({
+      where: { id, isPublished: true },
       include: {
         translations: {
           where: { language },

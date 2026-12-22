@@ -32,6 +32,8 @@ import { AddMoneyDto } from './dto/player.dto';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import { UpdateLanguageDto } from './dto/update-language.dto';
 
+const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+
 @Throttle({ default: { limit: 100, ttl: 60000 } })
 @Controller('player')
 export class PlayerController {
@@ -104,13 +106,19 @@ export class PlayerController {
 
   @UseGuards(JwtAuthGuard)
   @Post('avatar')
-  @UseInterceptors(FileInterceptor('file'))
+  // The limit stops the upload early; the pipe below sees the file only after
+  // all of it is in memory.
+  @UseInterceptors(
+    FileInterceptor('file', {
+      limits: { fileSize: AVATAR_MAX_BYTES + 1, files: 1 },
+    }),
+  )
   async uploadAvatar(
     @GetUserId() userId: string,
     @UploadedFile(
       new ParseFilePipe({
         validators: [
-          new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }),
+          new MaxFileSizeValidator({ maxSize: AVATAR_MAX_BYTES }),
           new FileTypeValidator({ fileType: '.(png|jpeg|jpg|webp|gif)' }),
         ],
       }),

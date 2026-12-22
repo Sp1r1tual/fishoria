@@ -19,10 +19,10 @@ The Shop module manages the in-game economy, allowing players to purchase gear a
 - **Fish catch**: The sell price is calculated dynamically:
 
 ```typescript
-sellPrice = Math.ceil(weight * 15 * FISH_SPECIES_MULTIPLIERS[speciesId]);
+sellPrice = Math.ceil(weight * 7 * FISH_SPECIES_MULTIPLIERS[speciesId]);
 ```
 
-Species multipliers (examples): `catfish` 2.5×, `pike` 1.8×, `zander` 1.7×, `carp` 1.6×, `roach` 1.0×, `ruffe` 0.75×.
+Species multipliers (examples): `catfish` 2.5×, `pike` 1.9×, `zander` 2.1×, `carp` 1.6×, `roach` 1.0×, `ruffe` 0.75×.
 
 ### 2. Item Purchase Types
 
@@ -51,7 +51,7 @@ The following mechanisms protect the economy from manipulation:
 
 - **Row-level locking**: Every purchase or sale begins with `SELECT ... FOR UPDATE`, locking the player's profile at the database level until the operation is complete.
 - **Double balance check**: After locking, the balance is re-verified inside the transaction to prevent race conditions.
-- **Pre-purchase verification**: Checks for sufficient funds and ownership of unique items (echo sounder) before the transaction begins.
+- **Ownership checks under the lock**: Owning the echo sounder already, and the limit on free items, are checked inside the transaction, so two purchases at the same time cannot both pass.
 
 ### 5. Fish Selling
 

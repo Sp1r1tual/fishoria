@@ -12,6 +12,8 @@ import { mapPlayerProfile } from '../player/mappers/player.mapper';
 
 const QUEST_DEFS_CACHE_TTL = 600;
 
+type QuestDefinition = Record<string, unknown>;
+
 @Injectable()
 export class QuestService {
   constructor(
@@ -19,44 +21,38 @@ export class QuestService {
     private readonly redis: RedisService,
   ) {}
 
-  private async getQuestDefinitions(language: string) {
+  private async getQuestDefinitions(
+    language: string,
+    requiredIds: string[],
+  ): Promise<Map<string, QuestDefinition>> {
     const cacheKey = `cache:quest_defs:${language}`;
+    const byId = (quests: QuestDefinition[]) =>
+      new Map(quests.map((q) => [q.id as string, q]));
 
-    const cached = await this.redis.get(cacheKey);
-    if (cached) {
-      try {
-        return JSON.parse(cached as string) as Record<string, unknown>[];
-      } catch {
-        console.error('Corrupted cache for quest definitions');
-      }
+    const cached = await this.redis.getCached<QuestDefinition[]>(cacheKey);
+    if (Array.isArray(cached)) {
+      const definitions = byId(cached);
+      // A quest added after the cache was filled must not show up untitled.
+      if (requiredIds.every((id) => definitions.has(id))) return definitions;
     }
 
     const quests =
       await this.questEntity.findAllQuestsWithTranslations(language);
+    await this.redis.setCached(cacheKey, quests, QUEST_DEFS_CACHE_TTL);
 
-    await this.redis
-      .set(cacheKey, JSON.stringify(quests), { ex: QUEST_DEFS_CACHE_TTL })
-      .catch(() => null);
-
-    return quests;
+    return byId(quests);
   }
 
   async getPlayerQuests(
     userId: string,
     language: string = 'en',
   ): Promise<PlayerQuestResponseDto[]> {
-    const [questDefs, profileData] = await Promise.all([
-      this.getQuestDefinitions(language),
-      this.questEntity.findPlayerQuestsOnly(userId),
-    ]);
-
+    const profileData = await this.questEntity.findPlayerQuestsOnly(userId);
     if (!profileData) throw new NotFoundException('Profile not found');
 
-    const questMap = new Map<string, Record<string, unknown>>(
-      questDefs.map(
-        (q: Record<string, unknown>) =>
-          [q.id as string, q] as [string, Record<string, unknown>],
-      ),
+    const questMap = await this.getQuestDefinitions(
+      language,
+      profileData.playerQuests.map((pq) => pq.questId),
     );
 
     return profileData.playerQuests.map((pq) => {

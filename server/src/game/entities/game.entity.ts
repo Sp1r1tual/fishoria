@@ -70,9 +70,18 @@ export class GameEntity {
       const cooldownStart = new Date(Date.now() - CATCH_COOLDOWN_MS);
       const recent = await tx.fishCatch.findFirst({
         where: { profileId: profile.id, caughtAt: { gte: cooldownStart } },
+        select: { id: true },
       });
+      // Selling deletes the kept fish, so the catch itself may be gone. The
+      // lake statistics are written only by a catch and survive the sale.
+      const recentStat =
+        recent ??
+        (await tx.lakeStatistic.findFirst({
+          where: { profileId: profile.id, updatedAt: { gte: cooldownStart } },
+          select: { id: true },
+        }));
 
-      if (recent) {
+      if (recentStat) {
         // Tell the client, so it does not show a fish that was not saved.
         throw new HttpException(
           'game.errors.catchTooFast',

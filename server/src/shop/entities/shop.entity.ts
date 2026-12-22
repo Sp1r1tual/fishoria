@@ -15,12 +15,6 @@ export class ShopEntity {
     });
   }
 
-  async countUnbrokenGear(profileId: string, itemId: string) {
-    return this.prisma.gearItem.count({
-      where: { profileId, itemId, isBroken: false },
-    });
-  }
-
   async findProfileWithCatches(userId: string) {
     return this.prisma.playerProfile.findUnique({
       where: { userId },
@@ -81,12 +75,14 @@ export class ShopEntity {
     });
   }
 
+  /** `maxOwned` limits how many unbroken copies the player may hold. */
   async executeBuyGearTx(
     profileId: string,
     price: number,
     itemId: string,
     itemType: string,
     qty: number,
+    maxOwned?: number,
   ) {
     await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profileId} FOR UPDATE`;
@@ -96,6 +92,21 @@ export class ShopEntity {
       });
       if (!profile || profile.money < price) {
         throw new BadRequestException('Not enough money');
+      }
+
+      // Ownership is checked under the lock: a double click sends two requests
+      // at once, and both would pass a check made before it.
+      if (itemId === 'echo_sounder' && profile.hasEchoSounder) {
+        throw new BadRequestException('Echo sounder already owned');
+      }
+
+      if (maxOwned !== undefined) {
+        const owned = await tx.gearItem.count({
+          where: { profileId, itemId, isBroken: false },
+        });
+        if (owned + qty > maxOwned) {
+          throw new BadRequestException('shop.errors.freeItemOwned');
+        }
       }
 
       const updateData: Prisma.PlayerProfileUpdateInput = {

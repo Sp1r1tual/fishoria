@@ -30,7 +30,7 @@ The Admin module provides the server-rendered Admin Dashboard and moderator tool
 - **BanUserDto**:
   - `userId` (string)
   - `reason` (string)
-  - `expiresAt?` (string/date, optional) – if provided, the ban will expire automatically
+  - `expiresAt?` (string/date, optional) – must be in the future; the ban then expires automatically
 - **UnbanUserDto**:
   - `userId` (string)
 

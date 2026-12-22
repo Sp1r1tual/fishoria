@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { News, NewsTranslation, Prisma } from '@prisma/client';
 
 import { RedisService } from '../common/redis/redis.service';
+import { SUPPORTED_LANGUAGES } from '../common/utils/language.util';
 import { NewsEntity } from './entities/news.entity';
 
 export interface ILocalizedNews {
@@ -26,28 +27,13 @@ export class NewsService {
   async getAllNews(language: string = 'en', page?: number, limit?: number) {
     const cacheKey = `cache:news:${language}`;
 
-    let result: ILocalizedNews[] | null = null;
-    const cached = await this.redis.get(cacheKey);
-    if (cached) {
-      if (typeof cached !== 'string') {
-        result = cached as unknown as ILocalizedNews[];
-      } else {
-        try {
-          result = JSON.parse(cached);
-        } catch {
-          console.error(`Corrupted cache for news at ${cacheKey}. Clearing...`);
-          await this.redis.del(cacheKey).catch(() => null);
-        }
-      }
-    }
+    let result = await this.redis.getCached<ILocalizedNews[]>(cacheKey);
 
-    if (!result) {
+    if (!Array.isArray(result)) {
       const news = await this.newsEntity.findPublished(language);
       result = news.map((item) => this.mapLocalized(item));
 
-      await this.redis
-        .set(cacheKey, JSON.stringify(result), { ex: NEWS_CACHE_TTL })
-        .catch(() => null);
+      await this.redis.setCached(cacheKey, result, NEWS_CACHE_TTL);
     }
 
     if (page !== undefined && limit !== undefined) {
@@ -64,8 +50,8 @@ export class NewsService {
   }
 
   async getNewsById(id: string, language: string = 'en') {
-    const item = await this.newsEntity.findById(id, language);
-    if (!item) return null;
+    const item = await this.newsEntity.findPublishedById(id, language);
+    if (!item) throw new NotFoundException('News not found');
 
     return this.mapLocalized(item);
   }
@@ -107,8 +93,8 @@ export class NewsService {
 
     const created = await this.newsEntity.create(createInput);
 
-    // Invalidate caches
-    for (const lang of languages) {
+    // Every language lists every published item, translated or not.
+    for (const lang of SUPPORTED_LANGUAGES) {
       await this.redis.del(`cache:news:${lang}`).catch(() => null);
     }
 

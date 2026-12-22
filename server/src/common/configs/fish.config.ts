@@ -123,6 +123,16 @@ export const LAKE_SPECIES: Record<string, readonly string[]> = {
   ],
 };
 
+/** Mirrors `unlockLevel` in the client lakes config. */
+export const LAKE_UNLOCK_LEVELS: Record<string, number> = {
+  forest_lake: 1,
+  pasture_canal: 2,
+  fish_farm: 2,
+  city_lake: 3,
+  mountain_river: 4,
+  black_sea: 7,
+};
+
 /** A catch at or above this share of the species max weight is a trophy. */
 export const TROPHY_WEIGHT_RATIO = 0.75;
 

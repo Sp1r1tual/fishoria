@@ -124,7 +124,13 @@ export class InventoryService {
     const isSpinningRod = rodItemId?.includes('spinning') || false;
     const isLureBait = finalBaitId ? finalBaitId.startsWith('lure_') : false;
 
-    if (rodItemId) {
+    // A leftover mismatch is a normal state: the last lure may have been lost
+    // together with the line. Only a request that touches the bait or the hook
+    // has to end up with a matching pair, or the player could not even put on
+    // a new line. Casting with a mismatch is blocked on its own.
+    const changesBait = updateData.activeBait !== undefined;
+
+    if (rodItemId && changesBait) {
       if (isSpinningRod && isLureBait === false) {
         throw new BadRequestException('Spinning rod can only use lures');
       }
@@ -133,9 +139,8 @@ export class InventoryService {
       }
     }
 
-    if (isLureBait) {
-      const hookUid =
-        updateData.equippedHookUid || profile.equippedHookUid || '';
+    if (isLureBait && (changesBait || updateData.equippedHookUid)) {
+      const hookUid = updateData.equippedHookUid || profile.equippedHookUid;
       const hookItem = hookUid
         ? await this.inventoryEntity.findGearItem(hookUid, profile.id, 'hook')
         : null;

@@ -3,11 +3,14 @@ import {
   CanActivate,
   ExecutionContext,
   ForbiddenException,
+  Logger,
 } from '@nestjs/common';
 import { Request } from 'express';
 
 @Injectable()
 export class CsrfGuard implements CanActivate {
+  private readonly logger = new Logger(CsrfGuard.name);
+
   private readonly publicPaths = new Set([
     '/auth/login',
     '/auth/register',
@@ -42,8 +45,9 @@ export class CsrfGuard implements CanActivate {
     const csrfHeader = request.headers['x-xsrf-token'];
 
     if (!csrfCookie || !csrfHeader || csrfCookie !== csrfHeader) {
-      console.warn(
-        `[CsrfGuard] Failed! Cookie: ${csrfCookie}, Header: ${csrfHeader}`,
+      // Never log the values: they are live tokens.
+      this.logger.warn(
+        `CSRF check failed on ${path}: cookie ${csrfCookie ? 'present' : 'missing'}, header ${csrfHeader ? 'present' : 'missing'}`,
       );
       throw new ForbiddenException('CSRF token validation failed');
     }

@@ -1,3 +1,4 @@
+import { ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { CorsOptions } from '@nestjs/common/interfaces/external/cors-options.interface';
 
@@ -14,7 +15,9 @@ export function getCorsConfig(configService: ConfigService): CorsOptions {
       if (!origin || allowedOrigins.includes(origin)) {
         callback(null, true);
       } else {
-        callback(new Error(`CORS: origin '${origin}' not allowed`));
+        // An error, not `false`: with `false` the request would still reach
+        // the handler, only without CORS headers on the response.
+        callback(new ForbiddenException(`Origin not allowed: ${origin}`));
       }
     },
     credentials: true,

@@ -18,6 +18,8 @@ import { AuthEntity } from './entities/auth.entity';
 import { GoogleAuthPayloadDto } from './dto/google-payload.dto';
 import { RegisterDto } from './dto/register.dto';
 import { DEFAULT_AVATAR } from '../common/configs/starter-kit';
+import { getBanKeyTtl } from '../common/utils/ban.util';
+import { normalizeEmail } from '../common/utils/email.util';
 
 @Injectable()
 export class AuthService {
@@ -71,7 +73,7 @@ export class AuthService {
     } else {
       internalUser = await this.authEntity.createUser({
         googleId: user.googleId,
-        email: user.email,
+        email: normalizeEmail(user.email),
         username: user.displayName,
         avatar: user.picture,
         isActivated: true,
@@ -90,16 +92,21 @@ export class AuthService {
       }
     }
 
-    const ban = await this.authEntity.findActiveBan(internalUser.id);
-
-    if (ban) {
-      await this.redis.set(`ban:${internalUser.id}`, ban.reason, { ex: 3600 });
-      throw new UnauthorizedException(
-        `landing.auth.errors.accountBanned:::${ban.reason}`,
-      );
-    }
+    await this.assertNotBanned(internalUser.id);
 
     return internalUser;
+  }
+
+  private async assertNotBanned(userId: string) {
+    const ban = await this.authEntity.findActiveBan(userId);
+    if (!ban) return;
+
+    await this.redis.set(`ban:${userId}`, ban.reason, {
+      ex: getBanKeyTtl(ban.expiresAt),
+    });
+    throw new UnauthorizedException(
+      `landing.auth.errors.accountBanned:::${ban.reason}`,
+    );
   }
 
   async validateUser(
@@ -124,13 +131,7 @@ export class AuthService {
       throw new UnauthorizedException('landing.auth.errors.emailNotActivated');
     }
 
-    const ban = await this.authEntity.findActiveBan(user.id);
-    if (ban) {
-      await this.redis.set(`ban:${user.id}`, ban.reason, { ex: 3600 });
-      throw new UnauthorizedException(
-        `landing.auth.errors.accountBanned:::${ban.reason}`,
-      );
-    }
+    await this.assertNotBanned(user.id);
 
     const { password: _password, ...result } = user;
     return result;
@@ -147,7 +148,7 @@ export class AuthService {
     const activationLink = randomBytes(32).toString('hex');
 
     const user = await this.authEntity.createUser({
-      email: dto.email,
+      email: normalizeEmail(dto.email),
       password: hashPassword,
       username: dto.username,
       avatar: DEFAULT_AVATAR,
@@ -292,7 +293,13 @@ export class AuthService {
       throw new ForbiddenException(`ACCOUNT_BANNED:::${banReason}`);
     }
 
-    await this.authEntity.deleteRefreshTokenById(savedToken.id);
+    // A refresh token works once: whoever deletes the row wins, a parallel
+    // request with the same token gets nothing.
+    const { count } = await this.authEntity.deleteRefreshTokenById(
+      savedToken.id,
+    );
+    if (count === 0) return null;
+
     return await this.login(savedToken.user, userAgent, ip);
   }
 

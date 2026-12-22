@@ -9,6 +9,7 @@ import {
   CATCH_LENGTH,
   FISH_SPECIES_LIMITS,
   LAKE_SPECIES,
+  LAKE_UNLOCK_LEVELS,
   MIN_WEAR_PER_CATCH,
   TROPHY_WEIGHT_RATIO,
 } from '../common/configs/fish.config';
@@ -27,7 +28,7 @@ export class GameService {
     const profile = await this.gameEntity.findProfile(userId);
     if (!profile) throw new BadRequestException('Profile not found');
 
-    const verified = this.verifyCatch(body);
+    const verified = this.verifyCatch(body, profile.level);
 
     const multiplier = FISH_SPECIES_MULTIPLIERS[verified.speciesId] || 1.0;
     const weightXp = Math.ceil(
@@ -50,9 +51,9 @@ export class GameService {
    * The client decides what was caught, so everything that turns into money,
    * XP, records or quest progress is checked against the server's own config.
    */
-  private verifyCatch(body: CatchDto): VerifiedCatch {
+  private verifyCatch(body: CatchDto, playerLevel: number): VerifiedCatch {
     const lakeSpecies = LAKE_SPECIES[body.lakeId];
-    if (!lakeSpecies) {
+    if (!lakeSpecies || playerLevel < (LAKE_UNLOCK_LEVELS[body.lakeId] ?? 1)) {
       throw new BadRequestException('game.errors.invalidCatch');
     }
 

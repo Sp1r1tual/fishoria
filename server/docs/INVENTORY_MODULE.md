@@ -23,6 +23,7 @@ The system automatically validates combinations when attempting to equip:
 - **Classic Rods**: Cannot use lures (regular bait only).
 - **Lure Hook Match**: When using a lure, the equipped hook's `itemId` must exactly match the lure's `itemId` (e.g., `lure_vibrotail` hook with `lure_vibrotail` bait).
 - **Broken Items**: Cannot equip any item with `isBroken: true`.
+- **Only what changes is checked**: The rod/bait rule applies when the request changes the bait, and the lure/hook rule when it changes the bait or sets a hook. A player who has just lost a lure can still equip a new line or reel.
 
 ### 2. Batch Equipment (`equips` array)
 

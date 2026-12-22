@@ -2,11 +2,11 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 
 import { ShopEntity } from './entities/shop.entity';
 import { getItemPrice, getShopItemType } from '../common/configs/prices.config';
+import type { BuyDto } from './dto/shop.dto';
+import { PlayerService } from '../player/player.service';
 
 /** How many unbroken copies of a free starter item a player may hold. */
 const FREE_ITEM_MAX_OWNED = 1;
-import type { BuyDto } from './dto/shop.dto';
-import { PlayerService } from '../player/player.service';
 
 @Injectable()
 export class ShopService {
@@ -26,10 +26,6 @@ export class ShopService {
       throw new BadRequestException('shop.errors.unknownItem');
     }
 
-    if (body.itemId === 'echo_sounder' && profile.hasEchoSounder) {
-      throw new BadRequestException('Echo sounder already owned');
-    }
-
     const isConsumable = itemType === 'bait' || itemType === 'groundbait';
     const qty = body.quantity || 1;
 
@@ -39,16 +35,6 @@ export class ShopService {
 
     const unitPrice = getItemPrice(body.itemId);
     const price = unitPrice * qty;
-
-    if (unitPrice === 0) {
-      const owned = await this.shopEntity.countUnbrokenGear(
-        profile.id,
-        body.itemId,
-      );
-      if (owned >= FREE_ITEM_MAX_OWNED) {
-        throw new BadRequestException('shop.errors.freeItemOwned');
-      }
-    }
 
     if (profile.money < price)
       throw new BadRequestException('Not enough money');
@@ -68,6 +54,7 @@ export class ShopService {
         body.itemId,
         itemType,
         qty,
+        unitPrice === 0 ? FREE_ITEM_MAX_OWNED : undefined,
       );
     }
 

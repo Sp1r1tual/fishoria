@@ -9,6 +9,7 @@ import type { marked as MarkedType } from 'marked';
 
 import { MailService } from '../mail/mail.service';
 import { RedisService } from '../common/redis/redis.service';
+import { getBanKeyTtl } from '../common/utils/ban.util';
 
 import { AdminEntity } from './entities/admin.entity';
 
@@ -43,13 +44,9 @@ export class AdminService {
       expiresAt,
     });
 
-    const redisTTL = expiresAt
-      ? Math.floor((expiresAt.getTime() - Date.now()) / 1000)
-      : 3600 * 24 * 7;
-
-    if (redisTTL > 0) {
-      await this.redis.set(`ban:${userId}`, reason, { ex: redisTTL });
-    }
+    await this.redis.set(`ban:${userId}`, reason, {
+      ex: getBanKeyTtl(expiresAt),
+    });
 
     await this.adminEntity.deleteRefreshTokensByUser(userId);
 

@@ -3,7 +3,10 @@
  * It ignores the time portion and only compares the calendar dates.
  */
 export const getDaysDifference = (date1: Date, date2: Date): number => {
-  const d1 = new Date(date1.getFullYear(), date1.getMonth(), date1.getDate());
-  const d2 = new Date(date2.getFullYear(), date2.getMonth(), date2.getDate());
-  return Math.floor((d1.getTime() - d2.getTime()) / (1000 * 60 * 60 * 24));
+  // Date.UTC on the local calendar date: every day is exactly 24 hours long,
+  // also the ones on which the clocks change.
+  const calendarDay = (d: Date) =>
+    Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+
+  return (calendarDay(date1) - calendarDay(date2)) / (1000 * 60 * 60 * 24);
 };

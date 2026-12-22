@@ -62,7 +62,7 @@ if (isBanned)
   throw new UnauthorizedException('Your account has been suspended');
 ```
 
-Ban with expiration support: when banning a user, `expiresAt` can be provided. Redis TTL is calculated dynamically; if no expiration – defaults to 7 days. Banning also revokes all active refresh tokens.
+Ban with expiration support: when banning a user, `expiresAt` can be provided. The Redis key lives until the ban ends, but at most 7 days; a longer or permanent ban is checked again in the database at every login. Banning also revokes all active refresh tokens.
 
 ### 5. Google OAuth Flow
 

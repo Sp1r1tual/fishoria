@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { normalizeEmail } from '../../common/utils/email.util';
 
 @Injectable()
 export class AuthEntity {
@@ -12,7 +13,7 @@ export class AuthEntity {
     const linked = await this.prisma.user.findUnique({ where: { googleId } });
     if (linked) return linked;
 
-    return this.prisma.user.findUnique({ where: { email } });
+    return this.findUserByEmail(email);
   }
 
   async updateUser(userId: string, data: Prisma.UserUpdateInput) {
@@ -39,8 +40,18 @@ export class AuthEntity {
     });
   }
 
+  /**
+   * New accounts are stored in lower case. Older ones may not be, so the
+   * address is tried as typed first.
+   */
   async findUserByEmail(email: string) {
-    return this.prisma.user.findUnique({ where: { email } });
+    const exact = await this.prisma.user.findUnique({ where: { email } });
+    if (exact) return exact;
+
+    const normalized = normalizeEmail(email);
+    if (normalized === email) return null;
+
+    return this.prisma.user.findUnique({ where: { email: normalized } });
   }
 
   async findUserById(id: string) {
@@ -59,8 +70,9 @@ export class AuthEntity {
     return this.prisma.refreshToken.delete({ where: { token } });
   }
 
+  /** `count` is 0 when a parallel request has already deleted the token. */
   async deleteRefreshTokenById(id: string) {
-    return this.prisma.refreshToken.delete({ where: { id } });
+    return this.prisma.refreshToken.deleteMany({ where: { id } });
   }
 
   async findRefreshToken(token: string) {
