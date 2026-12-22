@@ -44,18 +44,17 @@ We have polished every single detail: water droplets streaming down your screen,
 
 ### Client – Frontend Engine
 
-| Category          | Technology                                                                           |
-| :---------------- | :----------------------------------------------------------------------------------- |
-| **UI Framework**  | [React 19](https://react.dev/) with React Compiler (auto-memoization)                |
-| **Bundler**       | [Vite 8](https://vite.dev/)                                                          |
-| **Rendering**     | [PixiJS 8](https://pixijs.com/) – WebGL 2D graphics, particle systems                |
-| **State**         | [Redux Toolkit](https://redux-toolkit.js.org/) – global game state                   |
-| **Data Fetching** | [TanStack Query v5](https://tanstack.com/query) – server state, caching              |
-| **Routing**       | [React Router 7](https://reactrouter.com/)                                           |
-| **i18n**          | [i18next](https://www.i18next.com/)                                                  |
-| **Forms**         | [React Hook Form](https://react-hook-form.com/)                                      |
-| **Math**          | [simplex-noise](https://github.com/jwagner/simplex-noise.js) – procedural generation |
-| **Language**      | TypeScript 5                                                                         |
+| Category          | Technology                                                              |
+| :---------------- | :---------------------------------------------------------------------- |
+| **UI Framework**  | [React 19](https://react.dev/) with React Compiler (auto-memoization)   |
+| **Bundler**       | [Vite 8](https://vite.dev/)                                             |
+| **Rendering**     | [PixiJS 8](https://pixijs.com/) – WebGL 2D graphics, particle systems   |
+| **State**         | [Redux Toolkit](https://redux-toolkit.js.org/) – global game state      |
+| **Data Fetching** | [TanStack Query v5](https://tanstack.com/query) – server state, caching |
+| **Routing**       | [React Router 7](https://reactrouter.com/)                              |
+| **i18n**          | [i18next](https://www.i18next.com/)                                     |
+| **Forms**         | [React Hook Form](https://react-hook-form.com/)                         |
+| **Language**      | TypeScript 5                                                            |
 
 ### Server – Backend Core (API & Online)
 
@@ -88,7 +87,7 @@ We have polished every single detail: water droplets streaming down your screen,
 
 ### Prerequisites
 
-- **Node.js** ≥ 18
+- **Node.js** ≥ 22.12
 - **Yarn** (package manager)
 - **PostgreSQL** database (or [Supabase](https://supabase.com/) account)
 - **Redis** instance (or [Upstash](https://upstash.com/) account)
@@ -179,6 +178,7 @@ This will simultaneously start:
 | `yarn dev`               | Start Vite dev server             |
 | `yarn build`             | Lint + compile + production build |
 | `yarn preview`           | Preview production build locally  |
+| `yarn test`              | Run unit tests (Vitest)           |
 | `yarn lint` / `lint:fix` | ESLint check / auto-fix           |
 | `yarn format`            | Format with Prettier              |
 | `yarn convert`           | Convert images to WebP            |
@@ -191,6 +191,7 @@ This will simultaneously start:
 | `yarn dev`               | Start in watch mode           |
 | `yarn build`             | Lint + compile + NestJS build |
 | `yarn start:prod`        | Run production build          |
+| `yarn test`              | Run unit tests (Jest)         |
 | `yarn lint` / `lint:fix` | ESLint check / auto-fix       |
 | `yarn format`            | Format with Prettier          |
 | `yarn prisma:migrate`    | Run database migrations       |
@@ -205,6 +206,7 @@ This will simultaneously start:
 | :----------------------- | :---------------------------- |
 | `yarn dev`               | Start in watch mode           |
 | `yarn build`             | Lint + compile + NestJS build |
+| `yarn test`              | Run unit tests (Jest)         |
 | `yarn lint` / `lint:fix` | ESLint check / auto-fix       |
 | `yarn format`            | Format with Prettier          |
 | `yarn prisma:generate`   | Generate Prisma client        |
@@ -213,13 +215,13 @@ This will simultaneously start:
 
 ## Documentation
 
-| Document                                                                | Description                                |
-| :---------------------------------------------------------------------- | :----------------------------------------- |
-| [Client README](./client/README.md)                                     | Frontend architecture, game engine, UI     |
-| [Server README](./server/README.md)                                     | Backend API, all endpoints, setup          |
-| [Online Server README](./online_server/README.md)                       | Socket server for multiplayer features     |
-| [In-Game Terminal Commands](./docs/CLIENT_IN_GAME_TERMINAL_COMMANDS.md) | Debug shell commands reference             |
-| [Server Internal Wiki](./server/docs/)                                  | 12 detailed module docs (auth, game, etc.) |
+| Document                                                                       | Description                                |
+| :----------------------------------------------------------------------------- | :----------------------------------------- |
+| [Client README](./client/README.md)                                            | Frontend architecture, game engine, UI     |
+| [Server README](./server/README.md)                                            | Backend API, all endpoints, setup          |
+| [Online Server README](./online_server/README.md)                              | Socket server for multiplayer features     |
+| [In-Game Terminal Commands](./client/docs/CLIENT_IN_GAME_TERMINAL_COMMANDS.md) | Debug shell commands reference             |
+| [Server Internal Wiki](./server/docs/)                                         | 12 detailed module docs (auth, game, etc.) |
 
 ---
 

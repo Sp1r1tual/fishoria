@@ -30,20 +30,19 @@ This repository contains the client-side code for Fishoria. It combines a custom
 
 ## Tech Stack
 
-| Category          | Technology                                                                           |
-| :---------------- | :----------------------------------------------------------------------------------- |
-| **UI Framework**  | [React 19](https://react.dev/) with React Compiler (auto-memoization)                |
-| **Bundler**       | [Vite 8](https://vite.dev/) with Rolldown                                            |
-| **Rendering**     | [PixiJS 8](https://pixijs.com/) – WebGL 2D graphics engine                           |
-| **State**         | [Redux Toolkit](https://redux-toolkit.js.org/) – global game state                   |
-| **Data Fetching** | [TanStack Query v5](https://tanstack.com/query) – server state, caching, mutations   |
-| **Routing**       | [React Router 7](https://reactrouter.com/)                                           |
-| **i18n**          | [i18next](https://www.i18next.com/)                                                  |
-| **Forms**         | [React Hook Form](https://react-hook-form.com/)                                      |
-| **Math**          | [simplex-noise](https://github.com/jwagner/simplex-noise.js) – procedural generation |
-| **Content**       | [React Markdown](https://github.com/remarkjs/react-markdown) – rich text rendering   |
-| **Real-time**     | [Socket.io Client](https://socket.io/) – WebSocket communication                     |
-| **Language**      | TypeScript 5                                                                         |
+| Category          | Technology                                                                         |
+| :---------------- | :--------------------------------------------------------------------------------- |
+| **UI Framework**  | [React 19](https://react.dev/) with React Compiler (auto-memoization)              |
+| **Bundler**       | [Vite 8](https://vite.dev/) with Rolldown                                          |
+| **Rendering**     | [PixiJS 8](https://pixijs.com/) – WebGL 2D graphics engine                         |
+| **State**         | [Redux Toolkit](https://redux-toolkit.js.org/) – global game state                 |
+| **Data Fetching** | [TanStack Query v5](https://tanstack.com/query) – server state, caching, mutations |
+| **Routing**       | [React Router 7](https://reactrouter.com/)                                         |
+| **i18n**          | [i18next](https://www.i18next.com/)                                                |
+| **Forms**         | [React Hook Form](https://react-hook-form.com/)                                    |
+| **Content**       | [React Markdown](https://github.com/remarkjs/react-markdown) – rich text rendering |
+| **Real-time**     | [Socket.io Client](https://socket.io/) – WebSocket communication                   |
+| **Language**      | TypeScript 5                                                                       |
 
 ---
 
@@ -135,6 +134,8 @@ yarn preview  # Preview locally
 | `yarn dev`               | Start Vite dev server with HMR    |
 | `yarn build`             | Lint + compile + production build |
 | `yarn preview`           | Preview production build locally  |
+| `yarn test`              | Run unit tests (Vitest)           |
+| `yarn test:types`        | Type-check the tests              |
 | `yarn lint` / `lint:fix` | ESLint check / auto-fix           |
 | `yarn format`            | Format with Prettier              |
 | `yarn format:check`      | Check formatting without changes  |
