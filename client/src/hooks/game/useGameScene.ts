@@ -5,7 +5,6 @@ import type {
   IPlayerProfile,
   CatchResultType,
   BaitTypeType,
-  GroundbaitTypeType,
 } from '@/common/types';
 
 import { useGameAudio } from '@/hooks/audio/useGameAudio';
@@ -17,7 +16,7 @@ import {
   setTension,
   setDepth,
   setCatch,
-  setGroundbaitExpiry,
+  setThrownGroundbait,
   setLossEvent,
 } from '@/store/slices/gameSlice';
 import { addToast } from '@/store/slices/uiSlice';
@@ -473,7 +472,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             return false;
           },
           onGroundbaitExpired: () => {
-            dispatch(setGroundbaitExpiry(null));
+            dispatch(setThrownGroundbait(null));
             dispatch(
               addToast({
                 type: 'info',
@@ -500,6 +499,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       const { game: gameState } = store.getState();
       scene.setWeather(gameState.weather);
       scene.setBaseDepth(gameState.baseDepth);
+      scene.setThrownGroundbait(gameState.thrownGroundbait);
 
       if (isMounted) setIsLoading(false);
     }
@@ -563,16 +563,11 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       applyPlayerToScene(sceneRef.current, player);
   }, [player]);
 
-  const groundbaitExpiresAt = useAppSelector((s) => s.game.groundbaitExpiresAt);
+  const thrownGroundbait = useAppSelector((s) => s.game.thrownGroundbait);
 
   useEffect(() => {
-    if (!player || !sceneRef.current) return;
-
-    sceneRef.current.setActiveGroundbait(
-      (player.activeGroundbait || 'none') as GroundbaitTypeType,
-      groundbaitExpiresAt,
-    );
-  }, [player, groundbaitExpiresAt]);
+    sceneRef.current?.setThrownGroundbait(thrownGroundbait);
+  }, [thrownGroundbait]);
 
   return {
     containerRef,

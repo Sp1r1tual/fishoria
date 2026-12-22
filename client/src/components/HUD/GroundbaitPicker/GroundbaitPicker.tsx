@@ -1,14 +1,12 @@
 import { useRef, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { GroundbaitTypeType, GamePhaseType } from '@/common/types';
+import type { GamePhaseType } from '@/common/types';
 
 import { HUDSlot } from '../HUDSlot/HUDSlot';
 
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useEquipMutation } from '@/queries/inventory.queries';
-
-import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
 import { GROUNDBAITS, GROUNDBAIT_IDS } from '@/common/configs/game';
 import { activateOnKey } from '@/common/utils/a11y.util';
@@ -16,11 +14,11 @@ import { activateOnKey } from '@/common/utils/a11y.util';
 import styles from './Picker.module.css';
 
 interface IGroundbaitPickerProps {
-  sceneRef: React.RefObject<LakeScene | null>;
   phase: GamePhaseType;
 }
 
-export function GroundbaitPicker({ sceneRef, phase }: IGroundbaitPickerProps) {
+/** Picks the mix to throw next; the throw itself is in LakeInfo. */
+export function GroundbaitPicker({ phase }: IGroundbaitPickerProps) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const pickerRef = useRef<HTMLDivElement>(null);
@@ -102,12 +100,10 @@ export function GroundbaitPicker({ sceneRef, phase }: IGroundbaitPickerProps) {
                     onKeyDown={activateOnKey}
                     aria-pressed={activeGroundbait === id}
                     onClick={() => {
-                      const gb = id as GroundbaitTypeType;
                       equipMutation.mutate({
                         targetType: 'groundbait',
-                        targetId: gb,
+                        targetId: id,
                       });
-                      sceneRef.current?.setActiveGroundbait(gb, null);
                       setIsOpen(false);
                     }}
                   >

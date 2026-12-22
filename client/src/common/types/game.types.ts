@@ -1,4 +1,8 @@
-import type { GamePhaseType, CatchResultType } from './index';
+import type {
+  GamePhaseType,
+  CatchResultType,
+  GroundbaitTypeType,
+} from './index';
 
 export interface ILossEvent {
   reason: 'tension' | 'bite' | 'escape' | 'snag';
@@ -10,6 +14,15 @@ export type WeatherType = 'clear' | 'cloudy' | 'rain';
 
 export type RetrieveSpeedType = 'slow' | 'normal' | 'fast';
 
+/** A mix that is in the water, which is not always the one picked for later. */
+export interface IThrownGroundbait {
+  id: GroundbaitTypeType;
+  /** It works only on the lake it was thrown into. */
+  lakeId: string;
+  /** Absolute game time, see TimeManager.getGameTimeHours(). */
+  expiresAt: number;
+}
+
 export interface IGameState {
   currentLakeId: string | null;
   phase: GamePhaseType;
@@ -20,7 +33,7 @@ export interface IGameState {
   rodDamage?: number;
   reelDamage?: number;
   maxWeight?: number;
-  groundbaitExpiresAt: number | null;
+  thrownGroundbait: IThrownGroundbait | null;
   lastCatch: CatchResultType | null;
   lossEvent: ILossEvent | null;
   weather: WeatherType;

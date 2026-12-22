@@ -14,9 +14,12 @@ import type {
   WeatherType,
   IGroundbaitConfig,
   BaitTypeType,
-  LureTypeType,
 } from '@/common/types';
 
+import {
+  getGroundbaitMultiplier,
+  getLureMultiplier,
+} from '@/game/domain/mechanics/bite-factors';
 import type { DepthSystem } from '../systems/DepthSystem';
 import type { SectorSystem } from '../systems/SectorSystem';
 
@@ -419,15 +422,10 @@ export class DebugLayer {
               globalConfig.activityByTimeOfDay[this.currentTimeOfDay] ?? 1.0;
             wMult = globalConfig.activityByWeather[this.currentWeather] ?? 1.0;
 
-            if (this.currentGroundbait) {
-              const gb = this.currentGroundbait;
-              if (
-                gb.fishedSpeciesMultiplier &&
-                gb.fishedSpeciesMultiplier[id]
-              ) {
-                gMult = gb.fishedSpeciesMultiplier[id];
-              }
-            }
+            gMult = getGroundbaitMultiplier(
+              globalConfig,
+              this.currentGroundbait,
+            );
 
             if (this.currentRigType === 'feeder') {
               rMult = BITE_DETECTION.feederBiteMultiplier;
@@ -439,13 +437,7 @@ export class DebugLayer {
             }
 
             if (this.currentRigType === 'spinning' && this.currentBaitType) {
-              const lureType = this.currentBaitType.replace(
-                'lure_',
-                '',
-              ) as LureTypeType;
-              bMult = globalConfig.isPredator
-                ? (globalConfig.lureMultipliers?.[lureType] ?? 1.0)
-                : 0.0;
+              bMult = getLureMultiplier(globalConfig, this.currentBaitType);
             } else if (this.currentBaitType) {
               bMult = globalConfig.preferredBaits.includes(
                 this.currentBaitType as BaitTypeType,

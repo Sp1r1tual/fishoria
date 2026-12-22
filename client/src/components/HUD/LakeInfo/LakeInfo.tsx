@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { useRef, useState, useEffect } from 'react';
 
-import type { GroundbaitTypeType } from '@/common/types';
+import type { GroundbaitTypeType, IThrownGroundbait } from '@/common/types';
 
 import { GameClock } from '@/components/UI/GameClock/GameClock';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
-import { setGroundbaitExpiry } from '@/store/slices/gameSlice';
+import { setThrownGroundbait } from '@/store/slices/gameSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useConsumeMutation } from '@/queries/inventory.queries';
 import { WeatherForecastModal } from '@/components/UI/modals/WeatherForecastModal/WeatherForecastModal';
@@ -16,7 +16,7 @@ import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { GameEvents } from '@/game/engine/GameEvents';
 import { TimeManager } from '@/game/managers/TimeManager';
 
-import { GROUNDBAITS } from '@/common/configs/game';
+import { GROUNDBAITS, GROUNDBAIT_DURATION_HOURS } from '@/common/configs/game';
 import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './LakeInfo.module.css';
@@ -32,7 +32,9 @@ export function LakeInfo({ sceneRef, isDebugActive }: ILakeInfoProps) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const currentLakeId = useAppSelector((s) => s.game.currentLakeId);
-  const groundbaitExpiresAt = useAppSelector((s) => s.game.groundbaitExpiresAt);
+  const thrown = useAppSelector((s) => s.game.thrownGroundbait);
+  const thrownHere = thrown?.lakeId === currentLakeId ? thrown : null;
+  const expiresAt = thrownHere?.expiresAt ?? null;
 
   const { data: player } = usePlayerQuery();
   const activeGroundbait = player?.activeGroundbait || 'none';
@@ -53,33 +55,34 @@ export function LakeInfo({ sceneRef, isDebugActive }: ILakeInfoProps) {
       ) || {};
 
   const handleActivateGroundbait = () => {
-    if (activeGroundbait === 'none' || groundbaitExpiresAt !== null) return;
+    if (activeGroundbait === 'none' || thrownHere || !currentLakeId) return;
     const count = groundbaitCounts[activeGroundbait] ?? 0;
     if (count <= 0) return;
 
-    const expiry = TimeManager.getGameTimeHours() + 4;
+    const portion: IThrownGroundbait = {
+      id: activeGroundbait as GroundbaitTypeType,
+      lakeId: currentLakeId,
+      expiresAt: TimeManager.getGameTimeHours() + GROUNDBAIT_DURATION_HOURS,
+    };
 
-    consumeMutation.mutate({
-      itemId: activeGroundbait,
-      itemType: 'groundbait',
-    });
-    dispatch(setGroundbaitExpiry(expiry));
-    sceneRef.current?.throwGroundbait();
-    sceneRef.current?.setActiveGroundbait(
-      activeGroundbait as GroundbaitTypeType,
-      expiry,
+    consumeMutation.mutate(
+      { itemId: portion.id, itemType: 'groundbait' },
+      // The portion was not taken from the bag, so it is not in the water.
+      { onError: () => dispatch(setThrownGroundbait(null)) },
     );
+    dispatch(setThrownGroundbait(portion));
+    sceneRef.current?.playGroundbaitThrow();
   };
 
   const timerRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!groundbaitExpiresAt) return;
+    if (expiresAt === null) return;
 
     const update = () => {
       if (timerRef.current) {
         timerRef.current.innerText = TimeManager.formatTimeRemaining(
-          groundbaitExpiresAt,
+          expiresAt,
           t,
         );
       }
@@ -93,19 +96,16 @@ export function LakeInfo({ sceneRef, isDebugActive }: ILakeInfoProps) {
       clearInterval(interval);
       unbind();
     };
-  }, [groundbaitExpiresAt, t]);
+  }, [expiresAt, t]);
 
   const renderGroundbaitStatus = () => {
     const count = groundbaitCounts[activeGroundbait] ?? 0;
-    const isActive = groundbaitExpiresAt !== null;
-    const hasBaitSelected = activeGroundbait !== 'none';
 
-    if (!hasBaitSelected) return null;
-    if (!isActive && count <= 0) return null;
+    if (!thrownHere && (activeGroundbait === 'none' || count <= 0)) return null;
 
     return (
       <div className={styles['lake-info__groundbait-status']}>
-        {!isActive ? (
+        {!thrownHere ? (
           <div
             className={styles['lake-info__activate-gb']}
             role="button"
@@ -127,15 +127,19 @@ export function LakeInfo({ sceneRef, isDebugActive }: ILakeInfoProps) {
           </div>
         ) : (
           <div className={styles['lake-info__groundbait-timer-wrap']}>
-            <div className={styles['lake-info__groundbait-timer']}>
+            <div
+              className={styles['lake-info__groundbait-timer']}
+              title={t(`groundbaits.${thrownHere.id}.name`)}
+            >
+              <img src={GROUNDBAITS[thrownHere.id]?.icon} alt="" />
               {t('hud.groundbait')}:
               <span ref={timerRef}>
-                {TimeManager.formatTimeRemaining(groundbaitExpiresAt, t)}
+                {TimeManager.formatTimeRemaining(thrownHere.expiresAt, t)}
               </span>
             </div>
             <button
               className={styles['lake-info__cancel-gb']}
-              onClick={() => dispatch(setGroundbaitExpiry(null))}
+              onClick={() => dispatch(setThrownGroundbait(null))}
             >
               ×
             </button>

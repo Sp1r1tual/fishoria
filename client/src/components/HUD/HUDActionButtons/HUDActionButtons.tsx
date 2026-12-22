@@ -77,7 +77,7 @@ export const HUDActionButtons = React.memo(function HUDActionButtons({
         phase={phase}
         isSpinningRod={isSpinningRod}
       />
-      <GroundbaitPicker sceneRef={sceneRef} phase={phase} />
+      <GroundbaitPicker phase={phase} />
       <GearParameterPicker sceneRef={sceneRef} phase={phase} />
     </>
   );

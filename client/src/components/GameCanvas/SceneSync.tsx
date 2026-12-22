@@ -2,11 +2,7 @@ import { useEffect } from 'react';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 
-import type {
-  IOwnedGearItem,
-  BaitTypeType,
-  GroundbaitTypeType,
-} from '@/common/types';
+import type { IOwnedGearItem, BaitTypeType } from '@/common/types';
 
 import { usePlayerQuery } from '@/queries/player.queries';
 
@@ -25,7 +21,6 @@ interface ISceneSyncProps {
 
 export function SceneSync({ sceneRef }: ISceneSyncProps) {
   const currentLakeId = useAppSelector((s) => s.game.currentLakeId);
-  const groundbaitExpiresAt = useAppSelector((s) => s.game.groundbaitExpiresAt);
   const baseDepth = useAppSelector((s) => s.game.baseDepth);
 
   const { data: player } = usePlayerQuery();
@@ -105,7 +100,6 @@ export function SceneSync({ sceneRef }: ISceneSyncProps) {
       );
 
     const activeBait = player.activeBait || 'worm';
-    const activeGroundbait = player.activeGroundbait || 'none';
 
     const isLure = activeBait.startsWith('lure_');
     const bCount = isLure
@@ -120,8 +114,6 @@ export function SceneSync({ sceneRef }: ISceneSyncProps) {
         : (BAITS as Record<string, { name: string }>)[activeBait]?.name ||
           activeBait,
       hasBait: bCount > 0,
-      activeGroundbait: activeGroundbait as GroundbaitTypeType,
-      groundbaitExpiresAt,
       baseDepth,
       rodConfig,
       reelConfig,
@@ -136,7 +128,7 @@ export function SceneSync({ sceneRef }: ISceneSyncProps) {
     sceneRef.current.setAvailableLineLength(
       lineInstance?.meters ?? lineShopConfig?.totalLength ?? 0,
     );
-  }, [sceneRef, player, currentLakeId, groundbaitExpiresAt, baseDepth]);
+  }, [sceneRef, player, currentLakeId, baseDepth]);
 
   return null;
 }

@@ -4,6 +4,10 @@ import vanillinIcon from '@/assets/ui/vanillin_mix.webp';
 import peasIcon from '@/assets/ui/crushed_peas.webp';
 import bloodIcon from '@/assets/ui/dried_blood.webp';
 
+/** How long a thrown portion works, in game hours (12 real minutes). */
+export const GROUNDBAIT_DURATION_HOURS = 4;
+
+/** Who takes which mix is set by `preferredGroundbait` in fish.config.ts. */
 export const GROUNDBAITS: Record<string, IGroundbaitConfig> = {
   vanillin: {
     id: 'vanillin',
@@ -12,7 +16,7 @@ export const GROUNDBAITS: Record<string, IGroundbaitConfig> = {
       'Sweet aroma that quickly attracts small schooling fish like roach and crucian.',
     price: 30,
     icon: vanillinIcon,
-    fishedSpeciesMultiplier: { roach: 1.4, crucian: 1.4, ruffe: 1.1 },
+    biteMultiplier: 1.8,
   },
 
   peas: {
@@ -22,7 +26,7 @@ export const GROUNDBAITS: Record<string, IGroundbaitConfig> = {
       'Heavy mix that stays on the bottom. Excellent for carp and grass carp.',
     price: 65,
     icon: peasIcon,
-    fishedSpeciesMultiplier: { carp: 1.5, grass_carp: 1.4, crucian: 1.1 },
+    biteMultiplier: 1.7,
   },
 
   dried_blood: {
@@ -32,12 +36,7 @@ export const GROUNDBAITS: Record<string, IGroundbaitConfig> = {
       'Strong trailing scent. Drives predators like perch, pike, and catfish crazy.',
     price: 100,
     icon: bloodIcon,
-    fishedSpeciesMultiplier: {
-      perch: 1.15,
-      catfish: 1.1,
-      zander: 1.2,
-      pike: 1.3,
-    },
+    biteMultiplier: 1.6,
   },
 };
 

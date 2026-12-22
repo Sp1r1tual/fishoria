@@ -25,8 +25,8 @@ export interface IGroundbaitConfig {
   description: string;
   price: number;
   icon: string;
-  intensityMultiplier?: number;
-  fishedSpeciesMultiplier?: Record<string, number>;
+  /** Bite chance of the species that name this mix as their favourite. */
+  biteMultiplier: number;
 }
 
 export interface IRodConfig {

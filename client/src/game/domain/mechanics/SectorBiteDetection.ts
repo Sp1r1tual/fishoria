@@ -3,12 +3,12 @@ import type {
   WeatherType,
   RigTypeType,
   BaitTypeType,
-  LureTypeType,
   IGroundbaitConfig,
 } from '@/common/types';
 import type { SectorSystem } from '@/game/engine/systems/SectorSystem';
 
 import { LureFollower } from './LureFollower';
+import { getGroundbaitMultiplier, getLureMultiplier } from './bite-factors';
 
 import { FISH_SPECIES, BITE_DETECTION } from '@/common/configs/game';
 
@@ -97,8 +97,6 @@ export function detectSectorBite(params: ISectorBiteParams): ISectorBiteResult {
 
   if (isSpinning) {
     for (const [speciesId, baseAvailability] of speciesList) {
-      if (baseAvailability < 0.01) continue;
-
       const config = FISH_SPECIES[speciesId];
       if (!config) continue;
 
@@ -120,21 +118,15 @@ export function detectSectorBite(params: ISectorBiteParams): ISectorBiteResult {
       }
       if (depthScore < 0.1) continue;
 
-      const lureType = params.baitType.replace('lure_', '') as LureTypeType;
-      const lureTypeMultiplier = config.lureMultipliers?.[lureType] ?? 1.0;
-      const baitScore = config.isPredator ? 1.0 * lureTypeMultiplier : 0.0;
+      const baitScore = getLureMultiplier(config, params.baitType);
       if (baitScore <= 0) continue;
 
       const timeScore = config.activityByTimeOfDay[params.timeOfDay] ?? 0.5;
       const weatherScore = config.activityByWeather[params.weather] ?? 1.0;
-
-      let groundbaitMultiplier = 1.0;
-      if (params.activeGroundbait) {
-        const g = params.activeGroundbait;
-        if (g.fishedSpeciesMultiplier && g.fishedSpeciesMultiplier[speciesId]) {
-          groundbaitMultiplier = g.fishedSpeciesMultiplier[speciesId];
-        }
-      }
+      const groundbaitMultiplier = getGroundbaitMultiplier(
+        config,
+        params.activeGroundbait,
+      );
 
       const baseChance =
         baseAvailability *
@@ -171,7 +163,6 @@ export function detectSectorBite(params: ISectorBiteParams): ISectorBiteResult {
     let totalBaseChance = 0;
 
     for (const [speciesId, baseAvailability] of speciesList) {
-      if (baseAvailability < 0.01) continue;
       const config = FISH_SPECIES[speciesId];
       if (!config) continue;
 
@@ -200,14 +191,10 @@ export function detectSectorBite(params: ISectorBiteParams): ISectorBiteResult {
 
       const timeScore = config.activityByTimeOfDay[params.timeOfDay] ?? 0.5;
       const weatherScore = config.activityByWeather[params.weather] ?? 1.0;
-
-      let groundbaitMultiplier = 1.0;
-      if (params.activeGroundbait) {
-        const g = params.activeGroundbait;
-        if (g.fishedSpeciesMultiplier && g.fishedSpeciesMultiplier[speciesId]) {
-          groundbaitMultiplier = g.fishedSpeciesMultiplier[speciesId];
-        }
-      }
+      const groundbaitMultiplier = getGroundbaitMultiplier(
+        config,
+        params.activeGroundbait,
+      );
 
       let rigMultiplier = 1.0;
       if (params.rigType === 'feeder') {

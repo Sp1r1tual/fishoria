@@ -51,11 +51,6 @@ export interface IUpdateContext {
   timeSinceCast: number;
   baitType?: string;
   rigType?: string;
-  activeGroundbait?: {
-    id: string;
-    intensityMultiplier?: number;
-    fishedSpeciesMultiplier?: Record<string, number>;
-  };
   allowedCastArea?: import('./lake.types').IAllowedCastArea;
 }
 

@@ -6,6 +6,7 @@ import type {
   IGameState,
   ILossEvent,
   IGearAction,
+  IThrownGroundbait,
   WeatherType,
 } from '@/common/types';
 
@@ -16,7 +17,7 @@ const INITIAL: IGameState & { pendingEquips: IGearAction[] } = {
   isBroken: false,
   depthMeters: 1.0,
   baseDepth: 100,
-  groundbaitExpiresAt: null,
+  thrownGroundbait: null,
   lastCatch: null,
   lossEvent: null,
   weather: 'clear',
@@ -66,8 +67,11 @@ const gameSlice = createSlice({
       state.baseDepth = action.payload;
     },
 
-    setGroundbaitExpiry(state, action: PayloadAction<number | null>) {
-      state.groundbaitExpiresAt = action.payload;
+    setThrownGroundbait(
+      state,
+      action: PayloadAction<IThrownGroundbait | null>,
+    ) {
+      state.thrownGroundbait = action.payload;
     },
 
     setCatch(state, action: PayloadAction<CatchResultType>) {
@@ -112,7 +116,7 @@ export const {
   setPhase,
   setTension,
   setDepth,
-  setGroundbaitExpiry,
+  setThrownGroundbait,
   setCatch,
   setLossEvent,
   clearLossEvent,

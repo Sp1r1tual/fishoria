@@ -9,7 +9,8 @@ import type {
   IHookConfig,
   ILineConfig,
   IReelConfig,
-  GroundbaitTypeType,
+  IGroundbaitConfig,
+  IThrownGroundbait,
   ITensionState,
   GamePhaseType,
   ILakeSceneCallbacks,
@@ -72,8 +73,6 @@ interface ISyncStateData {
   activeBait?: BaitTypeType;
   baitName?: string;
   hasBait?: boolean;
-  activeGroundbait?: GroundbaitTypeType;
-  groundbaitExpiresAt?: number | null;
   baseDepth?: number;
   equippedRodUid?: string | null;
   equippedReelUid?: string | null;
@@ -147,8 +146,7 @@ export class LakeScene implements IScene {
   private lineConfig: ILineConfig | null = null;
   private hookConfig: IHookConfig | null = null;
 
-  private activeGroundbaitType: GroundbaitTypeType = 'none';
-  private groundbaitExpiresAt: number | null = null;
+  private thrownGroundbait: IThrownGroundbait | null = null;
 
   private accumRodWear = 0;
   private accumReelWear = 0;
@@ -589,12 +587,13 @@ export class LakeScene implements IScene {
     );
   }
 
-  setActiveGroundbait(gb: GroundbaitTypeType, expiresAt?: number | null): void {
-    this.activeGroundbaitType = gb;
-    this.groundbaitExpiresAt = expiresAt ?? null;
+  /** The mix in the water; one left on another lake does nothing here. */
+  setThrownGroundbait(thrown: IThrownGroundbait | null): void {
+    this.thrownGroundbait = thrown?.lakeId === this.config.id ? thrown : null;
   }
 
-  public throwGroundbait(): void {
+  /** Only the splash: what it does is set by setThrownGroundbait. */
+  public playGroundbaitThrow(): void {
     const W = this.app.screen.width;
     const H = this.app.screen.height;
     this.groundbaitEffect.spawn(W, H);
@@ -625,11 +624,6 @@ export class LakeScene implements IScene {
       this.activeBait = data.activeBait;
       this.activeBaitName = data.baitName || data.activeBait;
       this.baitAvailable = data.hasBait ?? true;
-    }
-
-    if (data.activeGroundbait) {
-      this.activeGroundbaitType = data.activeGroundbait;
-      this.groundbaitExpiresAt = data.groundbaitExpiresAt ?? null;
     }
 
     if (data.baseDepth !== undefined) {
@@ -846,16 +840,7 @@ export class LakeScene implements IScene {
     const W = this.app.screen.width;
     const H = this.app.screen.height;
 
-    if (
-      this.activeGroundbaitType !== 'none' &&
-      this.groundbaitExpiresAt !== null
-    ) {
-      if (TimeManager.getGameTimeHours() >= this.groundbaitExpiresAt) {
-        this.activeGroundbaitType = 'none';
-        this.groundbaitExpiresAt = null;
-        this.callbacks.onGroundbaitExpired?.();
-      }
-    }
+    this.expireGroundbait();
 
     this.updateCtx.deltaTime = deltaTime;
 
@@ -910,7 +895,7 @@ export class LakeScene implements IScene {
       this.debugLayer.setEnv(
         this.timeOfDay,
         this.weather,
-        GROUNDBAITS[this.activeGroundbaitType],
+        this.getWorkingGroundbait(),
         this.hookConfig?.rigType,
         this.activeBait,
       );
@@ -1268,7 +1253,7 @@ export class LakeScene implements IScene {
         isMoving: this.playerReeling && isSpinning,
         isOnBottom: this.isBaitOnBottom(),
         retrieveType: this.currentRetrieveType,
-        activeGroundbait: GROUNDBAITS[this.activeGroundbaitType],
+        activeGroundbait: this.getWorkingGroundbait(),
         getPreferredDepthRange: (speciesId: string) =>
           this.getPreferredDepthRange(speciesId),
         hasPotentialBiter: !!this.potentialBiter,
@@ -1596,6 +1581,22 @@ export class LakeScene implements IScene {
         this.scheduleReset(SCENE_TIMING.escapedResetDelay);
       }
     }
+  }
+
+  private expireGroundbait(): void {
+    if (
+      this.thrownGroundbait &&
+      TimeManager.getGameTimeHours() >= this.thrownGroundbait.expiresAt
+    ) {
+      this.thrownGroundbait = null;
+      this.callbacks.onGroundbaitExpired?.();
+    }
+  }
+
+  private getWorkingGroundbait(): IGroundbaitConfig | null {
+    return this.thrownGroundbait
+      ? (GROUNDBAITS[this.thrownGroundbait.id] ?? null)
+      : null;
   }
 
   private getPreferredDepthRange(speciesId: string): {
