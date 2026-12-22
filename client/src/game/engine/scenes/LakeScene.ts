@@ -33,8 +33,8 @@ import {
 } from '../rendering/background-textures';
 import { GroundbaitEffect } from '../effects/GroundbaitEffect';
 import { BubbleEffect } from '../effects/BubbleEffect';
-import { WaterRippleEffect } from '../effects/WaterRippleEffect';
 import { SplashEffect } from '../effects/SplashEffect';
+import { BirdsEffect } from '../effects/BirdsEffect';
 import { DragonflyEffect } from '../effects/DragonflyEffect';
 import { InputHandler } from '../input/InputHandler';
 import { validateCast } from '@/game/domain/mechanics/CastingSystem';
@@ -133,9 +133,9 @@ export class LakeScene implements IScene {
   private weather: WeatherType = 'clear';
   private groundbaitEffect!: GroundbaitEffect;
   private bubbleEffect!: BubbleEffect;
-  private waterRippleEffect!: WaterRippleEffect;
   private splashEffect!: SplashEffect;
   private fishShadow!: FishShadow;
+  private birdsEffect!: BirdsEffect;
   private dragonflyEffect!: DragonflyEffect;
   private strikeHintGfx!: Graphics;
   private allowedAreaBounds = { minY: 0, maxY: 1 };
@@ -240,7 +240,6 @@ export class LakeScene implements IScene {
     this.bgRenderer.setBackgroundTexture(bgUrl);
 
     this.fishShadow = new FishShadow(this.fishLayer);
-    this.waterRippleEffect = new WaterRippleEffect(this.fishLayer);
     this.splashEffect = new SplashEffect(this.fishLayer);
 
     const W = app.screen.width;
@@ -291,7 +290,18 @@ export class LakeScene implements IScene {
 
     this.weatherLayer = new WeatherLayer(this.stage, app);
     this.groundbaitEffect = new GroundbaitEffect(this.stage);
-    this.dragonflyEffect = new DragonflyEffect(this.uiLayer);
+    this.birdsEffect = new BirdsEffect(
+      bgLayer,
+      this.bgRenderer.reflections,
+      this.config.environment.birds ?? [],
+      (x, y, scale) => {
+        this.bgRenderer.addWave(x, y, 0.3);
+        this.splashEffect.spawn(x, y, 0.05, scale);
+      },
+    );
+    this.dragonflyEffect = new DragonflyEffect(this.uiLayer, (x, y) =>
+      this.bgRenderer.addWave(x, y, 0.3),
+    );
 
     this.hookX = W / 2;
     this.hookY = H / 2;
@@ -518,12 +528,14 @@ export class LakeScene implements IScene {
     this.targetInterest = 0;
     this.currentLureDepthM = 0.0;
 
-    this.waterRippleEffect.spawn(
+    // A float lands softer than a feeder or a lure.
+    const power = this.hookConfig?.rigType === 'float' ? 0.7 : 1;
+    this.bgRenderer.addWave(this.hookX, this.hookY, power);
+    this.splashEffect.spawn(
       this.hookX,
       this.hookY,
-      2.5,
-      H,
-      H * this.config.environment.waterBoundaryY,
+      power * 0.35,
+      getRenderScale(W),
     );
 
     this.callbacks.onCast?.();
@@ -593,7 +605,7 @@ export class LakeScene implements IScene {
     const H = this.app.screen.height;
     this.groundbaitEffect.spawn(W, H);
     this.bubbleEffect.spawn(W / 2, H * 0.85, 12, 1.5);
-    this.waterRippleEffect.spawn(W / 2, H * 0.85, 2.0, H, H * 0.5);
+    this.bgRenderer.addWave(W / 2, H * 0.85, 0.8);
   }
 
   setBaseDepth(depth: number): void {
@@ -860,8 +872,11 @@ export class LakeScene implements IScene {
 
     this.updateStrikeHint();
     this.weatherLayer.update(deltaTime, this.timeOfDay);
-    this.bgRenderer.update(deltaTime);
-    this.waterRippleEffect.update(deltaTime);
+    const now = TimeManager.getTime(this.timeMode);
+    this.bgRenderer.update(
+      deltaTime,
+      now.getUTCHours() + now.getUTCMinutes() / 60,
+    );
     this.splashEffect.update(deltaTime, getRenderScale(W));
 
     let maxInterest = 0;
@@ -886,20 +901,7 @@ export class LakeScene implements IScene {
     this.groundbaitEffect.update(deltaTime);
     const bubbleScale = getBubbleScale(W);
     this.bubbleEffect.update(deltaTime, bubbleScale);
-    this.dragonflyEffect.update(
-      deltaTime,
-      W,
-      H,
-      this.weather,
-      this.timeOfDay,
-      this.phase,
-      this.rod.tipX || this.hookX + 20,
-      this.rod.tipY || this.hookY - 100,
-      maxInterest,
-      this.playerReeling,
-      isCast,
-      this.hookConfig?.rigType,
-    );
+    this.updateWildlife(deltaTime, W, H, maxInterest);
 
     const waterY = H * this.config.environment.waterBoundaryY;
     const waterHeight = Math.max(1, H - waterY);
@@ -1064,6 +1066,42 @@ export class LakeScene implements IScene {
     );
   }
 
+  /** Birds and the dragonfly: they live their life next to the angler. */
+  private updateWildlife(
+    deltaTime: number,
+    W: number,
+    H: number,
+    maxInterest: number,
+  ): void {
+    const { shoreY, sceneTint, rodTint } = this.bgRenderer;
+    const canFly = this.weather !== 'rain' && this.timeOfDay !== 'night';
+    const isRodCalm =
+      this.phase === 'idle' ||
+      (this.phase === 'waiting' && maxInterest < 0.2 && !this.playerReeling);
+
+    this.birdsEffect.update(
+      deltaTime,
+      { width: W, height: H, shoreY },
+      canFly,
+      sceneTint,
+    );
+    this.dragonflyEffect.update(
+      deltaTime,
+      {
+        width: W,
+        height: H,
+        shoreY,
+        tipX: this.rod.tipX || this.hookX + 20,
+        tipY: this.rod.tipY || this.hookY - 100,
+        scale: getRenderScale(W),
+        canFly,
+        // A spinning rod never stays still.
+        isCalm: isRodCalm && this.hookConfig?.rigType !== 'spinning',
+      },
+      rodTint,
+    );
+  }
+
   // ─── Resize ────────────────────────────────────────────────────────────────
   resize(newW: number, newH: number): void {
     const oldW = this.lastW || newW;
@@ -1115,6 +1153,7 @@ export class LakeScene implements IScene {
     this.debugLayer.setSystems(this.depthSystem, this.sectorSystem);
     this.debugLayer.resize();
     this.weatherLayer.resize();
+    this.birdsEffect.clear();
 
     this.bgRenderer.drawBackground(newW, newH, this.timeOfDay, this.weather);
     this.bgRenderer.drawObstacles(newW, newH);
@@ -1134,9 +1173,9 @@ export class LakeScene implements IScene {
     this.weatherLayer.destroy();
     this.groundbaitEffect.destroy();
     this.bubbleEffect.destroy();
-    this.waterRippleEffect.destroy();
     this.splashEffect.destroy();
     this.fishShadow.destroy();
+    this.birdsEffect.destroy();
     this.dragonflyEffect.destroy();
     this.strikeHintGfx.destroy({ children: true });
     this.bgRenderer.destroy();
@@ -1263,13 +1302,7 @@ export class LakeScene implements IScene {
             1 + Math.floor(Math.random() * 2),
           );
           if (this.hookConfig?.rigType !== 'feeder') {
-            this.waterRippleEffect.spawn(
-              this.hookX,
-              this.hookY,
-              0.4,
-              H,
-              H * this.config.environment.waterBoundaryY,
-            );
+            this.bgRenderer.addWave(this.hookX, this.hookY, 0.25);
           }
         }
 
@@ -1378,25 +1411,13 @@ export class LakeScene implements IScene {
           );
         }
 
-        this.waterRippleEffect.spawn(
-          this.hookX,
-          this.hookY,
-          2.5,
-          H,
-          H * this.config.environment.waterBoundaryY,
-        );
+        this.bgRenderer.addWave(this.hookX, this.hookY, 0.8);
       } else {
         this.lastBiteTimestamp = Date.now();
         this.phase = 'bite';
         this.callbacks.onBite();
         if (this.hookConfig?.rigType !== 'feeder') {
-          this.waterRippleEffect.spawn(
-            this.hookX,
-            this.hookY,
-            2.5,
-            H,
-            H * this.config.environment.waterBoundaryY,
-          );
+          this.bgRenderer.addWave(this.hookX, this.hookY, 0.7);
           this.bubbleEffect.spawn(
             this.hookX,
             this.hookY,
@@ -1520,7 +1541,7 @@ export class LakeScene implements IScene {
     this.hookY = reelingResult.hookY;
 
     this.syncEnvironmentDepth();
-    this.showRun(this.hookedFish, W, H, deltaTime);
+    this.showRun(this.hookedFish, W, deltaTime);
 
     if (reelingResult.newPhase) {
       this.phase = reelingResult.newPhase;
@@ -1561,7 +1582,7 @@ export class LakeScene implements IScene {
   }
 
   /** Rings and splashes over the running fish. */
-  private showRun(fish: Fish, W: number, H: number, deltaTime: number): void {
+  private showRun(fish: Fish, W: number, deltaTime: number): void {
     const { isRunning, runPower } = fish.fight;
     if (isRunning && !this.wasRunning) {
       this.splashEffect.spawn(
@@ -1577,13 +1598,7 @@ export class LakeScene implements IScene {
     this.runRippleTimer -= deltaTime;
     if (runPower > 0.2 && this.runRippleTimer <= 0) {
       this.runRippleTimer = RUN_RIPPLE_SEC;
-      this.waterRippleEffect.spawn(
-        this.hookX,
-        this.hookY,
-        0.3 + runPower * 0.9,
-        H,
-        H * this.config.environment.waterBoundaryY,
-      );
+      this.bgRenderer.addWave(this.hookX, this.hookY, 0.2 + runPower * 0.4);
     }
   }
 

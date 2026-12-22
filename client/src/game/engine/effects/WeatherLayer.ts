@@ -24,18 +24,6 @@ interface IScreenDroplet {
   active: boolean;
 }
 
-interface IBird {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  wingSpan: number;
-  flapSpeed: number;
-  time: number;
-  scale: number;
-  active: boolean;
-}
-
 interface IMeteor {
   x: number;
   y: number;
@@ -56,7 +44,6 @@ export class WeatherLayer {
 
   private rainDrops: IRainDrop[] = [];
   private screenDroplets: IScreenDroplet[] = [];
-  private birds: IBird[] = [];
   private meteors: IMeteor[] = [];
   private ambientGfx: Graphics;
   private weatherType: WeatherType = 'clear';
@@ -150,38 +137,6 @@ export class WeatherLayer {
 
   public setWeather(type: WeatherType) {
     this.weatherType = type;
-  }
-
-  private spawnBird(W: number, H: number) {
-    const isLeft = Math.random() > 0.5;
-    const isSmall = isMobile(W);
-    const scale = isSmall ? 0.6 : 1.0;
-
-    let b = this.birds.find((bird) => !bird.active);
-    if (!b) {
-      b = {
-        x: 0,
-        y: 0,
-        vx: 0,
-        vy: 0,
-        wingSpan: 0,
-        flapSpeed: 0,
-        time: 0,
-        scale: 1,
-        active: false,
-      };
-      this.birds.push(b);
-    }
-
-    b.x = isLeft ? -50 : W + 50;
-    b.y = Math.random() * (H * 0.12) + 5;
-    b.vx = (isLeft ? 1 : -1) * (1 + Math.random() * 2);
-    b.vy = (Math.random() - 0.5) * 0.2;
-    b.wingSpan = (6 + Math.random() * 6) * scale;
-    b.flapSpeed = 0.1 + Math.random() * 0.1;
-    b.time = Math.random() * 100;
-    b.scale = scale;
-    b.active = true;
   }
 
   private spawnMeteor(W: number) {
@@ -314,54 +269,6 @@ export class WeatherLayer {
     }
 
     this.ambientGfx.clear();
-
-    if (this.weatherType !== 'rain' && timeOfDay !== 'night') {
-      if (Math.random() < 0.0005 * dt) {
-        this.spawnBird(W, H);
-      }
-    }
-
-    for (const b of this.birds) {
-      if (!b.active) continue;
-
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.time += dt;
-
-      const alpha =
-        timeOfDay === 'evening' || timeOfDay === 'morning' ? 0.3 : 0.6;
-      const wingY =
-        b.y - Math.abs(Math.sin(b.time * b.flapSpeed)) * (b.wingSpan * 0.8);
-
-      this.ambientGfx.moveTo(b.x - b.wingSpan, wingY);
-      this.ambientGfx.quadraticCurveTo(b.x - b.wingSpan * 0.5, b.y, b.x, b.y);
-      this.ambientGfx.quadraticCurveTo(
-        b.x + b.wingSpan * 0.5,
-        b.y,
-        b.x + b.wingSpan,
-        wingY,
-      );
-      this.ambientGfx.stroke({
-        width: 1.5 * b.scale,
-        color: 0x1a202c,
-        alpha,
-        cap: 'round',
-        join: 'round',
-      });
-
-      const dirX = b.vx > 0 ? 1 : -1;
-      this.ambientGfx.ellipse(
-        b.x + dirX * 1.5 * b.scale,
-        b.y,
-        2.8 * b.scale,
-        1.4 * b.scale,
-      );
-      this.ambientGfx.fill({ color: 0x1a202c, alpha });
-
-      if (b.x < -100 || b.x > W + 100) {
-        b.active = false;
-      }
-    }
 
     if (
       timeOfDay === 'night' &&

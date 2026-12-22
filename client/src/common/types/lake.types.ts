@@ -40,9 +40,13 @@ export interface ITimeOfDayLakeConfig {
   bgImageUrl: string;
 }
 
+export type BirdType = 'gull' | 'duck' | 'pigeon' | 'swallow';
+
 export interface IEnvironmentConfig {
   waterBoundaryY: number;
   waterRippleScale?: number;
+  /** Birds of this lake: the first one is seen most often. */
+  birds?: readonly BirdType[];
 }
 
 export interface ILakeConfig {
