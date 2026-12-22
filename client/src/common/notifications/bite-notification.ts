@@ -21,10 +21,7 @@ let lastShownAt = 0;
 let pageNotification: Notification | null = null;
 
 /** 'ios-browser': iOS outside a Home Screen web app, which has no API. */
-export type BiteNotificationSupportType =
-  | 'supported'
-  | 'unsupported'
-  | 'ios-browser';
+type BiteNotificationSupportType = 'supported' | 'unsupported' | 'ios-browser';
 
 export function getBiteNotificationSupport(): BiteNotificationSupportType {
   const hasApi = typeof window !== 'undefined' && 'Notification' in window;

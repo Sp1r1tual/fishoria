@@ -50,7 +50,12 @@ export const ChatMessage = ({
           <span className={styles.message__fish}>
             {msg.fishId ? t(`fish.${msg.fishId}.name`) : msg.fish}
           </span>{' '}
-          (<span className={styles.message__weight}>{msg.weight}</span>)
+          (
+          <span className={styles.message__weight}>
+            {/* The server sends the unit too, always in Ukrainian. */}
+            {parseFloat(msg.weight ?? '0').toFixed(3)} {t('units.kg')}
+          </span>
+          )
         </span>
       )}
 

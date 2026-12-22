@@ -40,6 +40,7 @@ const getItemPrice = (itemId: string, itemType: string): number => {
     case 'hook':
       return SHOP_HOOKS.find((h) => h.id === itemId)?.price ?? 0;
     case 'gadget':
+    case 'repair_kit':
       return SHOP_GADGETS.find((g) => g.id === itemId)?.price ?? 0;
     default:
       return 0;
@@ -85,6 +86,9 @@ export const useBuyMutation = () => {
               quantity: qty,
             });
           }
+        } else if (newItem.itemId === 'echo_sounder') {
+          // Not a gear item: the server keeps it as a flag on the profile.
+          updatedProfile.hasEchoSounder = true;
         } else {
           for (let i = 0; i < qty; i++) {
             updatedProfile.gearItems.push({

@@ -1,4 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import {
+  isChunkLoadError,
+  reloadForNewVersion,
+} from '@/common/utils/chunk-error.util';
 
 import styles from './GlobalErrorOverlay.module.css';
 
@@ -8,6 +14,13 @@ interface IRuntimeError {
   stack?: string;
   timestamp: string;
 }
+
+/** An error in the game loop comes sixty times a second. */
+const MAX_ERRORS = 3;
+
+/** The browser only postponed a resize notification: nothing is broken. */
+const isHarmless = (message: string) =>
+  message.startsWith('ResizeObserver loop');
 
 const getErrorId = () => {
   if (
@@ -20,18 +33,24 @@ const getErrorId = () => {
 };
 
 export const GlobalErrorOverlay = () => {
+  const { t } = useTranslation();
   const [errors, setErrors] = useState<IRuntimeError[]>([]);
 
   const pushError = (message: string, stack?: string) => {
-    setErrors((current) => [
-      ...current,
-      {
-        id: getErrorId(),
-        message,
-        stack,
-        timestamp: new Date().toLocaleTimeString(),
-      },
-    ]);
+    if (isHarmless(message)) return;
+    setErrors((current) =>
+      current.some((e) => e.message === message)
+        ? current
+        : [
+            ...current,
+            {
+              id: getErrorId(),
+              message,
+              stack,
+              timestamp: new Date().toLocaleTimeString(),
+            },
+          ].slice(-MAX_ERRORS),
+    );
   };
 
   const removeError = (id: string) => {
@@ -48,23 +67,7 @@ export const GlobalErrorOverlay = () => {
     ) => {
       const text = typeof message === 'string' ? message : 'Unknown error';
 
-      // Detect chunk load errors (failed to fetch module) - typically happens after new deploy
-      const messageLower = text.toLowerCase();
-      if (
-        messageLower.includes('failed to fetch dynamically imported module') ||
-        (messageLower.includes('loading chunk') &&
-          messageLower.includes('failed')) ||
-        messageLower.includes(
-          "'text/html' is not a valid javascript mime type",
-        ) ||
-        messageLower.includes('is not a valid javascript mime type')
-      ) {
-        console.warn(
-          'Chunk load error detected. Reloading to get the latest version...',
-        );
-        window.location.reload();
-        return false;
-      }
+      if (isChunkLoadError(text) && reloadForNewVersion()) return false;
 
       pushError(text, error?.stack);
       return false;
@@ -77,24 +80,7 @@ export const GlobalErrorOverlay = () => {
           ? reason
           : reason?.message || 'Promise Rejection';
 
-      const messageLower = message.toLowerCase();
-
-      // Also check unhandled rejections for the same error pattern
-      if (
-        messageLower.includes('failed to fetch dynamically imported module') ||
-        (messageLower.includes('loading chunk') &&
-          messageLower.includes('failed')) ||
-        messageLower.includes(
-          "'text/html' is not a valid javascript mime type",
-        ) ||
-        messageLower.includes('is not a valid javascript mime type')
-      ) {
-        console.warn(
-          'Chunk load rejection detected. Reloading to get the latest version...',
-        );
-        window.location.reload();
-        return;
-      }
+      if (isChunkLoadError(message) && reloadForNewVersion()) return;
 
       const stack = reason instanceof Error ? reason.stack : undefined;
       pushError(message, stack);
@@ -113,6 +99,27 @@ export const GlobalErrorOverlay = () => {
   }, []);
 
   if (errors.length === 0) return null;
+
+  // Players get one plain message; the details are in the browser console.
+  if (!import.meta.env.DEV) {
+    return (
+      <div className={styles.overlay} role="alert" aria-live="assertive">
+        <div className={styles.messageBox}>
+          <div className={styles.messageHeader}>
+            <strong>{t('errorPage.title')}</strong>
+            <button
+              onClick={() => setErrors([])}
+              className={styles.closeButton}
+              aria-label={t('nav.close')}
+            >
+              ✕
+            </button>
+          </div>
+          <div className={styles.messageText}>{t('errorPage.runtimeHint')}</div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.overlay} role="alert" aria-live="assertive">

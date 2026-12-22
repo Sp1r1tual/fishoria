@@ -245,7 +245,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             dispatch(setCatch(result));
           },
           onLineBroke: (meters, type = 'line') => {
-            const lostMeters = Math.round(meters);
+            // A broken hook leaves the line whole.
+            const lostMeters = type === 'line' ? Math.round(meters) : undefined;
             audioRef.current.onLineBroke();
             const { activeBait, isLure, hookName, baitName } = describeTackle();
 
@@ -503,12 +504,27 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       if (isMounted) setIsLoading(false);
     }
 
-    start();
+    start().catch((error) => {
+      if (!isMounted) return;
+      // E.g. the background failed to load: back to the menu instead of an
+      // endless loader.
+      console.error('Failed to load the lake', error);
+      dispatch(
+        addToast({ type: 'error', message: tRef.current('game.loadFailed') }),
+      );
+      exitLakeRef.current();
+    });
 
     // ── Keyboard ──────────────────────────────────────────────────────────
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (store.getState().ui.screen !== 'game') return;
+
+      // In the chat or the terminal Escape only ends the typing.
+      if (e.target instanceof HTMLInputElement) {
+        e.target.blur();
+        return;
+      }
       exitLakeRef.current();
     };
 

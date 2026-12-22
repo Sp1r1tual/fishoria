@@ -2,10 +2,27 @@ import type { Application } from 'pixi.js';
 
 import type { GamePhaseType } from '@/common/types';
 
+/** Keys the browser must not handle itself (scrolling, button clicks). */
+const GAME_KEYS = new Set([
+  'Space',
+  'ArrowUp',
+  'KeyW',
+  'Digit1',
+  'Digit2',
+  'Digit3',
+]);
+
+/** True while the player types or a dialog waits for an answer. */
+const isKeyboardBusy = (e: KeyboardEvent): boolean =>
+  (e.target instanceof Element &&
+    e.target.closest('input, textarea, select') !== null) ||
+  document.querySelector('[aria-modal="true"]') !== null;
+
 export class InputHandler {
   private castClickBound: (e: MouseEvent | TouchEvent) => void;
   private keyDownBound: (e: KeyboardEvent) => void;
   private keyUpBound: (e: KeyboardEvent) => void;
+  private blurBound: () => void;
   private touchEndBound: ((e: TouchEvent) => void) | null = null;
   private canvas: HTMLCanvasElement;
 
@@ -57,8 +74,15 @@ export class InputHandler {
     };
 
     this.keyDownBound = (e: KeyboardEvent) => {
+      // Browser shortcuts (Ctrl+W, Ctrl+1, ...) are not game input.
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isKeyboardBusy(e)) return;
+
+      // Before the repeat check: a held Space must not press the HUD button
+      // that was clicked last and still has focus.
+      if (GAME_KEYS.has(e.code)) e.preventDefault();
       if (e.repeat) return;
-      if (document.activeElement?.tagName === 'INPUT') return;
+
       const phase = getPhase();
 
       const debugKeys = ['`', "'", 'ё', 'Ё'];
@@ -75,7 +99,6 @@ export class InputHandler {
           if (getIsSpinning()) onReelingStart();
           else onHook();
         }
-        e.preventDefault();
       }
       if (e.code === 'ArrowUp' || e.code === 'KeyW') {
         if (phase === 'bite') {
@@ -88,24 +111,14 @@ export class InputHandler {
           onReelingStart();
           onRelaxStop();
         }
-        e.preventDefault();
       }
       if (e.code === 'ArrowDown' || e.code === 'KeyS') {
         onRelaxStart();
         onReelingStop();
       }
-      if (e.code === 'Digit1') {
-        onSpeedChange(1);
-        e.preventDefault();
-      }
-      if (e.code === 'Digit2') {
-        onSpeedChange(2);
-        e.preventDefault();
-      }
-      if (e.code === 'Digit3') {
-        onSpeedChange(3);
-        e.preventDefault();
-      }
+      if (e.code === 'Digit1') onSpeedChange(1);
+      if (e.code === 'Digit2') onSpeedChange(2);
+      if (e.code === 'Digit3') onSpeedChange(3);
       if (e.code === 'Escape') onReset();
     };
 
@@ -113,6 +126,12 @@ export class InputHandler {
       if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space')
         onReelingStop();
       if (e.code === 'ArrowDown' || e.code === 'KeyS') onRelaxStop();
+    };
+
+    // The keyup of a key held while switching windows never arrives here.
+    this.blurBound = () => {
+      onReelingStop();
+      onRelaxStop();
     };
 
     if (window.PointerEvent) {
@@ -132,6 +151,7 @@ export class InputHandler {
     }
     window.addEventListener('keydown', this.keyDownBound);
     window.addEventListener('keyup', this.keyUpBound);
+    window.addEventListener('blur', this.blurBound);
   }
 
   destroy(): void {
@@ -154,5 +174,6 @@ export class InputHandler {
     }
     window.removeEventListener('keydown', this.keyDownBound);
     window.removeEventListener('keyup', this.keyUpBound);
+    window.removeEventListener('blur', this.blurBound);
   }
 }

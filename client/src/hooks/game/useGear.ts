@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
 
 import type {
   BaitTypeType,
@@ -13,7 +14,7 @@ import type {
 import { useClickSound } from '@/hooks/audio/useSoundEffect';
 
 import { useAppSelector, useAppDispatch } from '@/hooks/core/useAppStore';
-import { usePlayerQuery } from '@/queries/player.queries';
+import { PLAYER_KEYS, usePlayerQuery } from '@/queries/player.queries';
 import {
   useEquipMutation,
   useRepairMutation,
@@ -48,6 +49,7 @@ export function useGear() {
   const navigate = useNavigate();
   const playClick = useClickSound();
   const dispatch = useAppDispatch();
+  const queryClient = useQueryClient();
   const { data: player } = usePlayerQuery();
   // Separate fields: the whole game slice changes with every tension tick.
   const phase = useAppSelector((s) => s.game.phase);
@@ -67,11 +69,15 @@ export function useGear() {
       if (flushedRef.current) return;
       const bufferArr = Object.values(bufferedRef.current);
       if (bufferArr.length > 0) {
-        InventoryService.equip({ equips: bufferArr }).catch(console.error);
+        InventoryService.equip({ equips: bufferArr }).catch((error) => {
+          console.error('Failed to save the gear', error);
+          // Show what the server really has.
+          queryClient.invalidateQueries({ queryKey: PLAYER_KEYS.profile() });
+        });
         flushedRef.current = true;
       }
     };
-  }, []);
+  }, [queryClient]);
   const activeBait = player?.activeBait || 'worm';
   const activeGroundbait = player?.activeGroundbait || 'none';
   const { t } = useTranslation();
@@ -234,9 +240,12 @@ export function useGear() {
             const firstClassic = Object.keys(BAITS).find(
               (id) => (baitCounts[id] ?? 0) > 0,
             );
-            if (firstClassic) {
-              equips.push({ targetType: 'bait', targetId: firstClassic });
-            }
+            // Out of bait: worms with a zero count, as for a player who has
+            // used the last one. A lure would not fit this rod.
+            equips.push({
+              targetType: 'bait',
+              targetId: firstClassic ?? 'worm',
+            });
           }
         }
 
@@ -278,6 +287,17 @@ export function useGear() {
     if (phase !== 'idle') return;
     const uid = deleteModal.uid;
     setDeleteModal((p) => ({ ...p, isOpen: false }));
+
+    // A queued change that points at the deleted item would make the server
+    // reject the whole queue.
+    setBufferedEquips((prev) =>
+      Object.fromEntries(
+        Object.entries(prev).map(([type, eq]) => [
+          type,
+          eq.uid === uid ? { ...eq, uid: null } : eq,
+        ]),
+      ),
+    );
     try {
       await deleteMutation.mutateAsync({ uid });
     } catch (error) {

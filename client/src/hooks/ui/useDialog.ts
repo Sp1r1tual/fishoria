@@ -10,7 +10,8 @@ const openDialogs: symbol[] = [];
  * Keyboard behaviour for a modal dialog:
  * - moves focus into the dialog when it opens and back when it closes;
  * - keeps Tab inside the dialog;
- * - closes it on Escape (and stops the game from also seeing that Escape).
+ * - closes it on Escape. A dialog without `onClose` stays open: it needs an
+ *   answer. Either way the game does not see that Escape.
  *
  * Put the returned ref on the dialog element and give it `tabIndex={-1}`.
  */
@@ -38,10 +39,11 @@ export function useDialog<T extends HTMLElement>(
       const node = ref.current;
 
       if (e.key === 'Escape') {
-        if (!onCloseRef.current) return;
+        // Also without `onClose`: Escape leaves the lake, and the fish in the
+        // catch dialog would be lost.
         e.preventDefault();
         e.stopPropagation();
-        onCloseRef.current();
+        onCloseRef.current?.();
         return;
       }
 

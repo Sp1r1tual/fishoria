@@ -50,15 +50,42 @@ const handleBanDetected = (reason: string) => {
   window.location.replace('/welcome');
 };
 
-let refreshPromise: Promise<IUser> | null = null;
+const REFRESH_LOCK = 'fishoria-auth-refresh';
 
-const refreshToken = async (): Promise<IUser> => {
+/**
+ * Runs the task in one tab at a time. The tabs share the refresh cookie and it
+ * works only once: with two refreshes at the same time the second would be
+ * rejected, and that answer clears the cookies for every tab.
+ */
+const withRefreshLock = async (task: () => Promise<void>): Promise<void> => {
+  // Web Locks need HTTPS (or localhost) and a browser from 2022 or later.
+  if (!navigator.locks) return task();
+  await navigator.locks.request(REFRESH_LOCK, task);
+};
+
+/** True if the session was renewed after `previousExpiry` was read. */
+const isRefreshedByOtherTab = (previousExpiry: string | null): boolean => {
+  const expiry = localStorage.getItem('authExpiry');
+  return (
+    expiry !== null &&
+    expiry !== previousExpiry &&
+    parseInt(expiry, 10) > Date.now() + 15000
+  );
+};
+
+let refreshPromise: Promise<void> | null = null;
+
+const refreshToken = async (): Promise<void> => {
   if (store.getState().auth.isLoggedOut) {
     throw new Error('User has logged out');
   }
 
   if (!refreshPromise) {
-    refreshPromise = (async () => {
+    const previousExpiry = localStorage.getItem('authExpiry');
+
+    refreshPromise = withRefreshLock(async () => {
+      if (isRefreshedByOtherTab(previousExpiry)) return;
+
       try {
         const refreshResponse = await authAxios.post<{
           user: IUser;
@@ -81,8 +108,6 @@ const refreshToken = async (): Promise<IUser> => {
             Date.now() + (refreshResponse.data.expiresIn as number);
           localStorage.setItem('authExpiry', expiresAt.toString());
         }
-
-        return user;
       } catch (error) {
         const isAxiosError = axios.isAxiosError(error);
 
@@ -103,13 +128,13 @@ const refreshToken = async (): Promise<IUser> => {
         }
 
         throw error;
-      } finally {
-        refreshPromise = null;
       }
-    })();
+    }).finally(() => {
+      refreshPromise = null;
+    });
   }
 
-  return refreshPromise as Promise<IUser>;
+  return refreshPromise;
 };
 
 const authInterceptors = (axiosInstance: AxiosInstance) => {

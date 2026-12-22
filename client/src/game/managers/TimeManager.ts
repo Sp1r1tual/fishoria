@@ -45,7 +45,7 @@ export const TimeManager = {
   },
 
   /**
-   * Returns the absolute game time in years since the Unix era.
+   * Returns the absolute game time in hours since the Unix epoch.
    * Used to compare timestamps (e.g., end of baiting).
    * For the hour of the day (0-23) use getTime('game').getUTCHours().
    */

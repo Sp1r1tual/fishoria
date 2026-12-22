@@ -121,7 +121,11 @@ export const ResetPasswordForm = () => {
               required: t('validation.required'),
               minLength: {
                 value: 8,
-                message: t('validation.minLength'),
+                message: t('validation.minLength', { count: 8 }),
+              },
+              maxLength: {
+                value: 72,
+                message: t('validation.maxLength', { count: 72 }),
               },
             })}
           />

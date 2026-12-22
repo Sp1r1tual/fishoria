@@ -87,7 +87,7 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
       return;
     }
 
-    const nameRegex = /^[a-zA-Z0-9а-яА-ЯёЁіІїЇєЄґҐ\s-]+$/;
+    const nameRegex = /^[a-zA-Z0-9а-яА-ЯёЁіІїЇєЄґҐ\s_-]+$/;
     if (!nameRegex.test(trimmedUsername)) {
       setUsernameError(t('profile.errorChars'));
       return;

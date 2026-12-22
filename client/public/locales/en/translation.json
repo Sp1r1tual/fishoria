@@ -1051,7 +1051,8 @@
     "title": "Oops! Something went wrong.",
     "description": "An unexpected error occurred while loading this page.",
     "boundaryTitle": "Oops! Something went wrong.",
-    "boundaryDescription": "An unexpected error occurred in this component.",
+    "boundaryDescription": "Reload the page or go back to the main menu.",
+    "runtimeHint": "If the game behaves strangely, reload the page.",
     "reload": "Reload Page",
     "goHome": "Go Home",
     "goBack": "Go Back",
@@ -1159,7 +1160,8 @@
   "validation": {
     "required": "Required field",
     "emailFormat": "Invalid email format",
-    "minLength": "Minimum 8 characters",
+    "minLength": "Minimum {{count}} characters",
+    "maxLength": "Maximum {{count}} characters",
     "mismatch": "Passwords do not match"
   },
   "branding": {
@@ -1176,6 +1178,7 @@
   },
   "game": {
     "groundbait_expired": "Groundbait effect has expired!",
+    "loadFailed": "Failed to load the lake. Please try again.",
     "bait_fell_off": "Bait fell off!",
     "overload_warning": "This fish is too heavy! Your gear might not hold!",
     "errors": {

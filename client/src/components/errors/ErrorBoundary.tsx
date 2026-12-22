@@ -4,6 +4,11 @@ import type { TFunction } from 'i18next';
 
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 
+import {
+  isChunkLoadError,
+  reloadForNewVersion,
+} from '@/common/utils/chunk-error.util';
+
 import styles from './errors.module.css';
 
 interface IErrorBoundaryProps {
@@ -25,16 +30,7 @@ export class ErrorBoundary extends Component<
   };
 
   public static getDerivedStateFromError(error: Error): IErrorBoundaryState {
-    const errorMessage = error.message.toLowerCase();
-
-    if (
-      errorMessage.includes('failed to fetch dynamically imported module') ||
-      (errorMessage.includes('loading chunk') &&
-        errorMessage.includes('failed'))
-    ) {
-      console.warn('Chunk load error caught in ErrorBoundary. Reloading...');
-      window.location.reload();
-    }
+    if (isChunkLoadError(error.message)) reloadForNewVersion();
     return { hasError: true, error };
   }
 
@@ -60,7 +56,7 @@ export class ErrorBoundary extends Component<
                 <h1>{t('errorPage.boundaryTitle')}</h1>
                 <p>{t('errorPage.boundaryDescription')}</p>
 
-                {this.state.error && (
+                {import.meta.env.DEV && this.state.error && (
                   <div className={styles.errorDetails}>
                     {this.state.error.toString()}
                   </div>

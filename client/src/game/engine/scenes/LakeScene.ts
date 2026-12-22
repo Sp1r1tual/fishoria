@@ -802,9 +802,9 @@ export class LakeScene implements IScene {
     } else {
       this.phase = 'broken';
       this.callbacks.onPhaseChange(this.phase);
-      this.callbacks.onLineBroke(Math.round(this.castDistanceM));
       this.scheduleReset(SCENE_TIMING.brokenResetDelay);
     }
+    // onSnagEnd(false) also takes the lost tackle: do not call onLineBroke.
     this.callbacks.onSnagEnd?.(success);
   }
 
@@ -1559,7 +1559,8 @@ export class LakeScene implements IScene {
         this.callbacks.onCatch(reelingResult.catchResult);
       }
       if (reelingResult.newPhase === 'broken') {
-        this.callbacks.onLineBroke(Math.round(this.castDistanceM));
+        // updateReelingPhase has already reported what broke. A second report
+        // here would take the hook, the bait and the line twice.
         this.scheduleReset(SCENE_TIMING.brokenResetDelay);
       } else if (reelingResult.newPhase === 'escaped') {
         this.scheduleReset(SCENE_TIMING.escapedResetDelay);

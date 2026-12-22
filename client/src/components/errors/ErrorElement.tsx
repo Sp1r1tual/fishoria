@@ -24,19 +24,10 @@ export function ErrorElement() {
   return (
     <div className={styles.errorContainer}>
       <div className={styles.errorBox}>
-        <img
-          src="/assets/icons/error.webp"
-          alt="Error"
-          width={64}
-          height={64}
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-          }}
-        />
         <h1>{t('errorPage.title')}</h1>
         <p>{t('errorPage.description')}</p>
 
-        {error && (
+        {import.meta.env.DEV && error && (
           <div className={styles.errorDetails}>
             {error.statusText || error.message || t('errorPage.unknown')}
           </div>

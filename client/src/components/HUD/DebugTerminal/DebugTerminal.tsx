@@ -154,7 +154,7 @@ export function DebugTerminal({
           }
         } else {
           addLog(
-            `CURRENT TIME: ${TimeManager.getTime('game').toLocaleTimeString()}`,
+            `CURRENT TIME: ${TimeManager.getTime('game').toLocaleTimeString([], { timeZone: 'UTC' })}`,
             'info',
           );
         }

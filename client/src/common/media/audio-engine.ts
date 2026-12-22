@@ -336,11 +336,6 @@ export function preloadAudioBuffers(urls: readonly string[]) {
   }
 }
 
-/** The decoded buffer, if it is already loaded. */
-export function getLoadedAudioBuffer(url: string): AudioBuffer | null {
-  return loadedBuffers.get(url) ?? null;
-}
-
 /** Drops a large buffer (ambience) once it is no longer played. */
 export function releaseAudioBuffer(url: string) {
   loadedBuffers.delete(url);
