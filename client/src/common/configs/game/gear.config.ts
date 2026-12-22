@@ -501,7 +501,7 @@ export const SHOP_GADGETS: IGadgetConfig[] = [
     id: 'repair_kit',
     name: 'Repair Kit',
     description: 'Restores durability to damaged rods and reels.',
-    price: 600,
+    price: 350,
     icon: repairKitIcon,
   },
 ];

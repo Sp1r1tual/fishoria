@@ -16,7 +16,7 @@ export const FISH_SPECIES_LIMITS: Record<string, IFishSpeciesLimits> = {
   roach: { minWeight: 0.15, maxWeight: 1.2 },
   zander: { minWeight: 0.75, maxWeight: 12 },
   ruffe: { minWeight: 0.08, maxWeight: 0.4 },
-  catfish: { minWeight: 2, maxWeight: 50 },
+  catfish: { minWeight: 2, maxWeight: 80 },
   grass_carp: { minWeight: 1, maxWeight: 25 },
   american_catfish: { minWeight: 0.1, maxWeight: 2.5 },
   asp: { minWeight: 0.5, maxWeight: 7.0 },
@@ -42,7 +42,7 @@ export const FISH_SPECIES_LIMITS: Record<string, IFishSpeciesLimits> = {
   annular_seabream: { minWeight: 0.05, maxWeight: 0.5 },
   horse_mackerel: { minWeight: 0.05, maxWeight: 0.4 },
   mullet: { minWeight: 0.1, maxWeight: 3.5 },
-  beluga: { minWeight: 10.0, maxWeight: 80.0 },
+  beluga: { minWeight: 10.0, maxWeight: 100 },
   bonito: { minWeight: 2.0, maxWeight: 12.0 },
   hake: { minWeight: 1.0, maxWeight: 8.5 },
 };
@@ -70,18 +70,6 @@ export const LAKE_SPECIES: Record<string, readonly string[]> = {
     'roach',
     'crucian',
   ],
-  fish_farm: [
-    'carp',
-    'grass_carp',
-    'crucian',
-    'zander',
-    'catfish',
-    'roach',
-    'perch',
-    'silver_carp',
-    'crayfish',
-    'bream',
-  ],
   city_lake: [
     'perch',
     'roach',
@@ -93,6 +81,18 @@ export const LAKE_SPECIES: Record<string, readonly string[]> = {
     'rotan',
     'chub',
     'pond_turtle',
+  ],
+  fish_farm: [
+    'carp',
+    'grass_carp',
+    'crucian',
+    'zander',
+    'catfish',
+    'roach',
+    'perch',
+    'silver_carp',
+    'crayfish',
+    'bream',
   ],
   mountain_river: [
     'asp',
@@ -127,10 +127,10 @@ export const LAKE_SPECIES: Record<string, readonly string[]> = {
 export const LAKE_UNLOCK_LEVELS: Record<string, number> = {
   forest_lake: 1,
   pasture_canal: 2,
-  fish_farm: 2,
-  city_lake: 3,
-  mountain_river: 4,
-  black_sea: 7,
+  city_lake: 4,
+  fish_farm: 6,
+  mountain_river: 9,
+  black_sea: 13,
 };
 
 /** A catch at or above this share of the species max weight is a trophy. */

@@ -22,7 +22,7 @@ The Shop module manages the in-game economy, allowing players to purchase gear a
 sellPrice = Math.ceil(weight * 7 * FISH_SPECIES_MULTIPLIERS[speciesId]);
 ```
 
-Species multipliers (examples): `catfish` 2.5×, `pike` 1.9×, `zander` 2.1×, `carp` 1.6×, `roach` 1.0×, `ruffe` 0.75×.
+Species multipliers (examples): `catfish` 1.5×, `pike` 1.6×, `zander` 1.8×, `carp` 1.5×, `roach` 1.5×, `ruffe` 3×. Small fish have the highest ones, so that a catch is always worth more than its bait.
 
 ### 2. Item Purchase Types
 

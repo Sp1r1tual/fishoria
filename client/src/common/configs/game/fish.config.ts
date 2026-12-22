@@ -58,7 +58,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0xf4a261,
     imageUrl: perchImg,
     isPredator: true,
-    priceMultiplier: 1.1,
+    priceMultiplier: 1.5,
     lureMultipliers: {
       vibrotail: 1.3,
       spoon: 0.9,
@@ -90,7 +90,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x52b788,
     imageUrl: pikeImg,
     isPredator: true,
-    priceMultiplier: 1.9,
+    priceMultiplier: 1.6,
     lureMultipliers: {
       vibrotail: 1.2,
       spoon: 1.4,
@@ -116,7 +116,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xd4a017,
     imageUrl: carpImg,
-    priceMultiplier: 1.6,
+    priceMultiplier: 1.5,
   },
   crucian: {
     id: 'crucian',
@@ -137,7 +137,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xffd166,
     imageUrl: crucianImg,
-    priceMultiplier: 1,
+    priceMultiplier: 1.4,
   },
   roach: {
     id: 'roach',
@@ -158,7 +158,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xc0d8f0,
     imageUrl: roachImg,
-    priceMultiplier: 1,
+    priceMultiplier: 1.5,
   },
   zander: {
     id: 'zander',
@@ -180,7 +180,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x6d8ea0,
     imageUrl: zanderImg,
     isPredator: true,
-    priceMultiplier: 2.1,
+    priceMultiplier: 1.8,
     lureMultipliers: {
       vibrotail: 1.5,
       spoon: 0.75,
@@ -206,14 +206,14 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x8a9a5b,
     imageUrl: ruffeImg,
-    priceMultiplier: 0.75,
+    priceMultiplier: 3,
   },
   catfish: {
     id: 'catfish',
     name: 'Catfish',
     description:
       'The king of the deep. A nocturnal monster lurking in the darkest depths.',
-    weightRange: { min: 2, max: 50 },
+    weightRange: { min: 2, max: 80 },
     activityByTimeOfDay: { morning: 0.4, day: 0.45, evening: 1.0, night: 1.7 },
     activityByWeather: { clear: 0.8, cloudy: 1.1, rain: 1.5 },
     preferredBaits: ['live_bait'],
@@ -228,7 +228,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x4a3728,
     imageUrl: catfishImg,
     isPredator: true,
-    priceMultiplier: 2.5,
+    priceMultiplier: 1.5,
     lureMultipliers: {
       vibrotail: 1.2,
       spoon: 1.2,
@@ -243,7 +243,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     weightRange: { min: 1, max: 25 },
     activityByTimeOfDay: { morning: 0.4, day: 1.3, evening: 0.7, night: 0.45 },
     activityByWeather: { clear: 1.5, cloudy: 0.8, rain: 0.6 },
-    preferredBaits: ['corn', 'dough', 'bread'],
+    preferredBaits: ['corn', 'bread'],
     preferredGroundbait: 'peas',
 
     behavior: {
@@ -254,7 +254,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x7fb069,
     imageUrl: grassCarpImg,
-    priceMultiplier: 1.7,
+    priceMultiplier: 1.3,
   },
   american_catfish: {
     id: 'american_catfish',
@@ -276,7 +276,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x5a4a3a,
     imageUrl: americanCatfishImg,
     isPredator: true,
-    priceMultiplier: 0.7,
+    priceMultiplier: 1.6,
     lureMultipliers: {
       vibrotail: 1.1,
       spoon: 0.5,
@@ -303,7 +303,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0xe0e0e0,
     imageUrl: aspImg,
     isPredator: true,
-    priceMultiplier: 2.4,
+    priceMultiplier: 1.8,
     lureMultipliers: {
       vibrotail: 0.6,
       spoon: 1.8,
@@ -329,7 +329,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xc0c0c0,
     imageUrl: breamImg,
-    priceMultiplier: 1.3,
+    priceMultiplier: 1.5,
   },
   crayfish: {
     id: 'crayfish',
@@ -349,7 +349,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x4b3621,
     imageUrl: crayfishImg,
-    priceMultiplier: 1.5,
+    priceMultiplier: 9,
   },
   eel: {
     id: 'eel',
@@ -371,7 +371,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x2f4f4f,
     imageUrl: eelImg,
     isPredator: true,
-    priceMultiplier: 3.5,
+    priceMultiplier: 4,
   },
   gudgeon: {
     id: 'gudgeon',
@@ -392,7 +392,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x8b4513,
     imageUrl: gudgeonImg,
-    priceMultiplier: 0.8,
+    priceMultiplier: 8,
   },
   silver_carp: {
     id: 'silver_carp',
@@ -413,7 +413,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xe5e5e5,
     imageUrl: silverCarpImg,
-    priceMultiplier: 1.4,
+    priceMultiplier: 0.9,
   },
   tench: {
     id: 'tench',
@@ -434,7 +434,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x3d5229,
     imageUrl: tenchImg,
-    priceMultiplier: 2.0,
+    priceMultiplier: 2.2,
   },
   weatherfish: {
     id: 'weatherfish',
@@ -455,7 +455,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x5c4033,
     imageUrl: weatherfishImg,
-    priceMultiplier: 0.9,
+    priceMultiplier: 5,
   },
   pond_turtle: {
     id: 'pond_turtle',
@@ -476,7 +476,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x27ae60,
     imageUrl: pondTurtleImg,
-    priceMultiplier: 0.5,
+    priceMultiplier: 1,
   },
   rotan: {
     id: 'rotan',
@@ -498,7 +498,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x2c3e50,
     imageUrl: rotanImg,
     isPredator: true,
-    priceMultiplier: 0.5,
+    priceMultiplier: 4,
   },
   chub: {
     id: 'chub',
@@ -519,7 +519,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x95a5a6,
     isPredator: true,
-    priceMultiplier: 1.6,
+    priceMultiplier: 2.4,
     lureMultipliers: {
       vibrotail: 0.8,
       spoon: 1.3,
@@ -546,7 +546,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xe74c3c,
     isPredator: true,
-    priceMultiplier: 3.2,
+    priceMultiplier: 4,
     lureMultipliers: {
       vibrotail: 1.1,
       spoon: 1.6,
@@ -572,7 +572,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
       mobility: 1.0,
     },
     color: 0x9b59b6,
-    priceMultiplier: 2.6,
+    priceMultiplier: 4.5,
     lureMultipliers: {
       vibrotail: 0.5,
       spoon: 1.4,
@@ -598,7 +598,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
       mobility: 0.5,
     },
     color: 0xd35400,
-    priceMultiplier: 2.4,
+    priceMultiplier: 3,
     imageUrl: barbelImg,
   },
   danube_salmon: {
@@ -620,7 +620,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xc0392b,
     isPredator: true,
-    priceMultiplier: 5.0,
+    priceMultiplier: 6,
     lureMultipliers: {
       vibrotail: 1.2,
       spoon: 1.5,
@@ -647,7 +647,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x34495e,
     isPredator: true,
-    priceMultiplier: 4.2,
+    priceMultiplier: 3.6,
     lureMultipliers: {
       vibrotail: 1.4,
       spoon: 1.6,
@@ -673,7 +673,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
       mobility: 0.15,
     },
     color: 0x7f8c8d,
-    priceMultiplier: 3.8,
+    priceMultiplier: 3.6,
     imageUrl: turbotImg,
   },
   red_mullet: {
@@ -694,7 +694,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
       mobility: 0.8,
     },
     color: 0xe67e22,
-    priceMultiplier: 1.8,
+    priceMultiplier: 20,
     imageUrl: redMulletImg,
   },
   garfish: {
@@ -716,7 +716,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xbdc3c7,
     isPredator: true,
-    priceMultiplier: 2.2,
+    priceMultiplier: 8,
     lureMultipliers: {
       vibrotail: 0.6,
       spoon: 1.6,
@@ -742,7 +742,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
       mobility: 0.4,
     },
     color: 0x8d6e63,
-    priceMultiplier: 0.8,
+    priceMultiplier: 4,
     imageUrl: gobyImg,
   },
   annular_seabream: {
@@ -763,7 +763,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
       mobility: 0.8,
     },
     color: 0xfbc02d,
-    priceMultiplier: 2.5,
+    priceMultiplier: 14,
     imageUrl: annularSeabreamImg,
   },
   horse_mackerel: {
@@ -784,7 +784,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x90a4ae,
     isPredator: true,
-    priceMultiplier: 1.2,
+    priceMultiplier: 10,
     lureMultipliers: {
       vibrotail: 1.2,
       spoon: 1.5,
@@ -810,7 +810,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
       mobility: 0.9,
     },
     color: 0xb0bec5,
-    priceMultiplier: 2.2,
+    priceMultiplier: 5,
     imageUrl: mulletImg,
   },
   beluga: {
@@ -818,7 +818,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     name: 'Beluga',
     description:
       'A legendary relic sturgeon. Capable of reaching colossal sizes. Catching one is the pinnacle of angling mastery.',
-    weightRange: { min: 10.0, max: 80.0 },
+    weightRange: { min: 10.0, max: 100 },
     activityByTimeOfDay: { morning: 1.1, day: 0.7, evening: 1.4, night: 1.5 },
     activityByWeather: { clear: 0.6, cloudy: 1.3, rain: 1.5 },
     preferredBaits: ['live_bait', 'worm'],
@@ -831,8 +831,14 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
       mobility: 0.7,
     },
     color: 0x37474f,
-    priceMultiplier: 6.5,
+    priceMultiplier: 4.5,
     imageUrl: belugaImg,
+    isPredator: true,
+    lureMultipliers: {
+      vibrotail: 1.1,
+      spoon: 0.9,
+      wobbler: 1.4,
+    },
   },
   bonito: {
     id: 'bonito',
@@ -853,7 +859,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x1565c0,
     isPredator: true,
-    priceMultiplier: 4.5,
+    priceMultiplier: 4.2,
     lureMultipliers: {
       vibrotail: 1.3,
       spoon: 1.8,
@@ -880,7 +886,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x78909c,
     isPredator: true,
-    priceMultiplier: 3.8,
+    priceMultiplier: 3.3,
     lureMultipliers: {
       vibrotail: 1.5,
       spoon: 1.2,

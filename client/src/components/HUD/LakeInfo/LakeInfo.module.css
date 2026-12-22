@@ -204,6 +204,12 @@
   letter-spacing: 0.5px;
 }
 
+.lake-info__groundbait-timer img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
 .lake-info__activate-gb img {
   width: 20px;
   height: 20px;

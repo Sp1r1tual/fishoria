@@ -264,19 +264,19 @@
         "items": [
           {
             "q": "How does Groundbait work?",
-            "a": "Mixtures significantly increase the probability of fish noticing your bait in the targeted area, improving your chances of a successful bite."
+            "a": "Pick a mix in the Groundbait slot and press Throw Mix under the clock. One portion works on this lake for 4 game hours (12 minutes) and brings the fish that favor it to your hook noticeably more often. The Fishing Guide shows who likes what."
           },
           {
             "q": "When to use Vanillin Mix?",
-            "a": "It's perfect for quickly attracting schooling 'white' fish like Roach, Crucian, and Ruffe. Great for beginners."
+            "a": "A cheap mix for peaceful fish: Roach, Crucian, Ruffe, Bream, Tench and Weatherfish. Great for beginners and for fishing with worms or maggots."
           },
           {
-            "q": "What are Crushed Peas for?",
-            "a": "This is a heavy mixture for trophy fish like Carp and Grass Carp. It significantly increases the interest of large fish in your landing spot."
+            "q": "What is Pea Porridge for?",
+            "a": "This is a heavy mixture for big peaceful fish: Carp, Grass Carp, Silver Carp, Barbel and Chub. It pays off best on the Fish Farm and the City Lake."
           },
           {
             "q": "How does Dried Blood help?",
-            "a": "This is a strong attractant for predators. It lures Pike, Zander, Perch, and Catfish out of their ambushes to your hook."
+            "a": "This is a strong attractant for predators: Pike, Zander, Perch, Catfish, Asp, Eel, Trout, Danube Salmon and, in the sea, Dogfish and Beluga. It works with a spinning rod too."
           }
         ]
       },
@@ -293,7 +293,7 @@
           },
           {
             "q": "How to make money fast?",
-            "a": "Target Carp or predators (Pike, Zander) as they are worth more than small fish. Also, keep an eye on your keepnet capacity."
+            "a": "Every next lake pays more but needs stronger tackle: buy a rod, reel, line and hook that hold the weight of the local fish first. Grass and Silver Carp bite well by day, Zander and Catfish in the evening and at night. And do not forget the groundbait."
           }
         ]
       }
@@ -660,7 +660,7 @@
     },
     "bread": {
       "name": "Bread",
-      "description": "Simple bait for crucian and carp."
+      "description": "Simple bait for crucian, roach, grass carp and silver carp."
     },
     "corn": {
       "name": "Corn",
@@ -668,7 +668,7 @@
     },
     "dough": {
       "name": "Dough",
-      "description": "Soft bait, fish love to nibble it."
+      "description": "Soft bait for carp, silver carp, bream and barbel."
     },
     "live_bait": {
       "name": "Live Bait",

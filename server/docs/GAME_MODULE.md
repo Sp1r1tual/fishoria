@@ -29,15 +29,15 @@ Species-specific multipliers are defined in `prices.config.ts`:
 
 | Species      | Multiplier |
 | :----------- | :--------- |
-| `perch`      | 1.1        |
-| `pike`       | 1.8        |
-| `carp`       | 1.6        |
-| `crucian`    | 1.0        |
-| `roach`      | 1.0        |
-| `zander`     | 1.7        |
-| `ruffe`      | 0.75       |
-| `catfish`    | 2.5        |
-| `grass_carp` | 1.7        |
+| `perch`      | 1.5        |
+| `pike`       | 1.6        |
+| `carp`       | 1.5        |
+| `crucian`    | 1.4        |
+| `roach`      | 1.5        |
+| `zander`     | 1.8        |
+| `ruffe`      | 3          |
+| `catfish`    | 1.5        |
+| `grass_carp` | 1.3        |
 
 Unknown species default to `1.0`.
 

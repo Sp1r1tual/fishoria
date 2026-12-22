@@ -16,6 +16,7 @@ import { updateSettings } from '@/store/slices/settingsSlice';
 import { selectGlobalConnectionStatus } from '@/store/slices/onlineSlice';
 
 import { LAKES } from '@/common/configs/game';
+import { isLakeUnlocked } from '@/common/utils/lake.util';
 
 import boatIcon from '@/assets/ui/boat.webp';
 
@@ -160,7 +161,7 @@ export function LakeSelect() {
               </div>
             </div>
 
-            {player && player.level < lake.unlockLevel ? (
+            {player && !isLakeUnlocked(player, lake) ? (
               <WoodyButton
                 variant="red"
                 size="sm"

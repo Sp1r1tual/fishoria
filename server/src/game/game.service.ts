@@ -28,7 +28,12 @@ export class GameService {
     const profile = await this.gameEntity.findProfile(userId);
     if (!profile) throw new BadRequestException('Profile not found');
 
-    const verified = this.verifyCatch(body, profile.level);
+    // A lake stays open to those who fished there before its level was raised.
+    const isLakeOpen =
+      profile.level >= (LAKE_UNLOCK_LEVELS[body.lakeId] ?? 1) ||
+      (await this.gameEntity.hasFishedAt(profile.id, body.lakeId));
+
+    const verified = this.verifyCatch(body, isLakeOpen);
 
     const multiplier = FISH_SPECIES_MULTIPLIERS[verified.speciesId] || 1.0;
     const weightXp = Math.ceil(
@@ -51,9 +56,9 @@ export class GameService {
    * The client decides what was caught, so everything that turns into money,
    * XP, records or quest progress is checked against the server's own config.
    */
-  private verifyCatch(body: CatchDto, playerLevel: number): VerifiedCatch {
+  private verifyCatch(body: CatchDto, isLakeOpen: boolean): VerifiedCatch {
     const lakeSpecies = LAKE_SPECIES[body.lakeId];
-    if (!lakeSpecies || playerLevel < (LAKE_UNLOCK_LEVELS[body.lakeId] ?? 1)) {
+    if (!lakeSpecies || !isLakeOpen) {
       throw new BadRequestException('game.errors.invalidCatch');
     }
 

@@ -46,7 +46,7 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'pike',
           preferredDepthRange: { min: 0.2, max: 2.5 },
-          baseCatchChance: 0.028,
+          baseCatchChance: 0.024,
         },
         {
           speciesId: 'roach',
@@ -61,7 +61,7 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'tench',
           preferredDepthRange: { min: 0.5, max: 1.8 },
-          baseCatchChance: 0.028,
+          baseCatchChance: 0.026,
         },
         {
           speciesId: 'ruffe',
@@ -148,7 +148,7 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'asp',
           preferredDepthRange: { min: 0.4, max: 1.2 },
-          baseCatchChance: 0.028,
+          baseCatchChance: 0.022,
         },
         {
           speciesId: 'bream',
@@ -163,7 +163,7 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'eel',
           preferredDepthRange: { min: 1.0, max: 2.0 },
-          baseCatchChance: 0.017,
+          baseCatchChance: 0.018,
         },
         {
           speciesId: 'gudgeon',
@@ -178,7 +178,7 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'pike',
           preferredDepthRange: { min: 0.4, max: 1.8 },
-          baseCatchChance: 0.028,
+          baseCatchChance: 0.02,
         },
         {
           speciesId: 'perch',
@@ -233,6 +233,125 @@ export const LAKES: ILakeConfig[] = [
     unlockLevel: 2,
   },
   {
+    id: 'city_lake',
+    name: 'City Lake',
+    description:
+      'A scenic urban lake located in the heart of a bustling city park. Home to various fish species accustomed to the city noise.',
+    backgroundColor: 0x1f3c3d,
+    depthMap: {
+      type: 'grid',
+      minDepth: 1.0,
+      maxDepth: 3.5,
+      data: [
+        [0.6, 0.65, 0.5, 0.45, 0.45, 0.5, 0.6, 0.65],
+        [0.85, 0.85, 0.8, 0.7, 0.7, 0.75, 0.85, 0.85],
+        [0.9, 0.9, 0.9, 1, 1.0, 0.9, 1.0, 1.0],
+        [1.0, 0.9, 0.9, 1.0, 1.0, 1.0, 1.0, 1.0],
+        [1.0, 1.0, 0.95, 1.0, 1.0, 0.7, 1.0, 1.0],
+        [1.0, 1.0, 1.0, 1.0, 1.0, 0.85, 0.95, 1.0],
+        [1.0, 0.9, 0.8, 1.0, 1.0, 1.0, 0.9, 0.9],
+        [0.9, 0.9, 0.8, 1.0, 1.0, 1.0, 1.0, 0.9],
+        [0.9, 1.0, 0.9, 1.0, 1.0, 0.9, 1.0, 0.9],
+        [0.9, 0.9, 1.0, 1.0, 0.9, 0.9, 1.0, 0.9],
+        [0.85, 0.85, 0.85, 0.85, 0.85, 1.0, 0.85, 0.85],
+        [0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75],
+        [0.6, 0.7, 0.7, 0.5, 0.45, 0.5, 0.7, 0.7],
+        [0.4, 0.5, 0.5, 0.3, 0.25, 0.3, 0.5, 0.5],
+        [0.2, 0.3, 0.3, 0.1, 0.05, 0.1, 0.3, 0.3],
+        [0.0, 0.1, 0.1, 0.0, 0.0, 0.0, 0.1, 0.1],
+        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+      ],
+    },
+    fishSpawns: {
+      species: [
+        {
+          speciesId: 'perch',
+          preferredDepthRange: { min: 0.5, max: 2.5 },
+          baseCatchChance: 0.038,
+        },
+        {
+          speciesId: 'roach',
+          preferredDepthRange: { min: 0.8, max: 2.0 },
+          baseCatchChance: 0.04,
+        },
+        {
+          speciesId: 'crucian',
+          preferredDepthRange: { min: 1.0, max: 2.8 },
+          baseCatchChance: 0.045,
+        },
+        {
+          speciesId: 'bream',
+          preferredDepthRange: { min: 1.2, max: 3.2 },
+          baseCatchChance: 0.034,
+        },
+        {
+          speciesId: 'carp',
+          preferredDepthRange: { min: 1.5, max: 3.5 },
+          baseCatchChance: 0.036,
+        },
+        {
+          speciesId: 'tench',
+          preferredDepthRange: { min: 1.0, max: 2.5 },
+          baseCatchChance: 0.025,
+        },
+        {
+          speciesId: 'silver_carp',
+          preferredDepthRange: { min: 1.5, max: 3.5 },
+          baseCatchChance: 0.025,
+        },
+        {
+          speciesId: 'rotan',
+          preferredDepthRange: { min: 0.8, max: 1.8 },
+          baseCatchChance: 0.042,
+        },
+        {
+          speciesId: 'chub',
+          preferredDepthRange: { min: 0.8, max: 2.0 },
+          baseCatchChance: 0.036,
+        },
+        {
+          speciesId: 'pond_turtle',
+          preferredDepthRange: { min: 0.8, max: 2.2 },
+          baseCatchChance: 0.015,
+        },
+      ],
+    },
+    allowedCastArea: {
+      type: 'polygon',
+      points: [
+        { x: 0.01, y: 0.56 },
+        { x: 0.99, y: 0.56 },
+        { x: 0.99, y: 1.0 },
+        { x: 0.01, y: 1.0 },
+      ],
+    },
+    obstacles: [],
+    timeOfDayConfig: {
+      morning: {
+        waterColor: 0x1f5c6a,
+        bgImageUrl: cityDayImg,
+      },
+      day: {
+        waterColor: 0x226b80,
+        bgImageUrl: cityDayImg,
+      },
+      evening: {
+        waterColor: 0x184252,
+        bgImageUrl: cityDayImg,
+      },
+      night: {
+        waterColor: 0x081520,
+        bgImageUrl: cityNightImg,
+      },
+    },
+    environment: {
+      waterBoundaryY: 0.55,
+      waterRippleScale: 6,
+    },
+    trashChance: 0.12,
+    unlockLevel: 4,
+  },
+  {
     id: 'fish_farm',
     name: 'Fish Farm Reservoir',
     description:
@@ -257,12 +376,12 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'carp',
           preferredDepthRange: { min: 2.2, max: 4.0 },
-          baseCatchChance: 0.049,
+          baseCatchChance: 0.045,
         },
         {
           speciesId: 'grass_carp',
           preferredDepthRange: { min: 1.0, max: 2.5 },
-          baseCatchChance: 0.028,
+          baseCatchChance: 0.034,
         },
         {
           speciesId: 'crucian',
@@ -272,12 +391,12 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'zander',
           preferredDepthRange: { min: 2, max: 4.0 },
-          baseCatchChance: 0.028,
+          baseCatchChance: 0.032,
         },
         {
           speciesId: 'catfish',
           preferredDepthRange: { min: 3, max: 4.0 },
-          baseCatchChance: 0.026,
+          baseCatchChance: 0.016,
         },
         {
           speciesId: 'roach',
@@ -292,7 +411,7 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'silver_carp',
           preferredDepthRange: { min: 0.5, max: 2.5 },
-          baseCatchChance: 0.036,
+          baseCatchChance: 0.03,
         },
         {
           speciesId: 'crayfish',
@@ -346,126 +465,7 @@ export const LAKES: ILakeConfig[] = [
       waterRippleScale: 6,
     },
     trashChance: 0.02,
-    unlockLevel: 2,
-  },
-  {
-    id: 'city_lake',
-    name: 'City Lake',
-    description:
-      'A scenic urban lake located in the heart of a bustling city park. Home to various fish species accustomed to the city noise.',
-    backgroundColor: 0x1f3c3d,
-    depthMap: {
-      type: 'grid',
-      minDepth: 1.0,
-      maxDepth: 3.5,
-      data: [
-        [0.6, 0.65, 0.5, 0.45, 0.45, 0.5, 0.6, 0.65],
-        [0.85, 0.85, 0.8, 0.7, 0.7, 0.75, 0.85, 0.85],
-        [0.9, 0.9, 0.9, 1, 1.0, 0.9, 1.0, 1.0],
-        [1.0, 0.9, 0.9, 1.0, 1.0, 1.0, 1.0, 1.0],
-        [1.0, 1.0, 0.95, 1.0, 1.0, 0.7, 1.0, 1.0],
-        [1.0, 1.0, 1.0, 1.0, 1.0, 0.85, 0.95, 1.0],
-        [1.0, 0.9, 0.8, 1.0, 1.0, 1.0, 0.9, 0.9],
-        [0.9, 0.9, 0.8, 1.0, 1.0, 1.0, 1.0, 0.9],
-        [0.9, 1.0, 0.9, 1.0, 1.0, 0.9, 1.0, 0.9],
-        [0.9, 0.9, 1.0, 1.0, 0.9, 0.9, 1.0, 0.9],
-        [0.85, 0.85, 0.85, 0.85, 0.85, 1.0, 0.85, 0.85],
-        [0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75, 0.75],
-        [0.6, 0.7, 0.7, 0.5, 0.45, 0.5, 0.7, 0.7],
-        [0.4, 0.5, 0.5, 0.3, 0.25, 0.3, 0.5, 0.5],
-        [0.2, 0.3, 0.3, 0.1, 0.05, 0.1, 0.3, 0.3],
-        [0.0, 0.1, 0.1, 0.0, 0.0, 0.0, 0.1, 0.1],
-        [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
-      ],
-    },
-    fishSpawns: {
-      species: [
-        {
-          speciesId: 'perch',
-          preferredDepthRange: { min: 0.5, max: 2.5 },
-          baseCatchChance: 0.038,
-        },
-        {
-          speciesId: 'roach',
-          preferredDepthRange: { min: 0.8, max: 2.0 },
-          baseCatchChance: 0.04,
-        },
-        {
-          speciesId: 'crucian',
-          preferredDepthRange: { min: 1.0, max: 2.8 },
-          baseCatchChance: 0.045,
-        },
-        {
-          speciesId: 'bream',
-          preferredDepthRange: { min: 1.2, max: 3.2 },
-          baseCatchChance: 0.03,
-        },
-        {
-          speciesId: 'carp',
-          preferredDepthRange: { min: 1.5, max: 3.5 },
-          baseCatchChance: 0.032,
-        },
-        {
-          speciesId: 'tench',
-          preferredDepthRange: { min: 1.0, max: 2.5 },
-          baseCatchChance: 0.025,
-        },
-        {
-          speciesId: 'silver_carp',
-          preferredDepthRange: { min: 1.5, max: 3.5 },
-          baseCatchChance: 0.028,
-        },
-        {
-          speciesId: 'rotan',
-          preferredDepthRange: { min: 0.8, max: 1.8 },
-          baseCatchChance: 0.042,
-        },
-        {
-          speciesId: 'chub',
-          preferredDepthRange: { min: 0.8, max: 2.0 },
-          baseCatchChance: 0.03,
-        },
-        {
-          speciesId: 'pond_turtle',
-          preferredDepthRange: { min: 0.8, max: 2.2 },
-          baseCatchChance: 0.015,
-        },
-      ],
-    },
-    allowedCastArea: {
-      type: 'polygon',
-      points: [
-        { x: 0.01, y: 0.56 },
-        { x: 0.99, y: 0.56 },
-        { x: 0.99, y: 1.0 },
-        { x: 0.01, y: 1.0 },
-      ],
-    },
-    obstacles: [],
-    timeOfDayConfig: {
-      morning: {
-        waterColor: 0x1f5c6a,
-        bgImageUrl: cityDayImg,
-      },
-      day: {
-        waterColor: 0x226b80,
-        bgImageUrl: cityDayImg,
-      },
-      evening: {
-        waterColor: 0x184252,
-        bgImageUrl: cityDayImg,
-      },
-      night: {
-        waterColor: 0x081520,
-        bgImageUrl: cityNightImg,
-      },
-    },
-    environment: {
-      waterBoundaryY: 0.55,
-      waterRippleScale: 6,
-    },
-    trashChance: 0.12,
-    unlockLevel: 3,
+    unlockLevel: 6,
   },
   {
     id: 'mountain_river',
@@ -517,22 +517,22 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'barbel',
           preferredDepthRange: { min: 1.0, max: 3.0 },
-          baseCatchChance: 0.026,
+          baseCatchChance: 0.032,
         },
         {
           speciesId: 'danube_salmon',
           preferredDepthRange: { min: 1.2, max: 3.0 },
-          baseCatchChance: 0.012,
+          baseCatchChance: 0.009,
         },
         {
           speciesId: 'pike',
-          preferredDepthRange: { min: 0.6, max: 2.2 },
-          baseCatchChance: 0.024,
+          preferredDepthRange: { min: 1, max: 3 },
+          baseCatchChance: 0.026,
         },
         {
           speciesId: 'catfish',
           preferredDepthRange: { min: 1.5, max: 3.0 },
-          baseCatchChance: 0.015,
+          baseCatchChance: 0.014,
         },
         {
           speciesId: 'gudgeon',
@@ -587,7 +587,7 @@ export const LAKES: ILakeConfig[] = [
       waterRippleScale: 7,
     },
     trashChance: 0.04,
-    unlockLevel: 4,
+    unlockLevel: 9,
   },
   {
     id: 'black_sea',
@@ -648,7 +648,7 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'goby',
           preferredDepthRange: { min: 3.0, max: 12.0 },
-          baseCatchChance: 0.06,
+          baseCatchChance: 0.045,
         },
         {
           speciesId: 'annular_seabream',
@@ -668,12 +668,12 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'beluga',
           preferredDepthRange: { min: 6.0, max: 12.0 },
-          baseCatchChance: 0.006,
+          baseCatchChance: 0.004,
         },
         {
           speciesId: 'bonito',
           preferredDepthRange: { min: 2.0, max: 8.0 },
-          baseCatchChance: 0.012,
+          baseCatchChance: 0.016,
         },
         {
           speciesId: 'hake',
@@ -718,7 +718,7 @@ export const LAKES: ILakeConfig[] = [
       waterRippleScale: 8,
     },
     trashChance: 0.06,
-    unlockLevel: 7,
+    unlockLevel: 13,
   },
 ];
 

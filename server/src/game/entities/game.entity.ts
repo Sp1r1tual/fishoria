@@ -44,6 +44,15 @@ export class GameEntity {
     });
   }
 
+  /** Statistics appear with the first fish and outlive its sale. */
+  async hasFishedAt(profileId: string, lakeId: string): Promise<boolean> {
+    const stat = await this.prisma.lakeStatistic.findUnique({
+      where: { profileId_lakeId: { profileId, lakeId } },
+      select: { id: true },
+    });
+    return stat !== null;
+  }
+
   async findUser(userId: string) {
     return this.prisma.user.findUnique({
       where: { id: userId },

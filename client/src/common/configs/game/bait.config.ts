@@ -34,7 +34,7 @@ export const BAITS: Record<string, IBaitConfig> = {
   bread: {
     id: 'bread',
     name: 'Bread',
-    description: 'Simple bait for crucian and carp.',
+    description: 'Simple bait for crucian, roach, grass carp and silver carp.',
     price: 1,
     icon: breadIcon,
   },
@@ -48,7 +48,7 @@ export const BAITS: Record<string, IBaitConfig> = {
   dough: {
     id: 'dough',
     name: 'Dough Ball',
-    description: 'Soft bait, fish love to nibble it.',
+    description: 'Soft bait for carp, silver carp, bream and barbel.',
     price: 2,
     icon: doughIcon,
   },
@@ -56,7 +56,7 @@ export const BAITS: Record<string, IBaitConfig> = {
     id: 'live_bait',
     name: 'Live Bait',
     description: 'Small fish, attracts predators like pike.',
-    price: 15,
+    price: 10,
     icon: liveBaitIcon,
   },
 };
