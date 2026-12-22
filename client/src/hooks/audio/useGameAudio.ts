@@ -34,6 +34,18 @@ const SFX_URLS = {
 } as const;
 
 type SfxKey = keyof typeof SFX_URLS;
+
+/**
+ * Two recordings are much louder than the rest: the lure cue drowned the
+ * bite bell and clipped, the coins were the loudest sound in the game.
+ */
+const SFX_LEVELS: Partial<Record<SfxKey, number>> = {
+  spinningDing: 0.5,
+  purchase: 0.6,
+};
+
+/** The reel gives line only after the fish has pulled for this long. */
+const UNWINDING_DELAY_MS = 250;
 type LoopKey = 'winding' | 'unwinding';
 
 // ---------------------------------------------------------------------------
@@ -63,7 +75,6 @@ const ambientPlayer = new TrackPlayer({
   loop: true,
   fadeInSec: 1.5,
   fadeOutSec: 1.5,
-  releaseOnStop: true,
 });
 
 // Active reel loops (so we can stop them)
@@ -121,7 +132,7 @@ export function useGameAudio(manageAmbient = true) {
   // -------------------------------------------------------------------------
 
   const playOnce = useCallback((key: SfxKey) => {
-    playOneShot(SFX_URLS[key]);
+    playOneShot(SFX_URLS[key], SFX_LEVELS[key]);
   }, []);
 
   /** Start a looping SFX (winding/unwinding) */
@@ -137,14 +148,27 @@ export function useGameAudio(manageAmbient = true) {
     delete activeLoops[key];
   }, []);
 
-  const stopAllLoops = useCallback(() => {
+  const stopUnwinding = useCallback(() => {
     if (unwindingTimeoutRef.current !== null) {
       window.clearTimeout(unwindingTimeoutRef.current);
       unwindingTimeoutRef.current = null;
     }
-    stopLoop('winding');
     stopLoop('unwinding');
   }, [stopLoop]);
+
+  /** The fish takes line: the reel sounds until the player reels again. */
+  const scheduleUnwinding = useCallback(() => {
+    if (activeLoops.unwinding || unwindingTimeoutRef.current !== null) return;
+    unwindingTimeoutRef.current = window.setTimeout(() => {
+      unwindingTimeoutRef.current = null;
+      startLoop('unwinding');
+    }, UNWINDING_DELAY_MS);
+  }, [startLoop]);
+
+  const stopAllLoops = useCallback(() => {
+    stopLoop('winding');
+    stopUnwinding();
+  }, [stopLoop, stopUnwinding]);
 
   // -------------------------------------------------------------------------
   // Public callbacks
@@ -200,48 +224,24 @@ export function useGameAudio(manageAmbient = true) {
 
       if (!isReelingInFish && !isRetrievingLure) return;
 
-      if (unwindingTimeoutRef.current !== null) {
-        window.clearTimeout(unwindingTimeoutRef.current);
-        unwindingTimeoutRef.current = null;
-      }
-
       if (playerReeling) {
-        stopLoop('unwinding');
+        stopUnwinding();
         startLoop('winding');
       } else {
         stopLoop('winding');
-        if (isFishPullingRef.current) {
-          unwindingTimeoutRef.current = window.setTimeout(() => {
-            if (currentPhaseRef.current === 'reeling') {
-              startLoop('unwinding');
-            }
-          }, 300);
-        }
+        if (isReelingInFish && isFishPullingRef.current) scheduleUnwinding();
       }
     },
-    [startLoop, stopLoop],
+    [scheduleUnwinding, startLoop, stopLoop, stopUnwinding],
   );
 
   const onPhaseChange = useCallback(
     (phase: GamePhaseType) => {
       currentPhaseRef.current = phase;
-      if (phase !== 'reeling') {
-        stopAllLoops();
-      }
-      if (phase === 'reeling') {
-        if (unwindingTimeoutRef.current !== null) {
-          window.clearTimeout(unwindingTimeoutRef.current);
-        }
-        if (isFishPullingRef.current) {
-          unwindingTimeoutRef.current = window.setTimeout(() => {
-            if (currentPhaseRef.current === 'reeling') {
-              startLoop('unwinding');
-            }
-          }, 300);
-        }
-      }
+      // The unwinding sound of a new fight starts from onTensionChange.
+      if (phase !== 'reeling') stopAllLoops();
     },
-    [stopAllLoops, startLoop],
+    [stopAllLoops],
   );
 
   const onTensionChange = useCallback(
@@ -254,32 +254,13 @@ export function useGameAudio(manageAmbient = true) {
     ) => {
       isFishPullingRef.current = !!isFishPulling;
 
-      if (!playerReelingRef.current && isFishPulling) {
-        if (
-          currentPhaseRef.current === 'reeling' &&
-          !activeLoops.unwinding &&
-          unwindingTimeoutRef.current === null
-        ) {
-          unwindingTimeoutRef.current = window.setTimeout(() => {
-            if (
-              currentPhaseRef.current === 'reeling' &&
-              !playerReelingRef.current &&
-              isFishPullingRef.current
-            ) {
-              startLoop('unwinding');
-            }
-            unwindingTimeoutRef.current = null;
-          }, 200);
-        }
-      } else if (!isFishPulling || playerReelingRef.current) {
-        stopLoop('unwinding');
-        if (unwindingTimeoutRef.current) {
-          window.clearTimeout(unwindingTimeoutRef.current);
-          unwindingTimeoutRef.current = null;
-        }
+      if (!isFishPulling || playerReelingRef.current) {
+        stopUnwinding();
+      } else if (currentPhaseRef.current === 'reeling') {
+        scheduleUnwinding();
       }
     },
-    [startLoop, stopLoop],
+    [scheduleUnwinding, stopUnwinding],
   );
 
   const onTimeOfDayChange = useCallback(

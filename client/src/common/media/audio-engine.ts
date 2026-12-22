@@ -23,6 +23,8 @@
  * afterwards (currentTime stands still) is restarted (verifyRendering).
  */
 
+import { getOnset, getSeamlessLoop } from './audio-shaping';
+
 export type AudioBusType = 'music' | 'ambient' | 'sfx';
 
 const BUS_TYPES: AudioBusType[] = ['music', 'ambient', 'sfx'];
@@ -336,7 +338,7 @@ export function preloadAudioBuffers(urls: readonly string[]) {
   }
 }
 
-/** Drops a large buffer (ambience) once it is no longer played. */
+/** Drops a large buffer (ambience, music) once it is no longer played. */
 export function releaseAudioBuffer(url: string) {
   loadedBuffers.delete(url);
   pendingBuffers.delete(url);
@@ -349,8 +351,9 @@ export function releaseAudioBuffer(url: string) {
 /**
  * Plays a short sound once, now or never (see canPlayOneShot). A buffer
  * that is not loaded yet starts loading, and this play is skipped.
+ * `level` evens out recordings of different loudness (1: as recorded).
  */
-export function playOneShot(url: string, bus: AudioBusType = 'sfx') {
+export function playOneShot(url: string, level = 1, bus: AudioBusType = 'sfx') {
   if (busLevels[bus] <= 0) return;
 
   const buffer = loadedBuffers.get(url);
@@ -364,9 +367,15 @@ export function playOneShot(url: string, bus: AudioBusType = 'sfx') {
 
   const source = context.createBufferSource();
   source.buffer = buffer;
-  source.connect(getAudioBus(bus));
-  source.onended = () => source.disconnect();
-  source.start();
+  const gain = context.createGain();
+  gain.gain.value = level;
+  source.connect(gain);
+  gain.connect(getAudioBus(bus));
+  source.onended = () => {
+    source.disconnect();
+    gain.disconnect();
+  };
+  source.start(0, getOnset(buffer));
 }
 
 export interface IAudioLoop {
@@ -391,15 +400,18 @@ export function startAudioLoop(
   const gain = context.createGain();
   gain.connect(getAudioBus(bus));
 
+  const loop = getSeamlessLoop(buffer);
   const source = context.createBufferSource();
   source.buffer = buffer;
   source.loop = true;
+  source.loopStart = loop.start;
+  source.loopEnd = loop.end;
   source.connect(gain);
   source.onended = () => {
     source.disconnect();
     gain.disconnect();
   };
-  source.start();
+  source.start(0, loop.start);
 
   let stopped = false;
   return {

@@ -2,7 +2,10 @@ import { useEffect } from 'react';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 
-import { loadAudioBuffer } from '@/common/media/audio-engine';
+import {
+  loadAudioBuffer,
+  releaseAudioBuffer,
+} from '@/common/media/audio-engine';
 import { TrackPlayer } from '@/common/media/audio-track-player';
 
 // ---------------------------------------------------------------------------
@@ -16,26 +19,36 @@ const MUSIC_URLS = [
 
 let currentTrackIndex = Math.floor(Math.random() * MUSIC_URLS.length);
 
+const getNextIndex = () => (currentTrackIndex + 1) % MUSIC_URLS.length;
+
 const musicPlayer = new TrackPlayer({
   bus: 'music',
   loop: false,
   fadeInSec: 1,
   fadeOutSec: 0.7,
-  onEnded: () => {
-    currentTrackIndex = (currentTrackIndex + 1) % MUSIC_URLS.length;
-    playCurrentTrack(0.05);
-  },
+  onEnded: playNextTrack,
+  // A track that does not load does not silence the menu: the next one plays.
+  onFailed: playNextTrack,
 });
+
+function playNextTrack() {
+  currentTrackIndex = getNextIndex();
+  playCurrentTrack(0.05);
+}
 
 function playCurrentTrack(fadeInSec?: number) {
   musicPlayer.play(MUSIC_URLS[currentTrackIndex], fadeInSec);
   // The next track is decoded while this one plays: no gap between them.
-  const next = MUSIC_URLS[(currentTrackIndex + 1) % MUSIC_URLS.length];
-  loadAudioBuffer(next).catch(() => {});
+  loadAudioBuffer(MUSIC_URLS[getNextIndex()]).catch(() => {});
+}
+
+function stopMusic() {
+  musicPlayer.stop();
+  releaseAudioBuffer(MUSIC_URLS[getNextIndex()]);
 }
 
 if (import.meta.hot) {
-  import.meta.hot.dispose(() => musicPlayer.stop());
+  import.meta.hot.dispose(stopMusic);
 }
 
 /**
@@ -51,7 +64,7 @@ export function useMenuAudio(musicActive = true) {
     if (musicActive && musicEnabled) {
       playCurrentTrack();
     } else {
-      musicPlayer.stop();
+      stopMusic();
     }
   }, [musicActive, musicEnabled]);
 }
