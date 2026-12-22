@@ -24,6 +24,10 @@ import { RodEntity } from '../entities/RodEntity';
 import { HookEntity } from '../entities/HookEntity';
 import { DebugLayer } from '../debug/DebugLayer';
 import { BackgroundRenderer } from '../rendering/BackgroundRenderer';
+import {
+  releaseBackgrounds,
+  retainBackgrounds,
+} from '../rendering/background-textures';
 import { GroundbaitEffect } from '../effects/GroundbaitEffect';
 import { BubbleEffect } from '../effects/BubbleEffect';
 import { WaterRippleEffect } from '../effects/WaterRippleEffect';
@@ -55,6 +59,9 @@ import {
   SCENE_TIMING,
   INTEREST_RATES,
 } from '@/common/configs/game';
+
+/** Speed of the rod's move to a new cast: most of the way in 0.2 s. */
+const ROD_GLIDE_PER_SEC = 12;
 
 interface ISyncStateData {
   lakeId?: string | null;
@@ -116,6 +123,8 @@ export class LakeScene implements IScene {
   private baitAvailable = true;
   private smoothedTension = 0;
   private smoothedSlack = 0.8;
+  /** Null: the rod takes its place at once (first frame, resize). */
+  private rodBaseX: number | null = null;
   private smoothedInterest = 0;
   private snagMechanic = new SnagMechanic();
   private lastW = 0;
@@ -169,6 +178,7 @@ export class LakeScene implements IScene {
   private strikePulsePhase = 0;
 
   private updateCtx: Partial<IUpdateContext> = {};
+  private backgroundUrls: string[] = [];
 
   constructor(
     config: ILakeConfig,
@@ -187,24 +197,31 @@ export class LakeScene implements IScene {
 
     this.updateTimeOfDay();
 
-    const urlsToLoad = new Set<string>();
-    Object.values(this.config.timeOfDayConfig).forEach((t) =>
-      urlsToLoad.add(t.bgImageUrl),
-    );
-    const allSpeciesConfigs = this.config.fishSpawns.species || [];
-
-    for (const spConfig of allSpeciesConfigs) {
-      const imageUrl = FISH_SPECIES[spConfig.speciesId]?.imageUrl;
-      if (imageUrl) urlsToLoad.add(imageUrl);
-    }
-
+    const bgUrls = [
+      ...new Set(
+        Object.values(this.config.timeOfDayConfig).map((t) => t.bgImageUrl),
+      ),
+    ];
     const bgUrl = this.config.timeOfDayConfig[this.timeOfDay].bgImageUrl;
-    const otherUrls = Array.from(urlsToLoad).filter((u) => u !== bgUrl);
 
-    await Assets.load(bgUrl);
+    retainBackgrounds(bgUrls);
+    try {
+      await Assets.load(bgUrl);
+    } catch (error) {
+      releaseBackgrounds(bgUrls);
+      throw error;
+    }
+    this.backgroundUrls = bgUrls;
 
-    if (otherUrls.length > 0) {
-      Assets.load(otherUrls);
+    // The other picture is needed only when the day ends. If it does not
+    // load now, BackgroundRenderer tries again then.
+    Assets.load(bgUrls.filter((url) => url !== bgUrl)).catch(() => {});
+
+    // The catch popup shows the fish: its picture should be there by then.
+    // Only the browser's cache is filled, the scene itself draws no fish.
+    for (const { speciesId } of this.config.fishSpawns.species || []) {
+      const imageUrl = FISH_SPECIES[speciesId]?.imageUrl;
+      if (imageUrl) new Image().src = imageUrl;
     }
 
     const bgLayer = new Container();
@@ -1072,10 +1089,20 @@ export class LakeScene implements IScene {
       (rodVisuals.lineSlack - this.smoothedSlack) *
       Math.min(1, lerpT * slackSpeed);
 
+    // On a cast and after it the rod glides to its new place.
+    const rodShift = rodVisuals.baseX - (this.rodBaseX ?? rodVisuals.baseX);
+    this.rodBaseX =
+      Math.abs(rodShift) < 0.5
+        ? rodVisuals.baseX
+        : rodVisuals.baseX -
+          rodShift * Math.exp(-deltaTime * ROD_GLIDE_PER_SEC);
+
+    this.rod.setTint(this.bgRenderer.rodTint);
     this.rod.update(
-      rodVisuals.baseX,
+      this.rodBaseX,
       rodVisuals.baseY,
-      rodVisuals.aimX,
+      // An idle rod stands straight: it aims at its own base.
+      isCast ? rodVisuals.aimX : this.rodBaseX,
       rodVisuals.aimY,
       rodVisuals.lineTargetX,
       rodVisuals.lineTargetY,
@@ -1144,6 +1171,7 @@ export class LakeScene implements IScene {
 
     this.lastW = newW;
     this.lastH = newH;
+    this.rodBaseX = null;
   }
 
   // ─── Destroy ───────────────────────────────────────────────────────────────
@@ -1159,6 +1187,8 @@ export class LakeScene implements IScene {
     this.waterRippleEffect.destroy();
     this.dragonflyEffect.destroy();
     this.strikeHintGfx.destroy({ children: true });
+    this.bgRenderer.destroy();
+    releaseBackgrounds(this.backgroundUrls);
   }
 
   setDebugVisible(visible: boolean): void {
@@ -1641,7 +1671,8 @@ export class LakeScene implements IScene {
     }
 
     this.strikeHintGfx.visible = true;
-    this.strikeHintGfx.alpha += (targetAlpha - this.strikeHintGfx.alpha) * 0.05;
+    this.strikeHintGfx.alpha +=
+      (targetAlpha - this.strikeHintGfx.alpha) * (1 - Math.pow(0.95, dt * 60));
   }
 
   private updateAllowedAreaBounds(): void {

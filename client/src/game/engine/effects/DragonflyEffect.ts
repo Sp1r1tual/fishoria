@@ -208,7 +208,7 @@ export class DragonflyEffect {
         this.y += (dy / dist) * moveDist;
 
         if (!this.isBursting && dist > 15) {
-          this.y += Math.sin(this.time * 25) * 0.4;
+          this.y += Math.sin(this.time * 25) * 24 * dt;
         }
 
         this.bodyAngle = Math.atan2(dy, dx);

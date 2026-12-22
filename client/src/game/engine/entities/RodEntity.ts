@@ -1,5 +1,17 @@
 import { Container, Graphics } from 'pixi.js';
 
+/** The line reddens from the first tension to the second, not at once. */
+const LINE_WARN_TENSION = 0.55;
+const LINE_CRITICAL_TENSION = 0.8;
+const LINE_COLOR = 0xdd;
+
+/** Grey to red: 0xdddddd to 0xff0000. */
+const getLineColor = (danger: number): number => {
+  const red = Math.round(LINE_COLOR + (0xff - LINE_COLOR) * danger);
+  const rest = Math.round(LINE_COLOR * (1 - danger));
+  return (red << 16) | (rest << 8) | rest;
+};
+
 export class RodEntity {
   private gfx: Graphics;
   private lineGfx: Graphics;
@@ -26,6 +38,11 @@ export class RodEntity {
   setVisible(visible: boolean): void {
     this.gfx.visible = visible;
     this.lineGfx.visible = visible;
+  }
+
+  /** Light of the scene. The line keeps its colour: it must stay visible. */
+  setTint(tint: number): void {
+    this.gfx.tint = tint;
   }
 
   update(
@@ -211,8 +228,15 @@ export class RodEntity {
     this.lineGfx.clear();
     if (this.guidePointsCount < 2) return;
 
-    const isCritical = this.tension > 0.7;
-    const color = isCritical ? 0xff0000 : 0xdddddd;
+    const danger = Math.max(
+      0,
+      Math.min(
+        1,
+        (this.tension - LINE_WARN_TENSION) /
+          (LINE_CRITICAL_TENSION - LINE_WARN_TENSION),
+      ),
+    );
+    const color = getLineColor(danger);
 
     this.lineGfx.moveTo(this.guidePoints[0].x, this.guidePoints[0].y);
 
@@ -274,7 +298,7 @@ export class RodEntity {
 
     const baseWidth = 1.4;
     const lineWidth = baseWidth * this.scale;
-    const finalAlpha = isCritical ? 0.9 : 0.45;
+    const finalAlpha = 0.45 + 0.45 * danger;
 
     this.lineGfx.stroke({
       width: lineWidth,

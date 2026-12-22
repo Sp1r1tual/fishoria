@@ -274,13 +274,13 @@ export class WeatherLayer {
       d.life -= dt;
 
       if (d.life > d.maxLife * 0.7) {
-        d.alpha += (d.targetAlpha - d.alpha) * 0.1;
+        d.alpha += (d.targetAlpha - d.alpha) * (1 - Math.pow(0.9, dt));
       } else {
         d.y += d.r * 0.15 * dt;
         d.x += (Math.random() - 0.5) * dt * 0.1;
 
         if (d.life < d.maxLife * 0.4) {
-          d.alpha *= 0.92;
+          d.alpha *= Math.pow(0.92, dt);
         }
       }
 
