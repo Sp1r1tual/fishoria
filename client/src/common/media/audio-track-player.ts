@@ -18,11 +18,6 @@ interface ITrackPlayerOptions {
   fadeOutSec: number;
   /** The track played to its end (never for a looping one). */
   onEnded?: () => void;
-  /**
-   * The track did not load. Called after a pause that grows with every
-   * failure in a row; without it the same track is tried again.
-   */
-  onFailed?: () => void;
 }
 
 interface IPlayingTrack {
@@ -87,12 +82,7 @@ export class TrackPlayer {
         const delay = RETRY_DELAYS_MS[Math.min(this.failures, last)];
         this.failures++;
         this.retryTimer = setTimeout(() => {
-          if (!this.options.onFailed) {
-            this.load(url, fadeInSec);
-            return;
-          }
-          this.targetUrl = null;
-          this.options.onFailed();
+          this.load(url, fadeInSec);
         }, delay);
       });
   }

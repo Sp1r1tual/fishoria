@@ -245,19 +245,18 @@ describe('TrackPlayer', () => {
     expect(engine.loadAudioBuffer).toHaveBeenCalledTimes(1);
   });
 
-  it('lets the playlist go on when a song does not load', async () => {
-    engine.loadAudioBuffer.mockImplementation(async (url: string) => {
-      if (url === 'song-1') throw new Error('HTTP 404');
-      return makeBuffer([[1, 0.3]]);
-    });
+  it('plays a song again after it ended, without loading it anew', async () => {
     const player = new TrackPlayer({
       ...options,
       loop: false,
-      onFailed: () => player.play('song-2'),
+      onEnded: () => player.play('song'),
     });
-    player.play('song-1');
-    await vi.advanceTimersByTimeAsync(2_000);
-    expect(engine.sources).toHaveLength(1);
+    player.play('song');
+    await flush();
+    engine.sources[0].onended?.();
+    await flush();
+    expect(engine.sources).toHaveLength(2);
+    expect(engine.releaseAudioBuffer).not.toHaveBeenCalled();
   });
 
   it('drops a track that was replaced while it was loading', async () => {
