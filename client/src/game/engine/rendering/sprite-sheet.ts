@@ -32,38 +32,47 @@ export const sample = (points: readonly number[], t: number): number => {
   return points[i] + (points[i + 1] - points[i]) * (at - i);
 };
 
+/** A picture painted once, larger than it is drawn: sharp on any screen. */
+export function paintTexture(
+  width: number,
+  height: number,
+  draw: (ctx: CanvasRenderingContext2D) => void,
+): Texture {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Could not get 2d context');
+
+  draw(ctx);
+  return Texture.from({ resource: canvas, autoGenerateMipmaps: true });
+}
+
 /**
  * Pictures of one creature in different poses, painted once on one canvas.
- * They are painted large and drawn small, so they are sharp on any screen.
  */
 export function createSpriteSheet(
   { cell, columns, frames }: { cell: number; columns: number; frames: number },
   drawFrame: (ctx: CanvasRenderingContext2D, frame: number) => void,
 ): Texture[] {
-  const canvas = document.createElement('canvas');
-  canvas.width = cell * columns;
-  canvas.height = cell * Math.ceil(frames / columns);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Could not get 2d context');
-
   const places = Array.from({ length: frames }, (_, frame) => ({
     x: (frame % columns) * cell,
     y: Math.floor(frame / columns) * cell,
   }));
-  places.forEach(({ x, y }, frame) => {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(x, y, cell, cell);
-    ctx.clip();
-    ctx.translate(x, y);
-    drawFrame(ctx, frame);
-    ctx.restore();
-  });
-
-  const { source } = Texture.from({
-    resource: canvas,
-    autoGenerateMipmaps: true,
-  });
+  const { source } = paintTexture(
+    cell * columns,
+    cell * Math.ceil(frames / columns),
+    (ctx) =>
+      places.forEach(({ x, y }, frame) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, cell, cell);
+        ctx.clip();
+        ctx.translate(x, y);
+        drawFrame(ctx, frame);
+        ctx.restore();
+      }),
+  );
   return places.map(
     ({ x, y }) =>
       new Texture({ source, frame: new Rectangle(x, y, cell, cell) }),

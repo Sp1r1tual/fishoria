@@ -7,6 +7,7 @@ import {
   DragonflyFlight,
   type IDragonflyScene,
 } from '@/game/engine/entities/DragonflyFlight';
+import { PredatorHunt } from '@/game/engine/entities/PredatorHunt';
 
 const STEP = 1 / 60;
 const LAKE = { width: 1100, height: 560, shoreY: 300 };
@@ -124,5 +125,52 @@ describe('DragonflyFlight', () => {
     expect(places.length).toBeGreaterThan(0);
     expect(Math.min(...places)).toBeGreaterThan(LAKE.shoreY);
     expect(Math.max(...places)).toBeLessThan(LAKE.height);
+  });
+});
+
+describe('PredatorHunt', () => {
+  const RIG = { x: 500, y: 420 };
+  const watch = (minutes: number, isQuiet = true) => {
+    const hunt = new PredatorHunt();
+    const strikes: { time: number; x: number; y: number }[] = [];
+    for (let time = 0; time < minutes * 60; time += STEP) {
+      hunt.update(
+        STEP,
+        {
+          ...LAKE,
+          scale: 1,
+          isTwilight: false,
+          isQuiet,
+          rig: RIG,
+          findPlace: () => ({
+            x: Math.random() * LAKE.width,
+            y: LAKE.shoreY + Math.random() * (LAKE.height - LAKE.shoreY),
+          }),
+        },
+        (x, y, power) => {
+          if (power > 0.4) strikes.push({ time, x, y });
+        },
+      );
+    }
+    return { hunt, strikes };
+  };
+
+  it('strikes rarely and away from the rig', () => {
+    const { hunt, strikes } = watch(60);
+    const hunts = strikes.filter(
+      ({ time }, i) => i === 0 || time - strikes[i - 1].time > 10,
+    );
+    expect(hunts.length).toBeGreaterThan(20);
+    expect(hunts.length).toBeLessThan(80);
+    expect(hunt.fry.length).toBeLessThan(20);
+    for (const { x, y } of hunts) {
+      expect(Math.hypot(x - RIG.x, y - RIG.y)).toBeGreaterThan(150);
+      expect(y).toBeGreaterThan(LAKE.shoreY);
+      expect(y).toBeLessThan(LAKE.height);
+    }
+  });
+
+  it('does not distract from a bite and a fight', () => {
+    expect(watch(10, false).strikes).toEqual([]);
   });
 });

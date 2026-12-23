@@ -11,6 +11,7 @@ import {
 } from '@/common/configs/game';
 import { getDefaultFloatDepthCm } from '@/common/utils/float-depth.util';
 import { Fish } from '@/game/domain/fish/Fish';
+import { createFight, getCruise } from '@/game/domain/fish/FishFight';
 import { updateReelingPhase } from '@/game/domain/mechanics/ReelingSession';
 import { updateSpinningLure } from '@/game/domain/mechanics/SpinningLureSystem';
 import { createTension } from '@/game/domain/mechanics/TensionSystem';
@@ -60,11 +61,17 @@ const fight = (
   let tension = createTension();
   let runs = 0;
   let wasRunning = false;
+  let maxTension = 0;
+  let quietSec = 0;
+  let maxQuietSec = 0;
 
-  for (let time = 0; time < 120; time += STEP) {
+  for (let time = 0; time < 180; time += STEP) {
     const { isRunning } = fish.fight;
     if (isRunning && !wasRunning) runs++;
     wasRunning = isRunning;
+    quietSec = isRunning ? 0 : quietSec + STEP;
+    maxQuietSec = Math.max(maxQuietSec, quietSec);
+    maxTension = Math.max(maxTension, tension.value);
 
     const result = updateReelingPhase(
       {
@@ -99,6 +106,8 @@ const fight = (
         end: tension.escapeReason ?? result.newPhase,
         time,
         runs,
+        maxTension,
+        maxQuietSec,
         stamina: fish.fight.stamina,
       };
     }
@@ -114,6 +123,19 @@ const createCarefulPlayer = () => {
   return ({ tension, isRunning }: IPlayerView) => {
     if (isRunning || tension > 0.85) isReeling = false;
     else if (tension < 0.5) isReeling = true;
+    return isReeling;
+  };
+};
+
+/** Watches only the bar and sees it with a delay. */
+const createSlowPlayer = (reactionSec: number) => {
+  const seen: number[] = [];
+  let isReeling = true;
+  return ({ tension }: IPlayerView) => {
+    seen.push(tension);
+    const now = seen.at(-1 - Math.round(reactionSec / STEP)) ?? 0;
+    if (now > 0.8) isReeling = false;
+    else if (now < 0.45) isReeling = true;
     return isReeling;
   };
 };
@@ -142,6 +164,37 @@ describe('fight', () => {
 
   it('loses a fish on a slack line', () => {
     expect(fight(0.5, neverReel).end).toBe('slack');
+  });
+
+  it.each([3, 9, 13, 20, 40])(
+    'a %s kg fish alone cannot break the tackle',
+    (kg) => {
+      const { end, maxTension } = fight(kg, neverReel);
+      expect(end).toBe('slack');
+      expect(maxTension).toBeLessThan(0.65);
+    },
+  );
+
+  it.each([8, 12, 15, 20])(
+    'a %s kg fish leaves time to let the reel go',
+    (kg) => {
+      expect(fight(kg, createSlowPlayer(0.8)).end).toBe('caught');
+    },
+  );
+
+  it.each([5, 9, 15])('a %s kg fish rests and runs again', (kg) => {
+    const { runs, maxQuietSec } = fight(kg, createCarefulPlayer());
+    expect(runs).toBeGreaterThanOrEqual(2);
+    expect(maxQuietSec).toBeLessThan(11);
+  });
+
+  it('swims on its own between the runs', () => {
+    const state = createFight();
+    const places = [0, 1, 2, 3].map((elapsed) =>
+      getCruise({ ...state, elapsed, stamina: 0 }, 0.5),
+    );
+    expect(places.every(({ y }) => y < 0)).toBe(true);
+    expect(new Set(places.map(({ x }) => x.toFixed(2))).size).toBe(4);
   });
 
   it('takes longer and brings more runs with a heavy fish', () => {

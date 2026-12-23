@@ -210,7 +210,7 @@
           },
           {
             "q": "What do I do when the fish runs?",
-            "a": "The frame of the bar turns yellow, the reel buzzes and the rod nods: the fish pulls away from the shore. Let go of the reel and give it line, then reel again when it calms down. Every run tires it. A big fish often makes its last run right at the shore."
+            "a": "The frame of the bar turns yellow, the reel buzzes and the rod nods: the fish pulls away from the shore. Let go of the reel and give it line, then reel again when it calms down. Every run tires it. A worn-out fish rests for a few seconds: bring it closer then, for it will run again, though weaker. A big fish often makes its last run right at the shore."
           },
           {
             "q": "Why is nothing biting?",
@@ -829,7 +829,7 @@
       "description": "Excellent sensitivity and great strength."
     },
     "line_braid": {
-      "name": "Braid Cord 65lb",
+      "name": "Braided Line PE #5.0",
       "description": "Incredibly strong but visible."
     },
     "line_tungsten": {

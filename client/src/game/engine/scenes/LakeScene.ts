@@ -33,6 +33,7 @@ import {
 } from '../rendering/background-textures';
 import { GroundbaitEffect } from '../effects/GroundbaitEffect';
 import { BubbleEffect } from '../effects/BubbleEffect';
+import { PredatorEffect } from '../effects/PredatorEffect';
 import { SplashEffect } from '../effects/SplashEffect';
 import { BirdsEffect } from '../effects/BirdsEffect';
 import { DragonflyEffect } from '../effects/DragonflyEffect';
@@ -45,6 +46,7 @@ import { updateReelingPhase } from '@/game/domain/mechanics/ReelingSession';
 import { createTension } from '@/game/domain/mechanics/TensionSystem';
 import { computeRodVisuals } from '../rendering/RodVisualState';
 import { Fish } from '@/game/domain/fish/Fish';
+import { getHeading } from '@/game/domain/fish/FishFight';
 import { FISH_STATES } from '@/game/domain/fish/FishState';
 import { TimeManager } from '@/game/managers/TimeManager';
 import { WeatherLayer } from '../effects/WeatherLayer';
@@ -134,6 +136,7 @@ export class LakeScene implements IScene {
   private groundbaitEffect!: GroundbaitEffect;
   private bubbleEffect!: BubbleEffect;
   private splashEffect!: SplashEffect;
+  private predatorEffect!: PredatorEffect;
   private fishShadow!: FishShadow;
   private birdsEffect!: BirdsEffect;
   private dragonflyEffect!: DragonflyEffect;
@@ -239,8 +242,15 @@ export class LakeScene implements IScene {
     this.bgRenderer = new BackgroundRenderer(bgLayer, this.config);
     this.bgRenderer.setBackgroundTexture(bgUrl);
 
-    this.fishShadow = new FishShadow(this.fishLayer);
+    this.fishShadow = new FishShadow(this.bgRenderer.underwater);
     this.splashEffect = new SplashEffect(this.fishLayer);
+    this.predatorEffect = new PredatorEffect(
+      this.fishLayer,
+      (x, y, power, scale) => {
+        this.bgRenderer.addWave(x, y, 0.12 + power * 0.7);
+        this.splashEffect.spawn(x, y, power, scale);
+      },
+    );
 
     const W = app.screen.width;
     const H = app.screen.height;
@@ -284,6 +294,7 @@ export class LakeScene implements IScene {
     );
 
     this.rod = new RodEntity(this.uiLayer);
+    if (this.rodConfig) this.rod.setModel(this.rodConfig.id);
 
     this.bubbleEffect = new BubbleEffect(this.fishLayer);
     this.hook = new HookEntity(this.fishLayer);
@@ -378,7 +389,10 @@ export class LakeScene implements IScene {
     }
 
     this.isGearReady = isVisible;
-    if (this.rod) this.rod.setVisible(isVisible);
+    if (this.rod) {
+      this.rod.setVisible(isVisible);
+      if (rod) this.rod.setModel(rod.id);
+    }
 
     if (this.hookConfig?.rigType === 'float') {
       this.callbacks.onDepthChange(this.hookDepthM);
@@ -877,7 +891,7 @@ export class LakeScene implements IScene {
       deltaTime,
       now.getUTCHours() + now.getUTCMinutes() / 60,
     );
-    this.splashEffect.update(deltaTime, getRenderScale(W));
+    this.splashEffect.update(deltaTime);
 
     let maxInterest = 0;
 
@@ -999,12 +1013,16 @@ export class LakeScene implements IScene {
               Math.min(1, (H - this.hookY) / waterHeight),
             ),
             runPower: fight.runPower,
-            runAngle: fight.runAngle,
+            heading: getHeading(
+              fight,
+              this.hookedFish.config.behavior.mobility,
+            ),
             scale: perspectiveScale * renderScale,
           }
         : null,
       this.phase === 'escaped' || this.phase === 'broken',
       deltaTime,
+      this.bgRenderer.sceneTint,
     );
 
     const rodVisuals = computeRodVisuals({
@@ -1062,7 +1080,6 @@ export class LakeScene implements IScene {
       this.smoothedSlack,
       isCast,
       renderScale,
-      this.hookConfig?.rigType === 'spinning',
     );
   }
 
@@ -1099,6 +1116,24 @@ export class LakeScene implements IScene {
         isCalm: isRodCalm && this.hookConfig?.rigType !== 'spinning',
       },
       rodTint,
+    );
+    this.predatorEffect.update(
+      deltaTime,
+      {
+        width: W,
+        height: H,
+        shoreY,
+        scale: getRenderScale(W),
+        isTwilight:
+          this.timeOfDay === 'morning' || this.timeOfDay === 'evening',
+        isQuiet: this.phase === 'idle' || this.phase === 'waiting',
+        rig: this.phase === 'idle' ? null : { x: this.hookX, y: this.hookY },
+        findPlace: () => {
+          const place = this.sectorSystem.getRandomAllowedPosition();
+          return place && { x: place.x * W, y: place.y * H };
+        },
+      },
+      sceneTint,
     );
   }
 
@@ -1174,6 +1209,7 @@ export class LakeScene implements IScene {
     this.groundbaitEffect.destroy();
     this.bubbleEffect.destroy();
     this.splashEffect.destroy();
+    this.predatorEffect.destroy();
     this.fishShadow.destroy();
     this.birdsEffect.destroy();
     this.dragonflyEffect.destroy();

@@ -1,4 +1,14 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, MeshSimple, Texture } from 'pixi.js';
+
+import {
+  createRodTexture,
+  getHandleLength,
+  getReelSeat,
+  getRodGuides,
+  ROD_HALF_WIDTH,
+  ROD_LENGTH,
+} from '../rendering/rod-textures';
+import { createStripIndices } from '../rendering/strip';
 
 /** The line reddens from the first tension to the second, not at once. */
 const LINE_WARN_TENSION = 0.55;
@@ -12,9 +22,23 @@ const getLineColor = (danger: number): number => {
   return (red << 16) | (rest << 8) | rest;
 };
 
+/** The handle stays straight, the blank bends in this many pieces. */
+const BLANK_PIECES = 20;
+const ROWS = BLANK_PIECES + 2;
+
 export class RodEntity {
-  private gfx: Graphics;
+  /** The picture of the rod on a strip that bends with it. */
+  private readonly mesh = new MeshSimple({
+    texture: Texture.EMPTY,
+    vertices: new Float32Array(ROWS * 4),
+    uvs: new Float32Array(ROWS * 4),
+    indices: createStripIndices(ROWS),
+  });
   private lineGfx: Graphics;
+  private rodId: string | null = null;
+  private handleLength = 0;
+  /** Where the line touches the rod: the reel seat, then the guides. */
+  private linePlaces: { at: number; offset: number }[] = [];
 
   baseX = 80;
   baseY = 0;
@@ -25,24 +49,42 @@ export class RodEntity {
   tension = 0;
   lineSlack = 0;
   isCast = false;
-  isSpinning = false;
   scale = 1.0;
 
   constructor(parent: Container) {
     this.lineGfx = new Graphics();
-    this.gfx = new Graphics();
     parent.addChild(this.lineGfx);
-    parent.addChild(this.gfx);
+    parent.addChild(this.mesh);
+  }
+
+  /** Every rod of the shop looks its own way. */
+  setModel(rodId: string): void {
+    if (rodId === this.rodId) return;
+    this.rodId = rodId;
+    this.handleLength = getHandleLength(rodId);
+    this.linePlaces = [getReelSeat(rodId), ...getRodGuides(rodId)];
+    this.guidePoints = this.linePlaces.map(() => ({ x: 0, y: 0 }));
+
+    const previous = this.mesh.texture;
+    this.mesh.texture = createRodTexture(rodId);
+    if (previous !== Texture.EMPTY) previous.destroy(true);
+
+    const uvs = this.mesh.geometry.getBuffer('aUV');
+    for (let row = 0; row < ROWS; row++) {
+      const along = this.getRowPlace(row) / ROD_LENGTH;
+      uvs.data.set([along, 0, along, 1], row * 4);
+    }
+    uvs.update();
   }
 
   setVisible(visible: boolean): void {
-    this.gfx.visible = visible;
+    this.mesh.visible = visible;
     this.lineGfx.visible = visible;
   }
 
   /** Light of the scene. The line keeps its colour: it must stay visible. */
   setTint(tint: number): void {
-    this.gfx.tint = tint;
+    this.mesh.tint = tint;
   }
 
   update(
@@ -56,7 +98,6 @@ export class RodEntity {
     lineSlack: number,
     isCast: boolean = true,
     scale: number = 1.0,
-    isSpinning: boolean = false,
   ): void {
     this.baseX = baseX;
     this.baseY = baseY;
@@ -68,19 +109,13 @@ export class RodEntity {
     this.lineSlack = lineSlack;
     this.isCast = isCast;
     this.scale = scale;
-    this.isSpinning = isSpinning;
 
-    this.drawRod();
+    if (!this.rodId) return;
+    this.bendRod();
     this.drawLine();
   }
 
-  private guidePoints: { x: number; y: number }[] = Array.from(
-    { length: 17 },
-    () => ({
-      x: 0,
-      y: 0,
-    }),
-  );
+  private guidePoints: { x: number; y: number }[] = [];
   private internalPoints: { x: number; y: number }[] = [];
 
   public get tipX(): number {
@@ -98,136 +133,68 @@ export class RodEntity {
     return this.baseY - length + this.tension * 80 * this.scale + vOffset;
   }
 
-  private guidePointsCount = 0;
+  private getRowPlace(row: number): number {
+    if (row === 0) return 0;
+    const blank = ROD_LENGTH - this.handleLength;
+    return this.handleLength + (blank * (row - 1)) / BLANK_PIECES;
+  }
 
-  private drawRod(): void {
-    this.gfx.clear();
-    this.guidePointsCount = 0;
-
-    const segments = 16;
-    const bx = this.baseX,
-      by = this.baseY;
-    const tx = this.tipX,
-      ty = this.tipY;
-    const dir = this.aimX >= bx ? 1 : -1;
-
-    const handleLen = 50 * this.scale;
-    const dx = tx - bx;
-    const dy = ty - by;
+  /**
+   * Point of the bent rod: `at` goes along it, `offset` to the side of the
+   * guides, which look where the angler does.
+   */
+  private placeOnRod(
+    at: number,
+    offset: number,
+    out: { x: number; y: number },
+  ): void {
+    const dir = this.aimX >= this.baseX ? 1 : -1;
+    const dx = this.tipX - this.baseX;
+    const dy = this.tipY - this.baseY;
     const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    const handle = (this.handleLength * this.scale) / dist;
 
-    const hx = bx + (dx / dist) * handleLen;
-    const hy = by + (dy / dist) * handleLen;
-    const handleColor = this.isSpinning ? 0x2d5a3d : 0xcc9966;
-
-    this.gfx.moveTo(bx, by);
-    this.gfx.lineTo(hx, hy);
-    this.gfx.stroke({
-      width: 10 * this.scale,
-      color: handleColor,
-      cap: 'round',
-    });
-
-    const nx = -dy / dist;
-    const ny = dx / dist;
-
-    this.gfx.moveTo(bx + nx * 2.5 * this.scale, by + ny * 2.5 * this.scale);
-    this.gfx.lineTo(hx + nx * 2.5 * this.scale, hy + ny * 2.5 * this.scale);
-    this.gfx.stroke({ width: 4 * this.scale, color: 0x000000, alpha: 0.12 });
-
-    this.gfx.moveTo(bx, by);
-    const buttLen = 6 * this.scale;
-    this.gfx.lineTo(bx + (dx / dist) * buttLen, by + (dy / dist) * buttLen);
-    this.gfx.stroke({
-      width: 10.5 * this.scale,
-      color: 0x222222,
-      cap: 'round',
-    });
-
-    const grainColor = this.isSpinning ? 0x1a3322 : 0x825a38;
-    const grainAlpha = this.isSpinning ? 0.4 : 0.3;
-
-    for (let j = 1; j <= 8; j++) {
-      const p = j / 9;
-      const gx = bx + (hx - bx) * p;
-      const gy = by + (hy - by) * p;
-      const side = j % 2 === 0 ? 1 : -1;
-
-      this.gfx.circle(
-        gx + nx * side * 2.2 * this.scale,
-        gy + ny * side * 2.2 * this.scale,
-        (0.6 + (j % 3) * 0.6) * this.scale,
-      );
-    }
-    this.gfx.fill({ color: grainColor, alpha: grainAlpha });
-
-    this.guidePoints[this.guidePointsCount].x = hx;
-    this.guidePoints[this.guidePointsCount].y = hy;
-    this.guidePointsCount++;
-
-    let prevX = hx;
-    let prevY = hy;
-
-    const batchSize = 4;
-    for (let i = 1; i <= segments; i++) {
-      const t = i / segments;
-
-      const bend = Math.pow(t, 4.0) * this.tension * 85 * this.scale * dir;
-      const currX = hx + (tx - hx) * t + bend;
-      const currY = hy + (ty - hy) * t;
-
-      const width = 6.5 * this.scale * (1 - t * 0.9);
-      this.gfx.moveTo(prevX, prevY);
-      this.gfx.lineTo(currX, currY);
-
-      if (i % batchSize === 0 || i === segments) {
-        this.gfx.stroke({
-          width: Math.max(0.8, width),
-          color: 0x111111,
-          cap: 'round',
-          join: 'round',
-        });
-      }
-
-      if (i % 4 === 0 || i === segments) {
-        const rodDx = currX - prevX;
-        const rodDy = currY - prevY;
-        const len = Math.sqrt(rodDx * rodDx + rodDy * rodDy) || 1;
-
-        const rnx = -rodDy / len;
-        const rny = rodDx / len;
-        const flip = dir;
-
-        const offsetDist = width + 1.5 * this.scale;
-        const ringX = currX + rnx * flip * offsetDist;
-        const ringY = currY + rny * flip * offsetDist;
-
-        this.guidePoints[this.guidePointsCount].x = ringX;
-        this.guidePoints[this.guidePointsCount].y = ringY;
-        this.guidePointsCount++;
-
-        if (i < segments) {
-          this.gfx.moveTo(currX, currY);
-          this.gfx.lineTo(ringX, ringY);
-          this.gfx.stroke({ width: 1.2 * this.scale, color: 0x444444 });
-
-          this.gfx.circle(ringX, ringY, 1.8 * this.scale);
-          this.gfx.stroke({ width: 1, color: 0xdddddd });
-        }
-      }
-
-      prevX = currX;
-      prevY = currY;
+    let along: number;
+    let bend = 0;
+    let bendSlope = 0;
+    if (at <= this.handleLength) {
+      along = (at / this.handleLength) * handle;
+    } else {
+      const t = (at - this.handleLength) / (ROD_LENGTH - this.handleLength);
+      const pull = this.tension * 85 * this.scale * dir;
+      along = handle + (1 - handle) * t;
+      bend = Math.pow(t, 4) * pull;
+      bendSlope = (4 * Math.pow(t, 3) * pull) / (1 - handle);
     }
 
-    this.gfx.circle(prevX, prevY, 1.8 * this.scale);
-    this.gfx.fill({ color: 0xff4444 });
+    const slopeX = dx + bendSlope;
+    const length = Math.sqrt(slopeX * slopeX + dy * dy) || 1;
+    const side = (offset * this.scale * dir) / length;
+    out.x = this.baseX + dx * along + bend - dy * side;
+    out.y = this.baseY + dy * along + slopeX * side;
+  }
+
+  private readonly edge = { x: 0, y: 0 };
+
+  private bendRod(): void {
+    const positions = this.mesh.geometry.getBuffer('aPosition');
+    const { edge } = this;
+    for (let row = 0; row < ROWS; row++) {
+      const at = this.getRowPlace(row);
+      [-ROD_HALF_WIDTH, ROD_HALF_WIDTH].forEach((offset, i) => {
+        this.placeOnRod(at, offset, edge);
+        positions.data[row * 4 + i * 2] = edge.x;
+        positions.data[row * 4 + i * 2 + 1] = edge.y;
+      });
+    }
+
+    this.linePlaces.forEach(({ at, offset }, i) =>
+      this.placeOnRod(at, offset, this.guidePoints[i]),
+    );
   }
 
   private drawLine(): void {
     this.lineGfx.clear();
-    if (this.guidePointsCount < 2) return;
-
     const danger = Math.max(
       0,
       Math.min(
@@ -240,16 +207,17 @@ export class RodEntity {
 
     this.lineGfx.moveTo(this.guidePoints[0].x, this.guidePoints[0].y);
 
-    for (let i = 1; i < this.guidePointsCount; i++) {
+    for (let i = 1; i < this.guidePoints.length; i++) {
       const p1 = this.guidePoints[i - 1];
       const p2 = this.guidePoints[i];
       const mx = (p1.x + p2.x) / 2;
-      const my = (p1.y + p2.y) / 2 + this.lineSlack * 20 * this.scale;
+      const span = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const my = (p1.y + p2.y) / 2 + this.lineSlack * 0.35 * span;
       this.lineGfx.quadraticCurveTo(mx, my, p2.x, p2.y);
     }
 
     if (this.isCast) {
-      const tip = this.guidePoints[this.guidePointsCount - 1];
+      const tip = this.guidePoints[this.guidePoints.length - 1];
       const dx = this.hookX - tip.x;
       const dy = this.hookY - tip.y;
       const dist = Math.sqrt(dx * dx + dy * dy);
@@ -310,7 +278,10 @@ export class RodEntity {
   }
 
   destroy(): void {
-    this.gfx.destroy();
+    const { texture, geometry } = this.mesh;
+    this.mesh.destroy();
+    geometry.destroy(true);
+    if (texture !== Texture.EMPTY) texture.destroy(true);
     this.lineGfx.destroy();
   }
 }

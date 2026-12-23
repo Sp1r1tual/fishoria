@@ -6,16 +6,56 @@ import type {
   IGadgetConfig,
 } from '../../types';
 
-import vLure from '@/assets/ui/vibrating_lure.webp';
-import sLure from '@/assets/ui/spoon_lure.webp';
-import wLure from '@/assets/ui/wobbler_lure.webp';
+import rodStarter from '@/assets/gear/rod_starter.webp';
+import rodBasic from '@/assets/gear/rod_basic.webp';
+import rodAmateur from '@/assets/gear/rod_amateur.webp';
+import rodPro from '@/assets/gear/rod_pro.webp';
+import rodAdvanced from '@/assets/gear/rod_advanced.webp';
+import rodTitanium from '@/assets/gear/rod_titanium.webp';
+import rodNanotube from '@/assets/gear/rod_nanotube.webp';
+import rodKraken from '@/assets/gear/rod_kraken.webp';
+import rodSpinningBasic from '@/assets/gear/rod_spinning_basic.webp';
+import rodSpinningAmateur from '@/assets/gear/rod_spinning_amateur.webp';
+import rodSpinningClassic from '@/assets/gear/rod_spinning_classic.webp';
+import rodSpinningPro from '@/assets/gear/rod_spinning_pro.webp';
+import rodSpinningAdvanced from '@/assets/gear/rod_spinning_advanced.webp';
+import rodSpinningUltra from '@/assets/gear/rod_spinning_ultra.webp';
+import rodSpinningOcean from '@/assets/gear/rod_spinning_ocean.webp';
+import rodSpinningLeviathan from '@/assets/gear/rod_spinning_leviathan.webp';
 
-import rodClassic from '@/assets/ui/casting_rod.webp';
-import rodSpinning from '@/assets/ui/spinning_rod.webp';
-import reelIcon from '@/assets/ui/reel.webp';
-import hookIcon from '@/assets/ui/fishing_hook.webp';
-import feederIcon from '@/assets/ui/feeder.webp';
-import lineIcon from '@/assets/ui/fishing_line.webp';
+import reelHandmade from '@/assets/gear/reel_handmade.webp';
+import reelBasic from '@/assets/gear/reel_basic.webp';
+import reelAmateur from '@/assets/gear/reel_amateur.webp';
+import reelMulti from '@/assets/gear/reel_multi.webp';
+import reelAdvanced from '@/assets/gear/reel_advanced.webp';
+import reelElectric from '@/assets/gear/reel_electric.webp';
+import reelMarine from '@/assets/gear/reel_marine.webp';
+import reelPoseidon from '@/assets/gear/reel_poseidon.webp';
+
+import lineThread from '@/assets/gear/line_thread.webp';
+import lineMono from '@/assets/gear/line_mono.webp';
+import lineFluorocarbonBasic from '@/assets/gear/line_fluorocarbon_basic.webp';
+import lineFluoro from '@/assets/gear/line_fluoro.webp';
+import lineBraidLight from '@/assets/gear/line_braid_light.webp';
+import lineBraid from '@/assets/gear/line_braid.webp';
+import lineTungsten from '@/assets/gear/line_tungsten.webp';
+import lineNanofiber from '@/assets/gear/line_nanofiber.webp';
+
+import hookRusted from '@/assets/gear/hook_rusted.webp';
+import hookIron from '@/assets/gear/hook_iron.webp';
+import hookSteel from '@/assets/gear/hook_steel.webp';
+import hookBarbed from '@/assets/gear/hook_barbed.webp';
+import hookFeederBasic from '@/assets/gear/hook_feeder_basic.webp';
+import hookFeederPro from '@/assets/gear/hook_feeder_pro.webp';
+import lureSpoon from '@/assets/gear/lure_spoon.webp';
+import hookTungsten from '@/assets/gear/hook_tungsten.webp';
+import hookKraken from '@/assets/gear/hook_kraken.webp';
+import hookFeederHeavy from '@/assets/gear/hook_feeder_heavy.webp';
+import hookFeederTitan from '@/assets/gear/hook_feeder_titan.webp';
+import lureSpoonHeavy from '@/assets/gear/lure_spoon_heavy.webp';
+import lureWobblerTitan from '@/assets/gear/lure_wobbler_titan.webp';
+import vLure from '@/assets/ui/vibrating_lure.webp';
+import wLure from '@/assets/ui/wobbler_lure.webp';
 
 import echoSounderIcon from '@/assets/ui/echo_sounder.webp';
 import repairKitIcon from '@/assets/ui/repair_kit.webp';
@@ -29,7 +69,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 0,
     maxWeight: 4.0,
     rodCategory: 'float',
-    icon: rodClassic,
+    icon: rodStarter,
   },
   {
     id: 'rod_basic',
@@ -38,7 +78,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 500,
     maxWeight: 10.0,
     rodCategory: 'float',
-    icon: rodClassic,
+    icon: rodBasic,
   },
   {
     id: 'rod_amateur',
@@ -47,7 +87,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 1500,
     maxWeight: 20.0,
     rodCategory: 'float',
-    icon: rodClassic,
+    icon: rodAmateur,
   },
   {
     id: 'rod_pro',
@@ -56,7 +96,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 4000,
     maxWeight: 35.0,
     rodCategory: 'float',
-    icon: rodClassic,
+    icon: rodPro,
   },
   {
     id: 'rod_advanced',
@@ -65,7 +105,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 9000,
     maxWeight: 52.0,
     rodCategory: 'float',
-    icon: rodClassic,
+    icon: rodAdvanced,
   },
   {
     id: 'rod_titanium',
@@ -74,7 +114,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 17000,
     maxWeight: 70.0,
     rodCategory: 'float',
-    icon: rodClassic,
+    icon: rodTitanium,
   },
   {
     id: 'rod_nanotube',
@@ -84,7 +124,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 30000,
     maxWeight: 85.0,
     rodCategory: 'float',
-    icon: rodClassic,
+    icon: rodNanotube,
   },
   {
     id: 'rod_kraken',
@@ -93,7 +133,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 52000,
     maxWeight: 100.0,
     rodCategory: 'float',
-    icon: rodClassic,
+    icon: rodKraken,
   },
 
   // --- Spinning Rods (8 Items) ---
@@ -104,7 +144,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 0,
     maxWeight: 4.5,
     rodCategory: 'spinning',
-    icon: rodSpinning,
+    icon: rodSpinningBasic,
   },
   {
     id: 'rod_spinning_amateur',
@@ -113,7 +153,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 600,
     maxWeight: 11.0,
     rodCategory: 'spinning',
-    icon: rodSpinning,
+    icon: rodSpinningAmateur,
   },
   {
     id: 'rod_spinning_classic',
@@ -122,7 +162,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 1800,
     maxWeight: 22.0,
     rodCategory: 'spinning',
-    icon: rodSpinning,
+    icon: rodSpinningClassic,
   },
   {
     id: 'rod_spinning_pro',
@@ -131,7 +171,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 4500,
     maxWeight: 36.0,
     rodCategory: 'spinning',
-    icon: rodSpinning,
+    icon: rodSpinningPro,
   },
   {
     id: 'rod_spinning_advanced',
@@ -140,7 +180,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 10000,
     maxWeight: 54.0,
     rodCategory: 'spinning',
-    icon: rodSpinning,
+    icon: rodSpinningAdvanced,
   },
   {
     id: 'rod_spinning_ultra',
@@ -149,7 +189,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 20000,
     maxWeight: 70.0,
     rodCategory: 'spinning',
-    icon: rodSpinning,
+    icon: rodSpinningUltra,
   },
   {
     id: 'rod_spinning_ocean',
@@ -159,7 +199,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 34000,
     maxWeight: 85.0,
     rodCategory: 'spinning',
-    icon: rodSpinning,
+    icon: rodSpinningOcean,
   },
   {
     id: 'rod_spinning_leviathan',
@@ -169,7 +209,7 @@ export const SHOP_RODS: IRodConfig[] = [
     price: 55000,
     maxWeight: 100.0,
     rodCategory: 'spinning',
-    icon: rodSpinning,
+    icon: rodSpinningLeviathan,
   },
 ];
 
@@ -182,7 +222,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     maxWeight: 4.0,
     quality: 0.85,
     rigType: 'float',
-    icon: hookIcon,
+    icon: hookRusted,
   },
   {
     id: 'hook_iron',
@@ -192,7 +232,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     maxWeight: 11.0,
     quality: 0.92,
     rigType: 'float',
-    icon: hookIcon,
+    icon: hookIron,
   },
   {
     id: 'hook_steel',
@@ -202,7 +242,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     maxWeight: 25.0,
     quality: 0.97,
     rigType: 'float',
-    icon: hookIcon,
+    icon: hookSteel,
   },
   {
     id: 'hook_barbed',
@@ -212,7 +252,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     maxWeight: 65.0,
     quality: 0.99,
     rigType: 'float',
-    icon: hookIcon,
+    icon: hookBarbed,
   },
   {
     id: 'hook_feeder_basic',
@@ -222,7 +262,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     maxWeight: 15.0,
     quality: 0.9,
     rigType: 'feeder',
-    icon: feederIcon,
+    icon: hookFeederBasic,
   },
   {
     id: 'hook_feeder_pro',
@@ -232,7 +272,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     maxWeight: 45.0,
     quality: 0.98,
     rigType: 'feeder',
-    icon: feederIcon,
+    icon: hookFeederPro,
   },
   {
     id: 'lure_vibrotail',
@@ -254,7 +294,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     quality: 0.96,
     rigType: 'spinning',
     lureType: 'spoon',
-    icon: sLure,
+    icon: lureSpoon,
   },
   {
     id: 'lure_wobbler',
@@ -275,7 +315,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     maxWeight: 82.0,
     quality: 0.99,
     rigType: 'float',
-    icon: hookIcon,
+    icon: hookTungsten,
   },
   {
     id: 'hook_kraken',
@@ -286,7 +326,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     maxWeight: 100.0,
     quality: 0.99,
     rigType: 'float',
-    icon: hookIcon,
+    icon: hookKraken,
   },
   {
     id: 'hook_feeder_heavy',
@@ -296,7 +336,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     maxWeight: 80.0,
     quality: 0.99,
     rigType: 'feeder',
-    icon: feederIcon,
+    icon: hookFeederHeavy,
   },
   {
     id: 'hook_feeder_titan',
@@ -307,7 +347,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     maxWeight: 100.0,
     quality: 0.99,
     rigType: 'feeder',
-    icon: feederIcon,
+    icon: hookFeederTitan,
   },
   {
     id: 'lure_spoon_heavy',
@@ -319,7 +359,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     quality: 0.98,
     rigType: 'spinning',
     lureType: 'spoon',
-    icon: sLure,
+    icon: lureSpoonHeavy,
   },
   {
     id: 'lure_wobbler_titan',
@@ -331,7 +371,7 @@ export const SHOP_HOOKS: IHookConfig[] = [
     quality: 0.99,
     rigType: 'spinning',
     lureType: 'wobbler',
-    icon: wLure,
+    icon: lureWobblerTitan,
   },
 ];
 
@@ -343,7 +383,7 @@ export const SHOP_LINES: ILineConfig[] = [
     price: 0,
     maxWeight: 3.0,
     totalLength: 300,
-    icon: lineIcon,
+    icon: lineThread,
   },
   {
     id: 'line_mono',
@@ -352,7 +392,7 @@ export const SHOP_LINES: ILineConfig[] = [
     price: 150,
     maxWeight: 9.0,
     totalLength: 300,
-    icon: lineIcon,
+    icon: lineMono,
   },
   {
     id: 'line_fluorocarbon_basic',
@@ -361,7 +401,7 @@ export const SHOP_LINES: ILineConfig[] = [
     price: 500,
     maxWeight: 18.0,
     totalLength: 300,
-    icon: lineIcon,
+    icon: lineFluorocarbonBasic,
   },
   {
     id: 'line_fluoro',
@@ -370,7 +410,7 @@ export const SHOP_LINES: ILineConfig[] = [
     price: 1000,
     maxWeight: 32.0,
     totalLength: 300,
-    icon: lineIcon,
+    icon: lineFluoro,
   },
   {
     id: 'line_braid_light',
@@ -379,7 +419,7 @@ export const SHOP_LINES: ILineConfig[] = [
     price: 2000,
     maxWeight: 50.0,
     totalLength: 300,
-    icon: lineIcon,
+    icon: lineBraidLight,
   },
   {
     id: 'line_braid',
@@ -388,7 +428,7 @@ export const SHOP_LINES: ILineConfig[] = [
     price: 4000,
     maxWeight: 68.0,
     totalLength: 300,
-    icon: lineIcon,
+    icon: lineBraid,
   },
   {
     id: 'line_tungsten',
@@ -398,7 +438,7 @@ export const SHOP_LINES: ILineConfig[] = [
     price: 6500,
     maxWeight: 85.0,
     totalLength: 300,
-    icon: lineIcon,
+    icon: lineTungsten,
   },
   {
     id: 'line_nanofiber',
@@ -408,7 +448,7 @@ export const SHOP_LINES: ILineConfig[] = [
     price: 11000,
     maxWeight: 100.0,
     totalLength: 300,
-    icon: lineIcon,
+    icon: lineNanofiber,
   },
 ];
 
@@ -420,7 +460,7 @@ export const SHOP_REELS: IReelConfig[] = [
     price: 0,
     speed: 1.0,
     maxWeight: 3.5,
-    icon: reelIcon,
+    icon: reelHandmade,
   },
   {
     id: 'reel_basic',
@@ -429,7 +469,7 @@ export const SHOP_REELS: IReelConfig[] = [
     price: 400,
     speed: 1.1,
     maxWeight: 10.0,
-    icon: reelIcon,
+    icon: reelBasic,
   },
   {
     id: 'reel_amateur',
@@ -438,7 +478,7 @@ export const SHOP_REELS: IReelConfig[] = [
     price: 1200,
     speed: 1.14,
     maxWeight: 20.0,
-    icon: reelIcon,
+    icon: reelAmateur,
   },
   {
     id: 'reel_multi',
@@ -447,7 +487,7 @@ export const SHOP_REELS: IReelConfig[] = [
     price: 3000,
     speed: 1.18,
     maxWeight: 35.0,
-    icon: reelIcon,
+    icon: reelMulti,
   },
   {
     id: 'reel_advanced',
@@ -456,7 +496,7 @@ export const SHOP_REELS: IReelConfig[] = [
     price: 7000,
     speed: 1.21,
     maxWeight: 52.0,
-    icon: reelIcon,
+    icon: reelAdvanced,
   },
   {
     id: 'reel_electric',
@@ -465,7 +505,7 @@ export const SHOP_REELS: IReelConfig[] = [
     price: 16000,
     speed: 1.24,
     maxWeight: 70.0,
-    icon: reelIcon,
+    icon: reelElectric,
   },
   {
     id: 'reel_marine',
@@ -475,7 +515,7 @@ export const SHOP_REELS: IReelConfig[] = [
     price: 28000,
     speed: 1.27,
     maxWeight: 85.0,
-    icon: reelIcon,
+    icon: reelMarine,
   },
   {
     id: 'reel_poseidon',
@@ -485,7 +525,7 @@ export const SHOP_REELS: IReelConfig[] = [
     price: 52000,
     speed: 1.3,
     maxWeight: 100.0,
-    icon: reelIcon,
+    icon: reelPoseidon,
   },
 ];
 

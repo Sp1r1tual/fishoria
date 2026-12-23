@@ -1,4 +1,11 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, MeshSimple, type Texture } from 'pixi.js';
+
+import {
+  createFishShadowTexture,
+  SHADOW_HALF_WIDTH,
+  SHADOW_LENGTH,
+} from '../rendering/fish-shadow-texture';
+import { createStripIndices } from '../rendering/strip';
 
 interface IFishShadowState {
   /** The mouth: where the line ends. */
@@ -8,41 +15,60 @@ interface IFishShadowState {
   /** 1 – the far edge of the water, 0 – the shore. */
   shoreDistance: number;
   runPower: number;
-  runAngle: number;
+  /** Where the fish looks, radians. */
+  heading: number;
   scale: number;
 }
 
-/** Half-width of the body from the mouth to the tail, by its length. */
-const BODY = [0, 0.09, 0.14, 0.16, 0.155, 0.135, 0.1, 0.065, 0.035, 0.022];
-const COLOR = 0x06141a;
-const FADE_PER_SEC = 2.5;
+/** How well it is seen at the shore and at the far edge of the water. */
+const ALPHA = { near: 0.44, far: 0.38 };
+/** A tired fish goes deeper, a running one is right under the surface. */
+const DEEP_ALPHA = 0.8;
+const FADE_PER_SEC = 0.7;
 /** Water is seen at an angle: everything lying in it is flattened. */
 const FLATTEN = 0.55;
-const TO_SHORE = Math.PI / 2;
+
+/** The body bends in this many pieces. */
+const ROWS = 14;
 
 /**
- * The dark back of the hooked fish under the surface. It shows how big the
- * fish is and where it goes, the clearer the closer it comes.
+ * The hooked fish under the surface: a soft shadow that the waves bend. It
+ * shows how big the fish is and where it goes, the clearer the closer it is.
  */
 export class FishShadow {
-  private container: Container;
-  private gfx: Graphics;
+  private readonly container = new Container();
+  private readonly texture: Texture;
+  private readonly mesh: MeshSimple;
   private alpha = 0;
-  private angle = -Math.PI / 2;
+  private angle = 0;
   private swimPhase = 0;
   private last: IFishShadowState | null = null;
 
   constructor(parent: Container) {
-    this.container = new Container();
+    this.texture = createFishShadowTexture();
+    const rows = Array.from({ length: ROWS }, (_, row) => row);
+    this.mesh = new MeshSimple({
+      texture: this.texture,
+      vertices: new Float32Array(ROWS * 4),
+      uvs: new Float32Array(
+        rows.flatMap((row) => [row / (ROWS - 1), 0, row / (ROWS - 1), 1]),
+      ),
+      indices: createStripIndices(ROWS),
+    });
     this.container.scale.y = FLATTEN;
-    this.gfx = new Graphics();
-    this.container.addChild(this.gfx);
+    this.container.visible = false;
+    this.container.addChild(this.mesh);
     parent.addChild(this.container);
   }
 
   /** Without a state the fish is gone: landed, or off the hook and away. */
-  update(state: IFishShadowState | null, gotAway: boolean, dt: number): void {
-    if (state && !this.last) this.angle = state.runAngle;
+  update(
+    state: IFishShadowState | null,
+    gotAway: boolean,
+    dt: number,
+    tint: number,
+  ): void {
+    if (state && !this.last) this.angle = state.heading;
     const fish = state ?? this.last;
     if (!fish) return;
     if (!state && !gotAway) {
@@ -50,33 +76,37 @@ export class FishShadow {
       return;
     }
 
-    const targetAlpha = state ? 0.4 - 0.26 * fish.shoreDistance : 0;
-    const step = FADE_PER_SEC * 0.4 * dt;
-    this.alpha += Math.max(-step, Math.min(step, targetAlpha - this.alpha));
-
     if (!state) {
       fish.runPower = 1;
-      fish.x += Math.cos(fish.runAngle) * 90 * fish.scale * dt;
-      fish.y += Math.sin(fish.runAngle) * 60 * fish.scale * dt;
-      if (this.alpha <= 0.01) {
-        this.hide();
-        return;
-      }
+      fish.x += Math.cos(fish.heading) * 90 * fish.scale * dt;
+      fish.y += Math.sin(fish.heading) * 60 * fish.scale * dt;
     }
 
-    // The line pulls the head to the shore, a run turns it where it goes.
-    const targetAngle = fish.runPower > 0.25 ? fish.runAngle : TO_SHORE;
-    const turn = Math.atan2(
-      Math.sin(targetAngle - this.angle),
-      Math.cos(targetAngle - this.angle),
-    );
-    this.angle += turn * Math.min(1, dt * 6);
-    this.swimPhase += dt * (7 + fish.runPower * 16);
+    const seen = ALPHA.near + (ALPHA.far - ALPHA.near) * fish.shoreDistance;
+    const targetAlpha = state
+      ? seen * (DEEP_ALPHA + (1 - DEEP_ALPHA) * fish.runPower)
+      : 0;
+    const step = FADE_PER_SEC * dt;
+    this.alpha += Math.max(-step, Math.min(step, targetAlpha - this.alpha));
+    if (!state && this.alpha <= 0.01) {
+      this.hide();
+      return;
+    }
 
+    // It turns fast in a run and lazily between them.
+    const turn = Math.atan2(
+      Math.sin(fish.heading - this.angle),
+      Math.cos(fish.heading - this.angle),
+    );
+    this.angle += turn * Math.min(1, dt * (2.5 + fish.runPower * 5));
+    this.swimPhase += dt * (4 + fish.runPower * 17);
+
+    this.container.visible = true;
     this.container.position.set(fish.x, fish.y);
-    this.gfx.rotation = this.angle;
-    this.gfx.alpha = this.alpha;
-    this.draw((22 + 34 * Math.cbrt(fish.weight)) * fish.scale, fish.runPower);
+    this.mesh.rotation = this.angle;
+    this.mesh.alpha = this.alpha;
+    this.mesh.tint = tint;
+    this.bend((22 + 34 * Math.cbrt(fish.weight)) * fish.scale, fish.runPower);
 
     this.last = state ? { ...state } : fish;
   }
@@ -84,44 +114,30 @@ export class FishShadow {
   private hide(): void {
     this.last = null;
     this.alpha = 0;
-    this.gfx.clear();
+    this.container.visible = false;
   }
 
-  private draw(length: number, runPower: number): void {
+  /** The body bends in a wave that grows to the tail. */
+  private bend(length: number, runPower: number): void {
     const swing = 0.07 + 0.06 * runPower;
-    // The body bends in a wave that grows to the tail.
-    const bend = (t: number) =>
-      Math.sin(this.swimPhase - t * 3) * swing * t * t * length;
+    const half = SHADOW_HALF_WIDTH * length;
+    const { data } = this.mesh.geometry.getBuffer('aPosition');
 
-    const points: number[] = [];
-    BODY.forEach((half, i) => {
-      const t = i / (BODY.length - 1);
-      points.push(-t * length, bend(t) - half * length);
-    });
-    for (let i = BODY.length - 1; i >= 0; i--) {
-      const t = i / (BODY.length - 1);
-      points.push(-t * length, bend(t) + BODY[i] * length);
+    for (let row = 0; row < ROWS; row++) {
+      const t = (row / (ROWS - 1)) * SHADOW_LENGTH;
+      const x = -t * length;
+      const y = Math.sin(this.swimPhase - t * 3) * swing * t * t * length;
+      data[row * 4] = x;
+      data[row * 4 + 1] = y - half;
+      data[row * 4 + 2] = x;
+      data[row * 4 + 3] = y + half;
     }
-
-    const tailY = bend(1);
-    const tipY = bend(1.2);
-    this.gfx.clear();
-    this.gfx.poly(points);
-    this.gfx.fill({ color: COLOR });
-    this.gfx.poly([
-      -0.97 * length,
-      tailY,
-      -1.24 * length,
-      tipY - 0.15 * length,
-      -1.16 * length,
-      tipY,
-      -1.24 * length,
-      tipY + 0.15 * length,
-    ]);
-    this.gfx.fill({ color: COLOR });
   }
 
   destroy(): void {
+    const { geometry } = this.mesh;
     this.container.destroy({ children: true });
+    geometry.destroy(true);
+    this.texture.destroy(true);
   }
 }

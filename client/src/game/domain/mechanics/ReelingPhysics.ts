@@ -1,4 +1,5 @@
 import type { Fish } from '@/game/domain/fish/Fish';
+import { getCruise } from '@/game/domain/fish/FishFight';
 
 import { FIGHT, REELING_PHYSICS } from '@/common/configs/game';
 
@@ -54,17 +55,14 @@ export function moveFish(fish: Fish, params: IMoveFishParams): void {
     perspective *
     (isReeling ? FIGHT.runSpeedAgainstReel : 1);
 
-  // Between runs the fish swings on the line instead of sliding straight.
-  const sway = fish.isTrash
-    ? 0
-    : Math.sin(fight.elapsed * (1.6 + mobility * 1.6)) *
-      (6 + 10 * mobility) *
-      perspective;
+  // Between runs the fish swims on the line instead of hanging like a stone.
+  const ease = fish.isTrash ? 0 : (1 - fight.runPower) * perspective;
+  const cruise = getCruise(fight, mobility);
 
   const vx =
     Math.cos(fight.runAngle) * run * REELING_PHYSICS.sideMovementSpeedMult +
-    sway;
-  const vy = pull + Math.sin(fight.runAngle) * run;
+    cruise.x * ease;
+  const vy = pull + Math.sin(fight.runAngle) * run + cruise.y * ease;
 
   const isAllowed = params.isPositionAllowed ?? (() => true);
   const nextX = Math.max(0, Math.min(canvasWidth, position.x + vx * step));

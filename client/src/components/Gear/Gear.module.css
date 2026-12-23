@@ -252,9 +252,9 @@
 }
 
 .gear-item__icon {
-  width: 48px;
-  height: 48px;
-  background: rgba(255, 255, 255, 0.85);
+  width: 60px;
+  height: 60px;
+  background: radial-gradient(circle at 50% 40%, #64748b, #2f3b4c);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -262,10 +262,6 @@
   font-size: 1.5rem;
   flex-shrink: 0;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.gear-item--equipped .gear-item__icon {
-  background: rgba(255, 255, 255, 0.85);
 }
 
 .gear-item__icon img {
@@ -530,9 +526,9 @@
 }
 
 .gear__repair-item-icon {
-  width: 40px;
-  height: 40px;
-  background: rgba(255, 255, 255, 0.85);
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(circle at 50% 40%, #64748b, #2f3b4c);
   border-radius: 6px;
   padding: 4px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
@@ -592,8 +588,8 @@
   }
 
   .gear-item__icon {
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     font-size: 1.2rem;
   }
 

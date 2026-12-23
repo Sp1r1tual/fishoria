@@ -55,10 +55,29 @@ export const FIGHT = {
   runPullLoss: 0.85,
 
   /** Seconds of pulling that tire the fish out: base + perLoad * load */
-  staminaSec: { base: 4, perLoad: 10, maxLoad: 1.5 },
-  /** Runs tire more; a fish left alone hardly tires */
+  staminaSec: { base: 5, perLoad: 11, maxLoad: 1.5 },
+  /** Runs tire more */
   staminaRunCost: 1.6,
-  staminaIdleCost: 0.35,
+  /** Strength a fish left alone gets back, per second */
+  staminaRestGain: 0.03,
+  /**
+   * A fish without strength rests until it has this much of it again, then it
+   * can run. Resting on a line that is being reeled in takes longer.
+   */
+  secondWind: 0.3,
+  secondWindGain: { free: 0.06, reeled: 0.035 },
+  /** The first run after such a rest starts soon */
+  secondWindPause: { min: 0.3, range: 0.7 },
+  /** Every such rest leaves the runs this much weaker, but not below `min` */
+  weariness: { perRest: 0.78, min: 0.3 },
+
+  /**
+   * Between runs the fish does not hang still, px/s at the reference height:
+   * it swims from side to side, and away from the shore on a free line.
+   */
+  cruise: { side: 8, sideMobility: 14, away: 6, awayMobility: 8 },
+  /** Share of that speed for a fish that has no strength left */
+  cruiseTired: 0.45,
 
   /** The last run, when a strong fish sees the shore (share of the water) */
   shoreRunDistance: 0.16,
@@ -78,8 +97,14 @@ export const TENSION = {
   /** Reeling in a fish that has no strength left */
   tiredMultiplier: 0.6,
   /** Above the limit of the tackle the rate grows by this per unit of load */
-  overloadGrowth: 6,
-  maxRate: 12,
+  overloadGrowth: 3,
+  /** Even the heaviest fish leaves time to let the reel go */
+  maxRate: 1.4,
+  /**
+   * A run alone stretches the line only up to here, the drag of the reel lets
+   * go the rest. Only the player's own reeling takes it further.
+   */
+  runCeiling: 0.9,
 
   /**
    * A light fish cannot stretch the line: highest tension = base + load * perLoad.
@@ -98,9 +123,9 @@ export const TENSION = {
    * Seconds of reeling at full tension before the hook tears out, or before
    * the tackle breaks when the fish is far too heavy for it
    */
-  strainLimitSec: 1.4,
-  strainLimitOverloadedSec: 0.9,
-  strainLimitBreakSec: 0.6,
+  strainLimitSec: 1.6,
+  strainLimitOverloadedSec: 1.4,
+  strainLimitBreakSec: 1.5,
   /** How fast the hook hold recovers, against the same limit */
   strainRecovery: 1.5,
 

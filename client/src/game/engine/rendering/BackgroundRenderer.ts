@@ -27,6 +27,8 @@ const getMirrorAlpha = (rippleScale: number): number =>
 const toWaterX = (x: number): number => (x <= 0.02 ? 0 : x >= 0.98 ? 1 : x);
 
 export class BackgroundRenderer {
+  /** What is under the water: the waves bend it. */
+  readonly underwater = new Container();
   /** Reflections of what is over the water: the waves bend them. */
   readonly reflections = new Container();
   /** Where the water meets the far shore, px. */
@@ -69,6 +71,7 @@ export class BackgroundRenderer {
     this.waterContainer.mask = this.waterMaskGfx;
     this.waterContainer.addChild(this.waterBgSprite);
     this.waterContainer.addChild(this.oldWaterSprite);
+    this.waterContainer.addChild(this.underwater);
     this.waterContainer.addChild(this.reflections);
 
     bgLayer.addChild(this.bgSprite);

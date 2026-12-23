@@ -10,13 +10,13 @@ export const createTension = (): ITensionState => ({
   escapeProgress: 0,
 });
 
-/** Tension gained per second of reeling. */
-function getReelingRate({
+/** Tension gained per second of reeling: in all, and by the player alone. */
+function getReelingRates({
   load,
   fishAggression,
   runPower,
   stamina,
-}: ITensionUpdateParams): number {
+}: ITensionUpdateParams): { total: number; own: number } {
   const temper =
     TENSION.temper.calm + TENSION.temper.aggressive * fishAggression;
   let rate =
@@ -27,10 +27,21 @@ function getReelingRate({
 
   const calm =
     TENSION.tiredMultiplier + (1 - TENSION.tiredMultiplier) * stamina;
-  rate *= calm + (TENSION.runMultiplier - calm) * runPower;
+  const total = rate * (calm + (TENSION.runMultiplier - calm) * runPower);
 
-  return Math.min(rate, TENSION.maxRate);
+  return {
+    total: Math.min(total, TENSION.maxRate),
+    own: Math.min(rate * calm, TENSION.maxRate),
+  };
 }
+
+const reelIn = (value: number, params: ITensionUpdateParams): number => {
+  const { total, own } = getReelingRates(params);
+  return Math.max(
+    value + own * params.deltaTime,
+    Math.min(TENSION.runCeiling, value + total * params.deltaTime),
+  );
+};
 
 export class TensionSystem {
   static update(params: ITensionUpdateParams): ITensionState {
@@ -45,7 +56,7 @@ export class TensionSystem {
       value =
         value > ceiling
           ? Math.max(ceiling, value - TENSION.releaseRate * dtSec)
-          : Math.min(ceiling, value + getReelingRate(params) * dtSec);
+          : Math.min(ceiling, reelIn(value, params));
     } else if (playerRelaxing) {
       value -= TENSION.relaxRate * dtSec;
     } else {
@@ -96,21 +107,17 @@ export class TensionSystem {
       };
     }
 
-    // A slack line lets the fish shake the hook off; during a run it is tight.
-    const isSlack =
-      !playerReeling &&
-      !playerRelaxing &&
-      runPower < 0.1 &&
-      params.timeHooked > TENSION.escapeGracePeriod;
+    // A slack line lets the fish shake the hook off. A run keeps it tight, but
+    // only the player can take the slack in.
+    let escapeRate = 0;
+    if (playerReeling || playerRelaxing) escapeRate = -TENSION.escapeResetRate;
+    else if (runPower < 0.1 && params.timeHooked > TENSION.escapeGracePeriod)
+      escapeRate = TENSION.escapeAccumulationRate;
     const escapeProgress = Math.max(
       0,
       Math.min(
         TENSION.escapeThreshold,
-        current.escapeProgress +
-          dtSec *
-            (isSlack
-              ? TENSION.escapeAccumulationRate
-              : -TENSION.escapeResetRate),
+        current.escapeProgress + dtSec * escapeRate,
       ),
     );
 
