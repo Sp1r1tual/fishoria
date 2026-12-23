@@ -99,3 +99,6 @@ Thumbs.db
 
 # TypeScript
 *.tsbuildinfo
+
+# AI / MCP
+.mcp.json
