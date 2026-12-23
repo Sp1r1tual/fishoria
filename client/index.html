@@ -137,18 +137,21 @@
         margin: 0;
         background-color: var(--bg-color);
       }
-      #initial-loader {
+      /* The loader-* classes are used by PreloaderScreen too: the two screens
+         follow each other and must look like one. */
+      #initial-loader,
+      .loader-screen {
         position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: var(--bg-color);
+        inset: 0;
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-        z-index: 9999;
+        color: #fff;
+        background: radial-gradient(
+          circle at 50% 40%,
+          #0b1d38 0%,
+          var(--bg-color) 65%
+        );
         font-family:
           'Nunito',
           -apple-system,
@@ -156,50 +159,49 @@
           'Segoe UI',
           Roboto,
           sans-serif;
+      }
+      #initial-loader {
+        z-index: 10001;
         transition:
           opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1),
           visibility 0.6s;
-        animation: fadeIn 0.8s ease-out forwards;
-      }
-      @keyframes fadeIn {
-        from {
-          opacity: 0;
-        }
-        to {
-          opacity: 1;
-        }
       }
       #initial-loader.loader-hidden {
         opacity: 0;
         visibility: hidden;
       }
       .loader-content {
+        box-sizing: border-box;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 16px;
+        width: 100%;
+        max-width: 440px;
+        padding: 0 24px;
+        text-align: center;
       }
       .loader-fish-icon {
         width: 160px;
-        height: auto;
-        position: relative;
-        animation: float 3s ease-in-out infinite;
+        height: 160px;
+        animation: loader-float 3s ease-in-out infinite;
       }
       .loader-fish-icon img {
+        display: block;
         width: 100%;
-        height: auto;
+        height: 100%;
+        object-fit: contain;
         filter: drop-shadow(0 0 20px rgba(0, 207, 255, 0.5));
-        animation: rotate 4s linear infinite;
+        animation: loader-spin 6s linear infinite;
         user-select: none;
         pointer-events: none;
       }
       .loader-text {
-        color: white;
-        font-size: 1.5rem;
+        margin: 20px 0 0 0.3em;
+        font-size: 1.75rem;
         font-weight: 800;
+        line-height: 1.3;
         letter-spacing: 0.3em;
         text-transform: uppercase;
-        margin-left: 0.3em;
         background: linear-gradient(
           90deg,
           #fff 0%,
@@ -212,87 +214,118 @@
         -webkit-background-clip: text;
         background-clip: text;
         -webkit-text-fill-color: transparent;
-        animation: shimmer 6s infinite linear;
+        animation: loader-shimmer 6s infinite linear;
       }
       .loader-author {
-        color: rgba(255, 255, 255, 0.4);
+        margin: 2px 0 0;
+        color: rgba(255, 255, 255, 0.72);
         font-size: 0.8rem;
+        line-height: 1.4;
         letter-spacing: 0.1em;
-        margin-top: -10px;
-        margin-bottom: 5px;
       }
-      .loader-bar-container {
+      .loader-bar {
         width: 280px;
-        height: 2px;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 4px;
+        max-width: 100%;
+        height: 4px;
+        margin-top: 24px;
         overflow: hidden;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 4px;
       }
       .loader-bar-fill {
-        width: 0%;
         height: 100%;
+        background: linear-gradient(90deg, #0090d8, var(--accent-color));
+        border-radius: 4px;
+      }
+      /* How long the page itself takes is unknown: no made-up percents. */
+      .loader-bar-unknown {
+        width: 35%;
+        animation: loader-slide 1.4s ease-in-out infinite;
+      }
+      .loader-foot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        height: 120px;
+        padding-top: 14px;
+        box-sizing: border-box;
+      }
+      .loader-slow {
+        margin: 0 0 14px;
+        color: rgba(255, 255, 255, 0.75);
+        font-size: 0.95rem;
+        line-height: 1.45;
+      }
+      .loader-reload {
+        padding: 10px 22px;
+        color: #04202e;
+        font: inherit;
+        font-weight: 800;
         background: var(--accent-color);
-        box-shadow: 0 0 15px var(--accent-color);
-        transition: width 0.4s ease-out;
-        position: relative;
+        border: 0;
+        border-radius: 10px;
+        cursor: pointer;
       }
-      .loader-bar-fill::after {
-        content: '';
-        position: absolute;
-        right: -4px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 8px;
-        height: 8px;
-        background: #fff;
-        border-radius: 50%;
-        box-shadow:
-          0 0 15px #fff,
-          0 0 25px var(--accent-color);
-        animation: pulse-runner 1.5s infinite;
-      }
-      @keyframes pulse-runner {
-        0%,
-        100% {
-          transform: translateY(-50%) scale(1);
-          opacity: 1;
-        }
-        50% {
-          transform: translateY(-50%) scale(1.4);
-          opacity: 0.8;
-        }
-      }
-      @keyframes float {
-        0%,
-        100% {
-          transform: translateY(0);
-        }
-        50% {
-          transform: translateY(-15px);
-        }
-      }
-      @keyframes rotate {
-        from {
-          transform: rotate(0deg);
-        }
+      @keyframes loader-spin {
         to {
           transform: rotate(360deg);
         }
       }
-      @keyframes progress {
-        0% {
-          width: 0%;
-        }
-        100% {
-          width: 100%;
+      @keyframes loader-float {
+        50% {
+          transform: translateY(-12px);
         }
       }
-      @keyframes shimmer {
-        0% {
+      @keyframes loader-shimmer {
+        from {
           background-position: 200% center;
         }
-        100% {
+        to {
           background-position: -200% center;
+        }
+      }
+      @keyframes loader-slide {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(286%);
+        }
+      }
+      @keyframes loader-breathe {
+        50% {
+          opacity: 0.35;
+        }
+      }
+      /* A phone on its side. */
+      @media (max-height: 500px) {
+        .loader-fish-icon {
+          width: 96px;
+          height: 96px;
+        }
+        .loader-text {
+          margin-top: 10px;
+          font-size: 1.4rem;
+        }
+        .loader-bar {
+          margin-top: 14px;
+        }
+        .loader-foot {
+          height: 112px;
+          padding-top: 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .loader-fish-icon,
+        .loader-fish-icon img,
+        .loader-text {
+          animation: none;
+        }
+        /* Must beat the rule in index.css that stops every animation. */
+        .loader-bar-unknown {
+          width: 100%;
+          animation: loader-breathe 2.4s ease-in-out infinite !important;
         }
       }
       .seo-content {
@@ -327,21 +360,22 @@
         </p>
       </div>
     </noscript>
-    <div id="initial-loader">
+    <div id="initial-loader" role="status">
       <div class="loader-content">
         <div class="loader-fish-icon">
           <img
             src="/images/main_loading.webp"
-            alt="Loading"
+            alt=""
             fetchpriority="high"
             loading="eager"
           />
         </div>
-        <div class="loader-bar-container">
-          <div class="loader-bar-fill"></div>
-        </div>
         <div class="loader-text">Fishoria</div>
         <div class="loader-author">by Atmosphoria Software</div>
+        <div class="loader-bar">
+          <div class="loader-bar-fill loader-bar-unknown"></div>
+        </div>
+        <div class="loader-foot"></div>
       </div>
     </div>
     <div id="root"></div>
@@ -398,20 +432,64 @@
 
     <script>
       (function () {
-        const bar = document.querySelector('.loader-bar-fill');
-        let progress = 0;
-        const interval = setInterval(() => {
-          if (progress < 90) {
-            progress += Math.random() * 15;
-            if (progress > 90) progress = 90;
-            if (bar) bar.style.width = progress + '%';
-          }
-        }, 300);
+        const loader = document.getElementById('initial-loader');
+        const foot = loader.querySelector('.loader-foot');
 
-        window.addEventListener('load', () => {
-          clearInterval(interval);
-          if (bar) bar.style.width = '100%';
-        });
+        // The next loading screen counts the turn of the ring from the same
+        // moment (alignLoaderAnimations), so the ring does not jump.
+        if (loader.getAnimations) {
+          loader.getAnimations({ subtree: true }).forEach((animation) => {
+            const name = animation.animationName;
+            if (/^loader-(spin|float|shimmer)$/.test(name))
+              animation.startTime = 0;
+          });
+        }
+
+        // The translations are not here yet: these few words are built in.
+        let language = navigator.language;
+        try {
+          language = localStorage.getItem('i18nextLng') || language;
+        } catch {
+          // The storage is closed: the browser's language will do.
+        }
+        const words = /^uk/i.test(language)
+          ? {
+              slow: 'Завантаження триває довше, ніж зазвичай.',
+              failed: 'Не вдалося завантажити гру. Перевірте інтернет.',
+              reload: 'Оновити сторінку',
+            }
+          : {
+              slow: 'This is taking longer than usual.',
+              failed: 'The game could not load. Check your connection.',
+              reload: 'Reload the page',
+            };
+
+        const offerReload = (message) => {
+          if (!loader.isConnected) return;
+          const text = document.createElement('p');
+          text.className = 'loader-slow';
+          text.textContent = message;
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'loader-reload';
+          button.textContent = words.reload;
+          button.onclick = () => location.reload();
+          foot.replaceChildren(text, button);
+        };
+
+        setTimeout(() => offerReload(words.slow), 15000);
+        window.addEventListener(
+          'error',
+          (event) => {
+            const src = event.target && event.target.src;
+            if (
+              event.target instanceof HTMLScriptElement &&
+              src.startsWith(location.origin)
+            )
+              offerReload(words.failed);
+          },
+          true,
+        );
       })();
     </script>
     <script type="module" src="/src/main.tsx"></script>

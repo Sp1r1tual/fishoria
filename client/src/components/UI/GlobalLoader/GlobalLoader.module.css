@@ -4,42 +4,43 @@
   left: 0;
   right: 0;
   height: 3px;
-  background: #22c55e;
   z-index: var(--z-loader);
-  transform-origin: left;
-  transition:
-    transform 0.4s cubic-bezier(0.1, 0.05, 0, 1),
-    opacity 0.4s ease-in-out;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
   pointer-events: none;
-  transform: scaleX(0);
+}
+
+.line {
+  height: 100%;
+  background: linear-gradient(90deg, #0090d8, var(--accent-color));
+  box-shadow: 0 0 8px rgba(0, 210, 255, 0.5);
+  transform-origin: left;
+}
+
+/* A page that is ready at once goes without the line. */
+.loading {
+  animation: appear 0.2s ease-out 0.15s backwards;
+}
+
+/* Quick at first, then slower and slower: it never stands still. */
+.loading .line {
+  animation: grow 12s cubic-bezier(0, 0.75, 0.15, 1) 0.15s both;
+}
+
+.done {
   opacity: 0;
+  transition: opacity 0.3s ease-in;
 }
 
-.visible {
-  opacity: 1;
-}
-
-@keyframes fadeIn {
+@keyframes appear {
   from {
     opacity: 0;
   }
-  to {
-    opacity: 1;
-  }
 }
 
-@keyframes loading {
-  0% {
+@keyframes grow {
+  from {
     transform: scaleX(0);
-    opacity: 1;
   }
-  50% {
-    transform: scaleX(0.7);
-    opacity: 1;
-  }
-  100% {
-    transform: scaleX(1);
-    opacity: 0;
+  to {
+    transform: scaleX(0.95);
   }
 }

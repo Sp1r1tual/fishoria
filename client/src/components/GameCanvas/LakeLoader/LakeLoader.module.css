@@ -1,0 +1,88 @@
+.loader {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #050b18;
+}
+
+.leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease-in-out;
+}
+
+.view {
+  position: absolute;
+  /* The blur must not show its soft edges. */
+  inset: -40px;
+  background-position: center;
+  background-size: cover;
+  filter: blur(12px) brightness(0.68) saturate(1.15);
+  animation: view-in 0.35s ease-out;
+}
+
+.details {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px;
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  /* A quick loading goes without them: nothing blinks. */
+  animation: details-in 0.4s ease-out 0.45s backwards;
+}
+
+.ring {
+  width: 104px;
+  height: 104px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 16px rgba(0, 207, 255, 0.5));
+  animation: ring-spin 6s linear infinite;
+  user-select: none;
+  pointer-events: none;
+}
+
+.name {
+  margin: 14px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+@media (max-height: 500px) {
+  .ring {
+    width: 76px;
+    height: 76px;
+  }
+
+  .name {
+    margin: 8px 0 0;
+    font-size: 1.3rem;
+  }
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes details-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -47,3 +47,17 @@
     transform: rotate(360deg);
   }
 }
+
+/* No turning, but still alive. Must beat the rule in index.css that stops
+   every animation. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: breathe 2.4s ease-in-out infinite !important;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}

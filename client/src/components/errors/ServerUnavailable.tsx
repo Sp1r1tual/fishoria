@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { hideInitialLoader } from '@/common/utils/initial-loader.util';
+
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 import { BluredOverlay } from '@/components/UI/BluredOverlay/BluredOverlay';
 import { Bubbles } from '@/components/UI/Bubbles/Bubbles';
@@ -13,11 +15,7 @@ export const ServerUnavailable = () => {
   const { t } = useTranslation();
 
   useEffect(() => {
-    const initialLoader = document.getElementById('initial-loader');
-    if (initialLoader) {
-      initialLoader.classList.add('loader-hidden');
-      setTimeout(() => initialLoader.remove(), 600);
-    }
+    hideInitialLoader();
   }, []);
 
   return (

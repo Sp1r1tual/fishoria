@@ -1,92 +1,65 @@
-export class ProgressTracker {
-  private speedWindow: { time: number; bytes: number }[] = [];
-  speedMbps = 0;
-  loadedBytes = 0;
-  totalBytesEstimate = 0;
-  loadedCount = 0;
-
-  updateSpeed(newBytes: number) {
-    const now = Date.now();
-
-    this.speedWindow.push({ time: now, bytes: newBytes });
-
-    while (
-      this.speedWindow.length > 0 &&
-      this.speedWindow[0].time < now - 2000
-    ) {
-      this.speedWindow.shift();
-    }
-
-    if (this.speedWindow.length > 1) {
-      const timeDiff = (now - this.speedWindow[0].time) / 1000;
-      if (timeDiff > 0) {
-        const bytesDiff = this.speedWindow.reduce(
-          (acc, curr) => acc + curr.bytes,
-          0,
-        );
-        this.speedMbps = bytesDiff / (timeDiff * 1024 * 1024);
-      }
-    } else {
-      this.speedMbps = 0;
-    }
-  }
-
-  addLoadedBytes(bytes: number) {
-    this.loadedBytes += bytes;
-    this.updateSpeed(bytes);
-  }
-
-  incrementLoadedCount() {
-    this.loadedCount++;
-  }
-}
+import type { IPreloadPlan } from '@/common/types';
 
 const WOOD_PATTERN_URL =
   'https://www.transparenttextures.com/patterns/wood-pattern.png';
 
-export function discoverAssets(): string[] {
-  const imageGlob = import.meta.glob(
+const SKIPPED_FOLDERS = /\/assets\/(global|landing|fish)\//;
+const LAKES_FOLDER = '/assets/locations/';
+
+/**
+ * The lake pictures are almost half of all the bytes and the menu does not
+ * need them: a lake has its own loading screen. So they do not hold the
+ * player at the entrance.
+ */
+export function discoverAssets(): IPreloadPlan {
+  const pictures = import.meta.glob<string>(
     '/src/assets/**/*.{png,jpg,jpeg,svg,webp,gif}',
-    {
-      eager: true,
-      query: '?url',
-      import: 'default',
-    },
+    { eager: true, query: '?url', import: 'default' },
   );
-
-  const imageAssets = Object.entries(imageGlob)
-    .filter(([path]) => {
-      const p = path.toLowerCase();
-      return (
-        !p.includes('assets/global') &&
-        !p.includes('assets/landing') &&
-        !p.includes('assets/fish')
-      );
-    })
-    .map(([, url]) => url as string);
-
-  const audioGlob = import.meta.glob('/src/assets/**/*.{mp3,wav,ogg}', {
+  const sounds = import.meta.glob<string>('/src/assets/**/*.{mp3,wav,ogg}', {
     eager: true,
     query: '?url',
     import: 'default',
   });
 
-  const audioAssets = Object.entries(audioGlob)
-    .filter(([path]) => {
-      const p = path.toLowerCase();
-      return (
-        !p.includes('assets/global') &&
-        !p.includes('assets/landing') &&
-        !p.includes('assets/fish')
-      );
-    })
-    .map(([, url]) => url as string);
+  const required = new Set<string>();
+  // By day first: these are on the cards of the lake list.
+  const lakesByDay = new Set<string>();
+  const lakesOther = new Set<string>();
 
-  const externalAssets = [WOOD_PATTERN_URL];
+  for (const [path, url] of Object.entries({ ...pictures, ...sounds })) {
+    const p = path.toLowerCase();
+    if (SKIPPED_FOLDERS.test(p)) continue;
 
-  const uniqueAssets = Array.from(
-    new Set([...imageAssets, ...audioAssets, ...externalAssets]),
+    if (!p.includes(LAKES_FOLDER)) required.add(url);
+    else if (p.includes('_day.')) lakesByDay.add(url);
+    else lakesOther.add(url);
+  }
+
+  return {
+    required: [...required],
+    // Someone else's server: it must never keep the player waiting.
+    later: [WOOD_PATTERN_URL, ...lakesByDay, ...lakesOther],
+  };
+}
+
+/** Runs the task for every item, at most `limit` of them at a time. */
+export async function runPool<T>(
+  items: readonly T[],
+  limit: number,
+  task: (item: T, index: number) => Promise<void>,
+  signal?: AbortSignal,
+): Promise<void> {
+  let next = 0;
+
+  const worker = async () => {
+    while (next < items.length && !signal?.aborted) {
+      const index = next++;
+      await task(items[index], index);
+    }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.min(limit, items.length) }, worker),
   );
-
-  return uniqueAssets;
 }

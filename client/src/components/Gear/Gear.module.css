@@ -647,3 +647,10 @@
   display: flex;
   justify-content: center;
 }
+
+.gear__loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+}

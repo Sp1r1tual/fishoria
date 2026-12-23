@@ -15,7 +15,7 @@ export function PageLayout({ children }: IPageLayoutProps) {
     <div className={styles.layout}>
       <div className={styles.scrollArea}>
         <div className={styles.mainContent}>
-          <Suspense fallback={<GlobalPreloader delay={0} />}>
+          <Suspense fallback={<GlobalPreloader />}>
             {children ?? <Outlet />}
           </Suspense>
         </div>

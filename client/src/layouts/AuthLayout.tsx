@@ -18,6 +18,7 @@ import { CookieConsent } from '@/components/CookieConsent/CookieConsent';
 import { ToastContainer } from '@/components/UI/Toast/ToastContainer';
 
 import { isPublicRoute } from '@/common/constants/routes';
+import { hideInitialLoader } from '@/common/utils/initial-loader.util';
 
 const ScrollResetter = () => {
   const { pathname } = useLocation();
@@ -81,13 +82,7 @@ export const AuthLayout = () => {
   ]);
 
   useEffect(() => {
-    if (isInitialized) {
-      const initialLoader = document.getElementById('initial-loader');
-      if (initialLoader) {
-        initialLoader.classList.add('loader-hidden');
-        setTimeout(() => initialLoader.remove(), 600);
-      }
-    }
+    if (isInitialized) hideInitialLoader();
   }, [isInitialized]);
 
   if (!isInitialized) return null;
@@ -108,7 +103,7 @@ export const AuthLayout = () => {
       <ScrollResetter />
       <ToastContainer />
 
-      <Suspense fallback={<GlobalPreloader delay={0} />}>
+      <Suspense fallback={<GlobalPreloader />}>
         <Outlet />
       </Suspense>
 

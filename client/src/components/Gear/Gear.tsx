@@ -7,6 +7,7 @@ import { Modal } from '../UI/modals/Modal/Modal';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { GlassPanel } from '../UI/GlassPanel/GlassPanel';
+import { Spinner } from '../UI/Spinner/Spinner';
 import { GearCategory } from './GearCategory';
 import { RepairModal } from './RepairModal';
 
@@ -68,7 +69,9 @@ export function Gear({ onClose }: { onClose?: () => void }) {
     return (
       <div className={styles.gear}>
         <div className={styles.gear__inner}>
-          <div className={styles.gear__loading}>{t('common.loading')}</div>
+          <div className={styles.gear__loading}>
+            <Spinner size="lg" />
+          </div>
         </div>
       </div>
     );

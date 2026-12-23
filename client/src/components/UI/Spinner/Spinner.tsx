@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import styles from './Spinner.module.css';
 
@@ -13,6 +14,7 @@ export const Spinner: React.FC<SpinnerProps> = ({
   size = 'sm',
   className = '',
 }) => {
+  const { t } = useTranslation();
   const [shouldRender, setShouldRender] = useState(visible);
 
   useEffect(() => {
@@ -34,6 +36,8 @@ export const Spinner: React.FC<SpinnerProps> = ({
   return (
     <div
       className={`${styles.spinnerContainer} ${visible ? styles.visible : styles.hidden} ${className}`}
+      role="status"
+      aria-label={t('common.loading')}
     >
       <div className={`${styles.spinner} ${styles[size]}`} />
     </div>

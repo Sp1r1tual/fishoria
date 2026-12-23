@@ -1,118 +1,58 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
-import type { PreloadStep } from '@/common/types';
 
 import { unlockAudio } from '@/hooks/audio/useGameAudio';
 
-import { WoodyButton } from '../buttons/WoodyButton/WoodyButton';
-import { preloadGameAssets } from './PreloaderGenerator';
+import { preloadGameAssets } from '@/common/preloader/preloadGameAssets';
+import { alignLoaderAnimations } from '@/common/utils/initial-loader.util';
 
-import { store } from '@/store/store';
-import { addToast } from '@/store/slices/uiSlice';
+import { WoodyButton } from '../buttons/WoodyButton/WoodyButton';
+import { Spinner } from '../Spinner/Spinner';
+
+import mainBg from '@/assets/ui/main_menu_background.webp';
 
 import styles from './PreloaderScreen.module.css';
 
-export function PreloaderScreen({
-  onComplete,
-  error,
-  onRetry,
-}: {
+interface IPreloaderScreenProps {
   onComplete: () => void;
   error?: boolean;
   onRetry?: () => void;
-}) {
+  isLeaving?: boolean;
+}
+
+/**
+ * Continues the loader of index.html: the same place, look and loader-*
+ * classes (their styles are there), but with real progress.
+ */
+export function PreloaderScreen({
+  onComplete,
+  error = false,
+  onRetry,
+  isLeaving = false,
+}: IPreloaderScreenProps) {
   const { t } = useTranslation();
 
-  const [complete, setComplete] = useState(false);
+  const screenRef = useRef<HTMLDivElement>(null);
+  const [percent, setPercent] = useState(0);
+  // The button is pressed, but the profile may still be on its way.
+  const [isEntering, setIsEntering] = useState(false);
+  const [isViewReady, setIsViewReady] = useState(false);
 
-  const progressFillRef = useRef<HTMLDivElement>(null);
-  const percentageRef = useRef<HTMLSpanElement>(null);
-  const messageRef = useRef<HTMLSpanElement>(null);
-  const assetNameRef = useRef<HTMLDivElement>(null);
-  const byteStatsRef = useRef<HTMLSpanElement>(null);
+  const isComplete = percent === 100;
 
-  const onCompleteRef = useRef(onComplete);
-  useEffect(() => {
-    onCompleteRef.current = onComplete;
-  }, [onComplete]);
-
-  const formatSize = (bytes: number) => {
-    if (bytes === 0) return '0 MB';
-    const mb = bytes / (1024 * 1024);
-    if (mb < 1) return `${(bytes / 1024).toFixed(0)} KB`;
-    return `${mb.toFixed(1)} MB`;
-  };
+  useLayoutEffect(() => {
+    if (screenRef.current) alignLoaderAnimations(screenRef.current);
+  }, []);
 
   useEffect(() => {
-    if (error) return;
-
     const controller = new AbortController();
-
-    const updateUI = (step: PreloadStep) => {
-      if (progressFillRef.current) {
-        progressFillRef.current.style.width = `${Math.max(2, step.progress)}%`;
-      }
-      if (percentageRef.current) {
-        percentageRef.current.textContent = `${step.progress}%`;
-      }
-      if (messageRef.current) {
-        let text = t(step.messageKey);
-        if (step.total && step.total > 0) {
-          text += ` (${step.loaded}/${step.total})`;
-        }
-        messageRef.current.textContent = text;
-      }
-      if (assetNameRef.current) {
-        assetNameRef.current.textContent =
-          step.currentAssetName ||
-          (step.loaded === 0 && step.progress < 100
-            ? t('preloader.initializing')
-            : '');
-      }
-      if (byteStatsRef.current) {
-        if (
-          step.currentItemLoadedBytes !== undefined &&
-          step.currentItemLoadedBytes > 0
-        ) {
-          let text = formatSize(step.currentItemLoadedBytes);
-          if (step.currentItemTotalBytes) {
-            text += ` / ${formatSize(step.currentItemTotalBytes)}`;
-          }
-          byteStatsRef.current.textContent = text;
-        } else {
-          byteStatsRef.current.textContent = '';
-        }
-      }
-
-      if (step.progress >= 100) {
-        setComplete(true);
-      }
-    };
-
-    preloadGameAssets((currentStep) => {
-      if (!controller.signal.aborted) {
-        updateUI(currentStep);
-      }
-    }, controller.signal).catch((err) => {
-      if (!controller.signal.aborted) {
-        const message = err instanceof Error ? err.message : String(err);
-        store.dispatch(
-          addToast({
-            message: `Asset loading error: ${message}`,
-            type: 'error',
-            duration: 0,
-          }),
-        );
-      }
-    });
-
-    return () => {
-      controller.abort('component_unmounted');
-    };
-  }, [t, error]);
+    void preloadGameAssets(setPercent, controller.signal);
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
+    if (isLeaving) return;
+
     document.body.style.overflow = 'hidden';
     document.body.style.touchAction = 'none';
 
@@ -120,79 +60,99 @@ export function PreloaderScreen({
       document.body.style.overflow = '';
       document.body.style.touchAction = '';
     };
-  }, []);
+  }, [isLeaving]);
+
+  const handleStart = () => {
+    unlockAudio();
+    setIsEntering(true);
+    // Lets the click be heard.
+    setTimeout(onComplete, 200);
+  };
+
+  const renderFoot = () => {
+    if (error) {
+      return (
+        <div className={styles.message} role="alert">
+          <p className={styles.errorText}>{t('common.serverUnavailable')}</p>
+          <WoodyButton
+            variant="brown"
+            size="md"
+            onClick={onRetry}
+            label={t('common.retry')}
+          />
+        </div>
+      );
+    }
+
+    if (isEntering) {
+      return (
+        <div className={`${styles.message} ${styles.entering}`}>
+          <Spinner size="md" />
+        </div>
+      );
+    }
+
+    if (isComplete) {
+      return (
+        <div className={styles.message}>
+          <WoodyButton
+            variant="green"
+            size="lg"
+            className={styles.startButton}
+            onClick={handleStart}
+            label={t('preloader.clickToStart')}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div className={styles.status}>
+        <span>{t('preloader.loading')}</span>
+        <span className={styles.percent}>{percent}%</span>
+      </div>
+    );
+  };
 
   return (
-    <div className={styles.screen}>
-      <div className={styles.container}>
-        <div className={styles.header}>
-          <h1 className={styles.title}>Fishoria</h1>
-          <p className={styles.tagline}>{t('common.tagline')}</p>
-          <p className={styles.subtitle}>by Atmosphoria Software</p>
+    <div
+      ref={screenRef}
+      className={`loader-screen ${styles.screen} ${
+        isLeaving ? styles.leaving : ''
+      }`}
+      inert={isLeaving}
+    >
+      {/* The menu's own view: it comes out of the dark as the loading goes. */}
+      <img
+        src={mainBg}
+        alt=""
+        className={styles.view}
+        style={{ opacity: isViewReady ? 0.25 + (percent / 100) * 0.6 : 0 }}
+        onLoad={() => setIsViewReady(true)}
+      />
+
+      <div className="loader-content">
+        <div className="loader-fish-icon">
+          <img src="/images/main_loading.webp" alt="" />
+        </div>
+        <h1 className="loader-text">Fishoria</h1>
+        <p className="loader-author">by Atmosphoria Software</p>
+
+        <div
+          className="loader-bar"
+          role="progressbar"
+          aria-label={t('common.loading')}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={percent}
+        >
+          <div
+            className={`loader-bar-fill ${styles.fill}`}
+            style={{ transform: `scaleX(${percent / 100})` }}
+          />
         </div>
 
-        <div className={styles.loaderContainer}>
-          {error ? (
-            <div className={`${styles.errorState} fade-in`}>
-              <p className={styles.errorMessage}>
-                {t('common.serverUnavailable')}
-              </p>
-              <WoodyButton
-                variant="brown"
-                size="md"
-                onClick={onRetry}
-                label={t('common.retry', 'Retry')}
-              />
-            </div>
-          ) : (
-            <>
-              <div className={styles.progressBar}>
-                <div
-                  ref={progressFillRef}
-                  className={styles.progressFill}
-                  style={{ width: '2%' }}
-                />
-              </div>
-
-              <div className={styles.statsRow}>
-                <div className={styles.mainProgress}>
-                  <span ref={messageRef} className={styles.messageText}>
-                    {t('preloader.preparing')}
-                  </span>
-                  <span ref={percentageRef} className={styles.percentage}>
-                    0%
-                  </span>
-                </div>
-
-                <div className={styles.assetProgressBar}>
-                  <div ref={assetNameRef} className={styles.assetName}>
-                    {t('preloader.initializing')}
-                  </div>
-                  <div className={styles.assetStatus}>
-                    <span ref={byteStatsRef} className={styles.byteValue} />
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.buttonSlot}>
-                {complete && (
-                  <WoodyButton
-                    variant="green"
-                    size="lg"
-                    className={styles.startButton}
-                    onClick={() => {
-                      unlockAudio();
-                      setTimeout(() => {
-                        onCompleteRef.current();
-                      }, 200);
-                    }}
-                    label={t('preloader.clickToStart')}
-                  />
-                )}
-              </div>
-            </>
-          )}
-        </div>
+        <div className="loader-foot">{renderFoot()}</div>
       </div>
     </div>
   );

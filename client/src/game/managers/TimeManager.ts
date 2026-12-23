@@ -1,6 +1,7 @@
 import { GameEvents } from '@/game/engine/GameEvents';
 
 import { TIME_SYSTEM } from '@/common/configs/game';
+import type { TimeOfDayType } from '@/common/types';
 
 let realStartTime = Date.now();
 const date = new Date();
@@ -33,6 +34,16 @@ export const TimeManager = {
     const elapsedVirtual = elapsedReal * TIME_SYSTEM.gameTimeSpeedMultiplier;
 
     return new Date(virtualStartTime + elapsedVirtual);
+  },
+
+  getTimeOfDay(mode: 'real' | 'game' = 'game'): TimeOfDayType {
+    const h = this.getTime(mode).getUTCHours();
+
+    if (h >= TIME_SYSTEM.nightStart || h < TIME_SYSTEM.morningStart)
+      return 'night';
+    if (h >= TIME_SYSTEM.eveningStart) return 'evening';
+    if (h >= TIME_SYSTEM.dayStart) return 'day';
+    return 'morning';
   },
 
   setGameTime(hour: number) {

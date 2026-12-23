@@ -33,28 +33,28 @@ export const SkeletonImage = ({
   imgProps,
   isLoading = false,
 }: ISkeletonImageProps) => {
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  const [isCached, setIsCached] = useState(false);
+  // Addresses, not flags: a new picture starts as not loaded by itself.
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [cachedSrc, setCachedSrc] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
 
+  const hasError = failedSrc === src;
+  const isLoaded = hasError || loadedSrc === src;
+  const isCached = cachedSrc === src;
+
   useLayoutEffect(() => {
-    if (imgRef.current && imgRef.current.complete) {
+    // A broken picture is complete too, but it has no size.
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
       queueMicrotask(() => {
-        setIsLoaded(true);
-        setIsCached(true);
+        setLoadedSrc(src);
+        setCachedSrc(src);
       });
     }
   }, [src]);
 
-  const handleLoad = () => {
-    setIsLoaded(true);
-  };
-
-  const handleError = () => {
-    setHasError(true);
-    setIsLoaded(true);
-  };
+  const handleLoad = () => setLoadedSrc(src);
+  const handleError = () => setFailedSrc(src);
 
   return (
     <div
@@ -89,8 +89,22 @@ export const SkeletonImage = ({
           {...imgProps}
         />
       ) : (
-        <div className={styles.errorPlaceholder}>
-          <span>Image</span>
+        <div className={styles.errorPlaceholder} role="img" aria-label={alt}>
+          <svg
+            viewBox="0 0 24 24"
+            width="28"
+            height="28"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <circle cx="8.5" cy="9.5" r="1.5" />
+            <path d="M21 16l-5-5L5 20" />
+          </svg>
         </div>
       )}
     </div>

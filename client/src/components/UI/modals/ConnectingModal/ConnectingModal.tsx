@@ -58,7 +58,6 @@ export function ConnectingModal({
 
             <div className={styles['connecting-modal__preloader-wrapper']}>
               <GlobalPreloader
-                delay={0}
                 isInline={true}
                 className={styles['connecting-modal__preloader']}
               />

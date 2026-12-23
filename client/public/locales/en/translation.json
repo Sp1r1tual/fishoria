@@ -514,7 +514,6 @@
     "support": "Support",
     "github": "GitHub"
   },
-  "loading": "Loading reservoir assets...",
   "fish": {
     "perch": {
       "name": "Perch",
@@ -977,12 +976,7 @@
     "close": "Got it"
   },
   "preloader": {
-    "initializing": "Initializing download...",
-    "loadingTextures": "Loading textures...",
-    "cachingAudio": "Caching audio...",
-    "assetsLoaded": "Assets loaded! Starting engine...",
-    "preparing": "Preparing...",
-    "done": "Ready!",
+    "loading": "Getting the tackle ready…",
     "clickToStart": "Start The Game"
   },
   "debug": {

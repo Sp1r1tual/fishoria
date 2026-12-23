@@ -61,7 +61,6 @@ import {
 import {
   FISH_SPECIES,
   GROUNDBAITS,
-  TIME_SYSTEM,
   EARLY_HOOK,
   SCENE_TIMING,
   BITE_DETECTION,
@@ -401,17 +400,7 @@ export class LakeScene implements IScene {
 
   // ─── Time of Day ───────────────────────────────────────────────────────────
   private updateTimeOfDay(): boolean {
-    const time = TimeManager.getTime(this.timeMode);
-    const h = time.getUTCHours();
-    let newTimeOfDay: TimeOfDayType;
-
-    if (h >= TIME_SYSTEM.morningStart && h < TIME_SYSTEM.dayStart)
-      newTimeOfDay = 'morning';
-    else if (h >= TIME_SYSTEM.dayStart && h < TIME_SYSTEM.eveningStart)
-      newTimeOfDay = 'day';
-    else if (h >= TIME_SYSTEM.eveningStart && h < TIME_SYSTEM.nightStart)
-      newTimeOfDay = 'evening';
-    else newTimeOfDay = 'night';
+    const newTimeOfDay = TimeManager.getTimeOfDay(this.timeMode);
 
     if (this.timeOfDay !== newTimeOfDay) {
       this.timeOfDay = newTimeOfDay;

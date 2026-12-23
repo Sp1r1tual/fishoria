@@ -1,238 +1,79 @@
-import type { AssetContext } from '@/common/types';
-
 import { isSafari } from '@/common/utils/device.util';
-import { ProgressTracker } from './preloader.utils';
 
-async function fallbackToNative(url: string, isAudio: boolean): Promise<void> {
-  if (!isAudio) {
-    await new Promise<void>((resolve) => {
-      let resolved = false;
-      const safeResolve = () => {
-        if (!resolved) {
-          resolved = true;
-          resolve();
-        }
-      };
+/** A file that sends nothing for this long is left alone. */
+const STALL_MS = 15000;
 
-      const img = new Image();
-      img.onload = safeResolve;
-      img.onerror = safeResolve;
-      img.src = url;
+const AUDIO_FILE = /\.(mp3|wav|ogg)(\?.*)?$/i;
 
-      if (img.complete) safeResolve();
-      setTimeout(safeResolve, 10000);
+/** Keeps the pictures in memory, so that they appear at once. */
+const pictures = new Set<HTMLImageElement>();
 
-      const win = window as unknown as { _assetCache?: Set<unknown> };
-      if (!win._assetCache) win._assetCache = new Set();
-
-      win._assetCache.add(img);
-    });
-  } else {
-    const audio = new Audio();
-
-    audio.preload = 'auto';
-    audio.src = url;
-
-    const win = window as unknown as { _assetCache?: Set<unknown> };
-
-    if (!win._assetCache) win._assetCache = new Set();
-    win._assetCache.add(audio);
-
-    await new Promise((r) => setTimeout(r, 100));
-  }
+function keepPicture(url: string): void {
+  const img = new Image();
+  img.src = url;
+  pictures.add(img);
 }
 
+/**
+ * Brings a file into the browser's cache. Never fails: a missing picture must
+ * not close the entrance, the browser asks for it again where it is shown.
+ *
+ * @param onFraction how much of the file is here, 0..1
+ */
 export async function loadAsset(
   url: string,
-  tracker: ProgressTracker,
-  onProgressEmit: () => void,
-  context: AssetContext,
+  onFraction?: (fraction: number) => void,
   signal?: AbortSignal,
-) {
+): Promise<void> {
   if (signal?.aborted) return;
 
-  const isAudio = !!url.match(/\.(mp3|wav|ogg)(?:\?.*)?$/i);
+  const isAudio = AUDIO_FILE.test(url);
+  const isExternal = new URL(url, location.href).origin !== location.origin;
 
-  const assetStartTime = Date.now();
-  const assetName = url.split('/').pop() || url;
+  const request = new AbortController();
+  const abort = () => request.abort();
+  signal?.addEventListener('abort', abort);
 
-  context.currentAssetName = assetName;
-  context.currentAssetIsAudio = isAudio;
-  context.currentItemLoadedBytes = 0;
-  context.currentItemTotalBytes = 0;
-  context.currentIsFromCache = false;
-
-  onProgressEmit();
+  let stallTimer: ReturnType<typeof setTimeout> | undefined;
+  const stillAlive = () => {
+    clearTimeout(stallTimer);
+    stallTimer = setTimeout(abort, STALL_MS);
+  };
 
   try {
-    const fetchController = new AbortController();
-    const fetchTimeout = setTimeout(() => fetchController.abort(), 10000);
+    stillAlive();
 
-    let response: Response;
-    try {
-      let combinedSignal: AbortSignal = fetchController.signal;
-      const abortSignalStatic = AbortSignal as unknown as {
-        any?: (signals: AbortSignal[]) => AbortSignal;
-      };
+    if (!isExternal) {
+      const response = await fetch(url, { signal: request.signal });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      stillAlive();
 
-      if (signal && typeof abortSignalStatic.any === 'function') {
-        combinedSignal = abortSignalStatic.any([
-          fetchController.signal,
-          signal,
-        ]);
-      }
+      const total = Number(response.headers.get('content-length')) || 0;
+      // Safari caches a picture only when it is read in one piece.
+      const reader =
+        isSafari && !isAudio ? undefined : response.body?.getReader();
 
-      response = await fetch(url, {
-        mode: url.includes('transparenttextures') ? 'no-cors' : 'cors',
-        signal: combinedSignal,
-      });
-
-      clearTimeout(fetchTimeout);
-
-      const fetchMs = Date.now() - assetStartTime;
-
-      context.currentIsFromCache =
-        response.status === 304 || response.type === 'opaque' || fetchMs < 50;
-    } catch (error) {
-      clearTimeout(fetchTimeout);
-
-      if (signal?.aborted) {
-        return;
-      }
-
-      console.warn(
-        `Preloader: Fetch failed for ${assetName}, falling back to native.`,
-        error,
-      );
-      await fallbackToNative(url, isAudio);
-      return;
-    }
-
-    if (signal?.aborted) return;
-
-    if (!response.ok && response.type !== 'opaque') {
-      await fallbackToNative(url, isAudio);
-      return;
-    }
-
-    if (response.type === 'opaque') return;
-
-    const contentLength = parseInt(
-      response.headers.get('content-length') || '0',
-      10,
-    );
-
-    if (contentLength > 0) {
-      tracker.totalBytesEstimate += contentLength;
-      context.currentItemTotalBytes = contentLength;
-    }
-
-    const reader =
-      !isSafari || isAudio ? response.body?.getReader() : undefined;
-
-    if (reader) {
-      let currentLoaded = 0;
-      try {
-        while (true) {
-          if (signal?.aborted) {
-            reader.cancel();
-            return;
-          }
-
-          const readResult = await Promise.race([
-            reader.read(),
-            new Promise<{ done: true; value: undefined }>((_, reject) =>
-              setTimeout(() => reject(new Error('read timeout')), 15000),
-            ),
-          ]);
-
-          if (readResult.done) break;
-
-          if (readResult.value) {
-            tracker.addLoadedBytes(readResult.value.length);
-            currentLoaded += readResult.value.length;
-            if (context.currentAssetName === assetName) {
-              context.currentItemLoadedBytes = currentLoaded;
-              onProgressEmit();
-            }
-          }
-        }
-      } catch (error) {
-        if (signal?.aborted) return;
-
-        console.warn(
-          `Preloader: Stream reading failed for ${assetName}:`,
-          error,
-        );
-
-        try {
-          reader.cancel();
-        } catch (cancelError) {
-          console.debug('Preloader: Error during reader cancel:', cancelError);
-        }
-
-        if (contentLength > currentLoaded) {
-          tracker.addLoadedBytes(contentLength - currentLoaded);
-          if (context.currentAssetName === assetName)
-            context.currentItemLoadedBytes = contentLength;
+      if (!reader) {
+        await response.blob();
+      } else {
+        let loaded = 0;
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          stillAlive();
+          loaded += value.length;
+          if (total > 0) onFraction?.(Math.min(loaded / total, 1));
         }
       }
-
-      if (context.currentAssetName === assetName)
-        context.currentItemLoadedBytes = Math.max(currentLoaded, contentLength);
-
-      if (contentLength === 0) context.currentItemTotalBytes = currentLoaded;
-    } else {
-      try {
-        const blob = await Promise.race([
-          response.blob(),
-
-          new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error('blob timeout')), 15000),
-          ),
-        ]);
-        tracker.addLoadedBytes(blob.size);
-
-        if (context.currentAssetName === assetName) {
-          context.currentItemLoadedBytes = blob.size;
-          if (contentLength === 0) context.currentItemTotalBytes = blob.size;
-          onProgressEmit();
-        }
-      } catch (error) {
-        if (signal?.aborted) return;
-        console.warn(
-          `Preloader: Blob/Fallback failed for ${assetName}:`,
-          error,
-        );
-
-        if (contentLength > 0) {
-          tracker.addLoadedBytes(contentLength);
-          if (context.currentAssetName === assetName)
-            context.currentItemLoadedBytes = contentLength;
-        }
-
-        await fallbackToNative(url, isAudio);
-        return;
-      }
     }
 
-    if (!isAudio) {
-      const img = new Image();
-      img.src = url;
-
-      const win = window as unknown as { _assetCache?: Set<unknown> };
-      if (!win._assetCache) win._assetCache = new Set();
-
-      win._assetCache.add(img);
-    }
+    if (!isAudio) keepPicture(url);
   } catch (error) {
-    if (signal?.aborted) return;
-
-    console.error(`Preloader: Critical error loading ${url}:`, error);
-
-    await fallbackToNative(url, isAudio);
+    if (!signal?.aborted) console.warn(`Preloader: ${url} skipped`, error);
   } finally {
-    tracker.incrementLoadedCount();
-    onProgressEmit();
+    clearTimeout(stallTimer);
+    signal?.removeEventListener('abort', abort);
   }
+
+  if (!signal?.aborted) onFraction?.(1);
 }

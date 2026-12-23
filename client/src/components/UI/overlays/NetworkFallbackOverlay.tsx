@@ -15,7 +15,7 @@ export const NetworkFallbackOverlay: React.FC = () => {
   if (!isNetworkOffline) return null;
 
   return (
-    <div className={styles.overlay}>
+    <div className={styles.overlay} role="alert">
       <div className={styles.container}>
         <div className={styles.spinner} />
         <h2 className={styles.title}>{t('network.offline.title')}</h2>
