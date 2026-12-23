@@ -9,6 +9,12 @@
   overflow: hidden;
 }
 
+/* For pages taller than the screen: from the bottom of the page the bubbles
+   would never reach the top. */
+.fixed {
+  position: fixed;
+}
+
 .bubbles span {
   position: absolute;
   bottom: 0;

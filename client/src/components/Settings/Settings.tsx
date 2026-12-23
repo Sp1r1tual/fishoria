@@ -12,8 +12,6 @@ import { NetworkSection } from './NetworkSection';
 
 import settingsIcon from '@/assets/ui/settings.webp';
 
-import styles from './Settings.module.css';
-
 export function Settings() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -27,7 +25,6 @@ export function Settings() {
       title={t('settings.title')}
       titleIcon={settingsIcon}
       onBack={handleBackClick}
-      className={styles.settings}
     >
       <NetworkSection />
       <LocalizationSection />

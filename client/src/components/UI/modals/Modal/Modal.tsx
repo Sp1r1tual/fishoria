@@ -46,7 +46,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className={styles.modal}
+        className={`${styles.modal} dialog-in`}
         style={
           {
             width: width || '100%',

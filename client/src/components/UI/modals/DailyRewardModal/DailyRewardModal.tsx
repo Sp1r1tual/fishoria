@@ -1,7 +1,5 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-
-import { useClickSound } from '@/hooks/audio/useSoundEffect';
 
 import { UniversalModal } from '../UniversalModal/UniversalModal';
 import { WoodyButton } from '../../buttons/WoodyButton/WoodyButton';
@@ -21,8 +19,6 @@ export function DailyRewardModal() {
   const { t } = useTranslation();
   const { data: player } = usePlayerQuery();
   const claimDailyReward = useClaimDailyReward();
-
-  const playClick = useClickSound();
 
   const gridRef = useRef<HTMLDivElement>(null);
   const isDown = useRef(false);
@@ -53,10 +49,16 @@ export function DailyRewardModal() {
 
   const reward = player?.dailyReward;
 
-  const handleClaim = () => {
-    playClick();
-    claimDailyReward();
-  };
+  // On a phone the week does not fit: start from today, not from the first day.
+  useEffect(() => {
+    const grid = gridRef.current;
+    const today = grid?.querySelector<HTMLElement>('[aria-current]');
+    if (!grid || !today) return;
+    grid.scrollLeft =
+      today.offsetLeft -
+      grid.offsetLeft -
+      (grid.clientWidth - today.offsetWidth) / 2;
+  }, [reward?.day]);
 
   if (!reward) return null;
 
@@ -89,7 +91,7 @@ export function DailyRewardModal() {
       );
       return {
         icons: icons.length > 0 ? icons : [coinIcon],
-        text: `x${totalQty}`,
+        text: `×${totalQty}`,
       };
     }
     if (dayConfig.gearItems && dayConfig.gearItems.length > 0) {
@@ -100,7 +102,7 @@ export function DailyRewardModal() {
       const totalQty = dayConfig.gearItems.length;
       return {
         icons: icons.length > 0 ? icons : [coinIcon],
-        text: `x${totalQty}`,
+        text: `×${totalQty}`,
       };
     }
     return { icons: [coinIcon], text: '' };
@@ -131,6 +133,7 @@ export function DailyRewardModal() {
               return (
                 <div
                   key={`day-${d}`}
+                  aria-current={isActive ? 'date' : undefined}
                   className={`${styles.calendarCell} ${
                     isClaimed ? styles.claimedCell : ''
                   } ${isActive ? styles.activeCell : ''} ${
@@ -138,10 +141,7 @@ export function DailyRewardModal() {
                   }`}
                 >
                   <span className={styles.calendarCellTitle}>
-                    {t('dailyReward.dayShort', {
-                      day: d,
-                      defaultValue: `${d} д.`,
-                    })}
+                    {t('dailyReward.day', { day: d })}
                   </span>
                   {preview.icons.length > 1 ? (
                     <div className={styles.iconStack}>
@@ -150,6 +150,7 @@ export function DailyRewardModal() {
                           key={idx}
                           src={icon}
                           alt=""
+                          draggable={false}
                           className={styles.stackedIcon}
                         />
                       ))}
@@ -158,6 +159,7 @@ export function DailyRewardModal() {
                     <img
                       src={preview.icons[0]}
                       alt=""
+                      draggable={false}
                       className={styles.calendarCellIcon}
                     />
                   )}
@@ -173,7 +175,7 @@ export function DailyRewardModal() {
         <WoodyButton
           id="claim-daily"
           variant="green"
-          onClick={handleClaim}
+          onClick={claimDailyReward}
           label={t('dailyReward.claim', 'Claim')}
         />
       }

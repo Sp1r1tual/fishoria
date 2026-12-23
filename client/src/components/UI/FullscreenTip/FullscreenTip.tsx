@@ -1,5 +1,7 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useDialog } from '@/hooks/ui/useDialog';
 import { useIsPortrait } from '@/hooks/ui/useIsPortrait';
 
 import { WoodyButton } from '../buttons/WoodyButton/WoodyButton';
@@ -22,6 +24,8 @@ interface FullscreenTipProps {
 export const FullscreenTip: React.FC<FullscreenTipProps> = ({ onClose }) => {
   const { t } = useTranslation();
   const isPortrait = useIsPortrait();
+  const dialogRef = useDialog<HTMLDivElement>(true, onClose);
+  const titleId = useId();
 
   const getHintKey = () => {
     if (isWindows) return 'fullscreen.hints.windows';
@@ -40,8 +44,17 @@ export const FullscreenTip: React.FC<FullscreenTipProps> = ({ onClose }) => {
   return (
     <div className={containerClasses}>
       <BluredOverlay opacity={0.85} blurSize="8px" />
-      <div className={styles.modal}>
-        <h2 className={styles.title}>{t('fullscreen.title')}</h2>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`${styles.modal} dialog-in`}
+      >
+        <h2 id={titleId} className={styles.title}>
+          {t('fullscreen.title')}
+        </h2>
         <p className={styles.description}>{t('fullscreen.description')}</p>
 
         <div className={styles.actions}>

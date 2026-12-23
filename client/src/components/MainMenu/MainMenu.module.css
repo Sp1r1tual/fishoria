@@ -20,7 +20,9 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
+  /* As in ScreenContainer, so the picture does not jump between pages. */
+  height: 100lvh;
+  background: center / cover no-repeat;
   pointer-events: none;
   z-index: 0;
   -webkit-transform: translate3d(0, 0, 0);
@@ -43,7 +45,11 @@
   cursor: pointer;
   z-index: 100;
   padding: 8px;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition:
+    transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    background-color 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    border-color 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
@@ -56,11 +62,13 @@
   filter: drop-shadow(0 0 5px rgba(251, 191, 36, 0.5));
 }
 
-.main-menu__news-btn:hover {
-  transform: scale(1.1) rotate(5deg);
-  background: rgba(15, 23, 42, 0.95);
-  border-color: rgba(251, 191, 36, 0.5);
-  box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+@media (hover: hover) {
+  .main-menu__news-btn:hover {
+    transform: scale(1.1) rotate(5deg);
+    background: rgba(15, 23, 42, 0.95);
+    border-color: rgba(251, 191, 36, 0.5);
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.3);
+  }
 }
 
 .main-menu__news-btn:active {
@@ -69,8 +77,8 @@
 
 @media (min-width: 680px) {
   .main-menu__news-btn {
-    top: 32px;
-    right: 32px;
+    top: calc(32px + var(--safe-top));
+    right: calc(32px + var(--safe-right));
     width: 56px;
     height: 56px;
     padding: 10px;
@@ -142,13 +150,17 @@
   padding: 4px 12px;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease;
   cursor: pointer;
 }
 
-.main-menu__weather:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: scale(1.05);
+@media (hover: hover) {
+  .main-menu__weather:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.05);
+  }
 }
 
 .main-menu__weather:active {
@@ -178,12 +190,37 @@
   font-weight: 700;
   color: #fff;
   text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  overflow-wrap: anywhere;
+  text-align: left;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: color 0.2s ease;
 }
 
-.main-menu__player-name:hover {
-  color: #fbbf24;
+/* A finger needs more room than the word takes. */
+.main-menu__player-name::after {
+  content: '';
+  position: absolute;
+  inset: -10px -2px;
+}
+
+@media (hover: hover) {
+  .main-menu__player-name:hover {
+    color: #fbbf24;
+  }
+}
+
+.main-menu__avatar {
+  flex-shrink: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
 .main-menu__avatar-img {
@@ -193,12 +230,16 @@
   border-radius: 50%;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
   cursor: pointer;
-  transition: all 0.3s ease-out;
+  transition:
+    transform 0.3s ease-out,
+    filter 0.3s ease-out;
 }
 
-.main-menu__avatar-img:hover {
-  transform: scale(1.05);
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+@media (hover: hover) {
+  .main-menu__avatar-img:hover {
+    transform: scale(1.05);
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+  }
 }
 
 .main-menu__avatar-img:active {
@@ -383,13 +424,6 @@
 }
 
 @media (min-width: 1024px) {
-  .main-menu__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-}
-
-@media (min-width: 1024px) {
   .main-menu__content {
     max-width: 680px;
   }
@@ -397,6 +431,13 @@
   .main-menu__nav {
     gap: 16px;
   }
+}
+
+.main-menu__base-note {
+  padding: 20px;
+  text-align: center;
+  color: #fff;
+  font-size: 18px;
 }
 
 .desktop-only {
@@ -481,11 +522,6 @@
 
   .main-menu__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-  }
-
-  .main-menu__footer-actions {
-    margin-top: 8px;
     gap: 8px;
   }
 

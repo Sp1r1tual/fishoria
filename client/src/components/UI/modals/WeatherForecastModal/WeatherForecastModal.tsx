@@ -5,8 +5,11 @@ import { useAppSelector } from '@/hooks/core/useAppStore';
 import { Modal } from '../Modal/Modal';
 
 import { TimeManager } from '@/game/managers/TimeManager';
+import { getWeatherLabel } from '@/common/utils/weather.util';
 
 import styles from './WeatherForecastModal.module.css';
+
+const WEATHER_TYPES = ['clear', 'cloudy', 'rain'] as const;
 
 interface IWeatherForecastModalProps {
   isOpen: boolean;
@@ -28,8 +31,20 @@ export function WeatherForecastModal({
     lastWeatherUpdateHour !== null
       ? lastWeatherUpdateHour
       : new Date(TimeManager.getTime('game')).getUTCHours();
-  const middleHour = (startHour + 12) % 24;
-  const endHour = (startHour + 23) % 24;
+
+  const getHour = (index: number) => (startHour + index) % 24;
+  const formatHour = (index: number) =>
+    `${String(getHour(index)).padStart(2, '0')}:00`;
+
+  /** When the weather changes: the same as the colours, but in words. */
+  const changes = day
+    .map((weather, index) => ({ weather, index }))
+    .filter(({ weather, index }) => index === 0 || weather !== day[index - 1])
+    .map(
+      ({ weather, index }) =>
+        `${formatHour(index)} ${getWeatherLabel(t, weather, getHour(index))}`,
+    )
+    .join(', ');
 
   return (
     <Modal
@@ -44,38 +59,36 @@ export function WeatherForecastModal({
           <div className={styles.dayLabel}>
             {t('weather.next24Hours', 'Next 24 Hours')}
           </div>
-          <div className={styles.hoursGrid}>
-            {day.map((weatherType, hourIndex) => {
-              const cellHour = (startHour + hourIndex) % 24;
-              const isNight = cellHour >= 21 || cellHour < 5;
-              const weather = weatherType || 'clear';
-              let label = t(`weather.${weather}`);
-
-              if (weather === 'clear' && isNight) {
-                label = label.replace('☀️', '🌙');
-              }
+          <div className={styles.hoursGrid} role="img" aria-label={changes}>
+            {day.map((weather, index) => {
+              const label = getWeatherLabel(t, weather, getHour(index));
 
               return (
                 <div
-                  key={hourIndex}
-                  className={`${styles.hourCell} ${styles[weather] || styles.clear} ${
-                    hourIndex === 0 ? styles.currentHour : ''
+                  key={index}
+                  className={`${styles.hourCell} ${styles[weather]} ${
+                    index === 0 ? styles.currentHour : ''
                   }`}
-                  title={
-                    hourIndex === 0
-                      ? `${t('weather.now', 'Now')} - ${label}`
-                      : `+${hourIndex}h - ${label}`
-                  }
+                  title={`${index === 0 ? t('weather.now') : formatHour(index)} – ${label}`}
                 />
               );
             })}
           </div>
-          <div className={styles.timelineLabels}>
-            <span>{String(startHour).padStart(2, '0')}:00</span>
-            <span>{String(middleHour).padStart(2, '0')}:00</span>
-            <span>{String(endHour).padStart(2, '0')}:00</span>
+          <div className={styles.timelineLabels} aria-hidden="true">
+            <span>{formatHour(0)}</span>
+            <span>{formatHour(12)}</span>
+            <span>{formatHour(23)}</span>
           </div>
         </div>
+
+        <ul className={styles.legend}>
+          {WEATHER_TYPES.map((weather) => (
+            <li key={weather} className={styles.legendItem}>
+              <span className={`${styles.legendColor} ${styles[weather]}`} />
+              {t(`weather.${weather}`)}
+            </li>
+          ))}
+        </ul>
       </div>
     </Modal>
   );

@@ -3,19 +3,19 @@ import type { TFunction } from 'i18next';
 import type { IGearItemBase, IGearItemDisplay } from '@/common/types';
 
 import { CircleButton } from '@/components/UI/buttons/CircleButton/CircleButton';
+import { ItemIcon } from '@/components/UI/ItemIcon/ItemIcon';
 import { ConditionBar } from '@/components/Gear/ConditionBar';
 import { activateOnKey } from '@/common/utils/a11y.util';
 
 interface IGearItemProps {
   item: IGearItemBase;
   isSelected: boolean;
-  readOnly?: boolean;
   onEquip?: (item: IGearItemBase) => void;
   onDelete?: (item: IGearItemBase) => void;
   styles: Record<string, string>;
   t: TFunction;
-  getItemName: (item: IGearItemBase) => string;
-  getItemDescription: (item: IGearItemBase) => string;
+  name: string;
+  description?: string;
   equippedLabel: string;
   deleteTooltip?: string;
 }
@@ -23,13 +23,12 @@ interface IGearItemProps {
 export function GearItem({
   item,
   isSelected,
-  readOnly,
   onEquip,
   onDelete,
   styles,
   t,
-  getItemName,
-  getItemDescription,
+  name,
+  description,
   equippedLabel,
   deleteTooltip,
 }: IGearItemProps) {
@@ -54,6 +53,8 @@ export function GearItem({
 
   const displayItem = item as IGearItemDisplay;
 
+  const canEquip = !isSelected && !isBroken && !!onEquip;
+
   return (
     <div
       className={[
@@ -64,19 +65,16 @@ export function GearItem({
         .filter(Boolean)
         .join(' ')}
       role="button"
-      tabIndex={0}
+      tabIndex={canEquip ? 0 : -1}
       onKeyDown={activateOnKey}
       aria-pressed={isSelected}
+      aria-disabled={!canEquip}
       onClick={() => {
-        if (!readOnly && !isSelected && !isBroken && onEquip) {
-          onEquip(item);
-        }
+        if (canEquip) onEquip(item);
       }}
-      style={{
-        cursor: readOnly || isSelected || isBroken ? 'default' : 'pointer',
-      }}
+      style={{ cursor: canEquip ? 'pointer' : 'default' }}
     >
-      {!readOnly && onDelete && item.uid && (
+      {onDelete && item.uid && (
         <CircleButton
           variant={isSelected ? 'brown' : 'glass'}
           size="sm"
@@ -91,29 +89,15 @@ export function GearItem({
 
       {item.icon && (
         <div className={styles['gear-item__icon']}>
-          {item.icon.includes('/') ? (
-            <img
-              src={item.icon}
-              alt=""
-              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-            />
-          ) : (
-            <span>{item.icon}</span>
-          )}
+          <ItemIcon icon={item.icon} />
         </div>
       )}
 
       <div className={styles['gear-item__info']}>
         <div className={styles['gear-item__name']}>
-          {getItemName(item)}
+          {name}
           {item.count !== undefined && item.count > 1 && item.id !== 'none' && (
             <span className={styles['gear-item__count']}> ×{item.count}</span>
-          )}
-          {isBroken && (
-            <span className={styles['gear-item__broken-label']}>
-              {' '}
-              [{t('hud.broken').toUpperCase()}]
-            </span>
           )}
         </div>
 
@@ -131,7 +115,7 @@ export function GearItem({
           <ConditionBar
             value={lineLengthVal}
             max={lineTotalVal}
-            label={`${t('gear.line')}: ${lineLengthVal}m / ${lineTotalVal}m`}
+            label={`${t('gear.line')}: ${lineLengthVal} / ${lineTotalVal} ${t('units.m')}`}
             styles={styles}
             color={
               lineLengthVal < 20
@@ -143,9 +127,9 @@ export function GearItem({
           />
         )}
 
-        <div className={styles['gear-item__desc']}>
-          {getItemDescription(item)}
-        </div>
+        {description && (
+          <div className={styles['gear-item__desc']}>{description}</div>
+        )}
 
         {(displayItem.maxWeight !== undefined ||
           displayItem.speed !== undefined ||
@@ -155,14 +139,13 @@ export function GearItem({
               <div className={styles['gear-item__stat']}>
                 {t('gear.stats.maxWeight')}:{' '}
                 <span>
-                  {displayItem.maxWeight}
-                  {t('gear.stats.kg')}
+                  {displayItem.maxWeight} {t('units.kg')}
                 </span>
               </div>
             )}
             {displayItem.speed !== undefined && (
               <div className={styles['gear-item__stat']}>
-                {t('gear.stats.speed')}: <span>{displayItem.speed}x</span>
+                {t('gear.stats.speed')}: <span>×{displayItem.speed}</span>
               </div>
             )}
             {displayItem.quality !== undefined && (

@@ -5,8 +5,8 @@ import { useAppSelector } from '@/hooks/core/useAppStore';
 
 import { TimeManager } from '@/game/managers/TimeManager';
 import { GameEvents } from '@/game/engine/GameEvents';
-import { TIME_SYSTEM } from '@/common/configs/game/system.config';
 import { activateOnKey } from '@/common/utils/a11y.util';
+import { getWeatherLabel } from '@/common/utils/weather.util';
 
 interface IWeatherStatusProps {
   className?: string;
@@ -38,26 +38,6 @@ export function WeatherStatus({
     };
   }, []);
 
-  const isNight =
-    currentHour >= TIME_SYSTEM.nightStart ||
-    currentHour < TIME_SYSTEM.morningStart;
-
-  const weatherLabel = (() => {
-    switch (weather) {
-      case 'rain':
-        return t('weather.rain');
-      case 'cloudy':
-        return t('weather.cloudy');
-      default: {
-        const clearLabel = t('weather.clear');
-        if (isNight) {
-          return clearLabel.replace('☀️', '🌙');
-        }
-        return clearLabel;
-      }
-    }
-  })();
-
   return (
     <div
       className={className}
@@ -67,7 +47,7 @@ export function WeatherStatus({
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={onClick ? activateOnKey : undefined}
     >
-      {weatherLabel}
+      {getWeatherLabel(t, weather, currentHour)}
     </div>
   );
 }

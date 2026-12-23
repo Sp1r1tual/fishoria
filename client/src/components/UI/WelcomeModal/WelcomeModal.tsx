@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { useDialog } from '@/hooks/ui/useDialog';
 
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 
@@ -31,13 +33,25 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ onClose }) => {
     if (onClose) onClose();
   };
 
+  const dialogRef = useDialog<HTMLDivElement>(isVisible, handleClose);
+  const titleId = useId();
+
   if (!isVisible) return null;
 
   return (
     <div className={styles['welcome-overlay']}>
-      <div className={styles['welcome-modal']}>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`${styles['welcome-modal']} dialog-in`}
+      >
         <div className={styles['welcome-header']}>
-          <h1 className={styles['welcome-title']}>{t('welcome.title')}</h1>
+          <h1 id={titleId} className={styles['welcome-title']}>
+            {t('welcome.title')}
+          </h1>
           <div className={styles['welcome-subtitle']}>
             {t('welcome.subtitle')}
           </div>

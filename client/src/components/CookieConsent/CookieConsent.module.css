@@ -18,7 +18,7 @@
     var(--shadow-lg),
     0 0 30px rgba(0, 0, 0, 0.4);
   z-index: var(--z-modal-top);
-  animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes slide-up {

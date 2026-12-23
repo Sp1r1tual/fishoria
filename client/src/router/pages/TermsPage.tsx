@@ -1,5 +1,14 @@
-import { Terms } from '@/components/Terms/Terms';
+import { useTranslation } from 'react-i18next';
+
+import { LegalPage } from '@/components/LegalPage/LegalPage';
 
 export function TermsPage() {
-  return <Terms />;
+  const { t } = useTranslation();
+
+  return (
+    <LegalPage
+      title={t('terms.title', 'Terms of Service')}
+      text={t('terms.text')}
+    />
+  );
 }

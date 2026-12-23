@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 
-import type { IGearItemBase } from '@/common/types';
+import type { GearTypeType, IGearItemBase } from '@/common/types';
 
 import { GearItem } from './GearItem';
 import { SlidingTextTabs } from '../UI/SlidingTextTabs/SlidingTextTabs';
 
 interface IGearCategoryProps {
+  type: GearTypeType;
   title: string;
   items: IGearItemBase[];
   currentId?: string;
@@ -15,14 +15,13 @@ interface IGearCategoryProps {
   onEquip?: (item: IGearItemBase) => void;
   onDelete?: (item: IGearItemBase) => void;
   styles: Record<string, string>;
-  readOnly?: boolean;
-  t: TFunction;
   isUnavailable?: boolean;
   unavailableMessage?: string;
   isSpinningActive?: boolean;
 }
 
 export function GearCategory({
+  type,
   title,
   items,
   currentId,
@@ -30,13 +29,11 @@ export function GearCategory({
   onEquip,
   onDelete,
   styles,
-  readOnly,
-  t,
   isUnavailable,
   unavailableMessage,
   isSpinningActive,
 }: IGearCategoryProps) {
-  const { t: translate } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [rodFilter, setRodFilter] = useState<'all' | 'float' | 'spinning'>(
     'all',
   );
@@ -44,61 +41,37 @@ export function GearCategory({
     'all',
   );
 
-  const isRodsSection =
-    title === translate('shop.tabs.rods') ||
-    items.some((i) => i.itemType === 'rod');
+  const isConsumable = type === 'bait' || type === 'groundbait';
+  // With a spinning rod only lures are listed: there is nothing to filter.
+  const hasHookFilter = type === 'hook' && !isSpinningActive;
 
-  const isHooksSection =
-    title === translate('shop.tabs.hooks') ||
-    items.some((i) => i.itemType === 'hook');
+  const filteredItems = items.filter((item) => {
+    if (type === 'rod' && rodFilter !== 'all') {
+      return item.rodCategory === rodFilter;
+    }
+    if (hasHookFilter && hookFilter !== 'all') {
+      return item.rigType === hookFilter;
+    }
+    return true;
+  });
 
-  const filteredItems =
-    isRodsSection && rodFilter !== 'all'
-      ? items.filter(
-          (item) =>
-            (item as { rodCategory?: string }).rodCategory === rodFilter,
-        )
-      : isHooksSection && hookFilter !== 'all'
-        ? items.filter(
-            (item) => (item as { rigType?: string }).rigType === hookFilter,
-          )
-        : items;
+  const namespace =
+    type === 'bait'
+      ? 'baits'
+      : type === 'groundbait'
+        ? 'groundbaits'
+        : 'gear_items';
 
-  const getItemName = (item: IGearItemBase) => {
-    let key = `gear_items.${item.id}.name`;
-    if (title === translate('hud.bait')) key = `baits.${item.id}.name`;
-    if (title === translate('hud.groundbait'))
-      key = `groundbaits.${item.id}.name`;
-
-    const translation = t(key);
-    return translation === key
-      ? item.name || item.id || 'Unknown'
-      : translation;
-  };
-
-  const getItemDescription = (item: IGearItemBase) => {
-    let key = `gear_items.${item.id}.description`;
-    if (title === translate('hud.bait')) key = `baits.${item.id}.description`;
-    if (title === translate('hud.groundbait'))
-      key = `groundbaits.${item.id}.description`;
-
-    const translation = t(key);
-    return translation === key
-      ? item.description || 'No description.'
-      : translation;
-  };
-
-  const getEquippedLabel = () => {
-    const isBaitOrGroundbait =
-      title === translate('hud.bait') || title === translate('hud.groundbait');
-    return isBaitOrGroundbait ? t('hud.active') : t('gear.equipped');
+  const translate = (item: IGearItemBase, field: 'name' | 'description') => {
+    const key = `${namespace}.${item.id}.${field}`;
+    return i18n.exists(key) ? t(key) : item[field];
   };
 
   return (
     <div className={styles['gear__section']}>
       <div className={styles['gear__section-header']}>
-        <h3 className={styles['gear__section-title']}>{title}</h3>
-        {isRodsSection && (
+        <h2 className={styles['gear__section-title']}>{title}</h2>
+        {type === 'rod' && (
           <SlidingTextTabs
             activeTab={rodFilter}
             onChange={(val) =>
@@ -113,7 +86,7 @@ export function GearCategory({
             }
           />
         )}
-        {isHooksSection && !isSpinningActive && (
+        {hasHookFilter && (
           <SlidingTextTabs
             activeTab={hookFilter}
             onChange={(val) => setHookFilter(val as 'all' | 'float' | 'feeder')}
@@ -130,36 +103,27 @@ export function GearCategory({
       {isUnavailable ? (
         <div className={styles['gear__empty']}>{unavailableMessage}</div>
       ) : filteredItems.length === 0 ? (
-        <div className={styles['gear__empty']}>{t('inventory.empty')}</div>
+        <div className={styles['gear__empty']}>{t('gear.empty')}</div>
       ) : (
         <div className={styles['gear__grid']}>
-          {filteredItems.map((item, idx) => {
-            const isBaitOrGroundbait =
-              title === translate('hud.bait') ||
-              title === translate('hud.groundbait');
-            const tooltip = isBaitOrGroundbait
-              ? t('common.discard')
-              : t('common.remove');
-
-            return (
-              <GearItem
-                key={item.uid || item.id || idx}
-                item={item}
-                isSelected={
-                  currentUid ? item.uid === currentUid : item.id === currentId
-                }
-                readOnly={readOnly}
-                onEquip={onEquip}
-                onDelete={onDelete}
-                styles={styles}
-                t={t}
-                getItemName={getItemName}
-                getItemDescription={getItemDescription}
-                equippedLabel={getEquippedLabel()}
-                deleteTooltip={tooltip}
-              />
-            );
-          })}
+          {filteredItems.map((item) => (
+            <GearItem
+              key={item.uid || item.id}
+              item={item}
+              isSelected={
+                currentUid ? item.uid === currentUid : item.id === currentId
+              }
+              onEquip={onEquip}
+              onDelete={onDelete}
+              styles={styles}
+              t={t}
+              name={translate(item, 'name') || item.id}
+              description={translate(item, 'description')}
+              equippedLabel={
+                isConsumable ? t('hud.active') : t('gear.equipped')
+              }
+            />
+          ))}
         </div>
       )}
     </div>

@@ -13,7 +13,7 @@ export const AuthFormCenter = ({
 }: AuthFormCenterProps) => {
   return (
     <div className={styles.wrapper}>
-      <div className={styles.inner} style={{ maxWidth }}>
+      <div className={`fade-in ${styles.inner}`} style={{ maxWidth }}>
         {children}
       </div>
     </div>

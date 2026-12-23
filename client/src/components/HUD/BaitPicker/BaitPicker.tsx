@@ -18,7 +18,7 @@ import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { BAITS, BAIT_IDS, SHOP_HOOKS } from '@/common/configs/game';
 import { activateOnKey } from '@/common/utils/a11y.util';
 
-import styles from './Picker.module.css';
+import styles from '../Picker/Picker.module.css';
 
 interface IBaitPickerProps {
   sceneRef: React.RefObject<LakeScene | null>;
@@ -122,7 +122,7 @@ export function BaitPicker({
     <div className={styles['picker-container']} ref={pickerRef}>
       {actualOpen && (
         <div
-          className={`${styles['picker__dropdown']} ${styles['picker__dropdown--bait']}`}
+          className={`${styles['picker__dropdown']} ${styles['picker__dropdown--items']}`}
         >
           <div className={styles['picker__label']}>{t('hud.bait')}</div>
           <div className={styles['picker__wheel']}>
@@ -144,7 +144,7 @@ export function BaitPicker({
                 return (
                   <div
                     key={id}
-                    className={`${styles['picker__step']} ${styles['picker__step--bait']} ${activeBait === id ? styles['picker__step--active'] : ''}`}
+                    className={`${styles['picker__step']} ${styles['picker__step--item']} ${activeBait === id ? styles['picker__step--active'] : ''}`}
                     role="button"
                     tabIndex={0}
                     onKeyDown={activateOnKey}

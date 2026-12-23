@@ -58,7 +58,7 @@ export function GearSection({
   return (
     <div className={styles['shop__section']}>
       <div className={styles['shop__section-header']}>
-        <div className={styles['shop__section-title']}>{title}</div>
+        <h2 className={styles['shop__section-title']}>{title}</h2>
         {type === 'rod' && (
           <SlidingTextTabs
             activeTab={rodFilter}
@@ -119,7 +119,13 @@ export function GearSection({
                   <div className={styles['shop-item__name']}>
                     {t(`gear_items.${item.id}.name`)}
                   </div>
-                  <div className={styles['shop-item__price']}>
+                  <div
+                    className={`${styles['shop-item__price']} ${
+                      money >= item.price
+                        ? ''
+                        : styles['shop-item__price--short']
+                    }`}
+                  >
                     {item.price === 0 ? (
                       t('shop.starter')
                     ) : (
@@ -151,14 +157,13 @@ export function GearSection({
                     <div className={styles['shop-item__stat']}>
                       {t('gear.stats.maxWeight')}:{' '}
                       <span>
-                        {displayItem.maxWeight}
-                        {t('gear.stats.kg')}
+                        {displayItem.maxWeight} {t('units.kg')}
                       </span>
                     </div>
                   )}
                   {displayItem.speed !== undefined && (
                     <div className={styles['shop-item__stat']}>
-                      {t('gear.stats.speed')}: <span>{displayItem.speed}x</span>
+                      {t('gear.stats.speed')}: <span>×{displayItem.speed}</span>
                     </div>
                   )}
                   {displayItem.quality !== undefined && (
@@ -181,6 +186,9 @@ export function GearSection({
                     className={styles['shop-item__buy-btn']}
                     onClick={() => onBuy(item)}
                     disabled={!canBuy}
+                    title={
+                      money >= item.price ? undefined : t('shop.notEnoughMoney')
+                    }
                     label={
                       isOwned
                         ? t('shop.owned')

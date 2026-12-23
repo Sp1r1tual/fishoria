@@ -1,3 +1,4 @@
+/* The bait, groundbait, depth and speed lists above the bottom bar. */
 .picker-container {
   position: relative;
 }
@@ -24,8 +25,16 @@
   animation: picker-slide 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-.picker__dropdown--gb {
+.picker__dropdown--items {
   width: 200px;
+}
+
+.picker__dropdown--depth {
+  width: 80px;
+}
+
+.picker__dropdown--speed {
+  width: 140px;
 }
 
 @keyframes picker-slide {
@@ -73,19 +82,20 @@
   padding: 8px 6px;
   text-align: center;
   color: rgba(255, 255, 255, 0.6);
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.1s;
+  transition:
+    background-color 0.1s,
+    color 0.1s;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
 }
 
-.picker__step--gb {
+.picker__step--item {
   justify-content: flex-start;
-  font-size: 0.8rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -130,11 +140,8 @@
   }
   .picker__step {
     padding: 6px 4px;
-    font-size: 0.8rem;
-    gap: 6px;
-  }
-  .picker__step--gb {
     font-size: 0.75rem;
+    gap: 6px;
   }
   .picker__icon-img {
     width: 24px;

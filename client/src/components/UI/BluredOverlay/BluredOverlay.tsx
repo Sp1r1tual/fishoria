@@ -18,6 +18,7 @@ export function BluredOverlay({
       style={{
         backgroundColor: `rgba(2, 6, 23, ${opacity})`,
         backdropFilter: `blur(${blurSize})`,
+        WebkitBackdropFilter: `blur(${blurSize})`,
         pointerEvents: onClick ? 'auto' : 'none',
       }}
     />

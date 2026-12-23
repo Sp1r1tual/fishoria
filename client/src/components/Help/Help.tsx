@@ -3,9 +3,12 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 import { ScreenContainer } from '@/components/UI/ScreenContainer/ScreenContainer';
+import { Collapse } from '@/components/UI/Collapse/Collapse';
 import { ExpandButton } from '@/components/UI/buttons/ExpandButton/ExpandButton';
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 import { GlassPanel } from '@/components/UI/GlassPanel/GlassPanel';
+
+import { activateOnKey } from '@/common/utils/a11y.util';
 
 import helpIcon from '@/assets/ui/help.webp';
 import guideIcon from '@/assets/ui/guide.webp';
@@ -29,7 +32,6 @@ export function Help() {
       title={t('help.title', 'Help')}
       titleIcon={helpIcon}
       onBack={() => navigate('/')}
-      className={styles.help}
     >
       <GlassPanel className={styles['help__guide-banner']}>
         <h2 className={styles['help__guide-title']}>
@@ -60,18 +62,25 @@ export function Help() {
                 return (
                   <article
                     key={id}
-                    className={`glass ${styles['help__faq-card']} ${isOpen ? styles['help__faq-card--open'] : ''}`}
+                    className={`glass ${styles['help__faq-card']}`}
                     onClick={() => setOpenId(isOpen ? null : id)}
                   >
-                    <div className={styles['help__faq-header']}>
+                    <div
+                      className={styles['help__faq-header']}
+                      role="button"
+                      tabIndex={0}
+                      aria-expanded={isOpen}
+                      onKeyDown={activateOnKey}
+                    >
                       <h3 className={styles['help__faq-q']}>{item.q}</h3>
                       <ExpandButton isExpanded={isOpen} />
                     </div>
-                    <div
-                      className={`${styles['help__faq-body']} ${isOpen ? styles['help__faq-body--open'] : ''}`}
+                    <Collapse
+                      isOpen={isOpen}
+                      className={styles['help__faq-body']}
                     >
                       <p className={styles['help__faq-a']}>{item.a}</p>
-                    </div>
+                    </Collapse>
                   </article>
                 );
               })}

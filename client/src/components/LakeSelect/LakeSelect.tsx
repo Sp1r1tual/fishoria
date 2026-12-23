@@ -16,6 +16,7 @@ import { updateSettings } from '@/store/slices/settingsSlice';
 import { selectGlobalConnectionStatus } from '@/store/slices/onlineSlice';
 
 import { LAKES } from '@/common/configs/game';
+import { activateOnKey } from '@/common/utils/a11y.util';
 import { isLakeUnlocked } from '@/common/utils/lake.util';
 
 import boatIcon from '@/assets/ui/boat.webp';
@@ -75,114 +76,115 @@ export function LakeSelect() {
       title={t('lakeSelect.title')}
       titleIcon={boatIcon}
       onBack={() => dispatch(navigateTo('mainMenu'))}
-      className={styles['lake-select']}
     >
-      <div className={`${styles['lake-select__grid']} fade-in`}>
-        {LAKES.map((lake) => (
-          <div
-            key={lake.id}
-            id={`lake-card-${lake.id}`}
-            ref={(el) => {
-              cardRefs.current[lake.id] = el;
-            }}
-            className={styles['lake-card']}
-          >
-            <div
+      <div className={styles['lake-select__grid']}>
+        {LAKES.map((lake) => {
+          const isLocked = !!player && !isLakeUnlocked(player, lake);
+
+          return (
+            <article
+              key={lake.id}
+              id={`lake-card-${lake.id}`}
               ref={(el) => {
-                previewRefs.current[lake.id] = el;
+                cardRefs.current[lake.id] = el;
               }}
-              className={styles['lake-card__preview']}
-              style={{
-                backgroundImage: `url(${lake.timeOfDayConfig.day.bgImageUrl})`,
-              }}
+              className={`${styles['lake-card']} ${
+                isLocked ? styles['lake-card--locked'] : ''
+              }`}
             >
-              <div className={styles['lake-card__overlay']} />
-            </div>
-
-            <div className={styles['lake-card__badges']}>
-              {onlineMode && (
-                <StatBadge
-                  variant="online"
-                  title={t('hud.online')}
-                  label={
-                    chatConnectionStatus === 'error'
-                      ? 'x'
-                      : lakesOnlineStats[lake.id] || 0
-                  }
-                  isLoading={
-                    chatConnectionStatus === 'connecting' ||
-                    chatConnectionStatus === 'offline'
-                  }
-                  icon={
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="12"
-                      height="12"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                      fill="none"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                      <circle cx="12" cy="7" r="4" />
-                    </svg>
-                  }
-                />
-              )}
-              <StatBadge
-                label={`Lv.${lake.unlockLevel}`}
-                className={styles['lake-card__level-badge']}
-              />
-            </div>
-
-            <div className={styles['lake-card__body']}>
-              <div className={styles['lake-card__content']}>
-                <div className={styles['lake-card__name']}>
-                  {t(`lakes.${lake.id}.name`)}
-                </div>
-                <p
-                  ref={(el) => {
-                    descRefs.current[lake.id] = el;
-                  }}
-                  className={styles['lake-card__desc']}
-                  onClick={() => handleDescClick(lake.id)}
-                >
-                  {t(`lakes.${lake.id}.description`)}
-                </p>
-              </div>
-              <div className={styles['lake-card__stats']}>
-                <div className={styles['lake-card__stat']}>
-                  {t('hud.depth')}:{' '}
-                  <span>
-                    {lake.depthMap.minDepth}–{lake.depthMap.maxDepth}m
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {player && !isLakeUnlocked(player, lake) ? (
-              <WoodyButton
-                variant="red"
-                size="sm"
-                className={styles['lake-card__action']}
-                label={t('lakeSelect.locked')}
-                style={{ opacity: 0.5, cursor: 'not-allowed' }}
-              />
-            ) : (
-              <WoodyButton
-                variant="green"
-                size="sm"
-                className={styles['lake-card__action']}
-                label={t('lakeSelect.go')}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleSelect(lake.id);
+              <div
+                ref={(el) => {
+                  previewRefs.current[lake.id] = el;
                 }}
+                className={styles['lake-card__preview']}
+                style={{
+                  backgroundImage: `url(${lake.timeOfDayConfig.day.bgImageUrl})`,
+                }}
+              >
+                <div className={styles['lake-card__overlay']} />
+              </div>
+
+              <div className={styles['lake-card__badges']}>
+                {onlineMode && (
+                  <StatBadge
+                    variant="online"
+                    title={t('hud.online')}
+                    label={
+                      chatConnectionStatus === 'error'
+                        ? 'x'
+                        : lakesOnlineStats[lake.id] || 0
+                    }
+                    isLoading={
+                      chatConnectionStatus === 'connecting' ||
+                      chatConnectionStatus === 'offline'
+                    }
+                    icon={
+                      <svg
+                        viewBox="0 0 24 24"
+                        width="12"
+                        height="12"
+                        stroke="currentColor"
+                        strokeWidth="3"
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                      </svg>
+                    }
+                  />
+                )}
+                <StatBadge
+                  label={t('mainMenu.level', { level: lake.unlockLevel })}
+                  className={styles['lake-card__level-badge']}
+                />
+              </div>
+
+              <div className={styles['lake-card__body']}>
+                <div className={styles['lake-card__content']}>
+                  <h2 className={styles['lake-card__name']}>
+                    {t(`lakes.${lake.id}.name`)}
+                  </h2>
+                  <p
+                    ref={(el) => {
+                      descRefs.current[lake.id] = el;
+                    }}
+                    className={styles['lake-card__desc']}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={activateOnKey}
+                    onClick={() => handleDescClick(lake.id)}
+                  >
+                    {t(`lakes.${lake.id}.description`)}
+                  </p>
+                </div>
+                <div className={styles['lake-card__stats']}>
+                  <div className={styles['lake-card__stat']}>
+                    {t('hud.depth')}:{' '}
+                    <span>
+                      {lake.depthMap.minDepth}–{lake.depthMap.maxDepth}{' '}
+                      {t('units.m')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <WoodyButton
+                variant={isLocked ? 'red' : 'green'}
+                size="sm"
+                className={styles['lake-card__action']}
+                disabled={isLocked}
+                label={
+                  isLocked
+                    ? t('lakeSelect.opensAt', { level: lake.unlockLevel })
+                    : t('lakeSelect.go')
+                }
+                onClick={() => handleSelect(lake.id)}
               />
-            )}
-          </div>
-        ))}
+            </article>
+          );
+        })}
       </div>
 
       <ConnectingModal

@@ -1,7 +1,9 @@
-import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useClickSound } from '@/hooks/audio/useSoundEffect';
+
 import { AudioSlider } from './AudioSlider';
+import { SettingToggle } from './SettingToggle';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { updateSettings } from '@/store/slices/settingsSlice';
@@ -13,28 +15,52 @@ import styles from './Settings.module.css';
 export function AudioSection() {
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
+  const playClick = useClickSound();
 
   const musicEnabled = useAppSelector((s) => s.settings.musicEnabled);
   const sfxEnabled = useAppSelector((s) => s.settings.sfxEnabled);
-  const ambientEnabled = useAppSelector((s) => s.settings.ambientEnabled);
+  const ambientEnabled = useAppSelector(
+    (s) => s.settings.ambientEnabled !== false,
+  );
   const musicVolume = useAppSelector((s) => s.settings.musicVolume);
   const sfxVolume = useAppSelector((s) => s.settings.sfxVolume);
-  const ambientVolume = useAppSelector((s) => s.settings.ambientVolume);
+  const ambientVolume = useAppSelector((s) => s.settings.ambientVolume ?? 60);
 
-  const handleMusicVolume = useCallback(
-    (volume: number) => dispatch(updateSettings({ musicVolume: volume })),
-    [dispatch],
-  );
-
-  const handleSfxVolume = useCallback(
-    (volume: number) => dispatch(updateSettings({ sfxVolume: volume })),
-    [dispatch],
-  );
-
-  const handleAmbientVolume = useCallback(
-    (volume: number) => dispatch(updateSettings({ ambientVolume: volume })),
-    [dispatch],
-  );
+  const channels = [
+    {
+      id: 'music',
+      label: t('settings.music'),
+      isEnabled: musicEnabled,
+      volume: musicVolume,
+      onToggle: (isOn: boolean) =>
+        dispatch(updateSettings({ musicEnabled: isOn })),
+      onVolumeChange: (volume: number) =>
+        dispatch(updateSettings({ musicVolume: volume })),
+    },
+    {
+      id: 'sfx',
+      label: t('settings.soundEffects'),
+      isEnabled: sfxEnabled,
+      volume: sfxVolume,
+      onToggle: (isOn: boolean) =>
+        dispatch(updateSettings({ sfxEnabled: isOn })),
+      onVolumeChange: (volume: number) =>
+        dispatch(updateSettings({ sfxVolume: volume })),
+      // The music and the nature are heard while the slider moves, the effects
+      // are not: a click shows how loud they are now.
+      onRelease: playClick,
+    },
+    {
+      id: 'ambient',
+      label: t('settings.ambientSounds'),
+      isEnabled: ambientEnabled,
+      volume: ambientVolume,
+      onToggle: (isOn: boolean) =>
+        dispatch(updateSettings({ ambientEnabled: isOn })),
+      onVolumeChange: (volume: number) =>
+        dispatch(updateSettings({ ambientVolume: volume })),
+    },
+  ];
 
   return (
     <section className={styles['settings__section']}>
@@ -42,80 +68,24 @@ export function AudioSection() {
         {t('settings.audio')}
       </h3>
 
-      <div className={styles['settings__field']}>
-        <div className={styles['settings__toggle-row']}>
-          <label className={styles['settings__label']}>
-            {t('settings.music')}
-          </label>
-          <input
-            id="music-enabled"
-            name="music-enabled"
-            type="checkbox"
-            checked={musicEnabled}
-            onChange={(e) =>
-              dispatch(updateSettings({ musicEnabled: e.target.checked }))
-            }
-            className={styles['settings__toggle']}
+      {channels.map((channel) => (
+        <div key={channel.id} className={styles['settings__field']}>
+          <SettingToggle
+            id={`${channel.id}-enabled`}
+            label={channel.label}
+            isChecked={channel.isEnabled}
+            onChange={channel.onToggle}
+          />
+          <AudioSlider
+            id={`${channel.id}-volume`}
+            label={t('settings.volume', { name: channel.label })}
+            value={channel.volume}
+            isEnabled={channel.isEnabled}
+            onVolumeChange={channel.onVolumeChange}
+            onRelease={channel.onRelease}
           />
         </div>
-        <AudioSlider
-          id="music-volume"
-          name="music-volume"
-          value={musicVolume}
-          enabled={musicEnabled}
-          onVolumeChange={handleMusicVolume}
-        />
-      </div>
-
-      <div className={styles['settings__field']}>
-        <div className={styles['settings__toggle-row']}>
-          <label className={styles['settings__label']}>
-            {t('settings.soundEffects')}
-          </label>
-          <input
-            id="sfx-enabled"
-            name="sfx-enabled"
-            type="checkbox"
-            checked={sfxEnabled}
-            onChange={(e) =>
-              dispatch(updateSettings({ sfxEnabled: e.target.checked }))
-            }
-            className={styles['settings__toggle']}
-          />
-        </div>
-        <AudioSlider
-          id="sfx-volume"
-          name="sfx-volume"
-          value={sfxVolume}
-          enabled={sfxEnabled}
-          onVolumeChange={handleSfxVolume}
-        />
-      </div>
-
-      <div className={styles['settings__field']}>
-        <div className={styles['settings__toggle-row']}>
-          <label className={styles['settings__label']}>
-            {t('settings.ambientSounds')}
-          </label>
-          <input
-            id="ambient-enabled"
-            name="ambient-enabled"
-            type="checkbox"
-            checked={ambientEnabled !== false}
-            onChange={(e) =>
-              dispatch(updateSettings({ ambientEnabled: e.target.checked }))
-            }
-            className={styles['settings__toggle']}
-          />
-        </div>
-        <AudioSlider
-          id="ambient-volume"
-          name="ambient-volume"
-          value={ambientVolume ?? 60}
-          enabled={ambientEnabled !== false}
-          onVolumeChange={handleAmbientVolume}
-        />
-      </div>
+      ))}
 
       {isIOS && (
         <div className={styles['settings__audio-note']}>

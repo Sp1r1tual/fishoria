@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useGameChat } from '@/hooks/game/useGameChat';
 
+import { Collapse } from '@/components/UI/Collapse/Collapse';
 import { ProfileModal } from '@/components/UI/modals/ProfileModal/ProfileModal';
 import { ChatTabs } from './ChatTabs';
 import { ChatMessage } from './ChatMessage';
@@ -60,7 +61,7 @@ export function GameChatContent({
         onToggleMinimized={toggleMinimized}
       />
 
-      <div className={styles.chat__body}>
+      <Collapse isOpen={!state.isMinimized} className={styles.chat__body}>
         <div
           className={styles.chat__messages}
           ref={scrollRef}
@@ -95,7 +96,7 @@ export function GameChatContent({
           )}
         </div>
         <ChatInput onSendMessage={handleSendMessage} />
-      </div>
+      </Collapse>
 
       <ProfileModal
         isOpen={isProfileOpen}

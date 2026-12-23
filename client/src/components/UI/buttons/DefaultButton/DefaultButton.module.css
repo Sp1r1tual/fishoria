@@ -11,7 +11,11 @@
   letter-spacing: 0.05em;
   cursor: pointer;
   border: 1px solid rgba(0, 0, 0, 0.2);
-  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition:
+    transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    filter 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   box-sizing: border-box;
@@ -123,56 +127,61 @@
 }
 
 @media (hover: hover) {
-  .default-button:hover {
+  .default-button:not(:disabled):hover {
     transform: translateY(-2px);
     filter: brightness(1.1);
   }
 
-  .variant-primary:hover {
+  .variant-primary:not(:disabled):hover {
     box-shadow:
       inset 0 1px 2px rgba(255, 255, 255, 0.5),
       0 8px 0 rgba(0, 0, 0, 0.4);
   }
 
-  .variant-secondary:hover,
-  .variant-danger:hover {
+  .variant-secondary:not(:disabled):hover,
+  .variant-danger:not(:disabled):hover {
     box-shadow:
       inset 0 1px 1px rgba(255, 255, 255, 0.2),
       0 7px 15px rgba(0, 0, 0, 0.5);
   }
 
-  .variant-google:hover {
+  .variant-google:not(:disabled):hover {
     box-shadow:
       inset 0 1px 1px rgba(255, 255, 255, 1),
       0 6px 12px rgba(0, 0, 0, 0.15);
   }
 }
 
-.default-button:active {
+.default-button:not(:disabled):active {
   transform: translateY(2px);
   filter: brightness(0.95);
   margin-top: 2px;
   margin-bottom: -2px;
 }
 
-.default-button.variant-primary:active {
+.default-button.variant-primary:not(:disabled):active {
   box-shadow:
     inset 0 2px 5px rgba(0, 0, 0, 0.5),
     0 1px 0 rgba(0, 0, 0, 0.1);
   border-bottom-width: 3px;
 }
 
-.default-button.variant-secondary:active,
-.default-button.variant-danger:active {
+.default-button.variant-secondary:not(:disabled):active,
+.default-button.variant-danger:not(:disabled):active {
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.4),
     0 1px 2px rgba(0, 0, 0, 0.2);
   border-bottom-width: 3px;
 }
 
-.default-button.variant-google:active {
+.default-button.variant-google:not(:disabled):active {
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
   border-bottom-width: 3px;
+}
+
+.default-button:disabled {
+  cursor: default;
+  opacity: 0.6;
 }
 
 .icon {

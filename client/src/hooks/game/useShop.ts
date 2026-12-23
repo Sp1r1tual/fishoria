@@ -22,7 +22,6 @@ import { addToast } from '@/store/slices/uiSlice';
 import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useBuyMutation } from '@/queries/shop.queries';
-import { isServerDownError } from '@/common/utils/http.util';
 
 const UNIQUE_GADGET_IDS = ['echo_sounder'] as const;
 const isUniqueGadget = (id: string) =>
@@ -91,11 +90,8 @@ export function useShop() {
 
   // ─── Qty ──────────────────────────────────────────────────────────────────
 
-  const decreaseQty = (id: string) =>
-    setQtys((p) => ({ ...p, [id]: Math.max(1, (p[id] || 1) - 1) }));
-
-  const increaseQty = (id: string) =>
-    setQtys((p) => ({ ...p, [id]: Math.min(99, (p[id] || 1) + 1) }));
+  const setQty = (id: string, qty: number) =>
+    setQtys((p) => ({ ...p, [id]: qty }));
 
   // ─── Owned count ──────────────────────────────────────────────────────────
 
@@ -160,11 +156,9 @@ export function useShop() {
             }),
           );
           onPurchase();
-        } catch (error: unknown) {
-          // A server outage already has its own toast (query client).
-          if (isServerDownError(error)) return;
-          const err = error as { response?: { data?: { message?: string } } };
-          notifyError(t(err.response?.data?.message || 'errors.unknown'));
+        } catch (error) {
+          // The toast with the reason comes from the request itself.
+          console.error('Failed to buy', error);
         }
       },
     );
@@ -212,11 +206,9 @@ export function useShop() {
             }),
           );
           onPurchase();
-        } catch (error: unknown) {
-          // A server outage already has its own toast (query client).
-          if (isServerDownError(error)) return;
-          const err = error as { response?: { data?: { message?: string } } };
-          notifyError(t(err.response?.data?.message || 'errors.unknown'));
+        } catch (error) {
+          // The toast with the reason comes from the request itself.
+          console.error('Failed to buy', error);
         }
       },
     );
@@ -259,11 +251,9 @@ export function useShop() {
             }),
           );
           onPurchase();
-        } catch (error: unknown) {
-          // A server outage already has its own toast (query client).
-          if (isServerDownError(error)) return;
-          const err = error as { response?: { data?: { message?: string } } };
-          notifyError(t(err.response?.data?.message || 'errors.unknown'));
+        } catch (error) {
+          // The toast with the reason comes from the request itself.
+          console.error('Failed to buy', error);
         }
       },
     );
@@ -278,8 +268,7 @@ export function useShop() {
     qtys,
     modal,
     closeModal,
-    decreaseQty,
-    increaseQty,
+    setQty,
     getOwnedCount,
     handleBuyBait,
     handleBuyGroundbait,

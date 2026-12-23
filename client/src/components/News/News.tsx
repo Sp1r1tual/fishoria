@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -7,9 +6,9 @@ import { useNewsState } from '@/hooks/game/useNewsState';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
+import { ErrorView } from '../UI/ErrorView/ErrorView';
 import { NewsSkeleton } from './NewsSkeleton';
 import { NewsItem } from './NewsItem';
-import { Spinner } from '../UI/Spinner/Spinner';
 
 import type { INews } from '@/services/news.service';
 
@@ -26,6 +25,9 @@ export function News() {
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
+    isError,
+    isNextPageError,
+    refetch,
     readIds,
     markAsRead,
     markAllAsRead,
@@ -33,24 +35,11 @@ export function News() {
   } = useNewsState({ isInfinite: true });
 
   const observerRef = useRef<HTMLDivElement | null>(null);
-  const [minLoading, setMinLoading] = useState(false);
 
   useEffect(() => {
-    if (isLoading || isFetchingNextPage) {
-      const timer = setTimeout(() => {
-        setMinLoading(true);
-      }, 0);
-      return () => clearTimeout(timer);
-    } else {
-      const timer = setTimeout(() => {
-        setMinLoading(false);
-      }, 600);
-      return () => clearTimeout(timer);
-    }
-  }, [isLoading, isFetchingNextPage]);
-
-  useEffect(() => {
-    if (!hasNextPage || isFetchingNextPage) return;
+    // After a failure the player asks for the next page with the button:
+    // the marker is still on screen, so the observer would ask without end.
+    if (!hasNextPage || isFetchingNextPage || isNextPageError) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -61,26 +50,18 @@ export function News() {
       { threshold: 0.1, rootMargin: '100px' },
     );
 
-    const currentTarget = observerRef.current;
-    if (currentTarget) {
-      observer.observe(currentTarget);
-    }
+    if (observerRef.current) observer.observe(observerRef.current);
 
-    return () => {
-      if (currentTarget) {
-        observer.unobserve(currentTarget);
-      }
-    };
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, isNextPageError, fetchNextPage]);
 
-  const showTopLoader = isLoading || isFetchingNextPage || minLoading;
+  const [isLateContent] = useState(isLoading);
 
   return (
     <ScreenContainer
       title={t('news.title', 'News')}
       titleIcon={newsIcon}
       onBack={() => navigate('/')}
-      className={styles.news}
       headerExtra={
         hasUnread ? (
           <WoodyButton
@@ -92,20 +73,16 @@ export function News() {
         ) : undefined
       }
     >
-      {createPortal(
-        <div
-          className={`${styles.news__topLoader} ${
-            showTopLoader ? styles['news__topLoader--visible'] : ''
-          }`}
-        >
-          <Spinner visible={showTopLoader} size="sm" />
-        </div>,
-        document.body,
-      )}
-
       <div className={styles.news__content}>
         {isLoading ? (
           <NewsSkeleton />
+        ) : isError ? (
+          <div className="glass fade-in">
+            <ErrorView
+              message={t('news.loadError')}
+              onRetry={() => refetch()}
+            />
+          </div>
         ) : news.length > 0 ? (
           <div className={styles.news__list}>
             {news.map((item: INews, index: number) => (
@@ -115,15 +92,24 @@ export function News() {
                 isRead={readIds.includes(item.id)}
                 index={index}
                 markAsRead={markAsRead}
-                t={t}
               />
             ))}
             {isFetchingNextPage && <NewsSkeleton count={1} />}
+            {isNextPageError && !isFetchingNextPage && (
+              <ErrorView
+                message={t('news.loadError')}
+                onRetry={() => fetchNextPage()}
+              />
+            )}
             <div ref={observerRef} style={{ height: '10px' }} />
           </div>
         ) : (
-          <div className={`${styles.news__emptyState} fade-in`}>
-            <div className={styles.news__emptyIcon}>📰</div>
+          <div
+            className={`${styles.news__emptyState} ${isLateContent ? 'fade-in' : ''}`}
+          >
+            <div className={styles.news__emptyIcon} aria-hidden="true">
+              📰
+            </div>
             <p className={styles.news__emptyMessage}>{t('news.noNews')}</p>
           </div>
         )}

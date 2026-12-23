@@ -45,6 +45,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
     handleDelete,
     confirmDelete,
     handleRepair,
+    isRepairing,
     handleBack,
     getRodInstances,
     getReelInstances,
@@ -66,19 +67,29 @@ export function Gear({ onClose }: { onClose?: () => void }) {
   };
 
   if (isLoading || !player) {
-    return (
-      <div className={styles.gear}>
-        <div className={styles.gear__inner}>
-          <div className={styles.gear__loading}>
-            <Spinner size="lg" />
-          </div>
-        </div>
+    const loading = (
+      <div className={styles.gear__loading}>
+        <Spinner size="lg" />
       </div>
+    );
+
+    // On the page the header is there from the start, so nothing jumps later.
+    return onClose ? (
+      loading
+    ) : (
+      <ScreenContainer
+        title={t('gear.title')}
+        titleIcon={equipmentIcon}
+        onBack={() => handleBack(onClose)}
+        width="lg"
+      >
+        {loading}
+      </ScreenContainer>
     );
   }
 
   const content = (
-    <div className={`${styles['gear__inner']} ${!onClose ? 'fade-in' : ''}`}>
+    <div className={styles['gear__inner']}>
       {onClose && (
         <>
           <ScreenHeader
@@ -101,6 +112,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
                 variant={activeTab === tab ? 'green' : 'brown'}
                 size="sm"
                 className={styles['gear__tab']}
+                aria-pressed={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
                 label={t(`shop.tabs.${tab}`)}
               />
@@ -116,6 +128,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
       >
         {(activeTab === 'all' || activeTab === 'rods') && (
           <GearCategory
+            type="rod"
             title={t('shop.tabs.rods')}
             items={getRodInstances()}
             currentUid={player.equippedRodUid}
@@ -128,11 +141,11 @@ export function Gear({ onClose }: { onClose?: () => void }) {
               )
             }
             styles={styles}
-            t={t}
           />
         )}
         {(activeTab === 'all' || activeTab === 'reels') && (
           <GearCategory
+            type="reel"
             title={t('shop.tabs.reels')}
             items={getReelInstances()}
             currentUid={player.equippedReelUid}
@@ -145,11 +158,11 @@ export function Gear({ onClose }: { onClose?: () => void }) {
               )
             }
             styles={styles}
-            t={t}
           />
         )}
         {(activeTab === 'all' || activeTab === 'lines') && (
           <GearCategory
+            type="line"
             title={t('shop.tabs.lines')}
             items={getLineInstances()}
             currentUid={player.equippedLineUid}
@@ -162,11 +175,11 @@ export function Gear({ onClose }: { onClose?: () => void }) {
               )
             }
             styles={styles}
-            t={t}
           />
         )}
         {(activeTab === 'all' || activeTab === 'hooks') && (
           <GearCategory
+            type="hook"
             title={t('shop.tabs.hooks')}
             items={getHookInstances()}
             currentUid={player.equippedHookUid}
@@ -179,12 +192,12 @@ export function Gear({ onClose }: { onClose?: () => void }) {
               )
             }
             styles={styles}
-            t={t}
             isSpinningActive={isSpinningRod}
           />
         )}
         {(activeTab === 'all' || activeTab === 'gadgets') && (
           <GearCategory
+            type="gadget"
             title={t('shop.tabs.gadgets')}
             items={getGadgetInstances()}
             onEquip={(item) => {
@@ -193,29 +206,28 @@ export function Gear({ onClose }: { onClose?: () => void }) {
               }
             }}
             styles={styles}
-            t={t}
           />
         )}
         {(activeTab === 'all' || activeTab === 'bait') && (
           <GearCategory
+            type="bait"
             title={t('hud.bait')}
             items={getOwnedBaits()}
             currentId={activeBait}
             onEquip={(item) => handleEquip('bait', item)}
             styles={styles}
-            t={t}
             isUnavailable={isSpinningRod}
             unavailableMessage={t('gear.notAvailableForSpinning')}
           />
         )}
         {(activeTab === 'all' || activeTab === 'groundbait') && (
           <GearCategory
+            type="groundbait"
             title={t('hud.groundbait')}
             items={getOwnedGroundbaits()}
             currentId={activeGroundbait}
             onEquip={(item) => handleEquip('groundbait', item)}
             styles={styles}
-            t={t}
           />
         )}
       </div>
@@ -242,6 +254,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
           repairableItems={repairableItems}
           kitUid={repairModal.kitUid}
           onRepair={handleRepair}
+          isRepairing={isRepairing}
           onClose={() => setRepairModal({ isOpen: false, kitUid: null })}
           styles={styles}
           t={t}
@@ -263,7 +276,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
 
   if (onClose) {
     return (
-      <div className={`${styles.gear} ${styles['gear--modal']}`}>
+      <div className={styles['gear--modal']}>
         {content}
         {modals}
       </div>
@@ -277,7 +290,6 @@ export function Gear({ onClose }: { onClose?: () => void }) {
       onBack={() => handleBack(onClose)}
       onInfo={handleShowInfo}
       infoText={guideText}
-      className={styles.gear}
       width="lg"
     >
       {content}

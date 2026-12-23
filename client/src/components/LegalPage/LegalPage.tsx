@@ -1,32 +1,36 @@
 import { useNavigate } from 'react-router';
-import { useTranslation } from 'react-i18next';
 
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { Bubbles } from '../UI/Bubbles/Bubbles';
 
-import styles from './Terms.module.css';
+import styles from './LegalPage.module.css';
 
-export function Terms() {
+interface LegalPageProps {
+  title: string;
+  text: string;
+}
+
+/** The privacy policy and the terms: the same page with another text. */
+export function LegalPage({ title, text }: LegalPageProps) {
   const navigate = useNavigate();
-  const { t } = useTranslation();
 
   return (
     <div className={styles.pageWrapper}>
       <div className={styles.backgroundGradients} />
-      <Bubbles count={45} className={styles.bubbles} />
+      <Bubbles count={45} isFixed />
 
       <ScreenContainer
-        title={t('terms.title', 'Terms of Service')}
+        title={title}
         onBack={() =>
           window.history.length > 1 ? navigate(-1) : navigate('/')
         }
-        className={styles.terms}
+        className={styles.legal}
         showBgImage={false}
         showBlur={false}
       >
-        <section className={styles['terms__content']}>
-          <div className={`glass ${styles['terms__text-block']}`}>
-            <p className={styles['terms__text']}>{t('terms.text')}</p>
+        <section className={styles.content}>
+          <div className={`glass ${styles.textBlock}`}>
+            <p className={styles.text}>{text}</p>
           </div>
         </section>
       </ScreenContainer>

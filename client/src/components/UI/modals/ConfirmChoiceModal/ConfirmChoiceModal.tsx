@@ -62,7 +62,7 @@ export function ConfirmChoiceModal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${styles.modal__inner} fade-in`}
+        className={`${styles.modal__inner} dialog-in`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className={styles.modal__header}>

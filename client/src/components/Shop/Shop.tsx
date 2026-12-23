@@ -5,14 +5,13 @@ import { useTranslation } from 'react-i18next';
 import type { IGadgetConfig } from '@/common/types';
 
 import { useShop } from '@/hooks/game/useShop';
-import { useClickSound } from '@/hooks/audio/useSoundEffect';
 
 import { ConfirmChoiceModal } from '../UI/modals/ConfirmChoiceModal/ConfirmChoiceModal';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { GlassPanel } from '../UI/GlassPanel/GlassPanel';
+import { ConsumableSection } from './ConsumableSection';
 import { GearSection } from './GearSection';
-import { ItemIcon } from '../UI/ItemIcon/ItemIcon';
 
 import {
   BAITS,
@@ -27,7 +26,7 @@ import {
 } from '@/common/configs/game';
 
 import coinIcon from '@/assets/ui/coin.webp';
-import shopIcon from '@/assets/ui/keepnet.webp';
+import shopIcon from '@/assets/ui/shop.webp';
 
 import styles from './Shop.module.css';
 
@@ -44,7 +43,6 @@ type TabType = (typeof TABS)[number];
 
 export function Shop() {
   const navigate = useNavigate();
-  const playClick = useClickSound();
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabType>('bait');
 
@@ -55,8 +53,7 @@ export function Shop() {
     qtys,
     modal,
     closeModal,
-    decreaseQty,
-    increaseQty,
+    setQty,
     getOwnedCount,
     handleBuyBait,
     handleBuyGroundbait,
@@ -71,11 +68,14 @@ export function Shop() {
         title={t('shop.title')}
         titleIcon={shopIcon}
         onBack={() => navigate('/')}
-        className={styles.shop}
         width="lg"
         headerExtra={
           <div className={styles['shop__balance']}>
-            <img src={coinIcon} alt="" className={styles['shop__coin-icon']} />
+            <img
+              src={coinIcon}
+              alt={t('shop.yourBalance')}
+              className={styles['shop__coin-icon']}
+            />
             {money}
           </div>
         }
@@ -89,6 +89,7 @@ export function Shop() {
                   variant={activeTab === tab ? 'green' : 'brown'}
                   size="sm"
                   className={styles['shop__tab']}
+                  aria-pressed={activeTab === tab}
                   onClick={() => setActiveTab(tab)}
                   label={t(`shop.tabs.${tab}`)}
                 />
@@ -98,186 +99,35 @@ export function Shop() {
 
           <div className={styles['shop__tabs-container']}>
             {activeTab === 'bait' && (
-              <div className={styles['shop__section']}>
-                <div className={styles['shop__section-title']}>
-                  {t('shop.tabs.bait')}
-                </div>
-                <div className={styles['shop__grid']}>
-                  {BAIT_IDS.map((id) => {
-                    const bait = BAITS[id];
-                    const qty = qtys[id] ?? 1;
-                    return (
-                      <div key={id} className={styles['shop-item']}>
-                        <div className={styles['shop-item__top']}>
-                          <div className={styles['shop-item__icon']}>
-                            <ItemIcon icon={bait.icon} />
-                          </div>
-                          <div className={styles['shop-item__info']}>
-                            <div className={styles['shop-item__name']}>
-                              {t(`baits.${bait.id}.name`)}
-                            </div>
-                            <div className={styles['shop-item__price']}>
-                              <img
-                                src={coinIcon}
-                                alt=""
-                                className={styles['shop-item__coin-icon-sm']}
-                              />
-                              {bait.price} {t('shop.perEach')}
-                            </div>
-                          </div>
-                        </div>
-
-                        {t(`baits.${bait.id}.description`) !==
-                          `baits.${bait.id}.description` && (
-                          <div className={styles['shop-item__desc']}>
-                            {t(`baits.${bait.id}.description`)}
-                          </div>
-                        )}
-                        <div className={styles['shop-item__owned']}>
-                          {t('shop.available')}:{' '}
-                          <span>{baitCounts[id] ?? 0}</span>
-                        </div>
-
-                        <div className={styles['shop-item__footer']}>
-                          <div className={styles['shop-item__qty-control']}>
-                            <WoodyButton
-                              variant="brown"
-                              size="sm"
-                              className={styles['shop-item__qty-btn']}
-                              onClick={() => decreaseQty(id)}
-                            >
-                              -
-                            </WoodyButton>
-                            <input
-                              id={`bait-qty-${id}`}
-                              name={`bait-qty-${id}`}
-                              type="number"
-                              min={1}
-                              max={99}
-                              value={qty}
-                              className={styles['shop-item__qty']}
-                              readOnly
-                            />
-                            <WoodyButton
-                              variant="brown"
-                              size="sm"
-                              className={styles['shop-item__qty-btn']}
-                              onClick={() => increaseQty(id)}
-                            >
-                              +
-                            </WoodyButton>
-                          </div>
-                          <WoodyButton
-                            variant="brown"
-                            size="sm"
-                            className={styles['shop-item__buy-btn']}
-                            onClick={() => handleBuyBait(id)}
-                            disabled={money < bait.price * qty}
-                            label={t('shop.buyButton', { qty })}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <ConsumableSection
+                title={t('shop.tabs.bait')}
+                items={BAIT_IDS.map((id) => BAITS[id])}
+                namespace="baits"
+                money={money}
+                ownedCounts={baitCounts}
+                qtys={qtys}
+                onQtyChange={setQty}
+                onBuy={handleBuyBait}
+              />
             )}
-
             {activeTab === 'groundbait' && (
-              <div className={styles['shop__section']}>
-                <div className={styles['shop__section-title']}>
-                  {t('shop.tabs.groundbait')}
-                </div>
-                <div className={styles['shop__grid']}>
-                  {GROUNDBAIT_IDS.map((id) => {
-                    const gb = GROUNDBAITS[id];
-                    const qty = qtys[id] ?? 1;
-                    return (
-                      <div key={id} className={styles['shop-item']}>
-                        <div className={styles['shop-item__top']}>
-                          <div className={styles['shop-item__icon']}>
-                            <ItemIcon icon={gb.icon} />
-                          </div>
-                          <div className={styles['shop-item__info']}>
-                            <div className={styles['shop-item__name']}>
-                              {t(`groundbaits.${gb.id}.name`)}
-                            </div>
-                            <div className={styles['shop-item__price']}>
-                              <img
-                                src={coinIcon}
-                                alt=""
-                                className={styles['shop-item__coin-icon-sm']}
-                              />
-                              {gb.price} {t('shop.perEach')}
-                            </div>
-                          </div>
-                        </div>
-
-                        {t(`groundbaits.${gb.id}.description`) !==
-                          `groundbaits.${gb.id}.description` && (
-                          <div className={styles['shop-item__desc']}>
-                            {t(`groundbaits.${gb.id}.description`)}
-                          </div>
-                        )}
-                        <div className={styles['shop-item__owned']}>
-                          {t('shop.available')}:{' '}
-                          <span>{groundbaitCounts[id] ?? 0}</span>
-                        </div>
-
-                        <div className={styles['shop-item__footer']}>
-                          <div className={styles['shop-item__qty-control']}>
-                            <WoodyButton
-                              variant="brown"
-                              size="sm"
-                              className={styles['shop-item__qty-btn']}
-                              onClick={() => decreaseQty(id)}
-                            >
-                              -
-                            </WoodyButton>
-                            <input
-                              id={`gb-qty-${id}`}
-                              name={`gb-qty-${id}`}
-                              type="number"
-                              min={1}
-                              max={99}
-                              value={qty}
-                              className={styles['shop-item__qty']}
-                              readOnly
-                            />
-                            <WoodyButton
-                              variant="brown"
-                              size="sm"
-                              className={styles['shop-item__qty-btn']}
-                              onClick={() => increaseQty(id)}
-                            >
-                              +
-                            </WoodyButton>
-                          </div>
-                          <WoodyButton
-                            variant="brown"
-                            size="sm"
-                            className={styles['shop-item__buy-btn']}
-                            onClick={() => handleBuyGroundbait(id)}
-                            disabled={money < gb.price * qty}
-                            label={t('shop.buyButton', { qty })}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <ConsumableSection
+                title={t('shop.tabs.groundbait')}
+                items={GROUNDBAIT_IDS.map((id) => GROUNDBAITS[id])}
+                namespace="groundbaits"
+                money={money}
+                ownedCounts={groundbaitCounts}
+                qtys={qtys}
+                onQtyChange={setQty}
+                onBuy={handleBuyGroundbait}
+              />
             )}
-
             {activeTab === 'rods' && (
               <GearSection
                 title={t('shop.tabs.rods')}
                 items={SHOP_RODS}
                 type="rod"
-                onBuy={(item) => {
-                  playClick();
-                  handleBuyGear('rod', item);
-                }}
+                onBuy={(item) => handleBuyGear('rod', item)}
                 money={money}
                 ownedCountFn={getOwnedCount}
                 isUniqueGadget={isUniqueGadget}
@@ -290,10 +140,7 @@ export function Shop() {
                 title={t('shop.tabs.reels')}
                 items={SHOP_REELS}
                 type="reel"
-                onBuy={(item) => {
-                  playClick();
-                  handleBuyGear('reel', item);
-                }}
+                onBuy={(item) => handleBuyGear('reel', item)}
                 money={money}
                 ownedCountFn={getOwnedCount}
                 isUniqueGadget={isUniqueGadget}
@@ -306,10 +153,7 @@ export function Shop() {
                 title={t('shop.tabs.lines')}
                 items={SHOP_LINES}
                 type="line"
-                onBuy={(item) => {
-                  playClick();
-                  handleBuyGear('line', item);
-                }}
+                onBuy={(item) => handleBuyGear('line', item)}
                 money={money}
                 ownedCountFn={getOwnedCount}
                 isUniqueGadget={isUniqueGadget}
@@ -322,10 +166,7 @@ export function Shop() {
                 title={t('shop.tabs.hooks')}
                 items={SHOP_HOOKS}
                 type="hook"
-                onBuy={(item) => {
-                  playClick();
-                  handleBuyGear('hook', item);
-                }}
+                onBuy={(item) => handleBuyGear('hook', item)}
                 money={money}
                 ownedCountFn={getOwnedCount}
                 isUniqueGadget={isUniqueGadget}
@@ -338,10 +179,7 @@ export function Shop() {
                 title={t('shop.tabs.gadgets')}
                 items={SHOP_GADGETS}
                 type="gadget"
-                onBuy={(item) => {
-                  playClick();
-                  handleBuyGadget(item as IGadgetConfig);
-                }}
+                onBuy={(item) => handleBuyGadget(item as IGadgetConfig)}
                 money={money}
                 ownedCountFn={getOwnedCount}
                 isUniqueGadget={isUniqueGadget}

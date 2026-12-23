@@ -50,7 +50,7 @@ export function UniversalModal({
           ${styles.modal} 
           ${styles[`modal--${type}`]} 
           ${large ? styles.modalLarge : ''} 
-          fade-in
+          dialog-in
         `}
         onClick={(e) => e.stopPropagation()}
       >

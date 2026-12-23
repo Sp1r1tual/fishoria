@@ -80,9 +80,11 @@
     filter 0.6s ease;
 }
 
-.masonryImageWrapper:hover .masonryImage {
-  transform: scale(1.08);
-  filter: brightness(1.1);
+@media (hover: hover) {
+  .masonryImageWrapper:hover .masonryImage {
+    transform: scale(1.08);
+    filter: brightness(1.1);
+  }
 }
 
 .item1 {

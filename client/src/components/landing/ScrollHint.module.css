@@ -24,7 +24,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-height: 550px) and (orientation: landscape) {
   .scrollHint {
     display: block;
   }
@@ -40,6 +40,8 @@
 @media (max-height: 550px) and (orientation: landscape) {
   .scrollHint {
     bottom: 5px;
-    transform: translateX(-50%) scale(0.8);
+    /* Not in `transform`: the bounce sets that one. */
+    scale: 0.8;
+    transform-origin: left;
   }
 }

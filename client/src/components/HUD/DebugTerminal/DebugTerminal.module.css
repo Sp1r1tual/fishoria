@@ -15,7 +15,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: all 0.2s ease;
   pointer-events: all;
   flex-shrink: 1;
   min-width: 40px;
@@ -26,18 +25,11 @@
     max-width: 220px;
     font-size: 0.6rem;
   }
-  .output {
-    height: 50px;
-  }
 }
 
 @media (max-width: 480px) {
   .terminal {
     max-width: 140px;
-  }
-  .output {
-    height: 35px;
-    padding: 4px 6px;
   }
 }
 
@@ -90,6 +82,18 @@
   flex-direction: column;
   gap: 1px;
   scrollbar-width: thin;
+}
+
+@media (max-width: 1080px) {
+  .output {
+    height: 50px;
+  }
+}
+
+@media (max-width: 480px) {
+  .output {
+    height: 35px;
+  }
 }
 
 .output::-webkit-scrollbar {

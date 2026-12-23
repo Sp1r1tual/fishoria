@@ -22,15 +22,16 @@ const generateBubbles = (count: number): Bubble[] =>
 
 interface BubblesProps {
   count?: number;
-  className?: string;
+  /** Stay on the screen while the page scrolls. */
+  isFixed?: boolean;
 }
 
-export const Bubbles = ({ count = 18, className = '' }: BubblesProps) => {
+export const Bubbles = ({ count = 18, isFixed = false }: BubblesProps) => {
   const [bubbles] = useState<Bubble[]>(() => generateBubbles(count));
 
   return (
     <div
-      className={`${styles.bubbles} ${className}`}
+      className={`${styles.bubbles} ${isFixed ? styles.fixed : ''}`}
       aria-hidden="true"
       role="presentation"
     >

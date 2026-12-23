@@ -18,8 +18,10 @@
   transition: transform 0.2s ease-out;
 }
 
-.avatarLink:hover {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .avatarLink:hover {
+    transform: scale(1.05);
+  }
 }
 
 .avatarLink:active {

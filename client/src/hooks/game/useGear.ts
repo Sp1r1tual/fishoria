@@ -307,7 +307,8 @@ export function useGear() {
 
   const handleRepair = useCallback(
     async (kitUid: string, targetUid: string, targetType: 'rod' | 'reel') => {
-      if (phase !== 'idle') return;
+      // A second click would spend another repair before the first answer.
+      if (phase !== 'idle' || repairMutation.isPending) return;
       playClick();
       try {
         await repairMutation.mutateAsync({ kitUid, targetUid, targetType });
@@ -605,6 +606,7 @@ export function useGear() {
     handleDelete,
     confirmDelete,
     handleRepair,
+    isRepairing: repairMutation.isPending,
     handleBack,
     getRodInstances: () => lists.rods,
     getReelInstances: () => lists.reels,

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import {
   useDingSound,
@@ -12,6 +13,9 @@ import { removeToast } from '@/store/slices/uiSlice';
 
 import styles from './Toast.module.css';
 
+/** How long a toast takes to leave. Same as in Toast.module.css. */
+const EXIT_MS = 250;
+
 export function ToastItem({
   id,
   message,
@@ -20,11 +24,11 @@ export function ToastItem({
   imageUrl,
 }: IToast) {
   const dispatch = useAppDispatch();
+  const { t } = useTranslation();
   const playDing = useDingSound();
   const playAchievement = useAchievementSound();
   const isFirstMount = useRef(true);
 
-  const [isVisible, setIsVisible] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
 
   useEffect(() => {
@@ -35,9 +39,6 @@ export function ToastItem({
         playDing();
       }
       isFirstMount.current = false;
-      requestAnimationFrame(() => {
-        setIsVisible(true);
-      });
     }
   }, [playAchievement, playDing, type]);
 
@@ -49,25 +50,23 @@ export function ToastItem({
     return () => clearTimeout(timer);
   }, [duration]);
 
-  const handleTransitionEnd = () => {
-    if (isExiting) {
-      dispatch(removeToast(id));
-    }
-  };
+  // By a timer, not by `transitionend`: a background tab plays no transitions,
+  // and the toast would stay for good, unseen but still catching clicks.
+  useEffect(() => {
+    if (!isExiting) return;
+    const timer = setTimeout(() => dispatch(removeToast(id)), EXIT_MS);
+    return () => clearTimeout(timer);
+  }, [isExiting, dispatch, id]);
 
   const [imgError, setImgError] = useState(false);
 
   const typeClass = styles[`toast--${type}`] || styles['toast--info'];
-  let stateClass = '';
-  if (isExiting) stateClass = styles.toastExiting;
-  else if (isVisible) stateClass = styles.toastVisible;
 
   return (
     <div
-      className={`${styles.toast} ${typeClass} ${stateClass}`}
-      onTransitionEnd={handleTransitionEnd}
+      className={`${styles.toast} ${typeClass} ${isExiting ? styles.toastExiting : ''}`}
     >
-      <div className={styles.toast__icon}>
+      <div className={styles.toast__icon} aria-hidden="true">
         {type === 'success' && '✓'}
         {type === 'error' && '⚠️'}
         {type === 'warning' && '⚡'}
@@ -108,6 +107,7 @@ export function ToastItem({
       <div className={styles.toast__message}>{message}</div>
       <button
         className={styles.toast__close}
+        aria-label={t('common.close')}
         onClick={() => setIsExiting(true)}
       >
         ×

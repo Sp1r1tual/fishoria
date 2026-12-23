@@ -12,6 +12,9 @@ import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './ActionControl.module.css';
 
+/** One pulse while no fish is near. Same as in ActionControl.module.css. */
+const PULSE_S = 2;
+
 interface IActionControlProps {
   sceneRef: React.RefObject<LakeScene | null>;
   isSpinningRod: boolean;
@@ -101,10 +104,16 @@ export const ActionControl = React.memo(function ActionControl({
         reelBtnRef.current.style.backgroundColor = bg;
         reelBtnRef.current.style.borderColor = border;
         reelBtnRef.current.style.boxShadow = glow;
-        reelBtnRef.current.style.setProperty(
-          '--pulse-speed',
-          `${2.0 - biteValue * 1.65}s`,
-        );
+
+        if (phase === 'waiting' && isSpinningRod) {
+          // The rate, not the duration: a new duration makes the pulse jump.
+          const rate = PULSE_S / (PULSE_S - biteValue * 1.65);
+          for (const animation of reelBtnRef.current.getAnimations()) {
+            if (animation instanceof CSSAnimation) {
+              animation.updatePlaybackRate(rate);
+            }
+          }
+        }
       }
     };
 
@@ -150,7 +159,6 @@ export const ActionControl = React.memo(function ActionControl({
           ]
             .filter(Boolean)
             .join(' ')}
-          style={{ '--pulse-speed': '2s' } as React.CSSProperties}
           onPointerDown={(e) => {
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             if (phase === 'reeling') handleReel(true);

@@ -5,6 +5,7 @@ import type {
   IQuestCondition,
 } from '@/common/types/player.types';
 
+import { Collapse } from '../UI/Collapse/Collapse';
 import { ExpandButton } from '../UI/buttons/ExpandButton/ExpandButton';
 import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
@@ -41,6 +42,10 @@ export function QuestItem({
     conditions.length > 0
       ? (completedConditionsCount / conditions.length) * 100
       : 0;
+
+  // The server counts on after the goal is met: "14 / 10" is not shown.
+  const getProgress = (cond: IQuestCondition) =>
+    Math.min(pq.progress[cond.id] || 0, cond.target);
 
   return (
     <article
@@ -91,13 +96,14 @@ export function QuestItem({
                 />
               </div>
             </div>
-            <div
-              className={`${styles.quest_card__subconditions} ${isExpanded ? styles['quest_card__subconditions--open'] : ''}`}
+            <Collapse
+              isOpen={isExpanded}
+              className={styles.quest_card__subconditions}
             >
               {conditions.map((cond: IQuestCondition) => {
-                const current = pq.progress[cond.id] || 0;
+                const current = getProgress(cond);
                 const target = cond.target;
-                const percent = Math.min(100, (current / target) * 100);
+                const percent = (current / target) * 100;
 
                 return (
                   <div key={cond.id} className={styles.quest_subcondition}>
@@ -120,13 +126,13 @@ export function QuestItem({
                   </div>
                 );
               })}
-            </div>
+            </Collapse>
           </>
         ) : (
           conditions.map((cond: IQuestCondition) => {
-            const current = pq.progress[cond.id] || 0;
+            const current = getProgress(cond);
             const target = cond.target;
-            const percent = Math.min(100, (current / target) * 100);
+            const percent = (current / target) * 100;
 
             return (
               <div key={cond.id} className={styles.quest_condition}>

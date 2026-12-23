@@ -92,7 +92,7 @@ export function ToastContainer() {
   const portalRoot = document.getElementById('portal-root');
 
   const content = (
-    <div className={styles.container}>
+    <div className={styles.container} role="status" aria-live="polite">
       {toasts.map((toast) => (
         <ToastItem key={toast.id} {...toast} />
       ))}

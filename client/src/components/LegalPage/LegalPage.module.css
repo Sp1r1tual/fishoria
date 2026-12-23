@@ -6,7 +6,7 @@
   isolation: isolate;
 }
 
-.terms {
+.legal {
   position: relative;
   z-index: 1;
 }
@@ -30,23 +30,15 @@
   z-index: 0;
 }
 
-.bubbles {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
-.terms__content {
+.content {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  animation: fade-in 0.5s ease-out;
   position: relative;
   z-index: 2;
 }
 
-.terms__text-block {
+.textBlock {
   padding: 30px;
   line-height: 1.8;
   font-size: 1.1rem;
@@ -55,25 +47,14 @@
   hyphens: auto;
 }
 
-.terms__text {
+.text {
   margin: 0;
   white-space: pre-wrap;
 }
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* Justified text on a narrow screen leaves wide gaps between words. */
 @media (max-width: 600px) {
-  .terms__text-block {
+  .textBlock {
     text-align: left;
   }
 }

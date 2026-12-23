@@ -15,6 +15,8 @@ export function useNewsState(options?: { isInfinite?: boolean }) {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
+    isFetchNextPageError,
+    refetch,
   } = useInfiniteNewsQuery(3);
 
   const readIds = useAppSelector((state) => state.news.readIds);
@@ -51,6 +53,11 @@ export function useNewsState(options?: { isInfinite?: boolean }) {
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
+    /** Nothing could be loaded at all. */
+    isError: !infiniteData && !isLoadingInfinite,
+    /** The first pages are there, the next one failed. */
+    isNextPageError: isFetchNextPageError,
+    refetch,
     readIds,
     markAsRead,
     markAllAsRead,

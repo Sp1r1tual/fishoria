@@ -4,8 +4,9 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  padding-top: var(--safe-top);
-  padding-bottom: var(--safe-bottom);
+  /* The only place that sets the page margins: pages must not repeat them, or
+     the notch margin is lost. The bottom inset belongs to the footer. */
+  padding: calc(12px + var(--safe-top)) 12px 12px;
 }
 
 .container__bg {

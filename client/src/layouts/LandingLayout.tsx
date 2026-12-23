@@ -17,7 +17,7 @@ export const LandingLayout = forwardRef<HTMLDivElement, ILandingLayoutProps>(
       <>
         <div ref={ref} className={styles.container}>
           <div className={styles.background} aria-hidden="true" />
-          <Bubbles count={bubbleCount} aria-hidden="true" />
+          <Bubbles count={bubbleCount} isFixed />
           <div className={contentClassName || styles.content}>{children}</div>
         </div>
 

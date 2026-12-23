@@ -22,7 +22,7 @@ import { SHOP_HOOKS, SHOP_RODS, getLakeById } from '@/common/configs/game';
 import depthIcon from '@/assets/ui/depth.webp';
 import { activateOnKey } from '@/common/utils/a11y.util';
 
-import styles from '../DepthPicker/Picker.module.css';
+import styles from '../Picker/Picker.module.css';
 
 interface IGearParameterPickerProps {
   sceneRef: React.RefObject<LakeScene | null>;
@@ -73,14 +73,10 @@ export function GearParameterPicker({
   }, []);
 
   useEffect(() => {
-    if (isOpen && pickerRef.current) {
-      setTimeout(() => {
-        const activeItem = pickerRef.current?.querySelector(
-          `.${styles['picker__step--active']}`,
-        );
-        activeItem?.scrollIntoView({ block: 'center', behavior: 'auto' });
-      }, 0);
-    }
+    if (!isOpen) return;
+    pickerRef.current
+      ?.querySelector(`.${styles['picker__step--active']}`)
+      ?.scrollIntoView({ block: 'center', behavior: 'auto' });
   }, [isOpen, baseDepth, currentSpeed]);
 
   useEffect(() => {
@@ -119,7 +115,7 @@ export function GearParameterPicker({
 
   const depthSteps = [];
   for (let d = 10; d <= maxLakeDepthCm; d += 10) {
-    depthSteps.push({ label: `${d}cm`, val: d });
+    depthSteps.push({ label: `${d} ${t('units.cm')}`, val: d });
   }
 
   const isActionEnabled = isSpinning
@@ -174,7 +170,11 @@ export function GearParameterPicker({
         onClick={() => {
           if (isActionEnabled) setIsOpen(!isOpen);
         }}
-        badge={isSpinning ? t(`hud.speed.${currentSpeed}`) : `${baseDepth}cm`}
+        badge={
+          isSpinning
+            ? t(`hud.speed.${currentSpeed}`)
+            : `${baseDepth} ${t('units.cm')}`
+        }
       >
         <img
           src={depthIcon}

@@ -5,32 +5,23 @@ import { useTranslation } from 'react-i18next';
 import type { ILakeStatMetadata } from '@/common/types';
 
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
+import { Collapse } from '../UI/Collapse/Collapse';
 import { ExpandButton } from '../UI/buttons/ExpandButton/ExpandButton';
 
 import { usePlayerQuery } from '@/queries/player.queries';
 
 import { LAKES } from '@/common/configs/game';
 
-import forestLakeDay from '@/assets/locations/01_forest_lake_day.webp';
-import canalDay from '@/assets/locations/02_pasture_canal_day.webp';
-import reservoirDay from '@/assets/locations/03_reservoir_day.webp';
-import cityLakeDay from '@/assets/locations/04_city_lake_day.webp';
-import mountainRiverDay from '@/assets/locations/05_mountain_river_day.webp';
-import blackSeaDay from '@/assets/locations/06_black_sea_day.webp';
-
 import statisticsIcon from '@/assets/ui/statistics.webp';
 import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './Statistics.module.css';
 
-const LAKE_PREVIEWS: Record<string, string> = {
-  forest_lake: forestLakeDay,
-  pasture_canal: canalDay,
-  fish_farm: reservoirDay,
-  city_lake: cityLakeDay,
-  mountain_river: mountainRiverDay,
-  black_sea: blackSeaDay,
-};
+/** The server may send these fields as JSON text. */
+const parseStat = (
+  value: string | Record<string, number> | null | undefined,
+): Record<string, number> =>
+  (typeof value === 'string' ? JSON.parse(value) : value) || {};
 
 export function Statistics() {
   const navigate = useNavigate();
@@ -38,7 +29,6 @@ export function Statistics() {
   const { data: player } = usePlayerQuery();
 
   const lakeStats = player?.lakeStats || [];
-  const lakesToShow = LAKES;
 
   const [expandedLakeId, setExpandedLakeId] = useState<string | null>(null);
 
@@ -47,40 +37,18 @@ export function Statistics() {
       title={t('statistics.title')}
       titleIcon={statisticsIcon}
       onBack={() => navigate('/')}
-      className={styles.statistics}
       width="md"
     >
       <section className={styles['statistics__grid']}>
-        {lakesToShow.map((lake) => {
+        {LAKES.map((lake) => {
           const stats = lakeStats.find(
             (s: ILakeStatMetadata) => s.lakeId === lake.id,
-          ) || {
-            id: '',
-            lakeId: lake.id,
-            totalCaught: 0,
-            totalWeight: 0,
-            records: {},
-            minWeights: {},
-            speciesCounts: {},
-            speciesWeights: {},
-          };
+          );
 
-          const records =
-            (typeof stats.records === 'string'
-              ? JSON.parse(stats.records)
-              : stats.records) || {};
-          const minWeights =
-            (typeof stats.minWeights === 'string'
-              ? JSON.parse(stats.minWeights)
-              : stats.minWeights) || {};
-          const speciesCounts =
-            (typeof stats.speciesCounts === 'string'
-              ? JSON.parse(stats.speciesCounts)
-              : stats.speciesCounts) || {};
-          const speciesWeights =
-            (typeof stats.speciesWeights === 'string'
-              ? JSON.parse(stats.speciesWeights)
-              : stats.speciesWeights) || {};
+          const records = parseStat(stats?.records);
+          const minWeights = parseStat(stats?.minWeights);
+          const speciesCounts = parseStat(stats?.speciesCounts);
+          const speciesWeights = parseStat(stats?.speciesWeights);
 
           const fishIds = Object.keys(records);
           const isExpanded = expandedLakeId === lake.id;
@@ -92,8 +60,8 @@ export function Statistics() {
             >
               <div className={styles['stats-card__header-preview']}>
                 <img
-                  src={LAKE_PREVIEWS[lake.id]}
-                  alt={`${lake.name} preview`}
+                  src={lake.timeOfDayConfig.day.bgImageUrl}
+                  alt=""
                   className={styles['stats-card__preview-img']}
                 />
                 <div className={styles['stats-card__overlay']} />
@@ -108,12 +76,12 @@ export function Statistics() {
                   <div className={styles['stats-card__summaries']}>
                     <div className={styles['stats-card__summary-item']}>
                       {t('statistics.totalCaught')}:{' '}
-                      <span>{stats.totalCaught}</span>
+                      <span>{stats?.totalCaught ?? 0}</span>
                     </div>
                     <div className={styles['stats-card__summary-item']}>
                       {t('statistics.totalWeight')}:{' '}
                       <span>
-                        {(stats.totalWeight ?? 0).toFixed(2)} {t('units.kg')}
+                        {(stats?.totalWeight ?? 0).toFixed(2)} {t('units.kg')}
                       </span>
                     </div>
                   </div>
@@ -132,8 +100,9 @@ export function Statistics() {
                   <ExpandButton isExpanded={isExpanded} />
                 </div>
 
-                <div
-                  className={`${styles['stats-card__details']} ${isExpanded ? styles['stats-card__details--open'] : ''}`}
+                <Collapse
+                  isOpen={isExpanded}
+                  className={styles['stats-card__details']}
                 >
                   <div className={styles['stats-card__species-list']}>
                     {fishIds.length === 0 ? (
@@ -164,24 +133,36 @@ export function Statistics() {
                               <span
                                 className={styles['stats-card__species-count']}
                               >
-                                x{count}
+                                ×{count}
                               </span>
                             </div>
                             <div className={styles['stats-card__species-grid']}>
                               <div className={styles['stats-card__spec-data']}>
-                                <label>{t('statistics.minWeight')}:</label>
+                                <span
+                                  className={styles['stats-card__spec-label']}
+                                >
+                                  {t('statistics.minWeight')}:
+                                </span>
                                 <span>
                                   {minWeight.toFixed(3)} {t('units.kg')}
                                 </span>
                               </div>
                               <div className={styles['stats-card__spec-data']}>
-                                <label>{t('statistics.maxWeight')}:</label>
+                                <span
+                                  className={styles['stats-card__spec-label']}
+                                >
+                                  {t('statistics.maxWeight')}:
+                                </span>
                                 <span>
                                   {maxWeight.toFixed(3)} {t('units.kg')}
                                 </span>
                               </div>
                               <div className={styles['stats-card__spec-data']}>
-                                <label>{t('statistics.speciesWeight')}:</label>
+                                <span
+                                  className={styles['stats-card__spec-label']}
+                                >
+                                  {t('statistics.speciesWeight')}:
+                                </span>
                                 <span>
                                   {totalWeight.toFixed(2)} {t('units.kg')}
                                 </span>
@@ -192,7 +173,7 @@ export function Statistics() {
                       })
                     )}
                   </div>
-                </div>
+                </Collapse>
               </div>
             </article>
           );

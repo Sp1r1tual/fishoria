@@ -17,6 +17,10 @@ import { ScrollToTop } from '@/components/UI/ScrollToTop/ScrollToTop';
 
 import styles from './Landing.module.css';
 
+/** One column: narrow screens and phones on their side. Same as in the CSS. */
+const ONE_COLUMN =
+  '(max-width: 900px), (max-height: 550px) and (orientation: landscape)';
+
 export const Landing = () => {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -24,15 +28,14 @@ export const Landing = () => {
 
   const [isSmallScreen, setIsSmallScreen] = useState(
     () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(max-width: 900px)').matches,
+      typeof window !== 'undefined' && window.matchMedia(ONE_COLUMN).matches,
   );
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   useResetScrollOnMount();
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 900px)');
+    const mediaQuery = window.matchMedia(ONE_COLUMN);
     const handleMediaChange = (event: MediaQueryListEvent | MediaQueryList) => {
       setIsSmallScreen(event.matches);
     };
@@ -61,11 +64,7 @@ export const Landing = () => {
         aria-label={t('landing.hero.ariaLabel', 'Game introduction')}
       >
         <div ref={leftColumnRef} className={styles.leftColumn}>
-          {!isFormOpen && (
-            <div className={isSmallScreen ? '' : styles.fixedBranding}>
-              <BrandingHeader />
-            </div>
-          )}
+          {!isFormOpen && <BrandingHeader />}
 
           <AuthBox
             onModeChange={(mode) => setIsFormOpen(mode !== 'selection')}

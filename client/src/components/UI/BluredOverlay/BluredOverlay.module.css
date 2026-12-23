@@ -8,7 +8,7 @@
   pointer-events: none;
   -webkit-transform: translate3d(0, 0, 0);
   transform: translate3d(0, 0, 0);
-  animation: overlay-fade-in 0.2s ease-out forwards;
+  animation: overlay-fade-in 0.2s ease-out;
 }
 
 @keyframes overlay-fade-in {

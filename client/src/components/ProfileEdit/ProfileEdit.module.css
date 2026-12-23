@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  transition: all 0.3s ease;
 }
 
 .inputGroup {
@@ -19,28 +18,20 @@
   letter-spacing: 0.05em;
 }
 
-.inputReadOnly {
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  padding: 12px 16px;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 700;
-  opacity: 0.8;
-}
-
 .input {
   background: rgba(0, 0, 0, 0.4);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 8px;
   padding: 12px 16px;
   color: #fff;
+  font-family: inherit;
   font-size: 1rem;
   font-weight: 700;
   width: 100%;
   outline: none;
-  transition: all 0.2s;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .input:focus {
@@ -76,14 +67,20 @@
   overflow: hidden;
   cursor: pointer;
   border: 2px solid transparent;
-  transition: all 0.2s;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
   aspect-ratio: 1;
   background: rgba(255, 255, 255, 0.03);
 }
 
-.avatarItem:hover {
-  transform: scale(1.05);
-  background: rgba(255, 255, 255, 0.08);
+@media (hover: hover) {
+  .avatarItem:hover {
+    transform: scale(1.05);
+    background: rgba(255, 255, 255, 0.08);
+  }
 }
 
 .avatarItemActive {
@@ -106,7 +103,6 @@
   gap: 4px;
   background: rgba(255, 255, 255, 0.04);
   border: 2px dashed rgba(255, 255, 255, 0.15);
-  transition: all 0.2s;
 }
 
 .avatarUpload:hover {
@@ -125,7 +121,7 @@
 
 .uploadLabel {
   font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.65);
   text-align: center;
   line-height: 1.2;
   padding: 0 4px;
@@ -136,7 +132,7 @@
   font-size: 0.8rem;
   margin-top: 2px;
   overflow: hidden;
-  animation: errorExpand 0.3s ease-out forwards;
+  animation: errorExpand 0.3s ease-out;
 }
 
 @keyframes errorExpand {
@@ -170,8 +166,7 @@
   .label {
     font-size: 0.75rem;
   }
-  .input,
-  .inputReadOnly {
+  .input {
     padding: 8px 12px;
     font-size: 0.9rem;
   }
@@ -211,8 +206,7 @@
   .label {
     font-size: 0.7rem;
   }
-  .input,
-  .inputReadOnly {
+  .input {
     padding: 6px 12px;
     font-size: 0.85rem;
   }
@@ -240,8 +234,7 @@
     grid-template-columns: repeat(4, 1fr);
     gap: 10px;
   }
-  .input,
-  .inputReadOnly {
+  .input {
     padding: 12px 16px;
     font-size: 1rem;
   }

@@ -12,18 +12,21 @@ export function AccountSection() {
   const { logout } = useLogout();
   const { t } = useTranslation();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
 
   const handleLogout = useCallback(() => {
     setIsLogoutModalOpen(true);
   }, []);
 
   const confirmLogout = useCallback(async () => {
+    setIsLeaving(true);
     await logout();
   }, [logout]);
 
   const handleCancelLogout = useCallback(() => {
+    if (isLeaving) return;
     setIsLogoutModalOpen(false);
-  }, []);
+  }, [isLeaving]);
 
   return (
     <>
@@ -45,7 +48,10 @@ export function AccountSection() {
         isOpen={isLogoutModalOpen}
         title={t('settings.logoutConfirmTitle')}
         message={t('settings.logoutConfirmMessage')}
-        confirmLabel={t('settings.logoutButton')}
+        confirmLabel={
+          isLeaving ? t('common.processing') : t('settings.logoutButton')
+        }
+        isLoading={isLeaving}
         cancelLabel={t('nav.back')}
         onConfirm={confirmLogout}
         onCancel={handleCancelLogout}

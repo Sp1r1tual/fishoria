@@ -23,14 +23,16 @@ export function Toggle({
   };
 
   return (
-    <div className={`${styles.toggle} ${className}`}>
+    <label className={`${styles.toggle} ${className}`}>
       {label && <span className={styles.label}>{label}</span>}
       <input
         type="checkbox"
+        role="switch"
+        aria-label={label}
         checked={isChecked}
         onChange={handleChange}
         className={styles.checkbox}
       />
-    </div>
+    </label>
   );
 }

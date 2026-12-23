@@ -120,6 +120,9 @@ export const useEquipMutation = () => {
           context.previousProfile,
         );
       }
+      // The previous profile may hold choices the server never got (they are
+      // sent together on leaving the page): ask what it really has.
+      queryClient.invalidateQueries({ queryKey: PLAYER_KEYS.profile() });
     },
     onSuccess: (updatedProfile) => {
       if (updatedProfile != null) {

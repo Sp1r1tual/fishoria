@@ -18,9 +18,8 @@ import {
   SHOP_LINES,
   SHOP_HOOKS,
   SHOP_GADGETS,
-  FISH_SPECIES,
 } from '@/common/configs/game';
-import { ECONOMY } from '@/common/configs/game/system.config';
+import { getFishPrice } from '@/common/utils/fish.utils';
 import { updateProfilePreservingGear } from '@/common/utils/gear.util';
 
 const getItemPrice = (itemId: string, itemType: string): number => {
@@ -158,13 +157,7 @@ export const useSellMutation = () => {
         updatedProfile.fishCatches = updatedProfile.fishCatches.filter((f) => {
           if (f.isReleased) return true;
 
-          const species =
-            FISH_SPECIES[f.speciesId as keyof typeof FISH_SPECIES];
-          const multiplier = species?.priceMultiplier || 1.0;
-
-          total += Math.ceil(
-            f.weight * ECONOMY.baseFishPricePerKg * multiplier,
-          );
+          total += getFishPrice(f);
           return false;
         });
 

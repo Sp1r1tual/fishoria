@@ -106,7 +106,7 @@
 }
 
 .action__reel-btn--interest-pulse {
-  animation: interest-pulse var(--pulse-speed, 1.5s) ease-in-out infinite;
+  animation: interest-pulse 2s ease-in-out infinite;
   box-shadow: 0 0 6px rgba(251, 191, 36, 0.25);
   border-color: #fbbf24;
 }

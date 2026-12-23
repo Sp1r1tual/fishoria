@@ -37,7 +37,6 @@ export function Guide() {
       title={t('guide.title')}
       titleIcon={guideIcon}
       onBack={() => navigate('/help')}
-      className={styles.guide}
       width="md"
     >
       <div>
@@ -72,7 +71,7 @@ export function Guide() {
                 <div className={styles['guide__fish-header']}>
                   <SkeletonImage
                     src={fish.imageUrl}
-                    alt={fish.name}
+                    alt=""
                     width={100}
                     height={60}
                     objectFit="contain"
@@ -95,7 +94,8 @@ export function Guide() {
                   </p>
                   <p>
                     <strong>{t('guide.weightRange')}:</strong>{' '}
-                    {fish.weightRange.min} - {fish.weightRange.max} kg
+                    {fish.weightRange.min}–{fish.weightRange.max}{' '}
+                    {t('units.kg')}
                   </p>
                   <p>
                     <strong>{t('guide.favoredBaits')}:</strong>{' '}

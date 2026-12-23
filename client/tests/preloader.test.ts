@@ -24,8 +24,8 @@ describe('preloader', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
+  // `fetch` stays stubbed: the lakes go on loading after a test has ended.
   afterEach(() => {
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 

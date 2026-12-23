@@ -11,7 +11,6 @@
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
   --night-intensity: 0;
-  transition: all 0.5s ease;
 }
 
 .hud--night {
@@ -204,7 +203,12 @@
   justify-content: center;
   cursor: pointer;
   pointer-events: all;
-  transition: all 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
   z-index: 1000;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }

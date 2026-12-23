@@ -1,4 +1,5 @@
 import ReactMarkdown from 'react-markdown';
+import { useTranslation } from 'react-i18next';
 
 import { useScrollReveal } from '@/hooks/ui/useScrollReveal';
 
@@ -7,6 +8,8 @@ import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 
 import type { INews } from '@/services/news.service';
 
+import { formatDate } from '@/common/utils/date.util';
+
 import styles from './News.module.css';
 
 interface INewsItemProps {
@@ -14,16 +17,10 @@ interface INewsItemProps {
   isRead: boolean;
   index: number;
   markAsRead: (id: string) => void;
-  t: (key: string) => string;
 }
 
-export function NewsItem({
-  item,
-  isRead,
-  index,
-  markAsRead,
-  t,
-}: INewsItemProps) {
+export function NewsItem({ item, isRead, index, markAsRead }: INewsItemProps) {
+  const { t, i18n } = useTranslation();
   const { elementRef, isVisible } = useScrollReveal({
     threshold: 0.15,
     triggerOnce: true,
@@ -47,16 +44,16 @@ export function NewsItem({
       )}
       {item.imageUrl && (
         <div className={styles.newsItem__imageWrap}>
-          <SkeletonImage
-            src={item.imageUrl}
-            alt={item.title}
-            width="100%"
-            height="var(--news-image-height)"
-            skeletonHeight="var(--news-image-height)"
-            className={styles.newsItem__image}
-            onClick={() => window.open(item.imageUrl, '_blank')}
-            objectFit="fill"
-          />
+          <a href={item.imageUrl} target="_blank" rel="noreferrer">
+            <SkeletonImage
+              src={item.imageUrl}
+              alt={item.title}
+              width="100%"
+              height="var(--news-image-height)"
+              skeletonHeight="var(--news-image-height)"
+              className={styles.newsItem__image}
+            />
+          </a>
         </div>
       )}
       <div className={styles.newsItem__body}>
@@ -64,16 +61,32 @@ export function NewsItem({
         <div className={styles.newsItem__markdown}>
           <ReactMarkdown
             components={{
+              // A picture is a block here, and a <p> cannot hold blocks.
+              p: ({ node, children }) =>
+                node?.children.some(
+                  (child) =>
+                    child.type === 'element' && child.tagName === 'img',
+                ) ? (
+                  <div>{children}</div>
+                ) : (
+                  <p>{children}</p>
+                ),
               img: ({ src, alt }) => (
-                <SkeletonImage
-                  src={src || ''}
-                  alt={alt || ''}
-                  onClick={() => window.open(src, '_blank')}
-                  height="auto"
-                  width="100%"
-                  objectFit="contain"
-                  wrapperClassName={styles.newsItem__markdownImage}
-                />
+                <a
+                  href={src}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.newsItem__imageLink}
+                >
+                  <SkeletonImage
+                    src={src || ''}
+                    alt={alt || t('news.openImage')}
+                    height="auto"
+                    width="100%"
+                    objectFit="contain"
+                    wrapperClassName={styles.newsItem__markdownImage}
+                  />
+                </a>
               ),
             }}
           >
@@ -82,7 +95,7 @@ export function NewsItem({
         </div>
         <div className={styles.newsItem__footer}>
           <span className={styles.newsItem__date}>
-            {new Date(item.createdAt).toLocaleDateString()}
+            {formatDate(item.createdAt, 'date', i18n.language)}
           </span>
           {!isRead && (
             <WoodyButton

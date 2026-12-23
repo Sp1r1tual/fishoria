@@ -25,9 +25,9 @@ export const ServerUnavailable = () => {
         style={{ backgroundImage: `url(${mainBg})` }}
         aria-hidden="true"
       />
-      <BluredOverlay opacity={0.6} blurSize="10px" aria-hidden="true" />
+      <BluredOverlay opacity={0.6} blurSize="10px" />
 
-      <Bubbles aria-hidden="true" />
+      <Bubbles />
 
       <main className={styles.content}>
         <div className={`glass fade-in ${styles.card}`}>

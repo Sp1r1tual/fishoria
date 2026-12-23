@@ -11,7 +11,7 @@ import { useEquipMutation } from '@/queries/inventory.queries';
 import { GROUNDBAITS, GROUNDBAIT_IDS } from '@/common/configs/game';
 import { activateOnKey } from '@/common/utils/a11y.util';
 
-import styles from './Picker.module.css';
+import styles from '../Picker/Picker.module.css';
 
 interface IGroundbaitPickerProps {
   phase: GamePhaseType;
@@ -82,7 +82,7 @@ export function GroundbaitPicker({ phase }: IGroundbaitPickerProps) {
     <div className={styles['picker-container']} ref={pickerRef}>
       {actualOpen && (
         <div
-          className={`${styles['picker__dropdown']} ${styles['picker__dropdown--gb']}`}
+          className={`${styles['picker__dropdown']} ${styles['picker__dropdown--items']}`}
         >
           <div className={styles['picker__label']}>{t('hud.groundbait')}</div>
           <div className={styles['picker__wheel']}>
@@ -94,7 +94,7 @@ export function GroundbaitPicker({ phase }: IGroundbaitPickerProps) {
                 return (
                   <div
                     key={id}
-                    className={`${styles['picker__step']} ${styles['picker__step--gb']} ${activeGroundbait === id ? styles['picker__step--active'] : ''}`}
+                    className={`${styles['picker__step']} ${styles['picker__step--item']} ${activeGroundbait === id ? styles['picker__step--active'] : ''}`}
                     role="button"
                     tabIndex={0}
                     onKeyDown={activateOnKey}

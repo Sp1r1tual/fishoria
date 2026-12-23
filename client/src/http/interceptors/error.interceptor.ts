@@ -4,6 +4,15 @@ import i18n from '@/i18n';
 import { store } from '@/store/store';
 import { addToast, setNetworkOffline } from '@/store/slices/uiSlice';
 
+/**
+ * The server answers with a translation key, or with an English text meant
+ * for developers: the player must not see the latter.
+ */
+const getErrorMessage = (status: number, message?: string): string => {
+  if (status >= 500) return i18n.t('common.serverUnavailable');
+  return i18n.t(message && i18n.exists(message) ? message : 'errors.unknown');
+};
+
 export const errorInterceptors = (axiosInstance: AxiosInstance) => {
   axiosInstance.interceptors.response.use(
     (response) => {
@@ -35,13 +44,13 @@ export const errorInterceptors = (axiosInstance: AxiosInstance) => {
           }),
         );
       } else if (error.response) {
-        const message = i18n.t(
-          error.response.data?.message || 'errors.unknown',
-        );
         store.dispatch(
           addToast({
             type: 'error',
-            message,
+            message: getErrorMessage(
+              error.response.status,
+              error.response.data?.message,
+            ),
           }),
         );
       } else if (

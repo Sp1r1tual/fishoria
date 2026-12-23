@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
-import { useClickSound } from '@/hooks/audio/useSoundEffect';
 import { useGameAudio } from '@/hooks/audio/useGameAudio';
 
 import type { IFishCatchMetadata } from '@/common/types/player.types';
@@ -15,7 +14,7 @@ import { navigateTo, addToast } from '@/store/slices/uiSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useSellMutation } from '@/queries/shop.queries';
 
-import { FISH_SPECIES, ECONOMY } from '@/common/configs/game';
+import { getFishPrice } from '@/common/utils/fish.utils';
 
 import coinIcon from '@/assets/ui/coin.webp';
 import keepnetIcon from '@/assets/ui/keepnet.webp';
@@ -33,7 +32,6 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
     (f: IFishCatchMetadata) => !f.isReleased,
   );
 
-  const playClick = useClickSound();
   const { onPurchase } = useGameAudio(false);
   const { t } = useTranslation();
 
@@ -41,14 +39,12 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
     (s: number, f: IFishCatchMetadata) => s + f.weight,
     0,
   );
-  const totalValue = inventory.reduce((s: number, f: IFishCatchMetadata) => {
-    const species = FISH_SPECIES[f.speciesId as keyof typeof FISH_SPECIES];
-    const multiplier = species?.priceMultiplier || 1.0;
-    return s + Math.ceil(f.weight * ECONOMY.baseFishPricePerKg * multiplier);
-  }, 0);
+  const totalValue = inventory.reduce(
+    (s: number, f: IFishCatchMetadata) => s + getFishPrice(f),
+    0,
+  );
 
   const handleBack = () => {
-    playClick();
     if (isModal) {
       dispatch(navigateTo('game'));
     } else {
@@ -59,10 +55,9 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
   const handleSellAll = async () => {
     if (inventory.length === 0) return;
     const soldAmount = totalValue;
-    playClick();
-    onPurchase();
     try {
       await sellMutation.mutateAsync();
+      onPurchase();
       dispatch(
         addToast({
           message: t('inventory.soldMessage', { value: soldAmount }),
@@ -70,6 +65,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
         }),
       );
     } catch (e) {
+      // The toast with the reason comes from the request itself.
       console.error('Failed to sell fish', e);
     }
   };
@@ -87,9 +83,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
   );
 
   const content = (
-    <div
-      className={`${styles['inventory__inner']} ${!isModal ? 'fade-in' : ''}`}
-    >
+    <div className={styles['inventory__inner']}>
       {isModal && (
         <>
           <ScreenHeader
@@ -166,66 +160,55 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
               <img src={keepnetIcon} alt="" />
             </div>
             <p>{t('inventory.empty')}</p>
-            <p style={{ marginTop: 8 }}>{t('inventory.goFish')}</p>
+            <p>{t('inventory.goFish')}</p>
           </div>
         </section>
       ) : (
-        <>
-          <section className={styles['inventory__table-container']}>
-            <div
-              className={`${styles['inventory__table-wrap']} ${
-                isModal ? styles.with_fade : ''
-              }`}
-            >
-              <table className={styles['inventory__table']}>
-                <thead>
-                  <tr>
-                    <th>{t('inventory.table.fish')}</th>
-                    <th>{t('inventory.table.weight')}</th>
-                    <th>{t('inventory.table.bait')}</th>
-                    <th>{t('inventory.table.lake')}</th>
-                    <th>{t('inventory.table.value')}</th>
+        <section className={styles['inventory__table-container']}>
+          <div
+            className={`${styles['inventory__table-wrap']} ${
+              isModal ? styles.with_fade : ''
+            }`}
+          >
+            <table className={styles['inventory__table']}>
+              <thead>
+                <tr>
+                  <th>{t('inventory.table.fish')}</th>
+                  <th>{t('inventory.table.weight')}</th>
+                  <th>{t('inventory.table.bait')}</th>
+                  <th>{t('inventory.table.lake')}</th>
+                  <th>{t('inventory.table.value')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {inventory.map((f: IFishCatchMetadata) => (
+                  <tr key={f.id}>
+                    <td className={styles['inventory__fish-name']}>
+                      {t(`fish.${f.speciesId}.name`)}
+                    </td>
+                    <td className={styles['inventory__weight']}>
+                      {f.weight.toFixed(3)} {t('units.kg')}
+                    </td>
+                    <td className={styles['inventory__bait-cell']}>
+                      {t(`baits.${f.baitUsed}.name`)}
+                    </td>
+                    <td className={styles['inventory__lake-cell']}>
+                      {t(`lakes.${f.lakeId}.name`)}
+                    </td>
+                    <td className={styles['inventory__value']}>
+                      <img
+                        src={coinIcon}
+                        alt=""
+                        className={styles['inventory__coin-icon-sm']}
+                      />{' '}
+                      {getFishPrice(f)}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {inventory.map((f: IFishCatchMetadata, i: number) => (
-                    <tr key={i}>
-                      <td className={styles['inventory__fish-name']}>
-                        {t(`fish.${f.speciesId}.name`)}
-                      </td>
-                      <td className={styles['inventory__weight']}>
-                        {f.weight.toFixed(3)} {t('units.kg')}
-                      </td>
-                      <td className={styles['inventory__bait-cell']}>
-                        {t(`baits.${f.baitUsed}.name`)}
-                      </td>
-                      <td className={styles['inventory__lake-cell']}>
-                        {t(`lakes.${f.lakeId}.name`)}
-                      </td>
-                      <td className={styles['inventory__value']}>
-                        <img
-                          src={coinIcon}
-                          alt=""
-                          className={styles['inventory__coin-icon-sm']}
-                        />{' '}
-                        {(() => {
-                          const species =
-                            FISH_SPECIES[
-                              f.speciesId as keyof typeof FISH_SPECIES
-                            ];
-                          const multiplier = species?.priceMultiplier || 1.0;
-                          return Math.ceil(
-                            f.weight * ECONOMY.baseFishPricePerKg * multiplier,
-                          );
-                        })()}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
     </div>
   );
@@ -239,7 +222,6 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
       title={t('inventory.title')}
       titleIcon={keepnetIcon}
       onBack={handleBack}
-      className={styles.inventory}
       headerExtra={sellButton}
       width="md"
     >

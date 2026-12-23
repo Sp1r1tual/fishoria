@@ -1,8 +1,3 @@
-.lake-select {
-  display: flex;
-  flex-direction: column;
-}
-
 .lake-select__grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -61,6 +56,10 @@
   }
 }
 
+.lake-card--locked .lake-card__preview {
+  filter: grayscale(0.85) brightness(0.7);
+}
+
 .lake-card__overlay {
   position: absolute;
   inset: 0;
@@ -112,7 +111,7 @@
   font-size: 0.9rem;
   font-weight: 700;
   color: #fff;
-  margin-bottom: 2px;
+  margin: 0 0 2px;
 }
 
 .lake-card__desc {
@@ -144,7 +143,7 @@
 }
 
 .lake-card__stat {
-  font-size: 0.6rem;
+  font-size: 0.72rem;
   color: var(--clr-muted);
   font-weight: 600;
   text-transform: uppercase;

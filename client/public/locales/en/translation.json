@@ -9,7 +9,9 @@
     "min": "min",
     "hour": "h",
     "kg": "kg",
-    "coin": "coins"
+    "cm": "cm",
+    "coin": "coins",
+    "m": "m"
   },
   "mainMenu": {
     "home": "Base",
@@ -72,7 +74,8 @@
     "serverStatus": {
       "online": "Server Online",
       "offline": "Server Offline"
-    }
+    },
+    "volume": "{{name}}: volume"
   },
   "statistics": {
     "title": "Fisher Statistics",
@@ -86,13 +89,13 @@
     "noRecords": "No records yet."
   },
   "inventory": {
-    "title": "Keeper net",
+    "title": "Keepnet",
     "fish": "Fish",
     "totalKg": "Total KG",
     "sellValue": "Sell Value",
     "balance": "Balance",
-    "empty": "Empty",
-    "goFish": "Let's go to fishing!",
+    "empty": "The keepnet is empty",
+    "goFish": "Time to go fishing!",
     "sellAll": "Sell",
     "deleteConfirmTitle": "Delete item?",
     "deleteConfirmMessage": "Are you sure you want to delete {{name}}? This cannot be undone.",
@@ -128,7 +131,8 @@
     "noAvailable": "No quests available at the moment.",
     "notification": "Quest completed!",
     "rewardClaimed": "Reward claimed!",
-    "progress": "Progress"
+    "progress": "Progress",
+    "loadError": "Failed to load the quests"
   },
   "help": {
     "title": "Help & FAQ",
@@ -172,7 +176,7 @@
         "title": "Fish Parameters",
         "items": [
           {
-            "q": "What is bite probability (baseCatchChance)?",
+            "q": "What is bite probability?",
             "a": "This is the base probability that a fish will be interested in your bait. A high value represents maximum initial interest."
           },
           {
@@ -272,7 +276,7 @@
         ]
       },
       {
-        "title": "Special Baits & Mixtures",
+        "title": "Groundbait",
         "items": [
           {
             "q": "How does Groundbait work?",
@@ -384,9 +388,9 @@
   },
   "lakeSelect": {
     "title": "Select Location",
-    "locked": "Locked",
     "go": "Go Fishing",
-    "playOnline": "Play Online"
+    "playOnline": "Play Online",
+    "opensAt": "Opens at level {{level}}"
   },
   "shop": {
     "title": "The Shop",
@@ -399,7 +403,7 @@
     "tabs": {
       "all": "All",
       "bait": "Bait",
-      "groundbait": "Mixture",
+      "groundbait": "Groundbait",
       "rods": "Rods",
       "reels": "Reels",
       "lines": "Lines",
@@ -415,7 +419,7 @@
     "starter": "Starter",
     "buyButton": "Buy ×{{qty}}",
     "boughtSuccess": "Bought {{qty}}× {{name}}",
-    "buyItem": "Purchase Item",
+    "buyItem": "Buy",
     "perEach": "/ ea",
     "ownedCount": "Owned: {{count}}",
     "totalCost": "Total Cost:",
@@ -423,7 +427,9 @@
       "unknownItem": "This item is not sold in the shop.",
       "invalidQuantity": "Invalid quantity.",
       "freeItemOwned": "You already have this free item."
-    }
+    },
+    "less": "Less",
+    "more": "More"
   },
   "news": {
     "title": "News & Updates",
@@ -432,7 +438,9 @@
     "noNews": "No news for now.",
     "unread": "Unread",
     "newBadge": "NEW",
-    "underDevelopment": "This tab is under development"
+    "underDevelopment": "This tab is under development",
+    "loadError": "Failed to load the news",
+    "openImage": "Open the image"
   },
   "gear": {
     "title": "My Equipment",
@@ -464,9 +472,9 @@
     "stats": {
       "maxWeight": "Max weight",
       "speed": "Efficiency",
-      "quality": "Reliability",
-      "kg": "kg"
-    }
+      "quality": "Reliability"
+    },
+    "empty": "Nothing here yet. Take a look at the shop."
   },
   "profile": {
     "editTitle": "Edit Profile",
@@ -502,7 +510,8 @@
       "ADMIN": "Administrator"
     },
     "errorLoading": "Failed to load profile",
-    "viewOriginalAvatar": "View original avatar"
+    "viewOriginalAvatar": "View original avatar",
+    "defaultName": "Angler"
   },
   "portrait": {
     "rotate": "Please rotate device",
@@ -1038,7 +1047,7 @@
   },
   "serverUnavailable": {
     "title": "Fishoria | Server Unavailable",
-    "description": "The Fishoria server are currently unavailable. Please try again later."
+    "description": "The Fishoria servers are currently unavailable. Please try again later."
   },
   "meta": {
     "landing": "Fishoria is an online fishing simulator. Start your journey, catch fish and upgrade your gear directly in your browser.",
@@ -1184,7 +1193,8 @@
     "completed": "Completed",
     "locked": "Locked",
     "notification": "Achievement unlocked!",
-    "empty": "No achievements available"
+    "empty": "No achievements available",
+    "loadError": "Failed to load the achievements"
   },
   "hints": {
     "run": "The fish is running! Let go of the reel while it pulls, then reel again when it calms down.",
@@ -1277,7 +1287,6 @@
   "dailyReward": {
     "title": "Daily Bonus",
     "day": "Day {{day}}",
-    "dayShort": "D {{day}}",
     "coins": "Coins",
     "claim": "Claim"
   },

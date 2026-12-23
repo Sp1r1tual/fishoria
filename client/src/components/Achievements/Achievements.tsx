@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 import { ScreenContainer } from '@/components/UI/ScreenContainer/ScreenContainer';
+import { ErrorView } from '@/components/UI/ErrorView/ErrorView';
 import { SkeletonImage } from '@/components/UI/skeletons/SkeletonImage/SkeletonImage';
 import { AchievementsSkeleton } from './AchievementsSkeleton';
 
@@ -16,10 +18,16 @@ export function Achievements() {
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const { data: allAchievements, isLoading: isAchLoading } = useAchievements();
+  const {
+    data: allAchievements,
+    isLoading: isAchLoading,
+    refetch,
+  } = useAchievements();
   const { data: player, isLoading: isPlayerLoading } = usePlayerQuery();
 
   const isLoading = isAchLoading || isPlayerLoading;
+  const [isLateContent] = useState(isLoading);
+  const lateFade = isLateContent ? 'fade-in' : '';
 
   const playerAchIds = new Set(
     (player?.playerAchievements || []).map(
@@ -27,23 +35,28 @@ export function Achievements() {
     ),
   );
 
-  const achievements = allAchievements
-    ? [...allAchievements].sort((a, b) => a.order - b.order)
-    : [];
+  const achievements =
+    allAchievements && [...allAchievements].sort((a, b) => a.order - b.order);
 
   return (
     <ScreenContainer
       title={t('achievements.title', 'Achievements')}
       titleIcon={achievementsIcon}
       onBack={() => navigate('/')}
-      className={styles.achievements}
       width="md"
     >
       <section className={styles['achievements__content']}>
         {isLoading ? (
           <AchievementsSkeleton />
-        ) : achievements && achievements.length > 0 ? (
-          <div className={`${styles.achievement_list} fade-in`}>
+        ) : !achievements ? (
+          <article className="glass fade-in">
+            <ErrorView
+              message={t('achievements.loadError')}
+              onRetry={() => refetch()}
+            />
+          </article>
+        ) : achievements.length > 0 ? (
+          <div className={`${styles.achievement_list} ${lateFade}`}>
             {achievements.map(
               (ach: {
                 id: string;
@@ -96,7 +109,7 @@ export function Achievements() {
             )}
           </div>
         ) : (
-          <article className={`glass fade-in ${styles.empty_state}`}>
+          <article className={`glass ${lateFade} ${styles.empty_state}`}>
             <p>{t('achievements.empty')}</p>
           </article>
         )}

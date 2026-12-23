@@ -26,20 +26,24 @@
   align-items: center;
   gap: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  opacity: 0;
-  transform: translateY(-20px) scale(0.9);
-  transition: all 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  /* The time is the same as EXIT_MS in ToastItem. */
+  transition:
+    opacity 0.25s ease-in,
+    transform 0.25s ease-in;
+  animation: toast-in 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28) backwards;
 }
 
-.toastVisible {
-  opacity: 1;
-  transform: translateY(0) scale(1);
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.9);
+  }
 }
 
 .toastExiting {
   opacity: 0;
   transform: translateY(-20px) scale(0.9);
-  transition: all 0.3s cubic-bezier(0.89, 0.18, 1.28, 0.32);
+  pointer-events: none;
 }
 
 .toast__icon {

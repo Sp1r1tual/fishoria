@@ -1,9 +1,3 @@
-.settings {
-  padding: 12px;
-  position: relative;
-  display: block;
-}
-
 .settings__section {
   padding: 20px;
   background: #0f172a;
@@ -47,28 +41,6 @@
   color: rgba(255, 255, 255, 0.65);
 }
 
-.settings__select {
-  appearance: none;
-  -webkit-appearance: none;
-  background: rgba(0, 0, 0, 0.3)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E")
-    no-repeat right 16px center;
-  background-size: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #fff;
-  padding: 10px 44px 10px 14px;
-  border-radius: var(--radius-sm);
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  outline: none;
-  cursor: pointer;
-}
-
-.settings__select:focus {
-  border-color: var(--clr-primary);
-  background-color: rgba(0, 0, 0, 0.5);
-}
-
 .settings__field + .settings__field {
   margin-top: 12px;
 }
@@ -77,7 +49,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 4px;
+  cursor: pointer;
 }
 
 .settings__slider {
@@ -154,6 +128,7 @@
 .settings__toggle {
   appearance: none;
   -webkit-appearance: none;
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   border: 2px solid #2b1d12;
@@ -162,15 +137,22 @@
   background-image: var(--pattern-wood-url);
   cursor: pointer;
   position: relative;
-  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition:
+    transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    filter 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    box-shadow 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    background-color 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+    border-color 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-.settings__toggle:hover {
-  transform: scale(1.1);
-  filter: brightness(1.2);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-  border-color: #3e2a1d;
+@media (hover: hover) {
+  .settings__toggle:hover {
+    transform: scale(1.1);
+    filter: brightness(1.2);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    border-color: #3e2a1d;
+  }
 }
 
 .settings__toggle:checked {
@@ -274,14 +256,19 @@
   border-radius: var(--radius-sm);
   color: #fff;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
   padding: 0;
 }
 
-.settings__reconnect-button:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: var(--clr-primary);
-  transform: scale(1.05);
+@media (hover: hover) {
+  .settings__reconnect-button:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--clr-primary);
+    transform: scale(1.05);
+  }
 }
 
 .settings__reconnect-button:active {

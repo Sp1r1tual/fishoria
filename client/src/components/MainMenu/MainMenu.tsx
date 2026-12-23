@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
+import { useClickSound } from '@/hooks/audio/useSoundEffect';
 import { useNewsState } from '@/hooks/game/useNewsState';
 
 import { Footer } from '../Footer/Footer';
@@ -33,7 +34,6 @@ import mainBg from '@/assets/ui/main_menu_background.webp';
 import coinIcon from '@/assets/ui/coin.webp';
 import boatIcon from '@/assets/ui/boat.webp';
 import newsIcon from '@/assets/ui/news.webp';
-import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './MainMenu.module.css';
 
@@ -42,6 +42,7 @@ export function MainMenu() {
   const navigate = useNavigate();
   const { data: player, isLoading } = usePlayerQuery();
   const { hasUnread } = useNewsState();
+  const playClick = useClickSound();
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isBaseModalOpen, setIsBaseModalOpen] = useState(false);
   const { t } = useTranslation();
@@ -52,13 +53,18 @@ export function MainMenu() {
   const level = player?.level ?? 1;
   const xp = player?.xp ?? 0;
   const money = player?.money ?? 0;
-  const name = player?.user?.username ?? 'Angler';
+  const name = player?.user?.username ?? t('profile.defaultName');
   const avatar = player?.user?.avatar ?? 'profile_01.webp';
 
   const currentAvatarImg = resolveAvatarImg(avatar);
 
   const xpNeeded = getXpNeededForLevel(level);
   const xpPct = Math.min(100, (xp / xpNeeded) * 100);
+
+  const handleOpenProfile = () => {
+    playClick();
+    dispatch(openProfileModal({ player: player || null }));
+  };
 
   const menuActions = getMenuActions(t);
   const hasUnclaimedQuests = player?.playerQuests?.some(
@@ -69,16 +75,10 @@ export function MainMenu() {
     <main className={`screen ${styles['main-menu']}`}>
       <div
         className={styles['main-menu__bg']}
-        style={{
-          backgroundImage: `url(${mainBg})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-        }}
+        style={{ backgroundImage: `url(${mainBg})` }}
       >
         <Fireflies count={25} spawnRangeY={[45, 90]} />
       </div>
-      <div className={styles['main-menu__bg-overlay']} />
 
       <WoodyButton
         variant="brown"
@@ -97,31 +97,30 @@ export function MainMenu() {
         ) : (
           <section className={`glass ${styles['main-menu__player']}`}>
             <div className={styles['main-menu__player-top']}>
-              <SkeletonImage
-                src={currentAvatarImg}
-                alt="Profile"
-                className={styles['main-menu__avatar-img']}
-                wrapperClassName={styles['main-menu__avatar-img']}
-                imgProps={{
-                  referrerPolicy: 'no-referrer',
-                  onClick: () =>
-                    dispatch(openProfileModal({ player: player || null })),
-                }}
-              />
+              <button
+                type="button"
+                className={styles['main-menu__avatar']}
+                aria-label={t('profile.playerProfile')}
+                onClick={handleOpenProfile}
+              >
+                <SkeletonImage
+                  src={currentAvatarImg}
+                  alt=""
+                  className={styles['main-menu__avatar-img']}
+                  wrapperClassName={styles['main-menu__avatar-img']}
+                  imgProps={{ referrerPolicy: 'no-referrer' }}
+                />
+              </button>
 
               <div className={styles['main-menu__player-info']}>
                 <div className={styles['main-menu__name-group']}>
-                  <div
+                  <button
+                    type="button"
                     className={styles['main-menu__player-name']}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={activateOnKey}
-                    onClick={() => {
-                      dispatch(openProfileModal({ player: player || null }));
-                    }}
+                    onClick={handleOpenProfile}
                   >
                     {name}
-                  </div>
+                  </button>
                   <EditButton
                     onClick={() => setIsProfileModalOpen(true)}
                     title={t('profile.editTitle')}
@@ -241,16 +240,9 @@ export function MainMenu() {
         showCloseButton={true}
         closeButtonVariant="wooden"
       >
-        <div
-          style={{
-            padding: '20px',
-            textAlign: 'center',
-            color: '#fff',
-            fontSize: '18px',
-          }}
-        >
-          <p>{t('mainMenu.baseUnderDevelopment')}</p>
-        </div>
+        <p className={styles['main-menu__base-note']}>
+          {t('mainMenu.baseUnderDevelopment')}
+        </p>
       </Modal>
     </main>
   );

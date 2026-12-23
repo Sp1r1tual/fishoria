@@ -5,12 +5,14 @@ import { Link } from 'react-router';
 import type { IPlayerProfile } from '@/common/types';
 
 import { useClickSound } from '@/hooks/audio/useSoundEffect';
+import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { useIOSInputFix } from '@/hooks/ui/useIOSInputFix';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
 
 import { useUpdateProfileMutation } from '@/queries/player.queries';
+import { addToast } from '@/store/slices/uiSlice';
 
 import { AvatarService } from '@/services/avatar.service';
 
@@ -25,6 +27,7 @@ interface ProfileEditFormProps {
 
 export function ProfileEditForm({ player }: ProfileEditFormProps) {
   const playClick = useClickSound();
+  const dispatch = useAppDispatch();
   const { t } = useTranslation();
   const updateProfileMutation = useUpdateProfileMutation();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -76,7 +79,6 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
   };
 
   const handleSave = async () => {
-    playClick();
     setUploadError(null);
     setUsernameError(null);
 
@@ -121,8 +123,10 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
     updateProfileMutation.mutate(
       { username: trimmedUsername, avatar: avatarValue },
       {
-        onError: () => {
-          setUsernameError(t('errors.unknown'));
+        onSuccess: () => {
+          dispatch(
+            addToast({ type: 'success', message: t('profile.savedSuccess') }),
+          );
         },
       },
     );
@@ -139,7 +143,9 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
   return (
     <div className={styles.container}>
       <div className={styles.inputGroup}>
-        <label className={styles.label}>{t('profile.name')}</label>
+        <label htmlFor="profile-username" className={styles.label}>
+          {t('profile.name')}
+        </label>
         <input
           id="profile-username"
           name="username"
@@ -153,15 +159,32 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
           placeholder={t('profile.namePlaceholder')}
           disabled={isPending}
           autoComplete="off"
+          maxLength={20}
+          aria-invalid={!!usernameError}
+          aria-describedby={
+            usernameError ? 'profile-username-error' : undefined
+          }
         />
         {usernameError && (
-          <div className={styles.errorText}>{usernameError}</div>
+          <div
+            id="profile-username-error"
+            role="alert"
+            className={styles.errorText}
+          >
+            {usernameError}
+          </div>
         )}
       </div>
 
       <div className={styles.inputGroup}>
-        <label className={styles.label}>{t('profile.avatar')}</label>
-        <div className={styles.avatarGrid}>
+        <span id="profile-avatar-label" className={styles.label}>
+          {t('profile.avatar')}
+        </span>
+        <div
+          className={styles.avatarGrid}
+          role="group"
+          aria-labelledby="profile-avatar-label"
+        >
           {AVATARS.map((av, index) => (
             <div
               key={av.id}
@@ -252,7 +275,11 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
           onChange={handleFileSelect}
         />
 
-        {uploadError && <div className={styles.errorText}>{uploadError}</div>}
+        {uploadError && (
+          <div role="alert" className={styles.errorText}>
+            {uploadError}
+          </div>
+        )}
       </div>
 
       <div className={styles.footer}>

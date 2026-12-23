@@ -4,7 +4,6 @@
   gap: 4px;
   transform: scale(0.9);
   transform-origin: top left;
-  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   pointer-events: none;
   width: fit-content;
 }
@@ -130,14 +129,17 @@
   background: rgba(255, 255, 255, 0.1);
   padding: 2px 8px;
   border-radius: 6px;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   cursor: pointer;
 }
 
-.lake-info__weather:hover {
-  background: rgba(255, 255, 255, 0.15);
-  transform: scale(1.05);
-  opacity: 1;
+@media (hover: hover) {
+  .lake-info__weather:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: scale(1.05);
+  }
 }
 
 .lake-info__weather:active {
@@ -168,17 +170,6 @@
   height: 26px;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .lake-info__activate-gb {
   display: flex;
   align-items: center;
@@ -192,7 +183,9 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   cursor: pointer;
   pointer-events: all;
-  transition: all 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   width: 100%;
 }
 
@@ -240,23 +233,8 @@
     width: 12px;
     height: 12px;
   }
-  .lake-info__groundbait-timer {
-    padding: 0 6px;
-    font-size: 0.7rem;
-    height: 26px;
-    min-height: 26px;
-  }
   .lake-info__activate-gb span {
     font-size: 0.7rem;
-  }
-  .lake-info__cancel-gb {
-    width: 26px;
-    height: 26px;
-    font-size: 0.8rem;
-  }
-  .lake-info__groundbait-timer-wrap {
-    height: 26px;
-    border-radius: 8px;
   }
 }
 
@@ -269,7 +247,7 @@
   border-radius: 0;
   overflow: hidden;
   background: transparent;
-  animation: gbPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  animation: gbPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
 @keyframes gbPop {
@@ -297,6 +275,13 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+@media (max-width: 1080px) {
+  .lake-info__groundbait-timer {
+    padding: 0 6px;
+    font-size: 0.7rem;
+  }
+}
+
 .lake-info__cancel-gb {
   background: #ef4444;
   border: none;
@@ -310,7 +295,9 @@
   font-weight: 900;
   cursor: pointer;
   pointer-events: all;
-  transition: all 0.2s;
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease;
   padding: 0;
   margin: 0;
   outline: none;

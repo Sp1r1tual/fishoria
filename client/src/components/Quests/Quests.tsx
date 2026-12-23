@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
+import { ErrorView } from '../UI/ErrorView/ErrorView';
 import { QuestsSkeleton } from './QuestsSkeleton';
 import { QuestItem } from './QuestsItem';
 
@@ -17,24 +18,32 @@ export function Quests() {
   const { t } = useTranslation();
   const [openQuestId, setOpenQuestId] = useState<string | null>(null);
 
-  const { data: rawQuests, isLoading } = useQuests();
+  const { data: rawQuests, isLoading, refetch } = useQuests();
 
-  const quests = rawQuests
-    ? [...rawQuests].sort((a, b) => a.quest.order - b.quest.order)
-    : [];
+  const [isLateContent] = useState(isLoading);
+  const lateFade = isLateContent ? 'fade-in' : '';
+
+  const quests =
+    rawQuests && [...rawQuests].sort((a, b) => a.quest.order - b.quest.order);
 
   return (
     <ScreenContainer
       title={t('quests.title')}
       titleIcon={questsIcon}
       onBack={() => navigate('/')}
-      className={styles.quests}
     >
       <section className={styles['quests__content']}>
-        {isLoading || !quests ? (
+        {isLoading ? (
           <QuestsSkeleton />
+        ) : !quests ? (
+          <article className="glass fade-in">
+            <ErrorView
+              message={t('quests.loadError')}
+              onRetry={() => refetch()}
+            />
+          </article>
         ) : quests.length > 0 ? (
-          <div className={`${styles.quest_list} fade-in`}>
+          <div className={`${styles.quest_list} ${lateFade}`}>
             {quests.map((pq) => (
               <QuestItem
                 key={pq.id}
@@ -47,7 +56,7 @@ export function Quests() {
             ))}
           </div>
         ) : (
-          <article className={`glass ${styles['quests__card']} fade-in`}>
+          <article className={`glass ${styles['quests__card']} ${lateFade}`}>
             <p>{t('quests.noAvailable')}</p>
           </article>
         )}

@@ -11,6 +11,9 @@ import gearSuccess from '@/assets/ui/gear_success.webp';
 
 import styles from './SnagMinigame.module.css';
 
+/** Time to see the result before the dialog closes. */
+const RESULT_MS = 1200;
+
 interface Props {
   onComplete: (success: boolean) => void;
 }
@@ -84,20 +87,31 @@ export function SnagMinigame({ onComplete }: Props) {
       if (nextHits >= 2) {
         setIsWon(true);
         setIsGameOver(true);
-        setTimeout(() => onComplete(true), 1200);
       }
     } else {
       setIsWon(false);
       setIsGameOver(true);
-      setTimeout(() => onComplete(false), 1200);
     }
-  }, [onComplete, playClick]);
+  }, [playClick]);
+
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  });
+
+  useEffect(() => {
+    if (!isGameOver) return;
+    const timer = setTimeout(() => onCompleteRef.current(isWon), RESULT_MS);
+    return () => clearTimeout(timer);
+  }, [isGameOver, isWon]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space') {
         e.preventDefault();
-        handleAction();
+        // Space is also the reel key: it is often still held when the snag
+        // comes, and its repeats would lose the tackle at once.
+        if (!e.repeat) handleAction();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -127,9 +141,7 @@ export function SnagMinigame({ onComplete }: Props) {
         />
       }
     >
-      <div
-        className={`${styles.minigame} ${isGameOver ? (isWon ? styles.win : styles.lose) : ''}`}
-      >
+      <div className={styles.minigame}>
         {!isGameOver && (
           <div className={styles.hits}>
             {[0, 1].map((i) => (
@@ -159,13 +171,11 @@ export function SnagMinigame({ onComplete }: Props) {
         )}
 
         {isGameOver && (
-          <div
-            className={`${styles.resultMessage} ${isWon ? styles.resWin : styles.resLose}`}
-          >
+          <div className={styles.resultMessage}>
             <img
               src={isWon ? gearSuccess : gearFail}
               alt={isWon ? t('snag.success') : t('snag.fail')}
-              className={styles.resultImage}
+              className={`${styles.resultImage} ${isWon ? '' : styles.resultLost}`}
             />
           </div>
         )}

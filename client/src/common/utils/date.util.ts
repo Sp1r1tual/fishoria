@@ -1,9 +1,18 @@
-type DateFormatType = 'date' | 'time' | 'dateTime';
+import i18n from '@/i18n';
 
+type DateFormatType = 'date' | 'time';
+
+/** A date in words for the month, so 03/09 cannot be read two ways. */
+const FORMATS: Record<DateFormatType, Intl.DateTimeFormatOptions> = {
+  date: { dateStyle: 'medium' },
+  time: { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+};
+
+/** Formats by the language of the interface, not of the browser. */
 export function formatDate(
   date: string | Date | undefined,
   format: DateFormatType = 'date',
-  locale = 'uk-UA',
+  locale: string = i18n.language,
 ): string {
   if (!date) return '';
 
@@ -11,26 +20,5 @@ export function formatDate(
 
   if (isNaN(d.getTime())) return String(date);
 
-  switch (format) {
-    case 'time':
-      return d.toLocaleTimeString(locale, {
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    case 'dateTime':
-      return d.toLocaleString(locale, {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    case 'date':
-    default:
-      return d.toLocaleDateString(locale, {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      });
-  }
+  return d.toLocaleString(locale, FORMATS[format]);
 }

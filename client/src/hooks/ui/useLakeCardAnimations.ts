@@ -4,8 +4,8 @@ import styles from '@/components/LakeSelect/LakeSelect.module.css';
 
 export function useLakeCardAnimations() {
   const descRefs = useRef<Record<string, HTMLParagraphElement | null>>({});
-  const previewRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const previewRefs = useRef<Record<string, HTMLElement | null>>({});
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
   const expandedIdRef = useRef<string | null>(null);
 
   const collapseTimeouts = useRef<
@@ -146,8 +146,11 @@ export function useLakeCardAnimations() {
       if (expandedIdRef.current) {
         collapse(expandedIdRef.current);
       }
-      expand(lakeId);
-      expandedIdRef.current = lakeId;
+      const p = descRefs.current[lakeId];
+      // The whole text is on the card already.
+      const isWhole = !!p && p.scrollHeight <= p.clientHeight + 1;
+      expandedIdRef.current = isWhole ? null : lakeId;
+      if (!isWhole) expand(lakeId);
     }
   };
 

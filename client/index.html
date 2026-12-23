@@ -10,13 +10,6 @@
       href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
-    <link
-      rel="preload"
-      href="https://fonts.gstatic.com/s/nunito/v26/XRXV3I6Li01BKofINeaB.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
 
     <!-- Preload Critical Assets -->
     <link
@@ -381,7 +374,9 @@
     <div id="root"></div>
     <div id="portal-root"></div>
 
-    <div class="seo-content">
+    <!-- For search engines. `inert`: Tab and screen readers must not end up in
+         it while the player is in the app. -->
+    <div class="seo-content" inert>
       <h1>Fishoria – The Most Immersive Online Fishing Simulator</h1>
       <p>
         Experience the thrill of the catch with Fishoria, a state-of-the-art

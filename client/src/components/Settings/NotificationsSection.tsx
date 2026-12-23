@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
+import { SettingToggle } from './SettingToggle';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { updateSettings } from '@/store/slices/settingsSlice';
@@ -63,22 +64,12 @@ export function NotificationsSection() {
 
       {support === 'supported' && (
         <div className={styles['settings__field']}>
-          <div className={styles['settings__toggle-row']}>
-            <label
-              htmlFor="bite-notifications"
-              className={styles['settings__label']}
-            >
-              {t('settings.biteNotifications')}
-            </label>
-            <input
-              id="bite-notifications"
-              name="bite-notifications"
-              type="checkbox"
-              checked={isOn}
-              onChange={(e) => handleChange(e.target.checked)}
-              className={styles['settings__toggle']}
-            />
-          </div>
+          <SettingToggle
+            id="bite-notifications"
+            label={t('settings.biteNotifications')}
+            isChecked={isOn}
+            onChange={handleChange}
+          />
           <p className={styles['settings__hint']}>
             {t('settings.biteNotificationsHint')}
           </p>

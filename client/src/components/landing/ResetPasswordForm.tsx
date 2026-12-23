@@ -57,14 +57,7 @@ export const ResetPasswordForm = () => {
 
   if (isSuccess) {
     return (
-      <div
-        role="status"
-        aria-live="polite"
-        style={{
-          textAlign: 'center',
-          maxWidth: '520px',
-        }}
-      >
+      <div role="status" aria-live="polite" className={authStyles.successBox}>
         <h1 className={authStyles.formTitle}>
           {t('landing.resetPassword.successTitle')}
         </h1>
@@ -76,7 +69,6 @@ export const ResetPasswordForm = () => {
           size="lg"
           playSound={false}
           onClick={() => navigate('/')}
-          style={{ marginTop: '20px' }}
         >
           {t('landing.auth.backToLogin')}
         </DefaultButton>
