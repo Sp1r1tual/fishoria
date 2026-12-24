@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { Transporter } from 'nodemailer';
 
+import { isUkrainian } from '../common/utils/language.util';
 import { getActivationTemplate } from './templates/activation.template';
 import { getPasswordResetTemplate } from './templates/password-reset.template';
 import { getBanTemplate } from './templates/ban.template';
@@ -16,10 +17,6 @@ export class MailService {
   private transporter: Transporter;
   private readonly logger = new Logger(MailService.name);
   private readonly projectName = 'Fishoria';
-
-  private isUkrainian(lang?: string) {
-    return lang === 'uk' || lang === 'ua';
-  }
 
   constructor(private readonly configService: ConfigService) {
     this.transporter = nodemailer.createTransport({
@@ -32,8 +29,8 @@ export class MailService {
   }
 
   async sendActivationMail(to: string, link: string, lang: string = 'en') {
-    const subject = this.isUkrainian(lang)
-      ? `Активація акаунту - ${this.projectName}`
+    const subject = isUkrainian(lang)
+      ? `Активація акаунта - ${this.projectName}`
       : `Activate your account - ${this.projectName}`;
 
     try {
@@ -53,8 +50,8 @@ export class MailService {
   }
 
   async sendPasswordResetMail(to: string, link: string, lang: string = 'en') {
-    const subject = this.isUkrainian(lang)
-      ? `Відновлення паролю - ${this.projectName}`
+    const subject = isUkrainian(lang)
+      ? `Відновлення пароля - ${this.projectName}`
       : `Password Reset - ${this.projectName}`;
 
     try {
@@ -74,8 +71,8 @@ export class MailService {
   }
 
   async sendBanMail(to: string, reason: string, lang: string = 'en') {
-    const subject = this.isUkrainian(lang)
-      ? `Блокування акаунту - ${this.projectName}`
+    const subject = isUkrainian(lang)
+      ? `Блокування акаунта - ${this.projectName}`
       : `Account Suspended - ${this.projectName}`;
 
     try {
@@ -91,7 +88,7 @@ export class MailService {
   }
 
   async sendUnbanMail(to: string, lang: string = 'en') {
-    const subject = this.isUkrainian(lang)
+    const subject = isUkrainian(lang)
       ? `Акаунт розблоковано - ${this.projectName}`
       : `Account Unbanned - ${this.projectName}`;
 

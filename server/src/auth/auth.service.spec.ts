@@ -1,8 +1,9 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 
 import { AuthEntity } from './entities/auth.entity';
 import { AuthService } from './auth.service';
+import { GoogleAuthGuard } from './guards/google-auth.guard';
 
 type AuthServiceDeps = ConstructorParameters<typeof AuthService>;
 
@@ -98,6 +99,38 @@ describe('AuthService', () => {
     expect(createUser).toHaveBeenCalledWith(
       expect.objectContaining({ email: 'new@b.c' }),
     );
+  });
+
+  it('gives a new Google account the language of the site', async () => {
+    const createUser = jest.fn().mockResolvedValue({ id: 'id' });
+    const { service } = setup({
+      findUserByGoogleOrEmail: jest.fn().mockResolvedValue(null),
+      createUser,
+    });
+
+    await service.validateOAuthUser(
+      { googleId: 'google-id', email: 'new@b.c', displayName: 'Fisher' },
+      'uk',
+    );
+    expect(createUser).toHaveBeenCalledWith(
+      expect.objectContaining({ language: 'uk' }),
+    );
+  });
+});
+
+describe('GoogleAuthGuard', () => {
+  const askGoogle = (query: Record<string, unknown>) =>
+    new GoogleAuthGuard().getAuthenticateOptions({
+      switchToHttp: () => ({ getRequest: () => ({ query }) }),
+    } as unknown as ExecutionContext);
+
+  it('takes the language of the site to Google and back', () => {
+    expect(askGoogle({ lang: 'uk' })).toEqual({ state: 'uk' });
+  });
+
+  it('takes nothing else from the address', () => {
+    expect(askGoogle({ lang: '<script>' })).toEqual({ state: 'en' });
+    expect(askGoogle({})).toEqual({ state: 'en' });
   });
 });
 

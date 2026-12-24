@@ -17,6 +17,7 @@ import type { Request, Response } from 'express';
 import ms from 'ms';
 
 import { AuthService } from './auth.service';
+import { GoogleAuthGuard } from './guards/google-auth.guard';
 import { RolesGuard } from './guards/roles.guard';
 import { Roles } from './decorators/roles.decorator';
 import { GoogleAuthPayloadDto } from './dto/google-payload.dto';
@@ -26,6 +27,7 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { LoginDto } from './dto/login.dto';
 import { ResendActivationDto } from './dto/resend-activation.dto';
 import { VerifyResetTokenDto } from './dto/verify-reset-token.dto';
+import { normalizeLanguage } from '../common/utils/language.util';
 
 @Controller('auth')
 export class AuthController {
@@ -35,15 +37,16 @@ export class AuthController {
   ) {}
 
   @Get('google')
-  @UseGuards(AuthGuard('google'))
+  @UseGuards(GoogleAuthGuard)
   async googleAuth() {}
 
   @Get('google/callback')
-  @UseGuards(AuthGuard('google'))
+  @UseGuards(GoogleAuthGuard)
   async googleAuthRedirect(@Req() req: Request, @Res() res: Response) {
     try {
       const internalUser = await this.authService.validateOAuthUser(
         req.user as GoogleAuthPayloadDto,
+        normalizeLanguage(req.query.state),
       );
 
       const { access_token, refresh_token } = await this.authService.login(
@@ -64,7 +67,7 @@ export class AuthController {
         );
       }
 
-      res.redirect(`${clientUrl}/welcome?error=auth.errors.generic`);
+      res.redirect(`${clientUrl}/welcome?error=landing.auth.errors.generic`);
     }
   }
 

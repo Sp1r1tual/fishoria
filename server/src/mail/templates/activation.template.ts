@@ -1,9 +1,11 @@
+import { isUkrainian } from '../../common/utils/language.util';
+
 export const getActivationTemplate = (
   link: string,
   projectName: string,
   lang: string = 'en',
 ) => {
-  const isUa = lang === 'ua';
+  const isUa = isUkrainian(lang);
 
   const title = isUa ? 'ПІДТВЕРДЖЕННЯ РЕЄСТРАЦІЇ' : 'ACCOUNT ACTIVATION';
   const message = isUa
@@ -12,7 +14,7 @@ export const getActivationTemplate = (
   const buttonText = isUa ? 'АКТИВУВАТИ АКАУНТ' : 'ACTIVATE ACCOUNT';
   const orCopy = isUa ? 'Або скопіюйте це посилання:' : 'Or copy this link:';
   const footerText = isUa
-    ? `© ${new Date().getFullYear()} ${projectName}. Всі права захищено.`
+    ? `© ${new Date().getFullYear()} ${projectName}. Усі права захищено.`
     : `© ${new Date().getFullYear()} ${projectName}. All rights reserved.`;
 
   return `

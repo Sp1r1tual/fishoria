@@ -1,21 +1,23 @@
+import { isUkrainian } from '../../common/utils/language.util';
+
 export const getPasswordResetTemplate = (
   link: string,
   projectName: string,
   lang: string = 'en',
 ) => {
-  const isUa = lang === 'ua';
+  const isUa = isUkrainian(lang);
 
-  const title = isUa ? 'ВІДНОВЛЕННЯ ПАРОЛЮ' : 'PASSWORD RESET';
+  const title = isUa ? 'ВІДНОВЛЕННЯ ПАРОЛЯ' : 'PASSWORD RESET';
   const message = isUa
-    ? `Ми отримали запит на скидання паролю для вашого акаунту на ${projectName}. <br> Натисніть кнопку нижче, щоб створити новий пароль.`
+    ? `Ми отримали запит на зміну пароля для вашого акаунта на ${projectName}. <br> Натисніть кнопку нижче, щоб створити новий.`
     : `We received a request to reset your password for your account on ${projectName}. <br> Click the button below to create a new password.`;
   const buttonText = isUa ? 'ВІДНОВИТИ ПАРОЛЬ' : 'RESET PASSWORD';
   const orCopy = isUa ? 'Або скопіюйте це посилання:' : 'Or copy this link:';
   const ignoreText = isUa
-    ? 'Якщо ви не робили цей запит, проігноруйте цей електронний лист.'
+    ? 'Якщо ви не надсилали цей запит, просто не зважайте на цей лист.'
     : "If you didn't request this, you can safely ignore this email.";
   const footerText = isUa
-    ? `© ${new Date().getFullYear()} ${projectName}. Всі права захищено.`
+    ? `© ${new Date().getFullYear()} ${projectName}. Усі права захищено.`
     : `© ${new Date().getFullYear()} ${projectName}. All rights reserved.`;
 
   return `

@@ -1,16 +1,18 @@
+import { isUkrainian } from '../../common/utils/language.util';
+
 export const getUnbanTemplate = (projectName: string, lang: string = 'en') => {
-  const isUa = lang === 'ua';
+  const isUa = isUkrainian(lang);
 
   const title = isUa ? 'АКАУНТ РОЗБЛОКОВАНО' : 'ACCOUNT UNBANNED';
   const message = isUa
     ? `Ваш акаунт на ${projectName} було розблоковано.`
     : `Your account on ${projectName} has been unbanned.`;
   const subMessage = isUa
-    ? `Тепер ви можете знову користуватись своїм акаунтом та грати у гру.`
+    ? `Тепер ви можете знову користуватися своїм акаунтом та грати у гру.`
     : `You can now use your account and play the game again.`;
 
   const footerText = isUa
-    ? `© ${new Date().getFullYear()} ${projectName}. Всі права захищено.`
+    ? `© ${new Date().getFullYear()} ${projectName}. Усі права захищено.`
     : `© ${new Date().getFullYear()} ${projectName}. All rights reserved.`;
 
   return `

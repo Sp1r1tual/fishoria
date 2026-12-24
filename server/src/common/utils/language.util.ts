@@ -22,3 +22,7 @@ export const normalizeLanguage = (
   }
   return DEFAULT_LANGUAGE;
 };
+
+/** `ua` is what older versions of the client called Ukrainian. */
+export const isUkrainian = (language?: string): boolean =>
+  language === 'uk' || language === 'ua';

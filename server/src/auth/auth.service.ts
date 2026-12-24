@@ -32,11 +32,12 @@ export class AuthService {
     private readonly authEntity: AuthEntity,
   ) {}
 
-  async validateOAuthUser(user: GoogleAuthPayloadDto) {
+  /** `language`: the one a new account gets. */
+  async validateOAuthUser(user: GoogleAuthPayloadDto, language?: string) {
     // Without an email we cannot safely match an existing account:
     // `{ email: undefined }` in a Prisma OR would match any user.
     if (!user?.googleId || !user.email) {
-      throw new UnauthorizedException('auth.errors.generic');
+      throw new UnauthorizedException('landing.auth.errors.generic');
     }
 
     let internalUser = await this.authEntity.findUserByGoogleOrEmail(
@@ -77,6 +78,7 @@ export class AuthService {
         username: user.displayName,
         avatar: user.picture,
         isActivated: true,
+        language,
       });
 
       if (user.picture) {

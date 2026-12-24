@@ -1,11 +1,13 @@
+import { isUkrainian } from '../../common/utils/language.util';
+
 export const getBanTemplate = (
   reason: string,
   projectName: string,
   lang: string = 'en',
 ) => {
-  const isUa = lang === 'ua';
+  const isUa = isUkrainian(lang);
 
-  const title = isUa ? 'БЛОКУВАННЯ АКАУНТУ' : 'ACCOUNT SUSPENSION';
+  const title = isUa ? 'БЛОКУВАННЯ АКАУНТА' : 'ACCOUNT SUSPENSION';
   const message = isUa
     ? `Ваш акаунт на ${projectName} було заблоковано модератором.`
     : `Your account on ${projectName} has been suspended by a moderator.`;
@@ -15,7 +17,7 @@ export const getBanTemplate = (
     : 'If you believe this was a mistake or wish to appeal the suspension, please reply directly to this email.';
 
   const footerText = isUa
-    ? `© ${new Date().getFullYear()} ${projectName}. Всі права захищено.`
+    ? `© ${new Date().getFullYear()} ${projectName}. Усі права захищено.`
     : `© ${new Date().getFullYear()} ${projectName}. All rights reserved.`;
 
   return `
@@ -44,7 +46,7 @@ export const getBanTemplate = (
                   <p>${message}</p>
                   <div class="reason-box">
                       <strong>${reasonText}</strong>
-                      ${reason || 'Не вказано / Not provided'}
+                      ${reason || (isUa ? 'Не вказано' : 'Not provided')}
                   </div>
                   <div class="appeal-text">
                       ${appealMessage}
