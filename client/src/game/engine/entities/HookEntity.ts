@@ -6,21 +6,16 @@ interface IHookRenderState {
   baitName: string;
   isCast: boolean;
   phase: string;
-  time: number;
-  castX: number;
-  castY: number;
-  maxInterest: number;
-  hookDepthM: number;
   groundDepthM: number;
   scale?: number;
   rigType?: string;
   currentDepthM?: number;
   debugActive?: boolean;
   escapeProgress?: number;
-  timeSinceCast?: number;
   isSmall?: boolean;
 }
 
+/** The end of the line on the water; the float is drawn by FloatEntity. */
 export class HookEntity {
   private container: Container;
   private gfx: Graphics;
@@ -71,11 +66,6 @@ export class HookEntity {
       baitName,
       isCast,
       phase,
-      time,
-      castX,
-      castY,
-      maxInterest,
-      hookDepthM,
       groundDepthM,
       scale = 1.0,
       rigType = 'float',
@@ -95,17 +85,7 @@ export class HookEntity {
     this.baitLabel.visible = false;
     this.container.x = x;
     this.container.y = y;
-    this.drawHook(
-      phase,
-      time,
-      castX,
-      castY,
-      maxInterest,
-      hookDepthM,
-      groundDepthM,
-      state.timeSinceCast ?? 0,
-      isSmall,
-    );
+    this.drawHook(phase);
 
     if (debugActive && isCast) {
       const targetSize = isSmall ? 9 : 11;
@@ -135,234 +115,20 @@ export class HookEntity {
     }
   }
 
-  private drawHook(
-    phase: string,
-    time: number,
-    castX: number,
-    castY: number,
-    maxInterest: number,
-    hookDepthM: number,
-    groundDepthM: number,
-    timeSinceCast: number,
-    isSmall: boolean,
-  ): void {
+  private drawHook(phase: string): void {
     this.gfx.clear();
 
     if (
       this.isCast &&
-      this.rigType !== 'spinning' &&
+      this.rigType === 'feeder' &&
       phase !== 'reeling' &&
       phase !== 'caught' &&
       phase !== 'broken'
     ) {
-      const bx = castX - this.container.x;
-      const by = castY - this.container.y;
-
-      const isLayingOnSide = hookDepthM > groundDepthM && phase !== 'bite';
-
-      const bobCycle = Math.sin(time * 0.3);
-
-      let tilt = isLayingOnSide ? Math.PI / 2.1 : bobCycle * 0.15;
-
-      let sinkY = 0;
-      let impactOffset = 0;
-
-      if (
-        this.rigType === 'float' &&
-        (phase === 'waiting' || phase === 'bite')
-      ) {
-        const elapsed = timeSinceCast;
-        const duration = 1.5;
-        if (elapsed > 0 && elapsed < duration) {
-          const freq = 12.0;
-          const amp = (isSmall ? 10.0 : 16.0) * this.scale;
-          const decay = Math.exp(-elapsed * 4.0);
-          impactOffset = Math.sin(elapsed * freq) * amp * decay;
-        }
-      }
-      let isDiving = false;
-
-      if (this.rigType === 'feeder') {
-        sinkY = 0;
-      } else if (phase === 'waiting') {
-        if (maxInterest > 0.15) {
-          const pulse = Math.sin(time * 3.0) * maxInterest;
-          const dipThreshold = 0.09;
-
-          if (isLayingOnSide) {
-            tilt -= pulse * 0.3;
-            sinkY = pulse * 2 * this.scale;
-          } else {
-            sinkY = Math.max(0, pulse * 14 * this.scale);
-            if (pulse > dipThreshold) isDiving = true;
-          }
-        } else if (!isLayingOnSide) {
-          sinkY = 0;
-        }
-      } else if (phase === 'bite') {
-        sinkY = 5 * this.scale;
-        tilt = 0;
-        isDiving = true;
-      }
-
-      const totalY = by + sinkY + impactOffset;
-
-      if (isDiving) {
-        const isStrike = phase === 'bite';
-        const maxRippleSec = (isStrike ? 50 : 80) / 60;
-        const rippleAge = (time % maxRippleSec) / maxRippleSec;
-        this.gfx.circle(
-          bx,
-          by,
-          ((isStrike ? 10 : 8) + rippleAge * 22) * this.scale,
-        );
-        this.gfx.stroke({
-          width: 1 * this.scale,
-          color: 0xffffff,
-          alpha: (1 - rippleAge) * 0.4,
-        });
-      }
-
-      const bulbRadius = 5.8 * this.scale;
-
-      const sinT = Math.sin(tilt);
-      const cosT = Math.cos(tilt);
-
-      const getDepthAlpha = (y: number): number => this.getDepthAlpha(y, by);
-
-      const drawClippedSegment = (
-        x0: number,
-        y0: number,
-        x1: number,
-        y1: number,
-        width: number,
-        color: number,
-      ) => this.drawClippedSegment(x0, y0, x1, y1, width, color, by);
-
-      if (this.rigType === 'feeder') {
-        const bulbAlpha = getDepthAlpha(totalY);
-        if (bulbAlpha > 0) {
-          this.gfx.circle(bx, totalY, 3.5 * this.scale);
-          this.gfx.fill({ color: 0xffffff, alpha: bulbAlpha });
-          this.gfx.circle(
-            bx - 1 * this.scale,
-            totalY - 1 * this.scale,
-            1.2 * this.scale,
-          );
-          this.gfx.fill({ color: 0xcccccc, alpha: bulbAlpha * 0.6 });
-        }
-      } else {
-        const bulbDist = 0;
-        const bulbX = bx + sinT * bulbDist;
-        const bulbY = totalY + cosT * bulbDist;
-        const bulbAlpha = getDepthAlpha(bulbY);
-
-        if (bulbAlpha > 0) {
-          const colorMain = 0xffffff;
-          const colorShadow = 0xcccccc;
-
-          if (isLayingOnSide) {
-            const surfaceY = bulbY;
-
-            this.gfx.moveTo(bulbX - bulbRadius, surfaceY);
-            this.gfx.arc(bulbX, surfaceY, bulbRadius, Math.PI, 0);
-            this.gfx.fill({ color: colorMain, alpha: bulbAlpha });
-
-            this.gfx.moveTo(bulbX + bulbRadius, surfaceY);
-            this.gfx.arc(bulbX, surfaceY, bulbRadius, 0, Math.PI);
-            this.gfx.fill({ color: 0x444444, alpha: bulbAlpha * 0.7 });
-          } else {
-            this.gfx.circle(bulbX, bulbY, bulbRadius);
-            this.gfx.fill({ color: colorShadow, alpha: bulbAlpha });
-
-            const startAngle = Math.PI - tilt;
-            const endAngle = 0 - tilt;
-            this.gfx.moveTo(
-              bulbX + Math.cos(startAngle) * bulbRadius,
-              bulbY + Math.sin(startAngle) * bulbRadius,
-            );
-            this.gfx.arc(bulbX, bulbY, bulbRadius, startAngle, endAngle, true);
-            this.gfx.fill({ color: 0xcc0000, alpha: bulbAlpha });
-
-            const highlight1X = -1 * cosT + -1.5 * sinT;
-            const highlight1Y = 1 * sinT + -1.5 * cosT;
-            this.gfx.circle(
-              bulbX + highlight1X * this.scale,
-              bulbY + highlight1Y * this.scale,
-              bulbRadius * 0.45,
-            );
-            this.gfx.fill({ color: 0xffffff, alpha: bulbAlpha * 0.6 });
-
-            const highlight2X = -2 * cosT + -2 * sinT;
-            const highlight2Y = 2 * sinT + -2 * cosT;
-            this.gfx.circle(
-              bulbX + highlight2X * this.scale,
-              bulbY + highlight2Y * this.scale,
-              bulbRadius * 0.15,
-            );
-            this.gfx.fill({ color: 0xffffff, alpha: bulbAlpha * 0.9 });
-          }
-        }
-
-        const stemWidth = 3.2 * this.scale;
-        const topStemStart = -bulbRadius;
-        const antennaLen = 22 * this.scale;
-
-        drawClippedSegment(
-          bx + sinT * topStemStart,
-          totalY + cosT * topStemStart,
-          bx + sinT * (topStemStart - 2 * this.scale),
-          totalY + cosT * (topStemStart - 2 * this.scale),
-          stemWidth * 1.1,
-          0x333333,
-        );
-
-        drawClippedSegment(
-          bx + sinT * (topStemStart - 2 * this.scale),
-          totalY + cosT * (topStemStart - 2 * this.scale),
-          bx + sinT * (topStemStart - 12 * this.scale),
-          totalY + cosT * (topStemStart - 12 * this.scale),
-          stemWidth,
-          0xffffff,
-        );
-
-        drawClippedSegment(
-          bx + sinT * (topStemStart - 12 * this.scale),
-          totalY + cosT * (topStemStart - 12 * this.scale),
-          bx + sinT * (topStemStart - 14 * this.scale),
-          totalY + cosT * (topStemStart - 14 * this.scale),
-          stemWidth,
-          0x000000,
-        );
-
-        drawClippedSegment(
-          bx + sinT * (topStemStart - 14 * this.scale),
-          totalY + cosT * (topStemStart - 14 * this.scale),
-          bx + sinT * (topStemStart - antennaLen - 4 * this.scale),
-          totalY + cosT * (topStemStart - antennaLen - 4 * this.scale),
-          stemWidth,
-          0xff4400,
-        );
-
-        const extendedAntennaLen = antennaLen + 4 * this.scale;
-        const tipLen = 4 * this.scale;
-        drawClippedSegment(
-          bx + sinT * (topStemStart - extendedAntennaLen + tipLen),
-          totalY + cosT * (topStemStart - extendedAntennaLen + tipLen),
-          bx + sinT * (topStemStart - extendedAntennaLen),
-          totalY + cosT * (topStemStart - extendedAntennaLen),
-          stemWidth * 1.3,
-          0xffaa00,
-        );
-
-        const tipY = totalY + cosT * (topStemStart - extendedAntennaLen);
-        this.gfx.circle(
-          bx + sinT * (topStemStart - extendedAntennaLen),
-          tipY,
-          stemWidth * 1.0,
-        );
-        this.gfx.fill({ color: 0xff0000, alpha: getDepthAlpha(tipY) });
-      }
+      this.gfx.circle(0, 0, 3.5 * this.scale);
+      this.gfx.fill({ color: 0xffffff });
+      this.gfx.circle(-1 * this.scale, -1 * this.scale, 1.2 * this.scale);
+      this.gfx.fill({ color: 0xcccccc, alpha: 0.6 });
     }
 
     if (
@@ -404,29 +170,6 @@ export class HookEntity {
         this.gfx.stroke({ width: 1.5 * this.scale, color: 0xc0c0c0 });
       }
     }
-  }
-
-  private getDepthAlpha(y: number, by: number): number {
-    const underwater = y > by + 1;
-    return underwater ? Math.max(0.1, 0.5 - (y - by) * 0.05) : 1;
-  }
-
-  private drawClippedSegment(
-    x0: number,
-    y0: number,
-    x1: number,
-    y1: number,
-    width: number,
-    color: number,
-    by: number,
-  ) {
-    const midY = (y0 + y1) / 2;
-    const alpha = this.getDepthAlpha(midY, by);
-    if (alpha <= 0) return;
-
-    this.gfx.moveTo(x0, y0);
-    this.gfx.lineTo(x1, y1);
-    this.gfx.stroke({ width: width * this.scale, color, alpha });
   }
 
   destroy(): void {

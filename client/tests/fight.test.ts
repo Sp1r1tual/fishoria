@@ -11,7 +11,7 @@ import {
 } from '@/common/configs/game';
 import { getDefaultFloatDepthCm } from '@/common/utils/float-depth.util';
 import { Fish } from '@/game/domain/fish/Fish';
-import { createFight, getCruise } from '@/game/domain/fish/FishFight';
+import { getStrength, type IFightState } from '@/game/domain/fish/FishFight';
 import { updateReelingPhase } from '@/game/domain/mechanics/ReelingSession';
 import { updateSpinningLure } from '@/game/domain/mechanics/SpinningLureSystem';
 import { createTension } from '@/game/domain/mechanics/TensionSystem';
@@ -36,18 +36,18 @@ afterEach(() => {
 
 interface IPlayerView {
   tension: number;
-  isRunning: boolean;
+  move: IFightState['move'];
 }
 
 /** Fights to the end; `play` says whether the player reels right now. */
 const fight = (
   weight: number,
   play: (view: IPlayerView) => boolean,
-  { isTrash = false, speciesId = 'pike' } = {},
+  { isTrash = false, speciesId = 'pike', tackleKg = TACKLE_KG } = {},
 ) => {
   const gear = <T extends { maxWeight: number }>(item: T): T => ({
     ...item,
-    maxWeight: TACKLE_KG,
+    maxWeight: tackleKg,
   });
   const callbacks = {
     onTensionChange: vi.fn(),
@@ -58,26 +58,29 @@ const fight = (
   const fish = new Fish(FISH_SPECIES[speciesId], W / 2, H * 0.7);
   fish.weight = weight;
   fish.isTrash = isTrash;
+  const { position } = fish;
+  const isInWater = (x: number, y: number) =>
+    x >= 0 && x <= W && y >= H * WATER_Y && y <= H;
+
   let tension = createTension();
-  let runs = 0;
-  let wasRunning = false;
+  let lastMove: IPlayerView['move'] = 'swim';
+  const moves: IPlayerView['move'][] = [];
   let maxTension = 0;
-  let quietSec = 0;
-  let maxQuietSec = 0;
+  let place = { ...position };
+  let stillSec = 0;
+  let maxStillSec = 0;
 
   for (let time = 0; time < 180; time += STEP) {
-    const { isRunning } = fish.fight;
-    if (isRunning && !wasRunning) runs++;
-    wasRunning = isRunning;
-    quietSec = isRunning ? 0 : quietSec + STEP;
-    maxQuietSec = Math.max(maxQuietSec, quietSec);
+    const { move } = fish.fight;
+    if (move !== lastMove && move !== 'swim') moves.push(move);
+    lastMove = move;
     maxTension = Math.max(maxTension, tension.value);
 
     const result = updateReelingPhase(
       {
         hookedFish: fish,
         tension,
-        playerReeling: play({ tension: tension.value, isRunning }),
+        playerReeling: play({ tension: tension.value, move }),
         playerRelaxing: false,
         deltaTime: STEP,
         canvasWidth: W,
@@ -95,20 +98,26 @@ const fight = (
         trashChance: 0,
         waterBoundaryY: WATER_Y,
         getDepthAt: () => 2,
-        isPositionAllowed: (x, y) =>
-          x >= 0 && x <= W && y >= H * WATER_Y && y <= H,
+        isPositionAllowed: isInWater,
       },
       callbacks,
     );
     tension = result.tension;
+
+    expect(isInWater(position.x, position.y)).toBe(true);
+    const isAtPlace =
+      Math.hypot(position.x - place.x, position.y - place.y) < 10;
+    if (!isAtPlace) place = { ...position };
+    stillSec = isAtPlace ? stillSec + STEP : 0;
+    maxStillSec = Math.max(maxStillSec, stillSec);
+
     if (result.newPhase) {
       return {
         end: tension.escapeReason ?? result.newPhase,
         time,
-        runs,
+        moves,
         maxTension,
-        maxQuietSec,
-        stamina: fish.fight.stamina,
+        maxStillSec,
       };
     }
   }
@@ -117,11 +126,12 @@ const fight = (
 
 const holdTheButton = () => true;
 const neverReel = () => false;
-/** Stops in a run and near the red, goes on when the line has eased. */
+/** Gives line to a dashing fish and takes it in when the fish turns back. */
 const createCarefulPlayer = () => {
   let isReeling = true;
-  return ({ tension, isRunning }: IPlayerView) => {
-    if (isRunning || tension > 0.85) isReeling = false;
+  return ({ tension, move }: IPlayerView) => {
+    if (move === 'charge') isReeling = true;
+    else if (move === 'run' || tension > 0.85) isReeling = false;
     else if (tension < 0.5) isReeling = true;
     return isReeling;
   };
@@ -140,71 +150,113 @@ const createSlowPlayer = (reactionSec: number) => {
   };
 };
 
+/** The same fight many times: what usually happens. */
+const repeat = (times: number, play: () => ReturnType<typeof fight>) => {
+  const fights = Array.from({ length: times }, play);
+  return {
+    fights,
+    share: (end: string) =>
+      fights.filter((result) => result.end === end).length / times,
+    sec: fights.reduce((sum, { time }) => sum + time, 0) / times,
+  };
+};
+
 describe('fight', () => {
   it('lets a small fish be reeled in without care', () => {
-    for (const weight of [0.2, 1, 3]) {
+    for (const weight of [0.1, 0.3, 0.7]) {
       expect(fight(weight, holdTheButton).end).toBe('caught');
     }
   });
 
-  it.each([6, 9, 11])(
-    'tears the hook out of an overpulled %s kg fish',
-    (kg) => {
-      expect(fight(kg, holdTheButton).end).toBe('strain');
-    },
-  );
+  it.each([4, 6, 9])('tears the hook out of an overpulled %s kg fish', (kg) => {
+    expect(fight(kg, holdTheButton).end).toBe('strain');
+  });
 
   it.each([3, 6, 9])('lands a %s kg fish when line is given', (kg) => {
     expect(fight(kg, createCarefulPlayer()).end).toBe('caught');
   });
 
-  it('breaks the tackle only on a fish far above its limit', () => {
-    expect(fight(TACKLE_KG * 1.3, holdTheButton).end).toBe('broken');
+  it.each([5, 9])('a %s kg fish leaves time to let the reel go', (kg) => {
+    expect(fight(kg, createSlowPlayer(0.8)).end).toBe('caught');
+  });
+
+  describe('strength of the fish', () => {
+    it('grows with its weight', () => {
+      const strengths = [0.05, 0.3, 1, 5, 30, 100].map(getStrength);
+      expect(strengths).toEqual([...strengths].sort((a, b) => a - b));
+      expect(strengths[0]).toBe(0);
+      expect(strengths.at(-1)).toBeCloseTo(1);
+    });
+
+    it('makes a heavy fish fight longer', () => {
+      const [small, middle, big, giant] = [0.3, 2, 8, 40].map(
+        (kg) =>
+          repeat(15, () => fight(kg, createCarefulPlayer(), { tackleKg: 100 }))
+            .sec,
+      );
+      expect(middle).toBeGreaterThan(small * 1.5);
+      expect(big).toBeGreaterThan(middle * 1.3);
+      expect(giant).toBeGreaterThan(big * 1.15);
+      expect(giant).toBeLessThan(60);
+    });
+
+    it('does not vanish on strong tackle', () => {
+      const options = { tackleKg: 100 };
+      expect(fight(4, holdTheButton, options).end).toBe('strain');
+      expect(fight(4, createCarefulPlayer(), options).end).toBe('caught');
+    });
+  });
+
+  describe('limit of the tackle', () => {
+    it.each([3, 9, 10])('is safe with a %s kg fish on a free line', (kg) => {
+      const { end, maxTension } = fight(kg, neverReel);
+      expect(end).toBe('slack');
+      expect(maxTension).toBeLessThan(0.65);
+    });
+
+    it.each([13, 15, 20, 40])('almost surely breaks on a %s kg fish', (kg) => {
+      const { share, fights } = repeat(30, () =>
+        fight(kg, createCarefulPlayer()),
+      );
+      expect(share('broken')).toBeGreaterThan(0.9);
+      // It is a fight, not a snap at the first touch.
+      expect(Math.min(...fights.map(({ time }) => time))).toBeGreaterThan(2);
+    });
+
+    it('can still hold a fish a little above it', () => {
+      const { share } = repeat(20, () => fight(10.6, createCarefulPlayer()));
+      expect(share('caught')).toBeGreaterThan(0.5);
+    });
+  });
+
+  describe('moves', () => {
+    it.each([0.5, 2, 5, 9])(
+      'keep a %s kg fish from hanging in one place',
+      (kg) => {
+        const { fights } = repeat(20, () => fight(kg, neverReel));
+        const stillSec = fights.map(({ maxStillSec }) => maxStillSec);
+        // It takes a moment to turn around, but no more.
+        expect(Math.max(...stillSec)).toBeLessThan(3);
+        const usual = stillSec.reduce((a, b) => a + b, 0) / stillSec.length;
+        expect(usual).toBeLessThan(1.2);
+      },
+    );
+
+    it('are different in one fight', () => {
+      const { fights } = repeat(20, () => fight(9, createCarefulPlayer()));
+      const all = new Set(fights.flatMap(({ moves }) => moves));
+      expect([...all]).toEqual(
+        expect.arrayContaining(['run', 'sweep', 'charge']),
+      );
+      for (const { moves } of fights) {
+        expect(moves.length).toBeGreaterThanOrEqual(3);
+        expect(new Set(moves).size).toBeGreaterThanOrEqual(2);
+      }
+    });
   });
 
   it('loses a fish on a slack line', () => {
     expect(fight(0.5, neverReel).end).toBe('slack');
-  });
-
-  it.each([3, 9, 13, 20, 40])(
-    'a %s kg fish alone cannot break the tackle',
-    (kg) => {
-      const { end, maxTension } = fight(kg, neverReel);
-      expect(end).toBe('slack');
-      expect(maxTension).toBeLessThan(0.65);
-    },
-  );
-
-  it.each([8, 12, 15, 20])(
-    'a %s kg fish leaves time to let the reel go',
-    (kg) => {
-      expect(fight(kg, createSlowPlayer(0.8)).end).toBe('caught');
-    },
-  );
-
-  it.each([5, 9, 15])('a %s kg fish rests and runs again', (kg) => {
-    const { runs, maxQuietSec } = fight(kg, createCarefulPlayer());
-    expect(runs).toBeGreaterThanOrEqual(2);
-    expect(maxQuietSec).toBeLessThan(11);
-  });
-
-  it('swims on its own between the runs', () => {
-    const state = createFight();
-    const places = [0, 1, 2, 3].map((elapsed) =>
-      getCruise({ ...state, elapsed, stamina: 0 }, 0.5),
-    );
-    expect(places.every(({ y }) => y < 0)).toBe(true);
-    expect(new Set(places.map(({ x }) => x.toFixed(2))).size).toBe(4);
-  });
-
-  it('takes longer and brings more runs with a heavy fish', () => {
-    const small = fight(1, createCarefulPlayer());
-    const big = fight(9, createCarefulPlayer());
-    expect(small.runs).toBe(0);
-    expect(big.runs).toBeGreaterThanOrEqual(2);
-    expect(big.time).toBeGreaterThan(small.time * 2);
-    expect(big.time).toBeLessThan(40);
-    expect(big.stamina).toBeLessThan(0.5);
   });
 
   it('pulls trash out like a dead weight', () => {
@@ -214,7 +266,7 @@ describe('fight', () => {
     expect(boot.weight).toBeLessThan(2);
     expect(fight(boot.weight, holdTheButton, { isTrash: true })).toMatchObject({
       end: 'caught',
-      runs: 0,
+      moves: [],
     });
   });
 });

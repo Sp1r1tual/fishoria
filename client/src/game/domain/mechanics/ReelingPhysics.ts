@@ -1,10 +1,19 @@
+import type { IFishSpeciesConfig } from '@/common/types';
+
 import type { Fish } from '@/game/domain/fish/Fish';
-import { getCruise } from '@/game/domain/fish/FishFight';
+import {
+  getRunPower,
+  getSlackPower,
+  type IFightState,
+} from '@/game/domain/fish/FishFight';
+import { mix } from '@/game/utils/MathUtils';
 
 import { FIGHT, REELING_PHYSICS } from '@/common/configs/game';
 
 interface IMoveFishParams {
-  /** Fish weight against the weakest piece of tackle. */
+  /** 0–1: strength of the fish, see `getStrength`. */
+  strength: number;
+  /** How hard it is on the line, see `getLoad`. */
   load: number;
   reelSpeed: number;
   isReeling: boolean;
@@ -32,39 +41,88 @@ export function getPullSpeed(
   );
 }
 
-/** One step of the fight: the reel pulls to the shore, the fish runs. */
+/** Its own speed in the water, px/s at the reference height. */
+function getSwimSpeed(
+  { stamina, drive, drivenBy }: IFightState,
+  { mobility, aggression }: IFishSpeciesConfig['behavior'],
+  strength: number,
+): number {
+  const { swim, speed, tired, bySize } = FIGHT;
+  const calm =
+    (swim.base + swim.mobility * mobility) * mix([tired.swim, 1], stamina);
+  if (!drivenBy) return calm;
+
+  const full =
+    (speed.base + speed.mobility * mobility + speed.aggression * aggression) *
+    mix(bySize.speed, strength) *
+    FIGHT.moves[drivenBy].speed;
+  return mix([calm, full], drive);
+}
+
+/** From one direction to another by the short way, radians. */
+const getTurn = (from: number, to: number): number =>
+  Math.atan2(Math.sin(to - from), Math.cos(to - from));
+
+/** The way closest to the aim that has open water ahead. */
+function findWay(
+  { aim, heading }: IFightState,
+  isOpen: (angle: number) => boolean,
+): number {
+  if (isOpen(aim)) return aim;
+  for (let turn = Math.PI / 8; turn <= Math.PI; turn += Math.PI / 8) {
+    const [way] = [aim + turn, aim - turn]
+      .filter(isOpen)
+      .sort(
+        (a, b) => Math.abs(getTurn(heading, a)) - Math.abs(getTurn(heading, b)),
+      );
+    if (way !== undefined) return way;
+  }
+  return aim;
+}
+
+/** One step of the fight: the reel pulls to the shore, the fish swims. */
 export function moveFish(fish: Fish, params: IMoveFishParams): void {
-  const { load, isReeling, canvasWidth, canvasHeight, deltaTime } = params;
+  const { strength, load, canvasWidth, canvasHeight, deltaTime } = params;
   const { fight, position } = fish;
-  const { mobility, aggression } = fish.config.behavior;
 
   const scale = canvasHeight / REELING_PHYSICS.referenceHeight;
   const step = deltaTime * scale;
+  // The far water is drawn smaller: the same way is shorter there.
+  const perspective = position.y / canvasHeight;
+
+  const isAllowed = params.isPositionAllowed ?? (() => true);
+  const ahead = FIGHT.lookAhead * scale * perspective;
+  const isOpen = (angle: number): boolean => {
+    const x = position.x + Math.cos(angle) * ahead;
+    const y = position.y + Math.sin(angle) * ahead * FIGHT.foreshortening;
+    return y <= canvasHeight * (1 - FIGHT.shoreMargin) && isAllowed(x, y);
+  };
+  const { turn, dashTurn } = FIGHT.bySize;
+  // With its nose to the bank it turns at once, or it would stand there.
+  const haste = isOpen(fight.heading) ? fight.drive : 1;
+  const maxTurn =
+    mix([mix(turn, strength), mix(dashTurn, strength)], haste) * deltaTime;
+  const left = getTurn(fight.heading, findWay(fight, isOpen));
+  fight.heading += Math.max(-maxTurn, Math.min(maxTurn, left));
+
+  const speed = fish.isTrash
+    ? 0
+    : getSwimSpeed(fight, fish.config.behavior, strength) * perspective;
+  const vx = Math.cos(fight.heading) * speed;
+  let vy = Math.sin(fight.heading) * speed * FIGHT.foreshortening;
+  if (vy < 0) {
+    // A held line stops a swimming fish and slows a dashing one down.
+    vy *= 1 - mix([1, FIGHT.heldShare], fight.drive) * fight.reelPower;
+  }
 
   const pull =
     fight.reelPower *
     getPullSpeed(params.reelSpeed, load, fight.stamina) *
-    (1 - fight.runPower * FIGHT.runPullLoss);
+    (1 -
+      getRunPower(fight) * FIGHT.runPullLoss +
+      getSlackPower(fight) * FIGHT.chargePullGain);
+  vy += pull;
 
-  // The far water is drawn smaller: the same run is shorter there.
-  const perspective = position.y / canvasHeight;
-  const { base, ...traits } = FIGHT.runSpeed;
-  const run =
-    (base + mobility * traits.mobility + aggression * traits.aggression) *
-    fight.runPower *
-    perspective *
-    (isReeling ? FIGHT.runSpeedAgainstReel : 1);
-
-  // Between runs the fish swims on the line instead of hanging like a stone.
-  const ease = fish.isTrash ? 0 : (1 - fight.runPower) * perspective;
-  const cruise = getCruise(fight, mobility);
-
-  const vx =
-    Math.cos(fight.runAngle) * run * REELING_PHYSICS.sideMovementSpeedMult +
-    cruise.x * ease;
-  const vy = pull + Math.sin(fight.runAngle) * run + cruise.y * ease;
-
-  const isAllowed = params.isPositionAllowed ?? (() => true);
   const nextX = Math.max(0, Math.min(canvasWidth, position.x + vx * step));
   const nextY = Math.max(0, Math.min(canvasHeight, position.y + vy * step));
 

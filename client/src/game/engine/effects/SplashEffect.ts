@@ -26,8 +26,13 @@ interface ICrown {
   tongues: number[];
 }
 
+/** A drop falls back into the water; `strength` as in BackgroundRenderer. */
+type DropHandlerType = (x: number, y: number, strength: number) => void;
+
 const GRAVITY = 420;
 const DROP_COLOR = 0xf4fafc;
+/** Only some drops are big enough to leave a ring of their own. */
+const RING_CHANCE = 0.3;
 
 /** Weaker splashes are only drops. */
 const CROWN_MIN_POWER = 0.45;
@@ -39,6 +44,7 @@ const FOAM_SEC = 1.3;
 export class SplashEffect {
   private static readonly POOL_SIZE = 96;
   private gfx: Graphics;
+  private readonly onDrop: DropHandlerType;
   private crowns: ICrown[] = [];
   private pool: IDrop[] = Array.from(
     { length: SplashEffect.POOL_SIZE },
@@ -54,7 +60,8 @@ export class SplashEffect {
     }),
   );
 
-  constructor(parent: Container) {
+  constructor(parent: Container, onDrop: DropHandlerType) {
+    this.onDrop = onDrop;
     this.gfx = new Graphics();
     parent.addChild(this.gfx);
   }
@@ -103,6 +110,9 @@ export class SplashEffect {
       drop.y += drop.vy * dt;
       if (drop.vy > 0 && drop.y >= drop.waterY) {
         drop.active = false;
+        if (Math.random() < RING_CHANCE) {
+          this.onDrop(drop.x, drop.waterY, 0.08 + Math.random() * 0.08);
+        }
         continue;
       }
       // A flying drop is seen as a short streak.

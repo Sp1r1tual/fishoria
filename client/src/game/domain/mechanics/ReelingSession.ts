@@ -14,7 +14,14 @@ import { TensionSystem } from './TensionSystem';
 import { moveFish } from './ReelingPhysics';
 import { generateCatch } from './CatchResult';
 import type { Fish } from '@/game/domain/fish/Fish';
-import { updateFight } from '@/game/domain/fish/FishFight';
+import {
+  getLoad,
+  getRunPower,
+  getSlackPower,
+  getStrength,
+  isTakingLine,
+  updateFight,
+} from '@/game/domain/fish/FishFight';
 
 import { GEAR_WEAR, REELING_PHYSICS } from '@/common/configs/game';
 
@@ -81,15 +88,17 @@ export function updateReelingPhase(
   } = params;
 
   const weakestGear = getWeakestGear(params);
-  const { load } = weakestGear;
   const { fight } = hookedFish;
+  const strength = hookedFish.isTrash ? 0 : getStrength(hookedFish.weight);
+  const load = getLoad(strength, weakestGear.load);
 
   updateFight(fight, {
     behavior: hookedFish.config.behavior,
-    load,
+    strength,
     shoreDistance:
       (H - hookedFish.position.y) /
       Math.max(1, H * (1 - params.waterBoundaryY)),
+    sidePlace: hookedFish.position.x / params.canvasWidth,
     isReeling: playerReeling,
     isTrash: hookedFish.isTrash,
     deltaTime,
@@ -101,8 +110,9 @@ export function updateReelingPhase(
       ? 0
       : hookedFish.config.behavior.aggression,
     load,
-    weakestGear,
-    runPower: fight.runPower,
+    weakestGear: weakestGear.type,
+    runPower: getRunPower(fight),
+    slackPower: getSlackPower(fight),
     stamina: fight.stamina,
     timeHooked: fight.elapsed,
     playerReeling,
@@ -110,12 +120,13 @@ export function updateReelingPhase(
     deltaTime,
   });
 
+  const isRunning = isTakingLine(fight);
   callbacks.onTensionChange(
     tension.value,
     tension.isBroken,
     tension.isOverloaded,
     tension.escapeProgress,
-    fight.isRunning,
+    isRunning,
     tension.strain,
   );
 
@@ -181,6 +192,7 @@ export function updateReelingPhase(
   }
 
   moveFish(hookedFish, {
+    strength,
     load,
     reelSpeed: reelConfig?.speed ?? 1.0,
     isReeling: playerReeling,
@@ -198,7 +210,8 @@ export function updateReelingPhase(
   const isAtShore =
     H - hookY <= Math.max(10 * scale, REELING_PHYSICS.shoreBoundaryPx);
 
-  if (isAtShore && playerReeling) {
+  // Nobody lifts out a fish that is dashing away.
+  if (isAtShore && playerReeling && !(isRunning && fight.drive > 0.25)) {
     let method: RigTypeType = 'float';
 
     if (hookConfig?.rigType) {

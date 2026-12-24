@@ -163,6 +163,40 @@ describe('LakeScene when the tackle is lost', () => {
   });
 });
 
+describe('LakeScene when a fish is hooked', () => {
+  // The player reels in a lure and holds the button when the fish strikes.
+  it.each([1, 9.5, 30])('keeps the reel going with a %s kg fish', (weight) => {
+    const callbacks = {
+      ...createCallbacks(),
+      onPlayerReeling: vi.fn(),
+      onHookFish: vi.fn(),
+    };
+    const scene = new LakeScene(
+      LAKES[0],
+      callbacks as unknown as ILakeSceneCallbacks,
+      'game',
+    );
+    const gear = { maxWeight: 10 };
+    Object.assign(scene, {
+      hookedFish: { weight, setState: vi.fn() },
+      rodConfig: gear,
+      reelConfig: gear,
+      lineConfig: gear,
+      hookConfig: { ...gear, quality: 1 },
+    });
+    scene.setPlayerReeling(true);
+
+    const inside = scene as unknown as {
+      hookFish(): void;
+      playerReeling: boolean;
+    };
+    inside.hookFish();
+    expect(scene.getPhase()).toBe('reeling');
+    expect(inside.playerReeling).toBe(true);
+    expect(callbacks.onPlayerReeling.mock.calls).toEqual([[true]]);
+  });
+});
+
 describe('LakeScene hints', () => {
   /** Waits with a bait that nobody takes there; returns the hints. */
   const waitForHints = (bait: string, availabilityList: [string, number][]) => {
@@ -200,8 +234,9 @@ describe('TensionSystem', () => {
     current: { ...createTension(), value: 0.5 },
     fishAggression: 0.5,
     load: 0.6,
-    weakestGear: { type: 'line', load: 0.6 },
+    weakestGear: 'line',
     runPower: 0,
+    slackPower: 0,
     stamina: 1,
     timeHooked: 1,
     playerReeling: false,
@@ -232,15 +267,58 @@ describe('TensionSystem', () => {
     });
   });
 
-  it('loses a fish that nobody fights', () => {
+  /** Seconds until the fight is over, and how it ends. */
+  const play = (
+    params: Partial<Parameters<typeof TensionSystem.update>[0]>,
+    maxSec = 60,
+  ) => {
     let state: ITensionState = base.current;
-    for (let i = 0; i < 1000 && !state.isEscaped; i++) {
-      state = TensionSystem.update({
-        ...base,
-        current: state,
-        timeHooked: 60,
-      });
+    let sec = 0;
+    while (sec < maxSec && !state.isEscaped && !state.isBroken) {
+      state = TensionSystem.update({ ...base, ...params, current: state });
+      sec += base.deltaTime;
     }
-    expect(state.isEscaped).toBe(true);
+    return { state, sec };
+  };
+
+  it('loses a fish that nobody fights', () => {
+    const { state } = play({ timeHooked: 60 });
+    expect(state.escapeReason).toBe('slack');
+  });
+
+  it('loses it sooner when it swims to the angler', () => {
+    const calm = play({ timeHooked: 60 });
+    const coming = play({ timeHooked: 60, slackPower: 1 });
+    expect(coming.state.escapeReason).toBe('slack');
+    expect(coming.sec).toBeLessThan(calm.sec * 0.7);
+
+    const { state } = play({ slackPower: 1, playerReeling: true }, 5);
+    expect(state.escapeProgress).toBe(0);
+    expect(state.value).toBeLessThan(0.2);
+  });
+
+  it('gives way to the runs of a too heavy fish alone', () => {
+    expect(play({ runPower: 1, load: 1 }).state.isBroken).toBe(false);
+    const heavy = play({ runPower: 1, load: 1.3 });
+    const giant = play({ runPower: 1, load: 3 });
+    expect(heavy.state).toMatchObject({
+      isBroken: true,
+      brokenGearType: 'line',
+    });
+    expect(giant.sec).toBeLessThan(heavy.sec);
+  });
+
+  it('does not heal between the runs of a too heavy fish', () => {
+    const { state } = play({ runPower: 1, load: 1.3 }, 1);
+    const rested = TensionSystem.update({
+      ...base,
+      load: 1.3,
+      current: state,
+      playerRelaxing: true,
+      deltaTime: 5,
+    });
+    expect(rested.strain).toBe(0);
+    expect(rested.damage).toBe(state.damage);
+    expect(state.damage).toBeGreaterThan(0.1);
   });
 });

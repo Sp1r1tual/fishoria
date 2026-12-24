@@ -191,7 +191,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             }
             if (isOverloaded && !shownWarningsRef.current.has('overload')) {
               shownWarningsRef.current.add('overload');
-              scene.setPlayerReeling(false);
               dispatch(
                 addToast({
                   type: 'warning',

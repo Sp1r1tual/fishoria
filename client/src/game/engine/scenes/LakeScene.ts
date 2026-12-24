@@ -23,6 +23,7 @@ import type {
 import { SectorSystem } from '../systems/SectorSystem';
 import { DepthSystem } from '../systems/DepthSystem';
 import { RodEntity } from '../entities/RodEntity';
+import { FloatEntity } from '../entities/FloatEntity';
 import { HookEntity } from '../entities/HookEntity';
 import { FishShadow } from '../entities/FishShadow';
 import { DebugLayer } from '../debug/DebugLayer';
@@ -46,7 +47,13 @@ import { updateReelingPhase } from '@/game/domain/mechanics/ReelingSession';
 import { createTension } from '@/game/domain/mechanics/TensionSystem';
 import { computeRodVisuals } from '../rendering/RodVisualState';
 import { Fish } from '@/game/domain/fish/Fish';
-import { getHeading } from '@/game/domain/fish/FishFight';
+import {
+  getHeading,
+  getRunPower,
+  getSlackPower,
+  getStrength,
+  isTakingLine,
+} from '@/game/domain/fish/FishFight';
 import { FISH_STATES } from '@/game/domain/fish/FishState';
 import { TimeManager } from '@/game/managers/TimeManager';
 import { WeatherLayer } from '../effects/WeatherLayer';
@@ -68,6 +75,15 @@ import {
 
 /** Speed of the rod's move to a new cast: most of the way in 0.2 s. */
 const ROD_GLIDE_PER_SEC = 12;
+
+/**
+ * After the splash of a cast the water closes over the hole and sends a second
+ * wave: seconds and shares of the first one.
+ */
+const CAST_WAVES = [
+  [0, 1],
+  [0.42, 0.5],
+];
 
 /** Seconds between the rings a running fish leaves on the water. */
 const RUN_RIPPLE_SEC = 0.16;
@@ -99,6 +115,7 @@ export class LakeScene implements IScene {
   private depthSystem!: DepthSystem;
   private rod!: RodEntity;
   private hook!: HookEntity;
+  private float!: FloatEntity;
   private debugLayer!: DebugLayer;
   private inputHandler!: InputHandler;
 
@@ -176,8 +193,6 @@ export class LakeScene implements IScene {
 
   private resetDelayTimer: ReturnType<typeof setTimeout> | null = null;
   private biteUpdateTimer = 0;
-  private heavyFishGuard = false;
-  private guardReleased = true;
   private lastBiteTimestamp = 0;
   private strikePulsePhase = 0;
 
@@ -242,7 +257,9 @@ export class LakeScene implements IScene {
     this.bgRenderer.setBackgroundTexture(bgUrl);
 
     this.fishShadow = new FishShadow(this.bgRenderer.underwater);
-    this.splashEffect = new SplashEffect(this.fishLayer);
+    this.splashEffect = new SplashEffect(this.fishLayer, (x, y, strength) =>
+      this.bgRenderer.addWave(x, y, strength),
+    );
     this.predatorEffect = new PredatorEffect(
       this.fishLayer,
       (x, y, power, scale) => {
@@ -295,8 +312,17 @@ export class LakeScene implements IScene {
     this.rod = new RodEntity(this.uiLayer);
     if (this.rodConfig) this.rod.setModel(this.rodConfig.id);
 
-    this.bubbleEffect = new BubbleEffect(this.fishLayer);
+    this.bubbleEffect = new BubbleEffect(this.fishLayer, (x, y, size) => {
+      // Under the rain nobody would see one more ring.
+      if (this.weather === 'rain') return;
+      this.bgRenderer.addWave(x, y, 0.04 + size * 0.08);
+    });
     this.hook = new HookEntity(this.fishLayer);
+    this.float = new FloatEntity(
+      this.fishLayer,
+      this.bgRenderer.reflections,
+      (x, y, strength) => this.bgRenderer.addWave(x, y, strength),
+    );
 
     this.weatherLayer = new WeatherLayer(this.stage, app);
     this.groundbaitEffect = new GroundbaitEffect(this.stage);
@@ -533,7 +559,9 @@ export class LakeScene implements IScene {
 
     // A float lands softer than a feeder or a lure.
     const power = this.hookConfig?.rigType === 'float' ? 0.7 : 1;
-    this.bgRenderer.addWave(this.hookX, this.hookY, power);
+    for (const [delay, share] of CAST_WAVES) {
+      this.bgRenderer.addWave(this.hookX, this.hookY, power * share, delay);
+    }
     this.splashEffect.spawn(
       this.hookX,
       this.hookY,
@@ -559,19 +587,6 @@ export class LakeScene implements IScene {
 
     this.hookedFish.setState(FISH_STATES.Hooked);
     this.phase = 'reeling';
-
-    const gearMaxWeight = Math.min(
-      this.rodConfig?.maxWeight ?? Infinity,
-      this.reelConfig?.maxWeight ?? Infinity,
-      this.lineConfig?.maxWeight ?? Infinity,
-      this.hookConfig?.maxWeight ?? Infinity,
-    );
-
-    if (this.hookedFish.weight >= gearMaxWeight * 0.9) {
-      this.heavyFishGuard = true;
-      this.guardReleased = false;
-      this.setPlayerReeling(false);
-    }
 
     this.tension = createTension();
     this.wasRunning = false;
@@ -660,16 +675,8 @@ export class LakeScene implements IScene {
     }
   }
 
+  /** Only the player holds the reel and lets it go, never the game. */
   setPlayerReeling(v: boolean): void {
-    if (v) {
-      if (this.heavyFishGuard) {
-        if (!this.guardReleased) return;
-        this.heavyFishGuard = false;
-      }
-    } else {
-      this.guardReleased = true;
-    }
-
     this.playerReeling = v;
     this.callbacks.onPlayerReeling?.(v);
   }
@@ -903,7 +910,7 @@ export class LakeScene implements IScene {
 
     this.groundbaitEffect.update(deltaTime);
     const bubbleScale = getBubbleScale(W);
-    this.bubbleEffect.update(deltaTime, bubbleScale);
+    this.bubbleEffect.update(deltaTime, bubbleScale, this.bgRenderer.sceneTint);
     this.updateWildlife(deltaTime, W, H, maxInterest);
 
     const waterY = H * this.config.environment.waterBoundaryY;
@@ -939,8 +946,9 @@ export class LakeScene implements IScene {
       }
     }
 
+    // The rings of the rain are in the shader, here are only its bubbles.
     const isRaining = this.weather === 'rain';
-    const ambientRate = isRaining ? 50.0 : 1.0;
+    const ambientRate = isRaining ? 12.0 : 0.7;
 
     if (Math.random() < deltaTime * ambientRate) {
       const pos = this.sectorSystem.getRandomAllowedPosition();
@@ -972,11 +980,6 @@ export class LakeScene implements IScene {
       baitName: this.activeBaitName,
       isCast,
       phase: this.phase,
-      time: this.totalTime,
-      castX: this.hookX,
-      castY: this.hookY,
-      maxInterest,
-      hookDepthM: this.hookDepthM,
       groundDepthM: this.groundDepthM,
       scale: perspectiveScale * renderScale,
       rigType: this.hookConfig?.rigType,
@@ -986,26 +989,44 @@ export class LakeScene implements IScene {
           : Math.min(this.hookDepthM, this.groundDepthM),
       debugActive: this.debugActive,
       escapeProgress: this.tension.escapeProgress,
-      timeSinceCast: this.timeSinceCast,
       isSmall: isTablet(W),
     });
 
-    const fight = this.phase === 'reeling' ? this.hookedFish?.fight : null;
-    this.fishShadow.update(
-      fight && this.hookedFish && !this.hookedFish.isTrash
+    const isFloatOut =
+      this.hookConfig?.rigType === 'float' &&
+      isCast &&
+      !['reeling', 'caught', 'broken'].includes(this.phase);
+    this.float.update(
+      isFloatOut
         ? {
             x: this.hookX,
             y: this.hookY,
-            weight: this.hookedFish.weight,
+            scale: perspectiveScale * renderScale,
+            isBite: this.phase === 'bite',
+            interest: this.phase === 'waiting' ? maxInterest : 0,
+            isLoose: this.hookDepthM > this.groundDepthM,
+            timeSinceCast: this.timeSinceCast,
+            time: this.totalTime,
+          }
+        : null,
+      deltaTime,
+      this.bgRenderer.sceneTint,
+    );
+
+    const fish = this.phase === 'reeling' ? this.hookedFish : null;
+    const fight = fish?.fight;
+    this.fishShadow.update(
+      fish && !fish.isTrash
+        ? {
+            x: this.hookX,
+            y: this.hookY,
+            weight: fish.weight,
             shoreDistance: Math.max(
               0,
               Math.min(1, (H - this.hookY) / waterHeight),
             ),
-            runPower: fight.runPower,
-            heading: getHeading(
-              fight,
-              this.hookedFish.config.behavior.mobility,
-            ),
+            runPower: fish.fight.drive,
+            heading: getHeading(fish.fight),
             scale: perspectiveScale * renderScale,
           }
         : null,
@@ -1021,8 +1042,7 @@ export class LakeScene implements IScene {
       hookY: this.hookY,
       castX: this.castX,
       castY: this.castY,
-      bobberX: this.hookX,
-      bobberY: this.hookY,
+      floatKnot: isFloatOut ? this.float.knot : null,
       canvasWidth: W,
       canvasHeight: H,
       safeLeft: this.safeLeft,
@@ -1030,20 +1050,24 @@ export class LakeScene implements IScene {
       tension: this.tension,
       isSpinning: this.hookConfig?.rigType === 'spinning',
       playerReeling: this.playerReeling,
-      hookDepthM: this.hookDepthM,
       groundDepthM: this.groundDepthM,
       currentLureDepthM: this.currentLureDepthM,
       rigType: this.hookConfig?.rigType,
       maxInterest,
       time: this.totalTime,
       timeSinceCast: this.timeSinceCast,
-      runPower: fight?.runPower ?? 0,
+      runPower: fight ? getRunPower(fight) : 0,
+      slackPower: fight ? getSlackPower(fight) * (1 - fight.reelPower) : 0,
+      fishStrength: fish && !fish.isTrash ? getStrength(fish.weight) : 0,
     });
 
     const lerpT = 1 - Math.pow(0.001, deltaTime);
     this.smoothedTension +=
       (rodVisuals.rodTension - this.smoothedTension) * Math.min(1, lerpT * 4.0);
-    const slackSpeed = rodVisuals.lineSlack > this.smoothedSlack ? 0.2 : 2.5;
+    // It sinks slowly after a cast, and at once when a hooked fish turns back.
+    const sinkSpeed = fish ? 1.2 : 0.2;
+    const slackSpeed =
+      rodVisuals.lineSlack > this.smoothedSlack ? sinkSpeed : 2.5;
     this.smoothedSlack +=
       (rodVisuals.lineSlack - this.smoothedSlack) *
       Math.min(1, lerpT * slackSpeed);
@@ -1193,6 +1217,7 @@ export class LakeScene implements IScene {
     this.inputHandler.destroy();
     this.rod.destroy();
     this.hook.destroy();
+    this.float.destroy();
     this.debugLayer.destroy();
     this.weatherLayer.destroy();
     this.groundbaitEffect.destroy();
@@ -1606,14 +1631,17 @@ export class LakeScene implements IScene {
     }
   }
 
-  /** Rings and splashes over the running fish. */
+  /** Rings and splashes over the dashing fish: the heavier, the bigger. */
   private showRun(fish: Fish, W: number, deltaTime: number): void {
-    const { isRunning, runPower } = fish.fight;
+    const { drive } = fish.fight;
+    const strength = getStrength(fish.weight);
+
+    const isRunning = isTakingLine(fish.fight);
     if (isRunning && !this.wasRunning) {
       this.splashEffect.spawn(
         this.hookX,
         this.hookY,
-        0.25 + runPower * 0.3,
+        0.2 + strength * 0.4,
         getRenderScale(W),
       );
       this.callbacks.onHint?.('run');
@@ -1621,9 +1649,13 @@ export class LakeScene implements IScene {
     this.wasRunning = isRunning;
 
     this.runRippleTimer -= deltaTime;
-    if (runPower > 0.2 && this.runRippleTimer <= 0) {
+    if (drive > 0.2 && this.runRippleTimer <= 0) {
       this.runRippleTimer = RUN_RIPPLE_SEC;
-      this.bgRenderer.addWave(this.hookX, this.hookY, 0.2 + runPower * 0.4);
+      this.bgRenderer.addWave(
+        this.hookX,
+        this.hookY,
+        0.15 + drive * (0.25 + strength * 0.3),
+      );
     }
   }
 

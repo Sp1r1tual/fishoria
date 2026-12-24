@@ -7,7 +7,7 @@
 export const REELING_PHYSICS = {
   /**
    * Heavy fish come in slower: speed / (1 + loadSlowdown * load ^ exponent),
-   * where load is the fish weight against the weakest piece of tackle.
+   * see FIGHT.load.
    */
   loadSlowdown: 1.5,
   loadSlowdownExponent: 0.7,
@@ -25,64 +25,123 @@ export const REELING_PHYSICS = {
   shoreBoundaryPx: 4,
   /** Base height for UI scaling calculations */
   referenceHeight: 800,
-
-  /** Side movement speed multiplier during fight */
-  sideMovementSpeedMult: 0.7,
 } as const;
 
-/** Runs, rests and tiredness of a hooked fish. */
+/** What a hooked fish does, how strongly and for how long. */
 export const FIGHT = {
-  /** Fish lighter than this share of the tackle's limit never run */
-  minRunLoad: 0.15,
+  /**
+   * The strength of a fish comes from its weight alone, 0–1. Every tenfold
+   * weight adds the same: 0.1 kg – 0, 1 kg – a third, 100 kg – 1.
+   */
+  strength: { weakestKg: 0.1, tenfolds: 3 },
+  /**
+   * How hard the fish is on the line: base + strength * byStrength. Strong
+   * tackle does not make it weaker. Near the limit of the tackle its share of
+   * that limit counts instead, and above 1 the fish is too heavy.
+   */
+  load: { base: 0.08, byStrength: 0.8 },
+  /** Weaker fish (under a quarter of a kilo) only dart about */
+  minMoveStrength: 0.13,
+
+  /**
+   * The strong moves. `sec` – how long it lasts, `perStrength` adds to it;
+   * `speed` – share of the full speed; `pull` – how hard it pulls the line;
+   * `cost` – how many times faster the fish gets tired.
+   */
+  moves: {
+    /** Straight away from the shore: give it line */
+    run: { sec: [0.7, 1.2], perStrength: 0.8, speed: 1, pull: 1, cost: 1.6 },
+    /** A wide arc aside: it can be reeled in, but the line tightens faster */
+    sweep: {
+      sec: [1.1, 1.9],
+      perStrength: 0.8,
+      speed: 1.15,
+      pull: 0.4,
+      cost: 1.2,
+    },
+    /** Back to the angler: the line hangs, take it in */
+    charge: {
+      sec: [0.9, 1.5],
+      perStrength: 0.4,
+      speed: 0.8,
+      pull: 0,
+      cost: 0.6,
+    },
+  },
+  /** How often a species makes a move: base + its traits */
+  moveChance: {
+    run: { base: 0.8, aggression: 0.6 },
+    sweep: { base: 0.35, fear: 0.9 },
+    charge: { base: 0.15, curiosity: 0.6 },
+  },
+  /** The move it has just made is this much less likely */
+  repeatChance: 0.25,
+  /** Chance to go into the next move at once, by aggression */
+  comboChance: { calm: 0.15, aggressive: 0.4 },
+  /** A fish does not swim to the angler when it is closer than this */
+  chargeMinDistance: 0.35,
+  chargeEndDistance: 0.18,
 
   /** Calm seconds after the hook-up */
-  firstRest: { min: 0.8, range: 0.8 },
-  /** Seconds between runs: a calm fish waits longer than an aggressive one */
-  rest: { calm: 3.6, aggressive: 1.8, range: 1.2 },
-  /** Seconds of a run: longer for a mobile fish */
-  run: { base: 0.7, mobility: 0.6, range: 0.4 },
+  firstPause: [0.6, 1.3],
+  /** Seconds between the moves: a calm fish waits longer */
+  pause: { calm: 2.8, aggressive: 1.3, range: 1 },
 
-  /** Runs build up and fade this fast (per second), so they can be felt */
-  runRampPerSec: 3.5,
-  /** Weakest and freshest run, by stamina */
-  runPowerTired: 0.45,
-
-  /** Speed of a run, px/s at the reference height: base + traits */
-  runSpeed: { base: 26, mobility: 58, aggression: 32 },
-  /** Share of that speed when the player holds the line */
-  runSpeedAgainstReel: 0.45,
+  /** Full speed of a move, px/s at the reference height: base + traits */
+  speed: { base: 60, mobility: 60, aggression: 30 },
+  /**
+   * Between the moves it never hangs still, it tacks from side to side: px/s
+   * and seconds on one tack.
+   */
+  swim: { base: 38, mobility: 28, tackSec: [0.9, 1.9] },
+  /** Share of the speed and of the drive left without strength */
+  tired: { swim: 0.7, drive: 0.45 },
+  /**
+   * The weakest and the strongest fish. Small ones are quick and jerky, big
+   * ones gather way and turn slowly, but then they are hard to stop.
+   */
+  bySize: {
+    /** Times the full speed of a move */
+    speed: [0.45, 1.6],
+    /** How fast a move builds up and fades, per second */
+    ramp: [5, 2.2],
+    /** Turns of a swimming and of a dashing fish, radians per second */
+    turn: [4.5, 2.4],
+    dashTurn: [11, 5],
+  },
+  /** Water is seen at an angle: ways to and from the shore look shorter */
+  foreshortening: 0.7,
+  /** Share of its way from the shore that a held line takes from a dash */
+  heldShare: 0.55,
   /** Share of the reel's pull lost at the peak of a run */
   runPullLoss: 0.85,
+  /** ...and added when the fish swims to the angler */
+  chargePullGain: 0.4,
+  /** It turns along the bank that is this close, px at the reference height */
+  lookAhead: 60,
+  /** ...and does not come closer to the shore on its own (share of canvas) */
+  shoreMargin: 0.07,
 
-  /** Seconds of pulling that tire the fish out: base + perLoad * load */
-  staminaSec: { base: 5, perLoad: 11, maxLoad: 1.5 },
-  /** Runs tire more */
-  staminaRunCost: 1.6,
+  /** Seconds of pulling that tire the fish out: base + strength * byStrength */
+  staminaSec: { base: 3, byStrength: 34 },
   /** Strength a fish left alone gets back, per second */
   staminaRestGain: 0.03,
   /**
-   * A fish without strength rests until it has this much of it again, then it
-   * can run. Resting on a line that is being reeled in takes longer.
+   * A fish without strength rests until it has this much of it again. Resting
+   * on a line that is being reeled in takes longer.
    */
   secondWind: 0.3,
   secondWindGain: { free: 0.06, reeled: 0.035 },
-  /** The first run after such a rest starts soon */
-  secondWindPause: { min: 0.3, range: 0.7 },
-  /** Every such rest leaves the runs this much weaker, but not below `min` */
+  /** The first move after such a rest starts soon */
+  secondWindPause: [0.3, 1],
+  /** Every such rest leaves the moves this much weaker, but not below `min` */
   weariness: { perRest: 0.78, min: 0.3 },
 
   /**
-   * Between runs the fish does not hang still, px/s at the reference height:
-   * it swims from side to side, and away from the shore on a free line.
+   * A fish that sees the shore (share of the water) and still has strength
+   * dashes away from it: it has to be tired out before it can be landed.
    */
-  cruise: { side: 8, sideMobility: 14, away: 6, awayMobility: 8 },
-  /** Share of that speed for a fish that has no strength left */
-  cruiseTired: 0.45,
-
-  /** The last run, when a strong fish sees the shore (share of the water) */
-  shoreRunDistance: 0.16,
-  shoreRunMinLoad: 0.3,
-  shoreRunSec: 0.9,
+  bolt: { distance: 0.16, minStamina: 0.4, minStrength: 0.25, pauseSec: 2 },
 } as const;
 
 export const TENSION = {
@@ -108,7 +167,7 @@ export const TENSION = {
 
   /**
    * A light fish cannot stretch the line: highest tension = base + load * perLoad.
-   * Anything under a third of the tackle's limit can be reeled in without care.
+   * A fish under a kilo can be reeled in without care.
    */
   lightCeiling: { base: 0.2, perLoad: 2.4 },
 
@@ -116,30 +175,39 @@ export const TENSION = {
   relaxRate: 2.2,
   /** Tension drop rate when the player just stops reeling */
   releaseRate: 0.9,
-  /** Tension the running fish keeps on a free line: min(max, load * perLoad) */
-  runDrag: { perLoad: 0.5, max: 0.6 },
+  /**
+   * Tension the running fish keeps on a free line: min(max, load * perLoad).
+   * Above the limit of the tackle `perOverload` is added to it.
+   */
+  runDrag: { perLoad: 0.7, max: 0.6, perOverload: 1.2 },
+  /** Tension of a line that is taken in while the fish swims to the angler */
+  slackTension: 0.12,
 
   /**
    * Seconds of reeling at full tension before the hook tears out, or before
-   * the tackle breaks when the fish is far too heavy for it
+   * the tackle breaks when the fish is too heavy for it
    */
   strainLimitSec: 1.6,
   strainLimitOverloadedSec: 1.4,
-  strainLimitBreakSec: 1.5,
   /** How fast the hook hold recovers, against the same limit */
   strainRecovery: 1.5,
+  /**
+   * A fish above the limit tears the tackle with every run, even on a free
+   * line, and that does not heal: up to `perSec` a second. The smaller
+   * `softness`, the sooner a little extra weight means the worst.
+   */
+  overloadDamage: { perSec: 0.42, softness: 0.35 },
 
   /** Escape progress: accumulation rate per second (inactive) – target ~8s to escape */
   escapeAccumulationRate: 15.0,
+  /** ...when the fish swims to the angler and the line hangs */
+  escapeSlackRate: 30.0,
   /** Escape progress: reset rate per second (active interaction) */
   escapeResetRate: 350.0,
   /** Escape progress: minimum inactive time before accumulation starts (seconds) */
   escapeGracePeriod: 0.8,
   /** Escape threshold */
   escapeThreshold: 100,
-
-  /** Above this load (weight / maxWeight) the tackle breaks, not the hook hold */
-  breakLoad: 1.15,
 } as const;
 
 export const SNAG = {

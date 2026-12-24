@@ -163,6 +163,8 @@ export const ActionControl = React.memo(function ActionControl({
             .join(' ')}
           onPointerDown={(e) => {
             if (e.pointerType === 'mouse' && e.button !== 0) return;
+            // Held until it is released, even if the pointer slips off.
+            e.currentTarget.setPointerCapture(e.pointerId);
             if (phase === 'reeling') handleReel(true);
             else if (phase === 'bite') {
               handleHookFish();
@@ -173,8 +175,8 @@ export const ActionControl = React.memo(function ActionControl({
             }
           }}
           onPointerUp={() => handleReel(false)}
-          onPointerLeave={() => handleReel(false)}
           onPointerCancel={() => handleReel(false)}
+          onLostPointerCapture={() => handleReel(false)}
           onContextMenu={(e) => e.preventDefault()}
         >
           <img

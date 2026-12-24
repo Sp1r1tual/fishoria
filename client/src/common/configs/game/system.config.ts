@@ -6,12 +6,12 @@
 
 export const GEAR_WEAR = {
   /** Base rod wear per second */
-  rodWearPerSecond: 0.012,
+  rodWearPerSecond: 0.007,
 
   /** Reel wear per second when reeling */
-  reelWearReeling: 0.025,
+  reelWearReeling: 0.0135,
   /** Reel wear per second when idle */
-  reelWearIdle: 0.002,
+  reelWearIdle: 0.0012,
 
   /** Tension multiplier for wear: 1.0 + tension * tensionWearMultiplier */
   tensionWearMultiplier: 4.5,

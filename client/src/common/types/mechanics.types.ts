@@ -7,8 +7,10 @@ export type EscapeReasonType = 'slack' | 'strain';
 
 export interface ITensionState {
   value: number;
-  /** 0–1: reeling at full tension; at 1 the hook tears out. */
+  /** 0–1: at 1 the hook tears out, or the tackle breaks. */
   strain: number;
+  /** 0–1: strain from a too heavy fish that never goes away. */
+  damage: number;
   isBroken: boolean;
   brokenGearType?: GearPartType;
   isEscaped?: boolean;
@@ -20,11 +22,14 @@ export interface ITensionState {
 export interface ITensionUpdateParams {
   current: ITensionState;
   fishAggression: number;
-  /** Fish weight against the weakest piece of tackle; 1 is its limit. */
+  /** How hard the fish is on the line; above 1 it is too heavy, see `getLoad`. */
   load: number;
-  weakestGear: { type: GearPartType; load: number };
-  /** 0–1: how hard the fish runs right now. */
+  /** What gives way first. */
+  weakestGear: GearPartType;
+  /** 0–1: how hard the fish pulls the line right now. */
   runPower: number;
+  /** 0–1: how fast it swims to the angler, the line hangs. */
+  slackPower: number;
   /** 0–1: how much strength the fish has left. */
   stamina: number;
   timeHooked: number;

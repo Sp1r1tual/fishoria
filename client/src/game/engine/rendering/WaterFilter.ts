@@ -19,8 +19,9 @@ uniform vec4 uInputClamp;
 
 uniform vec4 uWater;     // top, height, width of the water, scale of the screen
 uniform vec4 uMotion;    // time, height of the waves, rain, glitter
-uniform vec3 uGlitter;   // colour of the light on the rings
-uniform vec4 uWaves[${MAX_WAVES}];
+uniform vec3 uGlitter;   // colour of the light on the water
+uniform vec4 uWaves[${MAX_WAVES}];     // place, age, power
+uniform vec4 uWaveKinds[${MAX_WAVES}]; // size, turn
 
 const float TAU = 6.2831853;
 
@@ -50,6 +51,39 @@ vec2 rain(vec2 place, float size, float perPixel) {
   float seen = 1.0 - smoothstep(0.12, 0.4, perPixel * size);
   return way / max(dist, 0.001) * sin(ring * 55.0) *
     exp(-ring * ring * 900.0) * (1.0 - age) * seen;
+}
+
+// The rings around one splash: their slope, and how far they move what the
+// water mirrors, px. On deep water long waves run faster than short ones, so
+// the train stretches on its way: a wide ring leads, finer and finer ones
+// follow it, and in the middle the water is calm again.
+vec4 rings(vec2 spot, vec4 splash, vec4 kind) {
+  float mid = clamp(
+    ((spot.y + splash.y) * 0.5 - uWater.x) / uWater.y, 0.0, 1.0);
+  vec2 size = uWater.w * kind.x * (0.58 + 0.42 * mid) *
+    vec2(1.0, 0.32 + 0.15 * mid);
+  vec2 way = (spot - splash.xy) / size;
+  float away = length(way);
+  float time = splash.z * inversesqrt(kind.x);
+  if (away > time * 56.0 + 8.0 || away < time * 18.0) return vec4(0.0);
+
+  float dist = max(away - 3.0, 0.5);
+  float phase = 600.0 * time * time / dist;
+  float k = phase / dist;
+  float train = smoothstep(0.20, 0.34, k) * (1.0 - smoothstep(0.50, 1.20, k));
+
+  // Rings finer than the pixels are left out.
+  vec2 dir = way / max(away, 0.001);
+  float wide = TAU / k * mix(size.x, size.y, abs(dir.y));
+  float seen = smoothstep(1.2, 3.0, wide);
+  // Nothing falls into the water evenly on all sides.
+  float even = 0.78 + 0.22 * sin(dot(dir, vec2(2.3, 3.4)) + kind.y);
+
+  vec2 slope = dir * sin(phase) * train * seen * even * splash.w /
+    (1.0 + away * 0.008);
+  // A tilted water mirrors another height of the shore, but the same place. A
+  // short wave moves it less than its own length, or the picture falls apart.
+  return vec4(slope, slope * vec2(0.3, 1.0) * min(wide, 15.0 * uWater.w));
 }
 
 void main(void) {
@@ -85,28 +119,14 @@ void main(void) {
   }
   bend *= scale * (0.12 + 0.88 * near);
 
-  float rings = 0.0;
+  // The rings ride on the waves, so they are never drawn with compasses.
+  vec2 spot = pos + bend * 0.8;
+  vec4 ring = vec4(0.0);
   for (int i = 0; i < ${MAX_WAVES}; i++) {
-    vec4 ring = uWaves[i];
-    if (ring.w <= 0.0) continue;
-
-    float from = clamp((ring.y - uWater.x) / uWater.y, 0.0, 1.0);
-    float size = scale * (0.40 + 0.60 * from);
-    vec2 way = (pos - ring.xy) / (size * vec2(1.0, 0.30 + 0.15 * from));
-    float away = length(way);
-
-    // A train of rings: the first one leads, the next ones are lower.
-    float front = ring.z * 70.0;
-    float behind = front - away;
-    float train = smoothstep(-7.0, 3.0, behind) * exp(-max(behind, 0.0) / 30.0);
-    float height = sin(behind * TAU / 18.0) * train *
-      ring.w / (1.0 + away * 0.007);
-
-    vec2 dir = way / max(away, 0.001);
-    bend += dir * vec2(0.8, 0.6) * height * 11.0 * size;
-    // The side of the ring that faces the sky is lighter.
-    rings += height * (0.70 + 0.30 * dir.y);
+    if (uWaves[i].w <= 0.0) break;
+    ring += rings(spot, uWaves[i], uWaveKinds[i]);
   }
+  bend += ring.zw;
 
   // Past the edge of the picture the water mirrors itself: no smears there.
   vec2 uv = vTextureCoord + bend * uInputSize.zw;
@@ -119,11 +139,14 @@ void main(void) {
   float fine = wave(place, perPixel, vec2(0.24, 0.97), 149.0, 2.31).y *
     wave(place, perPixel, vec2(-0.31, 0.95), 187.0, 3.07).y;
   float glitter = smoothstep(0.35, 0.85, fine) *
-    smoothstep(0.1, 0.8, slope.y) * uMotion.w;
-  color.rgb *= 1.0 + shade + rings * 0.55 + glitter * 0.35;
-  // On dark water the rings would be lost without the light of the sky.
+    smoothstep(0.1, 0.8, slope.y + ring.y) * uMotion.w;
+  // The far side of a ring mirrors the bright sky at the horizon, the near one
+  // lets the eye into the depth.
+  color.rgb *= 1.0 + shade + ring.y * 0.75 + glitter * 0.35;
+  // On dark water it is the near side that catches the sky above the trees.
   float dark = 1.0 - dot(color.rgb, vec3(0.299, 0.587, 0.114));
-  color.rgb += uGlitter * max(rings, 0.0) * dark * dark * 0.75 * color.a;
+  float sky = max(-ring.y, 0.0) + abs(ring.x) * 0.3;
+  color.rgb += uGlitter * sky * dark * dark * 1.1 * color.a;
   finalColor = color;
 }
 `;
@@ -189,6 +212,11 @@ export class WaterFilter extends Filter {
             type: 'vec4<f32>',
             size: MAX_WAVES,
           },
+          uWaveKinds: {
+            value: new Float32Array(MAX_WAVES * 4),
+            type: 'vec4<f32>',
+            size: MAX_WAVES,
+          },
         },
       },
       // As sharp as the rest of the scene.
@@ -201,6 +229,7 @@ export class WaterFilter extends Filter {
     uniforms.uMotion = this.motion;
     uniforms.uGlitter = this.glitter;
     uniforms.uWaves = this.waves.data;
+    uniforms.uWaveKinds = this.waves.kinds;
   }
 
   /** Place of the water on the screen, px. */

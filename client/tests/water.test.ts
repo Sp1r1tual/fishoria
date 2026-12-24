@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { Container } from 'pixi.js';
+import { describe, expect, it, vi } from 'vitest';
 
+import { FloatEntity } from '@/game/engine/entities/FloatEntity';
 import { getMistStrength } from '@/game/engine/rendering/MorningMist';
 import { MAX_WAVES, WaterWaves } from '@/game/engine/rendering/WaterWaves';
 
@@ -65,6 +67,93 @@ describe('WaterWaves', () => {
     expect(places).toHaveLength(MAX_WAVES);
     expect(places).toContain(950);
     expect(places).not.toContain(0);
+  });
+});
+
+describe('WaterWaves after a cast', () => {
+  it('a delayed wave comes in its time, not joined to the first one', () => {
+    const waves = new WaterWaves();
+    waves.add(300, 400, 1);
+    waves.add(300, 400, 0.5, 0.4);
+    waves.update(0.3);
+    expect(drawn(waves)).toHaveLength(1);
+
+    waves.update(0.2);
+    expect(drawn(waves).map(({ age }) => age)).toEqual([
+      expect.closeTo(0.5),
+      expect.closeTo(0.1),
+    ]);
+  });
+
+  it('a splash makes larger rings than a touch', () => {
+    const waves = new WaterWaves();
+    waves.add(100, 400, 0.1);
+    waves.add(500, 400, 1);
+    waves.update(0.1);
+    const [touch, splash] = [waves.kinds[0], waves.kinds[4]];
+    expect(splash).toBeGreaterThan(touch);
+  });
+});
+
+describe('FloatEntity', () => {
+  const STEP = 1 / 60;
+  const SCALE = 0.8;
+  const PLACE = { x: 300, y: 400 };
+  type StateType = NonNullable<Parameters<FloatEntity['update']>[0]>;
+
+  /** Where the line is tied to the float through two seconds. */
+  const play = (change: Partial<StateType>) => {
+    const over = new Container();
+    const water = new Container();
+    const onWave = vi.fn();
+    const float = new FloatEntity(over, water, onWave);
+    const knots = Array.from({ length: 120 }, (_, i) => {
+      const time = 10 + i * STEP;
+      const calm = { isBite: false, isLoose: false, interest: 0 };
+      const timeSinceCast = time;
+      float.update(
+        { ...PLACE, scale: SCALE, ...calm, timeSinceCast, time, ...change },
+        STEP,
+        0xffffff,
+      );
+      return { ...float.knot };
+    });
+    return { float, over, water, onWave, knots };
+  };
+
+  it.each<[string, Partial<StateType>]>([
+    ['at rest', {}],
+    ['with a fish at the bait', { interest: 0.9 }],
+    ['lying on its side', { isLoose: true }],
+    ['in a bite', { isBite: true }],
+  ])('holds the line %s', (_, change) => {
+    for (const { x, y } of play(change).knots) {
+      // The line is tied to the float and does not go under the water.
+      expect(Math.hypot(x - PLACE.x, y - PLACE.y)).toBeLessThan(12);
+      expect(y).toBeLessThanOrEqual(PLACE.y);
+    }
+  });
+
+  it('takes the line along when it dips and when it lies down', () => {
+    const [rest, bite, side] = [{}, { isBite: true }, { isLoose: true }].map(
+      (change) => play(change).knots[119],
+    );
+    expect(bite.y).toBeGreaterThan(rest.y);
+    expect(side.x).toBeLessThan(rest.x - 4);
+  });
+
+  it('rocks the water in a bite and leaves it calm at rest', () => {
+    expect(play({}).onWave).not.toHaveBeenCalled();
+    expect(play({ isBite: true }).onWave).toHaveBeenCalled();
+  });
+
+  it('is gone together with its reflection', () => {
+    const { float, over, water } = play({});
+    const isSeen = () =>
+      [over, water].map(({ children }) => children[0].visible);
+    expect(isSeen()).toEqual([true, true]);
+    float.update(null, STEP, 0xffffff);
+    expect(isSeen()).toEqual([false, false]);
   });
 });
 

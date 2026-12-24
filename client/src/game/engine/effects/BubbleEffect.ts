@@ -1,135 +1,137 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Sprite, type Texture } from 'pixi.js';
+
+import { randomIn } from '@/game/utils/random';
+
+import {
+  BUBBLE_ANCHOR,
+  BUBBLE_PICTURE_SIZE,
+  createBubbleTexture,
+} from '../rendering/bubble-texture';
+
+/** `size` 0–1: from the smallest bubble to the biggest one. */
+type BurstHandlerType = (x: number, y: number, size: number) => void;
 
 interface IBubble {
+  sprite: Sprite;
   x: number;
   y: number;
-  vx: number;
-  vy: number;
+  drift: number;
+  /** Radius, px at the near shore. */
+  radius: number;
+  /** Seconds; below zero – until it comes up. */
+  age: number;
   life: number;
-  maxLife: number;
-  size: number;
-  alpha: number;
-  delay: number;
   perspectiveScale: number;
-  active: boolean;
+  isActive: boolean;
 }
 
+const POOL_SIZE = 64;
+/** Most of the bubbles are small. */
+const RADIUS = { min: 1.8, max: 5.2 };
+const LIFE_SEC = [0.5, 2.4] as const;
+const RISE_SEC = 0.14;
+const BURST_SEC = 0.07;
+/** They come up around the place, not from one point, px. */
+const SPREAD = { x: 32, y: 14 };
+
+/** Bubbles of gas on the water: they come up, drift a little and burst. */
 export class BubbleEffect {
-  private static readonly POOL_SIZE = 64;
-  private pool: IBubble[] = Array.from(
-    { length: BubbleEffect.POOL_SIZE },
-    () => ({
-      x: 0,
-      y: 0,
-      vx: 0,
-      vy: 0,
-      life: 0,
-      maxLife: 0,
-      size: 0,
-      alpha: 0,
-      delay: 0,
-      perspectiveScale: 1,
-      active: false,
-    }),
-  );
-  private gfx: Graphics;
+  private readonly container = new Container();
+  private readonly texture: Texture;
+  private readonly pool: IBubble[];
+  private readonly onBurst: BurstHandlerType;
+  private time = 0;
 
-  constructor(parent: Container) {
-    this.gfx = new Graphics();
-    parent.addChild(this.gfx);
+  constructor(parent: Container, onBurst: BurstHandlerType) {
+    this.onBurst = onBurst;
+    this.texture = createBubbleTexture();
+    this.pool = Array.from({ length: POOL_SIZE }, () => {
+      const sprite = new Sprite({
+        texture: this.texture,
+        anchor: BUBBLE_ANCHOR,
+        visible: false,
+      });
+      this.container.addChild(sprite);
+      return {
+        sprite,
+        x: 0,
+        y: 0,
+        drift: 0,
+        radius: 0,
+        age: 0,
+        life: 0,
+        perspectiveScale: 1,
+        isActive: false,
+      };
+    });
+    parent.addChild(this.container);
   }
 
-  public spawn(
-    x: number,
-    y: number,
-    amount: number = 3,
-    perspectiveScale: number = 1.0,
+  /** The bubbles come up one after another. */
+  spawn(x: number, y: number, amount = 3, perspectiveScale = 1): void {
+    const free = this.pool.filter(({ isActive }) => !isActive);
+    let delay = 0;
+    for (const bubble of free.slice(0, amount)) {
+      const size = Math.pow(Math.random(), 2);
+      bubble.x = x + (Math.random() - 0.5) * SPREAD.x * perspectiveScale;
+      bubble.y = y + (Math.random() - 0.5) * SPREAD.y * perspectiveScale;
+      bubble.drift = (Math.random() - 0.5) * 9;
+      bubble.radius = RADIUS.min + (RADIUS.max - RADIUS.min) * size;
+      bubble.age = -delay;
+      bubble.life = randomIn(LIFE_SEC);
+      bubble.perspectiveScale = perspectiveScale;
+      bubble.isActive = true;
+      delay += 0.08 + Math.random() * 0.4;
+    }
+  }
+
+  /** `tint`: the light over the lake. */
+  update(dt: number, scale: number, tint: number): void {
+    this.time += dt;
+    for (const bubble of this.pool) {
+      if (bubble.isActive) this.updateBubble(bubble, dt, scale, tint);
+    }
+  }
+
+  private updateBubble(
+    bubble: IBubble,
+    dt: number,
+    scale: number,
+    tint: number,
   ): void {
-    let spawned = 0;
-    for (const b of this.pool) {
-      if (spawned >= amount) break;
-      if (b.active) continue;
+    const { sprite, radius, life, perspectiveScale } = bubble;
+    const wasWhole = bubble.age < life;
+    bubble.age += dt;
+    const { age } = bubble;
+    sprite.visible = age > 0;
+    if (age <= 0) return;
 
-      const size = 1.5;
-      const life = 0.8 + Math.random() * 1.0;
-      const delay = spawned * (0.3 + Math.random() * 0.4);
-
-      b.x = x + (Math.random() - 0.5) * 35 * perspectiveScale;
-      b.y = y + (Math.random() - 0.5) * 20 * perspectiveScale;
-      b.vx = 0;
-      b.vy = 0;
-      b.life = life;
-      b.maxLife = life;
-      b.size = size;
-      b.alpha = 0;
-      b.delay = delay;
-      b.perspectiveScale = perspectiveScale;
-      b.active = true;
-      spawned++;
+    const size = radius * perspectiveScale * scale;
+    if (wasWhole && age >= life) {
+      const share = (radius - RADIUS.min) / (RADIUS.max - RADIUS.min);
+      this.onBurst(bubble.x, bubble.y, share);
     }
-  }
-
-  public update(dt: number, scale: number = 1.0): void {
-    let hasActive = false;
-    for (const b of this.pool) {
-      if (b.active) {
-        hasActive = true;
-        break;
-      }
-    }
-
-    if (!hasActive) {
-      if (this.gfx.alpha > 0) this.gfx.clear();
+    const burst = Math.max(0, (age - life) / BURST_SEC);
+    if (burst >= 1) {
+      bubble.isActive = false;
+      sprite.visible = false;
       return;
     }
 
-    this.gfx.clear();
+    // It pops up a little higher than it will lie, then rides on the waves.
+    const rise = Math.min(1, age / RISE_SEC);
+    const pop = rise * (1 + 0.5 * Math.sin(Math.PI * rise)) * (1 + burst * 0.4);
+    const sway = Math.sin(this.time * 2.2 + bubble.x * 0.05) * 0.6;
 
-    for (const b of this.pool) {
-      if (!b.active) continue;
-
-      if (b.delay > 0) {
-        b.delay -= dt;
-        continue;
-      }
-
-      b.life -= dt;
-
-      const expansionSpeed = 10.0 * Math.pow(b.life / b.maxLife, 0.5);
-      b.size += dt * expansionSpeed;
-
-      const lifeRatio = b.life / b.maxLife;
-      if (lifeRatio > 0.8) {
-        b.alpha = (1 - lifeRatio) / 0.2;
-      } else if (lifeRatio < 0.5) {
-        b.alpha = Math.pow(lifeRatio / 0.5, 2.2);
-      } else {
-        b.alpha = 1.0;
-      }
-
-      if (b.life <= 0) {
-        b.active = false;
-        continue;
-      }
-
-      const currentSize = b.size * b.perspectiveScale * scale;
-      const finalAlpha = b.alpha * 0.25;
-
-      this.gfx.ellipse(b.x, b.y, currentSize, currentSize * 0.35);
-      this.gfx.stroke({
-        color: 0xffffff,
-        alpha: finalAlpha,
-        width: 1.0 * scale,
-      });
-
-      this.gfx.fill({
-        color: 0xffffff,
-        alpha: finalAlpha * 0.15,
-      });
-    }
+    bubble.x += bubble.drift * perspectiveScale * dt;
+    sprite.position.set(bubble.x, bubble.y + sway * perspectiveScale);
+    sprite.setSize(size * BUBBLE_PICTURE_SIZE * pop);
+    sprite.alpha = 0.9 * (1 - burst);
+    sprite.tint = tint;
   }
 
-  public destroy(): void {
-    this.gfx.destroy({ children: true });
+  destroy(): void {
+    this.container.destroy({ children: true });
+    this.texture.destroy(true);
   }
 }

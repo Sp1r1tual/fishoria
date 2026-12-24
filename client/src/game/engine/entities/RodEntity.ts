@@ -13,9 +13,10 @@ import { createStripIndices } from '../rendering/strip';
 /** The line reddens from the first tension to the second, not at once. */
 const LINE_WARN_TENSION = 0.55;
 const LINE_CRITICAL_TENSION = 0.8;
-const LINE_COLOR = 0xdd;
+/** Lighter than dark water and darker than light water: seen on both. */
+const LINE_COLOR = 0x86;
 
-/** Grey to red: 0xdddddd to 0xff0000. */
+/** Grey to red: 0x868686 to 0xff0000. */
 const getLineColor = (danger: number): number => {
   const red = Math.round(LINE_COLOR + (0xff - LINE_COLOR) * danger);
   const rest = Math.round(LINE_COLOR * (1 - danger));
@@ -264,9 +265,9 @@ export class RodEntity {
       }
     }
 
-    const baseWidth = 1.4;
+    const baseWidth = 1.2;
     const lineWidth = baseWidth * this.scale;
-    const finalAlpha = 0.45 + 0.45 * danger;
+    const finalAlpha = 0.85 + 0.1 * danger;
 
     this.lineGfx.stroke({
       width: lineWidth,

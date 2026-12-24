@@ -88,9 +88,12 @@ export class BackgroundRenderer {
     this.mist = new MorningMist(bgLayer);
   }
 
-  /** Rings run from this place; `strength` 0–1, from a touch to a splash. */
-  addWave(x: number, y: number, strength: number): void {
-    this.waterFilter.waves.add(x, y, strength);
+  /**
+   * Rings run from this place; `strength` 0–1, from a touch to a splash,
+   * `delay` – seconds until they start.
+   */
+  addWave(x: number, y: number, strength: number, delay = 0): void {
+    this.waterFilter.waves.add(x, y, strength, delay);
   }
 
   setBackgroundTexture(url: string): void {

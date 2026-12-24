@@ -192,7 +192,7 @@
           },
           {
             "q": "What is curiosity?",
-            "a": "Curiosity influences how much the fish pulls the line downwards during the fight, testing your gear's vertical load."
+            "a": "On the hook a curious fish turns around more often and swims right at you. The line hangs and the fish is easy to lose, so reel faster."
           },
           {
             "q": "How does fear affect the fish?",
@@ -209,11 +209,11 @@
           },
           {
             "q": "How does the tension system work?",
-            "a": "The tension bar shows the load on your gear. Keep reeling with a full bar and in a moment the hook tears out, or the gear breaks if the fish is far too heavy. Stop reeling for long and the fish gets off. Small fish can be reeled in without pauses."
+            "a": "The tension bar shows the load on your gear. Keep reeling with a full bar and in a moment the hook tears out. Stop reeling for long and the fish gets off. A fish above the limit of the tackle tears it with every run, even when the reel is free, and will almost surely break it. Small fish can be reeled in without pauses."
           },
           {
             "q": "What do I do when the fish runs?",
-            "a": "The frame of the bar turns yellow, the reel buzzes and the rod nods: the fish pulls away from the shore. Let go of the reel and give it line, then reel again when it calms down. Every run tires it. A worn-out fish rests for a few seconds: bring it closer then, for it will run again, though weaker. A big fish often makes its last run right at the shore."
+            "a": "The frame of the bar turns yellow, the reel buzzes and the rod nods: the fish pulls away from the shore. Let go of the reel and give it line, then reel again when it calms down. If the fish turns around and swims at you, the line hangs: reel faster, or it gets off. Every run tires it. A worn-out fish rests for a few seconds: bring it closer then, for it will run again, though weaker. While it has strength, it runs even from the very shore, so tire it out first."
           },
           {
             "q": "Why is nothing biting?",

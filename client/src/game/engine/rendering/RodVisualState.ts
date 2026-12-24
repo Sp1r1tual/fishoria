@@ -7,8 +7,8 @@ interface IRodVisualInput {
   hookY: number;
   castX: number;
   castY: number;
-  bobberX?: number;
-  bobberY?: number;
+  /** Where the line is tied to the float; null for other tackle. */
+  floatKnot: { x: number; y: number } | null;
   canvasWidth: number;
   canvasHeight: number;
   /** Left screen inset (notch in landscape): the rod butt stays clear of it. */
@@ -17,7 +17,6 @@ interface IRodVisualInput {
   tension: ITensionState;
   isSpinning: boolean;
   playerReeling: boolean;
-  hookDepthM: number;
   groundDepthM: number;
   currentLureDepthM: number;
   rigType: string | undefined;
@@ -26,6 +25,10 @@ interface IRodVisualInput {
   timeSinceCast: number;
   /** 0–1: how hard the hooked fish runs. */
   runPower: number;
+  /** 0–1: how fast it swims to the angler, the line hangs. */
+  slackPower: number;
+  /** 0–1: strength of the hooked fish, by its weight. */
+  fishStrength: number;
 }
 
 interface IRodVisualOutput {
@@ -47,15 +50,13 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     hookY,
     castX,
     castY,
-    bobberX,
-    bobberY,
+    floatKnot,
     canvasHeight: H,
     safeLeft,
     renderScale,
     tension,
     isSpinning,
     playerReeling,
-    hookDepthM,
     groundDepthM,
     currentLureDepthM,
     rigType,
@@ -63,6 +64,8 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     time,
     timeSinceCast,
     runPower,
+    slackPower,
+    fishStrength,
   } = input;
 
   const isCombat = phase === 'reeling';
@@ -81,52 +84,8 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
       : castY
     : baseY - 100 * renderScale;
 
-  const isLayingOnSide =
-    !isSpinning &&
-    rigType !== 'feeder' &&
-    hookDepthM > groundDepthM &&
-    phase !== 'bite';
-
-  const bobCycle = Math.sin(time * 0.3);
-  let tilt = 0;
-
-  if (isCast && !isSpinning && rigType !== 'feeder') {
-    if (phase === 'waiting') {
-      const pulse = Math.sin(time * 3.0) * maxInterest;
-      if (maxInterest > 0.15) {
-        if (isLayingOnSide) {
-          tilt = Math.PI / 2.1 - pulse * 0.3;
-        } else {
-          tilt = bobCycle * 0.15;
-        }
-      } else if (!isLayingOnSide) {
-        tilt = bobCycle * 0.15;
-      } else {
-        tilt = Math.PI / 2.1;
-      }
-    } else if (phase === 'bite') {
-      tilt = 0;
-    }
-  }
-
-  const stemAttachmentOffset =
-    rigType === 'feeder' || isSpinning ? 0 : -0.5 * renderScale;
-  const cosT = Math.cos(tilt);
-  const sinT = Math.sin(tilt);
-
-  const lineTargetX =
-    isCast && !isSpinning && (phase === 'waiting' || phase === 'bite')
-      ? (bobberX ?? castX) + sinT * stemAttachmentOffset
-      : isCast
-        ? hookX
-        : baseX;
-
-  const lineTargetY =
-    isCast && !isSpinning && (phase === 'waiting' || phase === 'bite')
-      ? (bobberY ?? castY) + cosT * stemAttachmentOffset
-      : isCast
-        ? hookY
-        : baseY;
+  const lineTargetX = isCast ? (floatKnot?.x ?? hookX) : baseX;
+  const lineTargetY = isCast ? (floatKnot?.y ?? hookY) : baseY;
 
   let rodTension = 0;
   let lineSlack = 0;
@@ -135,9 +94,14 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     // The rod nods under the runs and trembles at its limit.
     const nod = (Math.sin(time * 19) + Math.sin(time * 31)) * 0.035 * runPower;
     const tremble = Math.sin(time * 70) * 0.03 * tension.strain;
-    rodTension = Math.max(0.06, tension.value + nod + tremble);
-    // The line sags while the fish is about to shake the hook off.
-    lineSlack = Math.min(0.6, tension.escapeProgress / 100);
+    // The line sags when the fish turns back or is about to shake the hook off.
+    const sag = Math.max(slackPower, tension.escapeProgress / 60);
+    lineSlack = 0.6 * Math.min(1, sag);
+    // On a free line the rod still holds the fish and sways as it swims.
+    const sway = Math.sin(time * 2.1) + Math.sin(time * 3.4);
+    const hold =
+      0.06 + fishStrength * (0.12 + 0.015 * sway) * (1 - Math.min(1, sag));
+    rodTension = Math.max(hold, tension.value + nod + tremble);
   } else if (phase === 'bite') {
     if (rigType === 'feeder') {
       const biteWave = Math.sin(time * 12) * 0.03;

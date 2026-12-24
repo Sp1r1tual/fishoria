@@ -16,6 +16,7 @@ import { getBaitName, isLure } from '@/common/utils/bait.util';
 import { NotFound } from '@/components/errors/NotFound';
 import { LossSync } from '@/components/GameCanvas/LossSync';
 import { Gear } from '@/components/Gear/Gear';
+import { ActionControl } from '@/components/HUD/ActionControl/ActionControl';
 import { HUD } from '@/components/HUD/HUD';
 import overload from '@/components/HUD/OverloadOverlay/OverloadOverlay.module.css';
 import { Picker } from '@/components/HUD/Picker/Picker';
@@ -34,6 +35,7 @@ import {
   resetGame,
   setCurrentLake,
   setLossEvent,
+  setPhase,
 } from '@/store/slices/gameSlice';
 import { updateSettings } from '@/store/slices/settingsSlice';
 
@@ -210,6 +212,39 @@ describe('the lake', () => {
       document.getElementsByClassName(name).length;
     expect(count(legend.legend)).toBe(1);
     expect(count(overload.overlay)).toBe(1);
+  });
+
+  it('holds the reel until the button is released', () => {
+    const setPlayerReeling = vi.fn();
+    const scene = { setPlayerReeling } as unknown as LakeScene;
+    act(() => {
+      store.dispatch(setPhase('reeling'));
+    });
+    renderApp(
+      <ActionControl
+        sceneRef={{ current: scene }}
+        isSpinningRod={false}
+        localDebugActive={false}
+      />,
+    );
+    const reel = find(`[aria-label="${uk.hud.reel}"]`);
+    const capture = vi.fn();
+    reel.setPointerCapture = capture;
+    const send = (type: string) =>
+      act(() => {
+        reel.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, pointerId: 7 }),
+        );
+      });
+
+    send('pointerdown');
+    expect(capture).toHaveBeenCalledExactlyOnceWith(7);
+    // The pointer slips off the button for a moment.
+    send('pointerout');
+    expect(setPlayerReeling.mock.calls).toEqual([[true]]);
+
+    send('pointerup');
+    expect(setPlayerReeling).toHaveBeenLastCalledWith(false);
   });
 
   it.each(LAKES)('$id: the scale goes down to the bottom', ({ id }) => {
