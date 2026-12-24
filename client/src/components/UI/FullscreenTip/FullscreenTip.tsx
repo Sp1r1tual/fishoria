@@ -26,6 +26,15 @@ export const FullscreenTip: React.FC<FullscreenTipProps> = ({ onClose }) => {
   const isPortrait = useIsPortrait();
   const dialogRef = useDialog<HTMLDivElement>(true, onClose);
   const titleId = useId();
+  // Not on an iPhone: there the hint is the only way.
+  const canEnter = document.fullscreenEnabled;
+
+  const handleEnter = () => {
+    document.documentElement
+      .requestFullscreen()
+      .catch((e: unknown) => console.warn('No full screen:', e));
+    onClose();
+  };
 
   const getHintKey = () => {
     if (isWindows) return 'fullscreen.hints.windows';
@@ -58,10 +67,23 @@ export const FullscreenTip: React.FC<FullscreenTipProps> = ({ onClose }) => {
         <p className={styles.description}>{t('fullscreen.description')}</p>
 
         <div className={styles.actions}>
-          <div className={styles.hint}>{t(getHintKey())}</div>
-          <WoodyButton variant="brown" size="md" onClick={onClose} isShining>
-            {t('fullscreen.close')}
-          </WoodyButton>
+          <div className={`${styles.hint} ${canEnter ? styles.hintLater : ''}`}>
+            {t(getHintKey())}
+          </div>
+          <div className={styles.buttons}>
+            <WoodyButton
+              variant="brown"
+              onClick={onClose}
+              label={t(canEnter ? 'fullscreen.later' : 'fullscreen.close')}
+            />
+            {canEnter && (
+              <WoodyButton
+                variant="green"
+                onClick={handleEnter}
+                label={t('fullscreen.enter')}
+              />
+            )}
+          </div>
         </div>
       </div>
     </div>

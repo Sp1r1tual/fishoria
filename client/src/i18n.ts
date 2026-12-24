@@ -28,6 +28,9 @@ export const i18nInitPromise = i18n
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
       lookupLocalStorage: 'i18nextLng',
+      // Browsers say `uk-UA` or `en-US`. The server knows only `uk` and `en`,
+      // and refused to register such players.
+      convertDetectedLanguage: (code) => code.split('-')[0],
     },
   });
 

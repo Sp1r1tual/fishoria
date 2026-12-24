@@ -14,6 +14,7 @@ import { resetGame } from '@/store/slices/gameSlice';
 
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
+import { getBaitName, isLure } from '@/common/utils/bait.util';
 import { getFishQuality, getFishQualityLabel } from '@/common/utils/fish.utils';
 
 import trashIcon from '@/assets/ui/trash_icon.webp';
@@ -162,7 +163,7 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
         <div className={styles.fishImageContainer}>
           <SkeletonImage
             src={fish.species.imageUrl}
-            alt={fish.species.name}
+            alt=""
             className={styles.fishImage}
             objectFit="contain"
             skeletonHeight={100}
@@ -196,12 +197,8 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
 
         <div className={styles.meta}>
           <div className={styles.metaRow}>
-            <span>{t('catch.baitUsed')}</span>
-            <span>
-              {fish.baitUsed.includes('_') || !fish.baitUsed.includes(' ')
-                ? t(`baits.${fish.baitUsed.toLowerCase()}.name`)
-                : fish.baitUsed}
-            </span>
+            <span>{t(isLure(fish.baitUsed) ? 'hud.lure' : 'hud.bait')}</span>
+            <span>{getBaitName(t, fish.baitUsed)}</span>
           </div>
           <div className={styles.metaRow}>
             <span>{t('catch.caughtAt')}</span>

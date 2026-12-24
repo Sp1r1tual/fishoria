@@ -187,9 +187,11 @@
     border-color 0.2s;
 }
 
-.newsItem__markdown a:hover {
-  text-decoration: underline;
-  color: #fcd34d;
+@media (hover: hover) {
+  .newsItem__markdown a:hover {
+    text-decoration: underline;
+    color: #fcd34d;
+  }
 }
 
 .newsItem__markdown blockquote {

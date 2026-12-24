@@ -135,6 +135,7 @@ export const GlobalErrorOverlay = () => {
             <button
               onClick={() => removeError(error.id)}
               className={styles.closeButton}
+              aria-label={t('nav.close')}
             >
               ✕
             </button>

@@ -1,56 +1,54 @@
 .container {
-  width: 100%;
-  min-height: 100dvh;
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  background-color: var(--clr-bg);
-  font-family: var(--font-sans);
-  color: var(--clr-text);
-  padding-top: var(--safe-top);
-  overflow-x: hidden;
-}
-
-.background {
-  position: fixed;
-  top: 0;
-  left: 0;
   width: 100%;
-  height: 100vh;
-  height: 100lvh;
-  z-index: 1;
-  pointer-events: none;
-  -webkit-transform: translate3d(0, 0, 0);
-  transform: translate3d(0, 0, 0);
-}
-
-.background::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(
-      circle at top right,
-      rgba(46, 204, 113, 0.15),
-      transparent 50%
-    ),
-    radial-gradient(
-      circle at bottom left,
-      rgba(30, 74, 110, 0.4),
-      transparent 50%
-    );
-  opacity: 0.8;
-  filter: blur(2px) contrast(1.1);
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* Not only `hidden`: that makes a scroll container, and inside it nothing
+     sticks to the screen. */
+  overflow: hidden;
+  overflow: clip;
+  /* The page goes from the surface down to the dark. */
+  background: linear-gradient(
+    180deg,
+    #0d4a6d 0,
+    #0a3857 min(45vh, 420px),
+    #06233e 105vh,
+    #04162a 190vh,
+    var(--clr-bg) 300vh
+  );
 }
 
 .content {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Without the bar the content is a ScreenContainer, which avoids the notch
+   itself. */
+.withTopBar {
+  --top-bar: 64px;
+  padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
+}
+
+.topBar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
   width: 100%;
-  /* The footer below spans the full width; only the content avoids the
-     notch in landscape. */
-  padding-left: var(--safe-left);
-  padding-right: var(--safe-right);
+  max-width: 1376px;
+  height: var(--top-bar);
   margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 48px);
+}
+
+@media (max-height: 550px) and (orientation: landscape) {
+  .withTopBar {
+    --top-bar: 52px;
+  }
 }

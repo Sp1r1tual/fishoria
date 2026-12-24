@@ -1,23 +1,23 @@
+import { useTranslation } from 'react-i18next';
+
 import styles from './InfoButton.module.css';
 
 interface InfoButtonProps {
-  onClick: (e: React.MouseEvent) => void;
-  title?: string;
-  className?: string;
+  onClick: () => void;
 }
 
-export const InfoButton = ({
-  onClick,
-  title,
-  className = '',
-}: InfoButtonProps) => {
+/** Opens an explanation of the page it stands on. */
+export const InfoButton = ({ onClick }: InfoButtonProps) => {
+  const { t } = useTranslation();
+  const label = t('common.howItWorks');
+
   return (
     <button
-      className={`${styles.info_btn} ${className}`}
-      onClick={onClick}
-      title={title}
       type="button"
-      aria-label="info"
+      className={styles.info_btn}
+      onClick={onClick}
+      title={label}
+      aria-label={label}
     >
       <span className={styles.info_btn__icon}>i</span>
     </button>

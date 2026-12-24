@@ -1,28 +1,34 @@
-import { type ReactNode, forwardRef } from 'react';
+import type { ReactNode } from 'react';
 
 import { Footer } from '@/components/Footer/Footer';
-import { Bubbles } from '@/components/UI/Bubbles/Bubbles';
+import { DeepWater } from '@/components/landing/DeepWater';
+import { LanguageSwitch } from '@/components/landing/LanguageSwitch';
 
 import styles from './LandingLayout.module.css';
 
 interface ILandingLayoutProps {
   children: ReactNode;
-  bubbleCount?: number;
-  contentClassName?: string;
+  /** The language switch above the content. */
+  hasTopBar?: boolean;
 }
 
-export const LandingLayout = forwardRef<HTMLDivElement, ILandingLayoutProps>(
-  ({ children, bubbleCount = 20, contentClassName }, ref) => {
-    return (
-      <>
-        <div ref={ref} className={styles.container}>
-          <div className={styles.background} aria-hidden="true" />
-          <Bubbles count={bubbleCount} isFixed />
-          <div className={contentClassName || styles.content}>{children}</div>
-        </div>
+/** The pages open to guests: the landing, the new password, the documents. */
+export const LandingLayout = ({
+  children,
+  hasTopBar = true,
+}: ILandingLayoutProps) => (
+  <div className={styles.container}>
+    <DeepWater />
 
-        <Footer />
-      </>
-    );
-  },
+    <div className={`${styles.content} ${hasTopBar ? styles.withTopBar : ''}`}>
+      {hasTopBar && (
+        <div className={styles.topBar}>
+          <LanguageSwitch />
+        </div>
+      )}
+      {children}
+    </div>
+
+    <Footer />
+  </div>
 );

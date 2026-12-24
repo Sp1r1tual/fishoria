@@ -107,12 +107,11 @@ export function SnagMinigame({ onComplete }: Props) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
-        e.preventDefault();
-        // Space is also the reel key: it is often still held when the snag
-        // comes, and its repeats would lose the tackle at once.
-        if (!e.repeat) handleAction();
-      }
+      if (e.code !== 'Space' && e.key !== 'Enter') return;
+      // Space is also the reel key: it is often still held when the snag
+      // comes, and its repeats would lose the tackle at once.
+      if (e.code === 'Space' || e.repeat) e.preventDefault();
+      if (e.code === 'Space' && !e.repeat) handleAction();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -174,7 +173,7 @@ export function SnagMinigame({ onComplete }: Props) {
           <div className={styles.resultMessage}>
             <img
               src={isWon ? gearSuccess : gearFail}
-              alt={isWon ? t('snag.success') : t('snag.fail')}
+              alt=""
               className={`${styles.resultImage} ${isWon ? '' : styles.resultLost}`}
             />
           </div>

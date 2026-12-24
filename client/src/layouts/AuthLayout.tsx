@@ -41,6 +41,8 @@ export const AuthLayout = () => {
     (state) => state.auth,
   );
 
+  const isFishing = useAppSelector((state) => state.ui.screen === 'game');
+
   const [searchParams] = useSearchParams();
 
   useAuthInitialization();
@@ -68,10 +70,10 @@ export const AuthLayout = () => {
       isInitialized &&
       isAuthenticated &&
       !isActivationFlow &&
-      (location.pathname === '/welcome' ||
-        location.pathname === '/reset-password')
+      location.pathname === '/welcome'
     ) {
-      navigate('/');
+      // `replace`: the way back must not lead here again.
+      navigate('/', { replace: true });
     }
   }, [
     isInitialized,
@@ -107,7 +109,8 @@ export const AuthLayout = () => {
         <Outlet />
       </Suspense>
 
-      {isPublicPath && <CookieConsent />}
+      {/* At the lake it would cover the tackle. */}
+      {!isFishing && <CookieConsent />}
     </>
   );
 };

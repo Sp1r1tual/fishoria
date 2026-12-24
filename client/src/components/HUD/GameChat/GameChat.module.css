@@ -107,8 +107,10 @@
   border-left: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-.chat__minimize:hover {
-  background: rgba(255, 255, 255, 0.2);
+@media (hover: hover) {
+  .chat__minimize:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
 }
 
 .chat__tab--active {
@@ -240,26 +242,22 @@
 }
 
 .message__user {
+  background: none;
   color: var(--clr-accent);
+  font: inherit;
   font-weight: 700;
-  cursor: pointer;
   transition: opacity 0.2s;
 }
 
-.message__user:hover {
-  opacity: 0.8;
-  text-decoration: underline;
+@media (hover: hover) {
+  .message__user:hover {
+    opacity: 0.8;
+    text-decoration: underline;
+  }
 }
 
-.message__user--mod {
+.message--chat .message__user--mod {
   color: #4ade80;
-}
-
-.message--system .message__user {
-  color: var(--clr-accent);
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 0.2s;
 }
 
 .message__fish {
@@ -292,14 +290,29 @@
   border-radius: 4px;
 }
 
-.message:hover .message__delete,
 .message__delete:focus-visible {
   opacity: 1;
 }
 
-.message__delete:hover {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
+@media (hover: hover) {
+  .message:hover .message__delete {
+    opacity: 1;
+  }
+
+  .message__delete:hover {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+  }
+}
+
+/* Nothing to point with: the button is always there. */
+@media (hover: none) {
+  .message__delete {
+    padding: 4px 8px;
+    margin-block: -4px;
+    color: rgba(255, 255, 255, 0.6);
+    opacity: 1;
+  }
 }
 
 .chat__input_wrapper {
@@ -364,19 +377,16 @@
   flex-shrink: 0;
 }
 
-.chat__send_btn:hover {
-  color: var(--clr-accent);
-  background: rgba(255, 255, 255, 0.05);
+@media (hover: hover) {
+  .chat__send_btn:not(:disabled):hover {
+    color: var(--clr-accent);
+    background: rgba(255, 255, 255, 0.05);
+  }
 }
 
 .chat__send_btn:disabled {
   opacity: 0.3;
   cursor: not-allowed;
-  color: var(--clr-muted) !important;
-}
-
-.chat__send_btn:disabled:hover {
-  background: transparent;
 }
 
 .chat__input::placeholder {
@@ -463,17 +473,18 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The smallest phones: names of the tabs matter more than this number. */
+@media (max-width: 760px) and (orientation: landscape) {
+  .chat__online_indicator {
+    display: none;
+  }
+}
+
 .message__log {
   display: flex;
   color: rgba(255, 255, 255, 0.85);
   gap: 4px;
   font-weight: 500;
-}
-
-.message__method {
-  color: #93c5fd;
-  font-weight: 600;
-  text-transform: capitalize;
 }
 
 .chat__unread_line {
@@ -498,14 +509,6 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-}
-
-.message--unread {
-  background: rgba(239, 68, 68, 0.05);
-  border-left: 2px solid #ef4444;
-  padding-left: 6px;
-  margin-left: -8px;
-  width: calc(100% + 8px);
 }
 
 .chat__empty {

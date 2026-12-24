@@ -72,6 +72,8 @@
   transition: background 0.2s;
 }
 
-.closeButton:hover {
-  background: rgba(255, 255, 255, 0.2);
+@media (hover: hover) {
+  .closeButton:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
 }

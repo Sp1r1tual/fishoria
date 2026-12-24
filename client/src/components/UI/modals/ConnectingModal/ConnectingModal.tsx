@@ -68,13 +68,13 @@ export function ConnectingModal({
         <div className={styles['connecting-modal__actions']}>
           <WoodyButton
             id="hide-wait"
-            variant="green"
-            label={t('online.waiting.hide')}
+            variant="brown"
+            label={t('nav.back')}
             onClick={onHide}
           />
           <WoodyButton
             id="cancel-wait"
-            variant="brown"
+            variant="green"
             label={t('online.waiting.cancel')}
             onClick={onCancel}
           />

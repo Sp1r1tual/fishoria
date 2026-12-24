@@ -6,13 +6,11 @@ import type { IUser } from '@/common/types';
 import { store } from '@/store/store';
 import { setUser, clearAuth } from '@/store/slices/authSlice';
 
-const PUBLIC_PATHS = [
-  '/auth/google',
-  '/auth/refresh',
-  '/auth/logout',
-  '/auth/login',
-  '/auth/register',
-];
+/**
+ * Requests that work without a session. A 401 to them is their own answer
+ * (a wrong password, an old link in a letter): there is nothing to refresh.
+ */
+const isAuthRequest = (url = ''): boolean => url.includes('/auth/');
 
 const authAxios = axios.create();
 
@@ -140,12 +138,7 @@ const refreshToken = async (): Promise<void> => {
 const authInterceptors = (axiosInstance: AxiosInstance) => {
   axiosInstance.interceptors.request.use(
     async (config) => {
-      if (
-        !config.url ||
-        PUBLIC_PATHS.some((path) => config.url?.includes(path))
-      ) {
-        return config;
-      }
+      if (!config.url || isAuthRequest(config.url)) return config;
 
       const authExpiry = localStorage.getItem('authExpiry');
       if (authExpiry && !store.getState().auth.isLoggedOut) {
@@ -189,7 +182,7 @@ const authInterceptors = (axiosInstance: AxiosInstance) => {
       if (
         !originalRequest ||
         !error.response ||
-        PUBLIC_PATHS.some((path) => originalRequest.url?.includes(path))
+        isAuthRequest(originalRequest.url)
       ) {
         return Promise.reject(error);
       }

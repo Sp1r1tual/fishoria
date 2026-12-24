@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import type { IChatMessage } from '@/common/types';
 
 import { formatDate } from '@/common/utils/date.util';
-import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './GameChat.module.css';
 
@@ -31,17 +30,15 @@ export const ChatMessage = ({
       <span className={styles.message__time}>
         {formatDate(msg.timestamp, 'time')}
       </span>
-      <span
+      <button
+        type="button"
         className={`${styles.message__user} ${
           msg.isModerator ? styles['message__user--mod'] : ''
         }`}
-        role="button"
-        tabIndex={0}
-        onKeyDown={activateOnKey}
         onClick={() => onOpenProfile(msg.userId)}
       >
         {msg.user}:
-      </span>
+      </button>
       {msg.type === 'chat' ? (
         <span className={styles.message__text}>{msg.text}</span>
       ) : (
@@ -50,20 +47,20 @@ export const ChatMessage = ({
           <span className={styles.message__fish}>
             {msg.fishId ? t(`fish.${msg.fishId}.name`) : msg.fish}
           </span>{' '}
-          (
           <span className={styles.message__weight}>
             {/* The server sends the unit too, always in Ukrainian. */}
             {parseFloat(msg.weight ?? '0').toFixed(3)} {t('units.kg')}
           </span>
-          )
         </span>
       )}
 
       {msg.type === 'chat' && msg.userId === currentUserId && (
         <button
+          type="button"
           className={styles.message__delete}
           onClick={() => onDelete?.(msg.id)}
           title={t('common.delete')}
+          aria-label={t('common.delete')}
         >
           ×
         </button>

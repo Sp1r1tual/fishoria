@@ -2,8 +2,7 @@
   "nav": {
     "back": "Back",
     "close": "Close",
-    "ok": "OK",
-    "and": " and "
+    "ok": "OK"
   },
   "units": {
     "min": "min",
@@ -98,7 +97,7 @@
     "goFish": "Time to go fishing!",
     "sellAll": "Sell",
     "deleteConfirmTitle": "Delete item?",
-    "deleteConfirmMessage": "Are you sure you want to delete {{name}}? This cannot be undone.",
+    "deleteConfirmMessage": "Are you sure you want to delete “{{name}}”? This cannot be undone.",
     "deleteConfirmBtn": "Delete",
     "table": {
       "fish": "Fish",
@@ -316,7 +315,6 @@
     ]
   },
   "catch": {
-    "baitUsed": "Bait",
     "caughtAt": "Caught at",
     "sizeRank": "Size",
     "trophy": "🏆 Trophy",
@@ -354,6 +352,7 @@
     },
     "throwMix": "Throw Mix",
     "bait": "Bait",
+    "lure": "Lure",
     "groundbait": "Groundbait",
     "active": "Active",
     "noRod": "No rod equipped",
@@ -365,7 +364,7 @@
     "noGear": "No gear available",
     "empty": "Empty",
     "chat": {
-      "placeholder": "Send...",
+      "placeholder": "Write something…",
       "unread_messages": "New messages",
       "unread_events": "New events",
       "tabs": {
@@ -376,7 +375,8 @@
       },
       "actions": {
         "minimize": "Minimize",
-        "expand": "Expand"
+        "expand": "Expand",
+        "send": "Send"
       },
       "no_messages": "No messages",
       "no_events": "No events"
@@ -446,7 +446,7 @@
     "title": "My Equipment",
     "categories": {
       "all": "All",
-      "float": "Casting",
+      "float": "Classic",
       "spinning": "Spinning",
       "feeder": "Feeder",
       "float_hook": "Float",
@@ -459,8 +459,9 @@
     "noGear": "None",
     "equip": "Equip",
     "equipped": "Equipped",
+    "repair": "Repair",
     "condition": "Condition",
-    "lineLeft": "{{meters}}m left",
+    "lineLeft": "{{meters}} m left",
     "notAvailableForSpinning": "This section is not available while using a spinning rod.",
     "equipment_guide": "In the Gear menu, you can configure your fishing tackle. There are 3 fishing styles available: float, bottom, and spinning. Selecting a spinning rod will automatically equip a spinning lure (and vice versa). For bottom fishing, use a classic rod and choose a feeder rig in the hooks section.",
     "repairModal": {
@@ -693,18 +694,6 @@
     "live_bait": {
       "name": "Live Bait",
       "description": "Small fish, attracts pike and zander."
-    },
-    "lure_vibrotail": {
-      "name": "Vibrotail 7cm",
-      "description": "Classic silicone for jigging."
-    },
-    "lure_spoon": {
-      "name": "Floating Spoon",
-      "description": "Heavier metallic bait for pike."
-    },
-    "lure_wobbler": {
-      "name": "Minnow Wobbler",
-      "description": "Injured fish imitation for mid-depths."
     }
   },
   "groundbaits": {
@@ -917,7 +906,7 @@
       "description": "Classic silicone for jigging."
     },
     "lure_spoon": {
-      "name": "Floating Spoon",
+      "name": "Casting Spoon",
       "description": "Heavier metallic bait for pike."
     },
     "lure_wobbler": {
@@ -968,9 +957,9 @@
     }
   },
   "cookie": {
-    "title": "Cookies & Data",
-    "description": "We use cookies to save your game progress and settings. By continuing, you agree to our use of cookies.",
-    "accept": "I understand"
+    "title": "Cookies",
+    "description": "We use only the cookies the game needs to keep you logged in. <privacy>Learn more</privacy>",
+    "accept": "Got it"
   },
   "fullscreen": {
     "title": "Fullscreen Mode",
@@ -982,7 +971,9 @@
       "android": "Tap the 'three dots' in your browser menu and select 'Add to Home Screen' or 'Install'.",
       "default": "Use your browser settings to enter fullscreen mode."
     },
-    "close": "Got it"
+    "close": "Got it",
+    "enter": "Go fullscreen",
+    "later": "Not now"
   },
   "preloader": {
     "loading": "Getting the tackle ready…",
@@ -1024,7 +1015,8 @@
       "msg": "Gear stuck in obstacle! While trying to free it, the line snapped."
     },
     "lost": "Lost: {{items}}",
-    "lostLine": " and {{meters}}m of line"
+    "item": "“{{name}}”",
+    "line": "{{meters}} m of line"
   },
   "errors": {
     "unknown": "An unknown error occurred"
@@ -1046,7 +1038,7 @@
     }
   },
   "serverUnavailable": {
-    "title": "Fishoria | Server Unavailable",
+    "title": "Server Unavailable",
     "description": "The Fishoria servers are currently unavailable. Please try again later."
   },
   "meta": {
@@ -1067,125 +1059,226 @@
     "achievements": "View your unlocked achievements and milestones in Fishoria."
   },
   "errorPage": {
-    "title": "Oops! Something went wrong.",
+    "title": "Something went wrong",
     "description": "An unexpected error occurred while loading this page.",
-    "boundaryTitle": "Oops! Something went wrong.",
     "boundaryDescription": "Reload the page or go back to the main menu.",
     "runtimeHint": "If the game behaves strangely, reload the page.",
     "reload": "Reload Page",
     "goHome": "Go Home",
-    "goBack": "Go Back",
-    "unknown": "Unknown Error"
+    "goBack": "Go Back"
+  },
+  "notFound": {
+    "title": "Nothing is biting here",
+    "description": "There is no such page. The link may be old, or there is a typo in the address."
   },
   "bottomInfo": {
-    "title": "Project Information",
-    "text": "FISHORIA: ONLINE FISHING SIMULATOR. Fishoria is a browser-based fishing game that combines classic gameplay with deep technical simulation. We've created a world where you can relax, cast your line and explore different reservoirs.\n\nGAMEPLAY EXPERIENCE\nFishoria offers a fishing simulator experience featuring multiple styles: Float, Feeder, and Spinning. Success requires mastering the gear: from selecting the right hook size to choosing the perfect bait for your target species. Success requires mastering the tension system: keep the pressure in the sweet spot to tire the fish without snapping your line or allowing it to escape.\n\nENVIRONMENTAL SENSITIVITY\nBehavior changes dynamically with the weather and time of day. Predators become more active during rain and low-light conditions, requiring different tactics depending on the environment.\n\nExplore reservoirs, upgrade your gear, and play the fishing game online. Whether you're a casual player or a dedicated angler, Fishoria offers a peaceful escape into the world of fishing simulator."
+    "title": "About the game",
+    "sections": [
+      {
+        "text": "Fishoria is a browser fishing game that combines classic gameplay with a deep technical simulation. We've created a world where you can relax, cast your line and explore different waters."
+      },
+      {
+        "title": "Gameplay",
+        "text": "There are several fishing styles to try: float, feeder and spinning. Success depends on your gear, from the size of the hook to the perfect bait for the fish you are after. Master the tension too: keep the pressure in the sweet spot to tire the fish out without snapping your line."
+      },
+      {
+        "title": "A living environment",
+        "text": "Fish behave differently as the weather and the time of day change. Predators become more active in the rain and at twilight, so your tactics have to change with the conditions."
+      },
+      {
+        "title": "For beginners and experts",
+        "text": "Explore the waters, upgrade your gear and go fishing online. Whether you are a casual player or a dedicated angler, Fishoria offers you a peaceful escape by the water."
+      }
+    ]
   },
   "privacy": {
     "title": "Privacy Policy",
-    "text": "Your privacy is important to us.\n\nDATA COLLECTION\nWe collect minimal data required for game operation, including username and basic progress. We do not sell your data to third parties. By playing Fishoria, you agree to our simple and fair privacy standards.\n\nCOOKIES\nWe use cookies to maintain your session and ensure a smooth gaming experience.\n\nPURPOSE\nAll collected data is used exclusively to improve the game and manage your account achievements and leaderboard standing."
+    "intro": "Your privacy is important to us. This page explains what data Fishoria stores, why it is needed and how to manage it. We do not sell your data to third parties.",
+    "sections": [
+      {
+        "title": "What data we store",
+        "items": [
+          {
+            "name": "Account",
+            "text": "Email address, username, avatar and language. We never store the password itself, only its hash."
+          },
+          {
+            "name": "Login with Google",
+            "text": "The address, name and photo that Google shares with us."
+          },
+          {
+            "name": "Game",
+            "text": "Level, coins, gear, catches, quests, achievements and login dates for the daily rewards."
+          },
+          {
+            "name": "Sessions",
+            "text": "The IP address and the browser you logged in from or asked for a new password with."
+          },
+          {
+            "name": "Chat",
+            "text": "The latest messages of every lake. Everyone fishing there can see them."
+          }
+        ]
+      },
+      {
+        "title": "Why we need it",
+        "text": "The data is used exclusively to run and improve the game: so that you can log in and continue on any device, get emails about your account (activation, password change, ban), and so that the game and the chat stay in order."
+      },
+      {
+        "title": "Cookies and browser storage",
+        "text": "We use only the necessary cookies: they keep your session and protect requests to the server. The language, the sound settings and the marks of news you have read are kept in the storage of your browser."
+      },
+      {
+        "title": "Site statistics",
+        "text": "We see the number of visits and the speed of pages through Vercel Web Analytics and Speed Insights. They work without cookies."
+      },
+      {
+        "title": "Where the data is stored",
+        "text": "In the cloud services the game runs on, Supabase and Upstash among them."
+      },
+      {
+        "title": "How to manage your data",
+        "text": "You can change your name and avatar in the profile and reset your progress in the settings. For questions about your data or deleting your account, contact support."
+      },
+      {
+        "title": "Changes",
+        "text": "If this policy changes, the new text will appear on this page."
+      }
+    ]
   },
   "terms": {
     "title": "Terms of Service",
-    "text": "Welcome to Fishoria.\n\nCOMMUNITY STANDARDS\nBy using this application, you agree to stay respectful, avoid exploits or cheating, and use the service as intended. We reserve the right to manage accounts that violate our community standards.\n\nCONTENT POLICY\nPosting any inappropriate content, including avatars or usernames containing profanity, sexually explicit material, incitement to violence, or discrimination, is strictly prohibited. Violation of these rules may lead to an immediate and permanent ban of your account.\n\nLEGAL & PROPERTY\nAll game assets and code are property of Fishoria developers. Our services are provided 'as is' without warranties of any kind.\n\nACCEPTANCE\nContinued use of the game manifests your complete and binding acceptance of these terms and any future modifications that may be published here."
+    "intro": "Welcome to Fishoria! By playing the game, you agree to these terms.",
+    "sections": [
+      {
+        "title": "Community rules",
+        "text": "Respect other players, do not use exploits, do not cheat, and use the service as intended. We reserve the right to restrict or ban accounts that break these rules."
+      },
+      {
+        "title": "Names, avatars and chat",
+        "text": "Posting inappropriate content is strictly prohibited: profanity, sexually explicit material, incitement to violence or discrimination. This applies to usernames, avatars and chat messages. A violation may lead to an immediate and permanent ban of the account."
+      },
+      {
+        "title": "Rights to the game",
+        "text": "All game assets and code are the property of the Fishoria developers."
+      },
+      {
+        "title": "No warranties",
+        "text": "The game is provided “as is”, without warranties of any kind."
+      },
+      {
+        "title": "Consent and changes",
+        "text": "Continuing to play means that you fully accept these terms and future changes to them. The current version is always published on this page."
+      }
+    ]
   },
   "landing": {
-    "or_continue_with": "Or continue with",
     "title": "Fishoria – Online Fishing Simulator",
     "hero": {
       "tagline": "A fishing simulator",
-      "subtitle": "Fishing simulator in your browser! Authorize to start the game",
+      "subtitle": "Go fishing right in your browser, no downloads needed. Log in or create an account to cast your line.",
       "ariaLabel": "Game introduction"
     },
     "features": {
-      "ariaLabel": "Game features"
+      "title": "What awaits you"
     },
     "auth": {
-      "login": "Login",
-      "register": "Register",
-      "noAccount": "No account? Register here",
+      "login": "Log in",
+      "register": "Sign up",
       "or": "or",
-      "google": "Login with Google",
-      "google_short": "Google",
-      "backToLogin": "Back to Login",
+      "noAccount": "No account yet?",
+      "haveAccount": "Already have an account?",
+      "google": "Continue with Google",
+      "backToLogin": "Back to login",
       "hidePassword": "Hide password",
       "showPassword": "Show password",
-      "ariaLabel": "Authentication form",
-      "methodsAriaLabel": "Authentication methods",
+      "ariaLabel": "Login and registration",
+      "legalNotice": "By continuing, you agree to the <terms>terms of service</terms> and the <privacy>privacy policy</privacy>.",
       "errors": {
-        "userNotFound": "User with this email not found.",
+        "userNotFound": "There is no account with this address. Check it or sign up.",
         "incorrectPassword": "Incorrect password.",
-        "googleAccount": "This account was registered via Google. Please use Google Login.",
-        "emailNotActivated": "Please activate your email. Check your inbox.",
-        "invalidActivationLink": "Invalid activation link.",
-        "invalidResetToken": "Invalid or expired reset token.",
-        "resetTokenExpired": "Reset token has expired.",
-        "accountSuspended": "Your account has been suspended.",
+        "googleAccount": "This account was created with Google. Log in the same way.",
+        "emailNotActivated": "This account is not activated yet. Follow the link in the email we sent you.",
+        "invalidActivationLink": "This link is invalid or already used. Try logging in.",
+        "invalidResetToken": "This password link is invalid or has expired.",
         "accountBanned": "Account banned",
-        "userAlreadyExists": "User with this email already exists.",
-        "generic": "Something went wrong. Please try again.",
-        "accountActivated": "Your account has been activated, you can now log in."
+        "userAlreadyExists": "There is already an account with this address. Try logging in.",
+        "generic": "Something went wrong. Please try again."
       },
-      "resendActivation": "Resend activation email",
-      "activationResent": "If this account still needs activation, we've sent a new link to your email.",
-      "registerSuccess": "Account created. Check your email to activate it."
+      "activated": "Your account is active! You can log in now.",
+      "resendActivation": "Resend the email",
+      "activationResent": "If this account still needs activation, we've sent a new link to your email."
+    },
+    "login": {
+      "title": "Log in",
+      "email": "Email address",
+      "password": "Password",
+      "forgot": "Forgot password?"
+    },
+    "register": {
+      "title": "Create an account",
+      "username": "Username",
+      "confirmPassword": "Confirm password",
+      "passwordHint": "At least {{count}} characters"
+    },
+    "mailSent": {
+      "title": "Check your inbox",
+      "activation": "We've sent an email to <mail>{{email}}</mail>. Follow the link in it to activate your account.",
+      "reset": "If there is an account for <mail>{{email}}</mail>, we've sent a link there to change the password.",
+      "spam": "Nothing after a few minutes? Check your spam folder."
+    },
+    "forgotPassword": {
+      "title": "Password recovery",
+      "subtitle": "Enter the address you signed up with, and we'll send you a link to change your password.",
+      "submit": "Send the link"
+    },
+    "resetPassword": {
+      "title": "New password",
+      "submit": "Save password",
+      "requestNew": "Send a new link",
+      "successTitle": "Password changed",
+      "successText": "You can now log in with your new password."
+    },
+    "gallery": {
+      "ariaLabel": "Game screenshots",
+      "open": "Open image: {{caption}}",
+      "previous": "Previous image",
+      "next": "Next image",
+      "pictures": [
+        {
+          "caption": "Lake fishing",
+          "alt": "The Fish Farm in the game: a cast rod, with the gear panel below"
+        },
+        {
+          "caption": "Fish guide",
+          "alt": "The guide with descriptions of the perch, the pike and the carp"
+        },
+        {
+          "caption": "Main menu",
+          "alt": "The main menu of the game over a mountain lake"
+        },
+        {
+          "caption": "A catch",
+          "alt": "The window with a pike that has just been caught"
+        },
+        {
+          "caption": "Echo sounder",
+          "alt": "A coloured depth map over a lake"
+        }
+      ]
     },
     "branding": {
       "ariaLabel": "Developer information",
-      "developedBy": "Developed by",
-      "logoAlt": "Company Logo"
-    },
-    "gallery": {
-      "ariaLabel": "Game screenshots gallery",
-      "openAriaLabel": "Open full image",
-      "image1": "Fishoria gameplay – lake fishing",
-      "image2": "Fishoria gameplay – fishing action",
-      "image3": "Fishoria gameplay – rare fish catch",
-      "image4": "Fishoria gameplay – equipment",
-      "image5": "Fishoria gameplay – inventory",
-      "caption1": "Lake fishing",
-      "caption2": "Fishing action",
-      "caption3": "Rare catch",
-      "caption4": "Equipment",
-      "caption5": "Inventory"
-    },
-    "login": {
-      "title": "Authentication",
-      "email": "Email address",
-      "password": "Password",
-      "forgot": "Forgot password?",
-      "back": "Back"
-    },
-    "register": {
-      "title": "Registration",
-      "username": "Username",
-      "confirmPassword": "Confirm Password",
-      "success": "Registration successful! Please check your email to activate your account."
-    },
-    "forgotPassword": {
-      "title": "Forgot Password",
-      "subtitle": "Enter your email address and we'll send you a link to reset your password.",
-      "submit": "Send Reset Link",
-      "success": "Reset link has been sent to your email!"
-    },
-    "resetPassword": {
-      "title": "Reset Password",
-      "submit": "Update Password",
-      "successTitle": "Password Reset!",
-      "successText": "Your password has been successfully updated. You can now log in with your new password."
+      "developedBy": "Developed by"
     },
     "scrollToTop": "Scroll to top"
   },
   "validation": {
     "required": "Required field",
-    "emailFormat": "Invalid email format",
+    "emailFormat": "Invalid email address",
     "minLength": "Minimum {{count}} characters",
     "maxLength": "Maximum {{count}} characters",
     "mismatch": "Passwords do not match"
-  },
-  "branding": {
-    "developedBy": "Developed by",
-    "logoAlt": "Company Logo"
   },
   "visual": "Visual",
   "achievements": {
@@ -1212,10 +1305,6 @@
       "catchTooFast": "Too many catches in a row. Please wait a moment."
     }
   },
-  "auth": {
-    "resetLinkSent": "If an account exists, a reset link has been sent",
-    "passwordUpdated": "Password updated successfully"
-  },
   "metadata": {
     "defaultTitle": "Fishoria – Online Fishing Simulator",
     "defaultDescription": "Fishoria is an online fishing simulator. Catch fish, explore reservoirs and upgrade your equipment directly in your browser."
@@ -1223,13 +1312,13 @@
   "welcome": {
     "title": "Welcome to Fishoria!",
     "subtitle": "Your journey as a legendary angler begins here",
-    "depth_title": "Depth & Relief",
+    "depth_title": "Depth and relief",
     "depth_desc": "Every lake has a unique bottom. Explore the depths, as each fish species has its own preferences.",
-    "weather_title": "Time & Weather",
+    "weather_title": "Time and weather",
     "weather_desc": "Time of day and weather critically affect fish activity. Become a master of observation!",
-    "spinning_title": "Spinning Realism",
+    "spinning_title": "Realistic spinning",
     "spinning_desc": "Lures move through the water column realistically. Watch your retrieval to avoid snags and trigger bites.",
-    "economy_title": "Economy & Trophies",
+    "economy_title": "Economy and trophies",
     "economy_desc": "Catch and sell fish to buy better gear and pull out true heavyweight monsters of our lakes.",
     "start_btn": "Start Adventure"
   },
@@ -1238,8 +1327,7 @@
     "waiting": {
       "title": "Network Connection",
       "message": "Please wait. The server may take up to 60 seconds to 'wake up'...",
-      "cancel": "Play Offline",
-      "hide": "Hide"
+      "cancel": "Play Offline"
     },
     "status": {
       "online": "Online",
@@ -1261,7 +1349,8 @@
     "save": "Save",
     "close": "Close",
     "discard": "Discard",
-    "remove": "Remove"
+    "remove": "Remove",
+    "howItWorks": "How it works"
   },
   "toasts": {
     "catch": {
@@ -1287,7 +1376,6 @@
   "dailyReward": {
     "title": "Daily Bonus",
     "day": "Day {{day}}",
-    "coins": "Coins",
     "claim": "Claim"
   },
   "notifications": {
@@ -1295,5 +1383,9 @@
       "title": "A bite!",
       "body": "A fish is biting. Come back to the game to hook it."
     }
+  },
+  "legal": {
+    "updated": "Updated {{date}}",
+    "contact": "Any questions? Write to us: <mail>{{email}}</mail>"
   }
 }

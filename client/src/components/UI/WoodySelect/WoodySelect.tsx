@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 
+import { usePopover } from '@/hooks/ui/usePopover';
+
 import styles from './WoodySelect.module.css';
 
 interface WoodySelectOption {
@@ -27,9 +29,8 @@ export function WoodySelect({
   size = 'md',
   ariaLabelledBy,
 }: WoodySelectProps) {
-  const [isOpen, setIsOpen] = useState(false);
+  const { ref, isOpen, setIsOpen } = usePopover<HTMLDivElement>();
   const [activeIndex, setActiveIndex] = useState(-1);
-  const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
 
@@ -38,21 +39,6 @@ export function WoodySelect({
     options.findIndex((opt) => opt.value === value),
   );
   const selectedOption = options[selectedIndex];
-
-  useEffect(() => {
-    function handleClickOutside(event: PointerEvent) {
-      if (
-        isOpen &&
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener('pointerdown', handleClickOutside);
-    return () =>
-      document.removeEventListener('pointerdown', handleClickOutside);
-  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen || activeIndex < 0) return;
@@ -66,15 +52,11 @@ export function WoodySelect({
     setIsOpen(true);
   };
 
-  const close = () => {
-    setIsOpen(false);
-    triggerRef.current?.focus();
-  };
-
   const choose = (index: number) => {
     const option = options[index];
     if (option) onChange(option.value);
-    close();
+    setIsOpen(false);
+    triggerRef.current?.focus();
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -110,11 +92,6 @@ export function WoodySelect({
         e.preventDefault();
         choose(activeIndex);
         break;
-      case 'Escape':
-        e.preventDefault();
-        e.stopPropagation();
-        close();
-        break;
       case 'Tab':
         setIsOpen(false);
         break;
@@ -125,7 +102,7 @@ export function WoodySelect({
 
   return (
     <div
-      ref={containerRef}
+      ref={ref}
       className={`${styles['woody-select']} ${className} ${styles[`woody-select--${size}`] || ''}`}
     >
       <button

@@ -5,19 +5,17 @@ import { useAppSelector } from '@/hooks/core/useAppStore';
 
 import { TimeManager } from '@/game/managers/TimeManager';
 import { GameEvents } from '@/game/engine/GameEvents';
-import { activateOnKey } from '@/common/utils/a11y.util';
 import { getWeatherLabel } from '@/common/utils/weather.util';
 
 interface IWeatherStatusProps {
   className?: string;
-  onClick?: () => void;
-  title?: string;
+  onClick: () => void;
 }
 
+/** The weather now; a press shows the forecast. */
 export function WeatherStatus({
   className = '',
   onClick,
-  title,
 }: IWeatherStatusProps) {
   const { t } = useTranslation();
   const weather = useAppSelector((s) => s.game.weather);
@@ -39,15 +37,13 @@ export function WeatherStatus({
   }, []);
 
   return (
-    <div
+    <button
+      type="button"
       className={className}
       onClick={onClick}
-      title={title}
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onKeyDown={onClick ? activateOnKey : undefined}
+      title={t('weather.viewForecast')}
     >
       {getWeatherLabel(t, weather, currentHour)}
-    </div>
+    </button>
   );
 }

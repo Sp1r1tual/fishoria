@@ -44,6 +44,9 @@ export const PrivacyPage = () =>
 export const TermsPage = () =>
   import('./TermsPage').then((m) => ({ Component: m.TermsPage }));
 
+export const NotFoundPage = () =>
+  import('./NotFoundPage').then((m) => ({ Component: m.NotFoundPage }));
+
 export const ServerUnavailablePage = () =>
   import('./ServerUnavailablePage').then((m) => ({
     Component: m.ServerUnavailablePage,

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useDingSound } from '@/hooks/audio/useSoundEffect';
+import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
 import { usePlayerQuery } from '@/queries/player.queries';
 
@@ -10,6 +11,7 @@ import styles from './LevelBar.module.css';
 
 export function LevelBar() {
   const { data: player } = usePlayerQuery();
+  const formatNumber = useFormatNumber();
   const playDing = useDingSound();
 
   const level = player?.level ?? 1;
@@ -65,12 +67,12 @@ export function LevelBar() {
           <div
             className={`${styles.xpText} ${xpDiff !== null ? styles.hidden : ''}`}
           >
-            {Math.floor(xp)} / {xpNeeded}
+            {formatNumber(xp)} / {formatNumber(xpNeeded)}
           </div>
         </div>
         {xpDiff !== null && (
           <div key={xp} className={styles.xpFloater}>
-            +{Math.floor(xpDiff)}
+            +{formatNumber(xpDiff)}
           </div>
         )}
       </div>

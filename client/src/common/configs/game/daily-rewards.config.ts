@@ -1,11 +1,6 @@
-interface DailyReward {
-  day: number;
-  money?: number;
-  consumables?: { itemType: string; itemId: string; quantity: number }[];
-  gearItems?: { itemType: string; itemId: string; quantity?: number }[];
-}
+import type { IDailyReward } from '../../types';
 
-export const DAILY_REWARDS: DailyReward[] = [
+export const DAILY_REWARDS: IDailyReward[] = [
   { day: 1, money: 100 },
   { day: 2, money: 200 },
   {

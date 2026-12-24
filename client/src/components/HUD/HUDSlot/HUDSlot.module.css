@@ -5,6 +5,7 @@
 .hud-slot__circle {
   width: 58px;
   height: 58px;
+  color: inherit;
   background: rgba(255, 253, 230, 0.8);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -44,13 +45,13 @@
 }
 
 @media (hover: hover) {
-  .hud-slot__circle:not(.hud-slot__circle--active):hover {
+  .hud-slot__circle:not(:disabled, .hud-slot__circle--active):hover {
     background: rgba(255, 253, 230, 0.95);
     border-color: rgba(255, 255, 255, 0.9);
   }
 }
 
-.hud-slot__circle:active {
+.hud-slot__circle:not(:disabled):active {
   transform: scale(0.92);
   background: rgba(255, 253, 230, 1);
 }
@@ -64,11 +65,10 @@
     0 8px 32px rgba(0, 0, 0, 0.4);
 }
 
-.hud-slot__circle--disabled {
+.hud-slot__circle:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   filter: grayscale(0.5);
-  pointer-events: auto;
 }
 
 .hud-slot__circle--attention {

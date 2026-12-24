@@ -47,12 +47,19 @@ export const ChatTabs = ({
     },
   ];
 
+  const minimizeLabel = isMinimized
+    ? t('hud.chat.actions.expand')
+    : t('hud.chat.actions.minimize');
+
   return (
     <div className={styles.chat__tabs}>
       <div className={styles.chat__tabs_group}>
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            type="button"
+            aria-label={tab.label}
+            aria-pressed={!isMinimized && activeTab === tab.id}
             className={`${styles.chat__tab} ${
               !isMinimized && activeTab === tab.id
                 ? styles['chat__tab--active']
@@ -77,7 +84,7 @@ export const ChatTabs = ({
           }}
         />
       </div>
-      <div className={styles.chat__online_indicator}>
+      <div className={styles.chat__online_indicator} title={t('hud.online')}>
         {connectionStatus === 'online' && (
           <span className={styles.chat__online_count}>{onlineCount}</span>
         )}
@@ -87,13 +94,12 @@ export const ChatTabs = ({
         />
       </div>
       <button
+        type="button"
         className={styles.chat__minimize}
         onClick={onToggleMinimized}
-        title={
-          isMinimized
-            ? t('hud.chat.actions.expand')
-            : t('hud.chat.actions.minimize')
-        }
+        aria-expanded={!isMinimized}
+        aria-label={minimizeLabel}
+        title={minimizeLabel}
       >
         {isMinimized ? '+' : '−'}
       </button>

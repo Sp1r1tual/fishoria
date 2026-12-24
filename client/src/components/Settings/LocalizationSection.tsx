@@ -1,27 +1,16 @@
-import { useCallback } from 'react';
-import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+
+import type { SupportedLanguageType } from '@/i18n';
 
 import { WoodySelect } from '../UI/WoodySelect/WoodySelect';
 
-import { updateSettings } from '@/store/slices/settingsSlice';
-import { useUpdateLanguageMutation } from '@/queries/player.queries';
+import { useChangeLanguage } from '@/hooks/core/useChangeLanguage';
 
 import styles from './Settings.module.css';
 
 export function LocalizationSection() {
-  const dispatch = useDispatch();
-  const { mutate: updateLangOnServer } = useUpdateLanguageMutation();
   const { t, i18n } = useTranslation();
-
-  const handleLanguageChange = useCallback(
-    async (lang: 'en' | 'uk') => {
-      await i18n.changeLanguage(lang);
-      dispatch(updateSettings({ language: lang }));
-      updateLangOnServer(lang);
-    },
-    [updateLangOnServer, dispatch, i18n],
-  );
+  const changeLanguage = useChangeLanguage();
 
   return (
     <section className={styles['settings__section']}>
@@ -36,7 +25,7 @@ export function LocalizationSection() {
           ariaLabelledBy="language-select-label"
           size="sm"
           value={i18n.language ?? 'en'}
-          onChange={(val) => handleLanguageChange(val as 'en' | 'uk')}
+          onChange={(val) => changeLanguage(val as SupportedLanguageType)}
           options={[
             { value: 'en', label: t('settings.langEn') },
             { value: 'uk', label: t('settings.langUk') },

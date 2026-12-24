@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 
@@ -6,118 +7,77 @@ import { GameEvents } from '@/game/engine/GameEvents';
 
 import styles from './LureDepthIndicator.module.css';
 
-export function LureDepthIndicator({ shifted = false }: { shifted?: boolean }) {
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const arrowRef = useRef<HTMLDivElement>(null);
-  const sideRef = useRef<'left' | 'right'>('right');
+/** The scale goes to the other side when the lure comes this close to it... */
+const CLEARANCE = 145;
+/** ...and returns a bit later, so that it does not jump to and fro. */
+const HYSTERESIS = 50;
 
+/** Part of the way to the real depth that the line covers in a frame. */
+const SMOOTHING = 0.25;
+
+/** How deep the lure is: a line on a scale from the surface to the bottom. */
+export function LureDepthIndicator() {
+  const { t } = useTranslation();
   const phase = useAppSelector((s) => s.game.phase);
+
+  const lureRef = useRef({ depth: 0, ground: 0 });
+  const lineRef = useRef<HTMLDivElement>(null);
+  const valueRef = useRef<HTMLSpanElement>(null);
+
   const [side, setSide] = useState<'left' | 'right'>('right');
-  const [hasGroundDepth, setHasGroundDepth] = useState(false);
+  const [hasGround, setHasGround] = useState(false);
 
-  const stateRef = useRef({
-    currentDepth: 0,
-    targetDepth: 0,
-    currentGroundDepth: 0,
-    targetGroundDepth: 0,
-    isVisible: false,
-    isInitialized: false,
-  });
+  const isVisible = phase === 'waiting' && hasGround;
 
-  const activePhases = ['waiting'];
-  const isVisible = activePhases.includes(phase) && hasGroundDepth;
+  useEffect(
+    () =>
+      GameEvents.on('lureDepth', ({ depth, groundDepth, x, canvasWidth }) => {
+        lureRef.current = { depth, ground: groundDepth };
+        setHasGround(groundDepth > 0);
+
+        if (x === undefined || canvasWidth === undefined) return;
+        const gap = canvasWidth - x;
+        setSide((current) => {
+          if (gap < CLEARANCE) return 'left';
+          return gap > CLEARANCE + HYSTERESIS ? 'right' : current;
+        });
+      }),
+    [],
+  );
 
   useEffect(() => {
-    stateRef.current.isVisible = isVisible;
+    if (!isVisible) return;
+
+    let { depth, ground } = lureRef.current;
+    let frame = 0;
+
+    const draw = () => {
+      depth += (lureRef.current.depth - depth) * SMOOTHING;
+      ground += (lureRef.current.ground - ground) * SMOOTHING;
+
+      const share = Math.min(1, Math.max(0, depth / ground));
+      if (lineRef.current) lineRef.current.style.top = `${share * 100}%`;
+      if (valueRef.current) valueRef.current.textContent = depth.toFixed(1);
+
+      frame = requestAnimationFrame(draw);
+    };
+    draw();
+
+    return () => cancelAnimationFrame(frame);
   }, [isVisible]);
-
-  useEffect(() => {
-    const updateUI = () => {
-      const s = stateRef.current;
-      if (!s.isVisible) return;
-
-      const lerpFactor = 0.25;
-      const depthDiff = Math.abs(s.targetDepth - s.currentDepth);
-      const groundDiff = Math.abs(s.targetGroundDepth - s.currentGroundDepth);
-
-      if (depthDiff < 0.001 && groundDiff < 0.001) return;
-
-      s.currentDepth += (s.targetDepth - s.currentDepth) * lerpFactor;
-      s.currentGroundDepth +=
-        (s.targetGroundDepth - s.currentGroundDepth) * lerpFactor;
-
-      if (arrowRef.current && s.currentGroundDepth > 0.01) {
-        let percentage = (s.currentDepth / s.currentGroundDepth) * 100;
-        if (percentage > 99.8) percentage = 100;
-        percentage = Math.min(100, Math.max(0, percentage));
-        arrowRef.current.style.bottom = `${100 - percentage}%`;
-      }
-    };
-
-    const unsubLureDepth = GameEvents.on('lureDepth', (data) => {
-      const s = stateRef.current;
-
-      if (!s.isInitialized && data.groundDepth > 0) {
-        s.currentDepth = data.depth;
-        s.currentGroundDepth = data.groundDepth;
-        s.isInitialized = true;
-      }
-
-      s.targetDepth = data.depth;
-      s.targetGroundDepth = data.groundDepth;
-
-      setHasGroundDepth(data.groundDepth > 0);
-
-      if (data.x !== undefined && data.canvasWidth !== undefined) {
-        const x = data.x;
-        const W = data.canvasWidth;
-        const margin = 80;
-        const indicatorRightEdge = shifted ? 140 : 65;
-
-        if (sideRef.current === 'right') {
-          if (x > W - indicatorRightEdge - margin) {
-            sideRef.current = 'left';
-            setSide('left');
-          }
-        } else {
-          if (x < W - indicatorRightEdge - margin - 50) {
-            sideRef.current = 'right';
-            setSide('right');
-          }
-        }
-      }
-    });
-
-    let rafId: number;
-    const tick = () => {
-      updateUI();
-      rafId = requestAnimationFrame(tick);
-    };
-    rafId = requestAnimationFrame(tick);
-
-    return () => {
-      unsubLureDepth();
-      cancelAnimationFrame(rafId);
-    };
-  }, [shifted]);
 
   if (!isVisible) return null;
 
-  const combinedClass = [
-    styles['depth-indicator'],
-    styles[`depth-indicator--${side}`],
-    side === 'right' && shifted ? styles['depth-indicator--shifted'] : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
   return (
-    <div className={combinedClass} ref={wrapRef}>
-      <div className={styles['depth-indicator__scale']}>
-        <div className={styles['depth-indicator__track']}>
-          <div className={styles['depth-indicator__line']} ref={arrowRef} />
-        </div>
+    <div
+      className={`${styles['depth-indicator']} ${styles[`depth-indicator--${side}`]}`}
+    >
+      <div className={styles['depth-indicator__track']}>
+        <div ref={lineRef} className={styles['depth-indicator__line']} />
       </div>
+      <span className={styles['depth-indicator__value']}>
+        <span ref={valueRef} /> {t('units.m')}
+      </span>
     </div>
   );
 }

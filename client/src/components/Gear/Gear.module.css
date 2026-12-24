@@ -395,6 +395,19 @@
   border-radius: 4px;
 }
 
+.gear-item__status--action {
+  align-self: flex-end;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: #06210f;
+  background: var(--clr-primary);
+  padding: 4px 10px;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 .gear-item__status--broken {
   align-self: flex-end;
   margin-top: 8px;
@@ -579,6 +592,7 @@
     font-size: 0.65rem;
   }
 
+  .gear-item__status--action,
   .gear-item__status--equipped,
   .gear-item__status--broken {
     padding: 2px 8px;

@@ -1,6 +1,6 @@
 import type { IFishVisualState } from '@/common/types';
 
-import perchSrc from '@/assets/fish/perch.webp';
+import perchSrc from '@/assets/landing/perch.webp';
 
 const perchImg = new Image();
 perchImg.src = perchSrc;

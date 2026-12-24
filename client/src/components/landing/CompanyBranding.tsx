@@ -8,20 +8,23 @@ import styles from './CompanyBranding.module.css';
 
 export const CompanyBranding = () => {
   const { t } = useTranslation();
-  const { elementRef, isVisible } = useScrollReveal({ threshold: 0.5 });
+  const { elementRef, isVisible } = useScrollReveal({ threshold: 0.3 });
 
   return (
     <aside
       ref={elementRef}
-      className={`${styles.companySection} ${isVisible ? styles.visible : ''}`}
-      aria-label={t('landing.branding.ariaLabel', 'Developer information')}
+      className={`${styles.company} ${isVisible ? styles.visible : ''}`}
+      aria-label={t('landing.branding.ariaLabel')}
     >
       <p className={styles.developedBy}>{t('landing.branding.developedBy')}</p>
-      <img
-        src={companyLogo}
-        alt={t('landing.branding.logoAlt')}
-        className={styles.companyLogo}
-      />
+      {/* The name in the picture is dark blue, unreadable here: only the
+          emblem is shown, the name is a text. */}
+      <span className={styles.emblem}>
+        <img src={companyLogo} alt="" loading="lazy" />
+      </span>
+      <p className={styles.name}>
+        Atmosphoria <span className={styles.kind}>Software</span>
+      </p>
     </aside>
   );
 };

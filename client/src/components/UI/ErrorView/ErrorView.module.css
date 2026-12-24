@@ -21,7 +21,7 @@
 
 .text {
   font-size: 1.1rem;
-  color: var(--color-text-main, #eee);
+  color: #eee;
   font-weight: 500;
   max-width: 300px;
   line-height: 1.4;

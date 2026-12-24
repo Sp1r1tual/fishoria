@@ -33,13 +33,6 @@ import {
   SHOP_GADGETS,
 } from '@/common/configs/game';
 
-interface IDeleteModal {
-  isOpen: boolean;
-  type: string;
-  uid: string;
-  name: string;
-}
-
 interface IRepairModal {
   isOpen: boolean;
   kitUid: string | null;
@@ -99,12 +92,8 @@ export function useGear() {
   const repairMutation = useRepairMutation();
   const deleteMutation = useDeleteMutation();
 
-  const [deleteModal, setDeleteModal] = useState<IDeleteModal>({
-    isOpen: false,
-    type: '',
-    uid: '',
-    name: '',
-  });
+  /** Waits for the player to confirm. */
+  const [itemToDelete, setItemToDelete] = useState<IGearItemBase | null>(null);
 
   const [repairModal, setRepairModal] = useState<IRepairModal>({
     isOpen: false,
@@ -276,17 +265,10 @@ export function useGear() {
     ],
   );
 
-  const handleDelete = useCallback(
-    (type: string, uid: string, name: string) => {
-      setDeleteModal({ isOpen: true, type, uid, name });
-    },
-    [],
-  );
-
   const confirmDelete = useCallback(async () => {
-    if (phase !== 'idle') return;
-    const uid = deleteModal.uid;
-    setDeleteModal((p) => ({ ...p, isOpen: false }));
+    const uid = itemToDelete?.uid;
+    if (!uid || phase !== 'idle') return;
+    setItemToDelete(null);
 
     // A queued change that points at the deleted item would make the server
     // reject the whole queue.
@@ -303,7 +285,7 @@ export function useGear() {
     } catch (error) {
       console.error('Failed to delete', error);
     }
-  }, [phase, deleteModal.uid, deleteMutation]);
+  }, [phase, itemToDelete, deleteMutation]);
 
   const handleRepair = useCallback(
     async (kitUid: string, targetUid: string, targetType: 'rod' | 'reel') => {
@@ -598,12 +580,11 @@ export function useGear() {
     player,
     activeBait,
     activeGroundbait,
-    deleteModal,
-    setDeleteModal,
+    itemToDelete,
+    setItemToDelete,
     repairModal,
     setRepairModal,
     handleEquip,
-    handleDelete,
     confirmDelete,
     handleRepair,
     isRepairing: repairMutation.isPending,

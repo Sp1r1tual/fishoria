@@ -1,42 +1,37 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { GamePhaseType, RetrieveSpeedType } from '@/common/types';
+
+import { Picker } from '../Picker/Picker';
+
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
-
-import type {
-  GamePhaseType,
-  IOwnedGearItem,
-  RetrieveSpeedType,
-} from '@/common/types';
-
-import { HUDSlot } from '../HUDSlot/HUDSlot';
-
-import { GameEvents } from '@/game/engine/GameEvents';
 import { setBaseDepth } from '@/store/slices/gameSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
 
+import { GameEvents } from '@/game/engine/GameEvents';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
 import { SHOP_HOOKS, SHOP_RODS, getLakeById } from '@/common/configs/game';
 
 import depthIcon from '@/assets/ui/depth.webp';
-import { activateOnKey } from '@/common/utils/a11y.util';
 
-import styles from '../Picker/Picker.module.css';
+const SPEEDS: readonly RetrieveSpeedType[] = ['slow', 'normal', 'fast'];
+
+const DEPTH_STEP_CM = 10;
 
 interface IGearParameterPickerProps {
   sceneRef: React.RefObject<LakeScene | null>;
   phase: GamePhaseType;
 }
 
+/** Speed of the retrieve for a spinning rod, depth of the bait for a float. */
 export function GearParameterPicker({
   sceneRef,
   phase,
 }: IGearParameterPickerProps) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const [isOpen, setIsOpen] = useState(false);
-  const pickerRef = useRef<HTMLDivElement>(null);
 
   const baseDepth = useAppSelector((s) => s.game.baseDepth);
   const currentLakeId = useAppSelector((s) => s.game.currentLakeId);
@@ -44,144 +39,58 @@ export function GearParameterPicker({
 
   const [currentSpeed, setCurrentSpeed] = useState<RetrieveSpeedType>('normal');
 
-  const rodInstance = player?.gearItems.find(
-    (g: IOwnedGearItem) => g.uid === player.equippedRodUid,
+  // The keys 1, 2 and 3 change it too.
+  useEffect(() => GameEvents.on('retrieveSpeed', setCurrentSpeed), []);
+
+  const itemIdOf = (uid: string | null | undefined) =>
+    player?.gearItems.find((g) => g.uid === uid)?.itemId;
+
+  const rod = SHOP_RODS.find((r) => r.id === itemIdOf(player?.equippedRodUid));
+  const hook = SHOP_HOOKS.find(
+    (h) => h.id === itemIdOf(player?.equippedHookUid),
   );
-  const rodConfig = rodInstance
-    ? SHOP_RODS.find((r) => r.id === rodInstance.itemId)
-    : null;
-  const isSpinning = rodConfig?.rodCategory === 'spinning';
 
-  const hookInstance = player?.gearItems.find(
-    (g: IOwnedGearItem) => g.uid === player.equippedHookUid,
-  );
-  const hookConfig = hookInstance
-    ? SHOP_HOOKS.find((h) => h.id === hookInstance.itemId)
-    : null;
-
-  const isDepthRod =
-    rodConfig?.rodCategory === 'float' && hookConfig?.rigType !== 'feeder';
-
-  const curLake = currentLakeId ? getLakeById(currentLakeId) : null;
-  const maxLakeDepthCm = Math.floor((curLake?.depthMap.maxDepth ?? 3.0) * 100);
-
-  useEffect(() => {
-    const unsub = GameEvents.on('retrieveSpeed', (val) => {
-      setCurrentSpeed(val);
-    });
-    return () => unsub();
-  }, []);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    pickerRef.current
-      ?.querySelector(`.${styles['picker__step--active']}`)
-      ?.scrollIntoView({ block: 'center', behavior: 'auto' });
-  }, [isOpen, baseDepth, currentSpeed]);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (
-        isOpen &&
-        pickerRef.current &&
-        !pickerRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isOpen]);
-
-  if (!isSpinning && !isDepthRod) return null;
-
-  const onSetSpeed = (s: RetrieveSpeedType) => {
-    setCurrentSpeed(s);
-    sceneRef.current?.setRetrieveSpeed(s);
-    setIsOpen(false);
-  };
-
-  const onSetDepth = (d: number) => {
-    dispatch(setBaseDepth(d));
-    sceneRef.current?.setBaseDepth?.(d);
-    setIsOpen(false);
-  };
-
-  const speedSteps: { label: string; val: RetrieveSpeedType }[] = [
-    { label: t('hud.speed.slow'), val: 'slow' },
-    { label: t('hud.speed.normal'), val: 'normal' },
-    { label: t('hud.speed.fast'), val: 'fast' },
-  ];
-
-  const depthSteps = [];
-  for (let d = 10; d <= maxLakeDepthCm; d += 10) {
-    depthSteps.push({ label: `${d} ${t('units.cm')}`, val: d });
+  if (rod?.rodCategory === 'spinning') {
+    return (
+      <Picker
+        label={t('hud.retrievalSpeed')}
+        size="speed"
+        icon={depthIcon}
+        badge={t(`hud.speed.${currentSpeed}`)}
+        disabled={!['idle', 'waiting', 'reeling'].includes(phase)}
+        options={SPEEDS.map((id) => ({ id, label: t(`hud.speed.${id}`) }))}
+        activeId={currentSpeed}
+        onPick={(speed) => {
+          setCurrentSpeed(speed);
+          sceneRef.current?.setRetrieveSpeed(speed);
+        }}
+      />
+    );
   }
 
-  const isActionEnabled = isSpinning
-    ? phase === 'waiting' || phase === 'reeling' || phase === 'idle'
-    : phase === 'idle';
+  // A feeder lies on the bottom: it has no depth to set.
+  if (rod?.rodCategory !== 'float' || hook?.rigType === 'feeder') return null;
+
+  const lake = currentLakeId ? getLakeById(currentLakeId) : null;
+  const maxDepthCm = Math.floor((lake?.depthMap.maxDepth ?? 3) * 100);
+  const depths = Array.from(
+    { length: Math.floor(maxDepthCm / DEPTH_STEP_CM) },
+    (_, i) => (i + 1) * DEPTH_STEP_CM,
+  );
 
   return (
-    <div className={styles['picker-container']} ref={pickerRef}>
-      {isOpen && isActionEnabled && (
-        <div
-          className={`${styles['picker__dropdown']} ${isSpinning ? styles['picker__dropdown--speed'] : styles['picker__dropdown--depth']}`}
-        >
-          <div className={styles['picker__label']}>
-            {isSpinning ? t('hud.retrievalSpeed') : t('hud.depth')}
-          </div>
-          <div className={styles['picker__wheel']}>
-            {isSpinning
-              ? speedSteps.map((s) => (
-                  <div
-                    key={s.val}
-                    className={`${styles['picker__step']} ${currentSpeed === s.val ? styles['picker__step--active'] : ''}`}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={activateOnKey}
-                    aria-pressed={currentSpeed === s.val}
-                    onClick={() => onSetSpeed(s.val)}
-                  >
-                    {s.label}
-                  </div>
-                ))
-              : depthSteps.map((s) => (
-                  <div
-                    key={s.val}
-                    className={`${styles['picker__step']} ${baseDepth === s.val ? styles['picker__step--active'] : ''}`}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={activateOnKey}
-                    aria-pressed={baseDepth === s.val}
-                    onClick={() => onSetDepth(s.val)}
-                  >
-                    {s.label}
-                  </div>
-                ))}
-          </div>
-        </div>
-      )}
-
-      <HUDSlot
-        label={isSpinning ? t('hud.retrievalSpeed') : t('hud.depth')}
-        active={isOpen}
-        disabled={!isActionEnabled}
-        onClick={() => {
-          if (isActionEnabled) setIsOpen(!isOpen);
-        }}
-        badge={
-          isSpinning
-            ? t(`hud.speed.${currentSpeed}`)
-            : `${baseDepth} ${t('units.cm')}`
-        }
-      >
-        <img
-          src={depthIcon}
-          className={styles['picker__slot-icon-img']}
-          alt=""
-        />
-      </HUDSlot>
-    </div>
+    <Picker
+      label={t('hud.depth')}
+      size="depth"
+      icon={depthIcon}
+      badge={`${baseDepth} ${t('units.cm')}`}
+      disabled={phase !== 'idle'}
+      options={depths.map((id) => ({ id, label: `${id} ${t('units.cm')}` }))}
+      activeId={baseDepth}
+      onPick={(depth) => {
+        dispatch(setBaseDepth(depth));
+        sceneRef.current?.setBaseDepth(depth);
+      }}
+    />
   );
 }

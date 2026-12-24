@@ -3,7 +3,7 @@ import { QueryClient, QueryCache, MutationCache } from '@tanstack/react-query';
 import i18n from '@/i18n';
 import { store } from '@/store/store';
 import { addToast } from '@/store/slices/uiSlice';
-import { isServerDownError } from '@/common/utils/http.util';
+import { isServerDownError, isShownByCaller } from '@/common/utils/http.util';
 
 const SERVER_UNAVAILABLE_PATH = '/server-unavailable';
 
@@ -21,7 +21,11 @@ export const queryClient = new QueryClient({
     // Only when there is nothing to show: a failed background refetch keeps
     // the cached data on screen.
     onError: (error, query) => {
-      if (isServerDownError(error) && query.state.data === undefined) {
+      if (
+        isServerDownError(error) &&
+        !isShownByCaller(error) &&
+        query.state.data === undefined
+      ) {
         openServerUnavailablePage();
       }
     },
@@ -31,7 +35,7 @@ export const queryClient = new QueryClient({
     // the game: the mutation rolls its optimistic update back, and a toast
     // says why.
     onError: (error) => {
-      if (isServerDownError(error)) {
+      if (isServerDownError(error) && !isShownByCaller(error)) {
         store.dispatch(
           addToast({
             type: 'error',

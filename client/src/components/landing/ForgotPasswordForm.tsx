@@ -1,121 +1,62 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
-import { useMutation } from '@tanstack/react-query';
-import { AxiosError } from 'axios';
 
-import { DefaultButton } from '../UI/buttons/DefaultButton/DefaultButton';
+import { useForgotPasswordMutation } from '@/queries/auth.queries';
+import { getAuthErrorText } from '@/common/utils/auth-error.util';
+import { emailRules } from '@/common/utils/auth-rules.util';
 
-import { AuthService } from '@/services/auth.service';
+import { AuthField } from './AuthField';
+import { AuthForm } from './AuthForm';
+import { AuthNotice } from './AuthNotice';
 
 import styles from './AuthForm.module.css';
 
 interface ForgotPasswordFormProps {
+  /** The address typed in the sign-in form. */
+  email: string;
   onBack: () => void;
-  onSuccess: (message: string) => void;
+  onSuccess: (email: string) => void;
 }
 
 export const ForgotPasswordForm = ({
+  email,
   onBack,
   onSuccess,
 }: ForgotPasswordFormProps) => {
   const { t, i18n } = useTranslation();
-  const [serverError, setServerError] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<{ email: string }>({
-    mode: 'onSubmit',
-  });
+  } = useForm({ defaultValues: { email } });
 
-  const { mutate, isPending } = useMutation({
-    mutationFn: (data: { email: string }) =>
-      AuthService.forgotPassword(data.email, i18n.language),
-    onSuccess: (response) => {
-      onSuccess(response.data.message || 'landing.forgotPassword.success');
-    },
-    onError: (error: AxiosError<{ message: string }>) => {
-      setServerError(
-        error.response?.data?.message || 'landing.auth.errors.generic',
-      );
-    },
-  });
+  const { mutate, isPending, error } = useForgotPasswordMutation(onSuccess);
 
   return (
-    <form
-      className={styles.authForm}
-      onSubmit={handleSubmit((data) => mutate(data))}
-      noValidate
-      aria-label={t('landing.forgotPassword.title')}
+    <AuthForm
+      title={t('landing.forgotPassword.title')}
+      submitText={t('landing.forgotPassword.submit')}
+      isPending={isPending}
+      onSubmit={handleSubmit((data) =>
+        mutate({ email: data.email, language: i18n.language }),
+      )}
+      onBack={onBack}
     >
-      <h2 className={styles.formTitle}>{t('landing.forgotPassword.title')}</h2>
-      <p
-        className={styles.formLabel}
-        style={{ textAlign: 'center', marginBottom: '10px' }}
-      >
-        {t('landing.forgotPassword.subtitle')}
-      </p>
+      <p className={styles.text}>{t('landing.forgotPassword.subtitle')}</p>
 
-      {serverError && (
-        <div className={styles.serverError} role="alert">
-          {t(serverError)}
-        </div>
+      {error && (
+        <AuthNotice type="error">{getAuthErrorText(t, error)}</AuthNotice>
       )}
 
-      <div className={`${styles.formGroup} ${styles.fullWidthGroup || ''}`}>
-        <label htmlFor="forgot-email" className={styles.formLabel}>
-          {t('landing.login.email')}
-        </label>
-        <input
-          id="forgot-email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          className={`${styles.formInput} ${errors.email ? styles.formInputError : ''}`}
-          placeholder="mail@example.com"
-          aria-invalid={!!errors.email}
-          aria-describedby={errors.email ? 'forgot-email-error' : undefined}
-          {...register('email', {
-            required: t('validation.required'),
-            pattern: {
-              value: /\S+@\S+\.\S+/,
-              message: t('validation.emailFormat'),
-            },
-          })}
-        />
-        {errors.email && (
-          <span
-            id="forgot-email-error"
-            className={styles.errorMessage}
-            role="alert"
-          >
-            {errors.email.message}
-          </span>
-        )}
-      </div>
-
-      <div className={styles.formActions}>
-        <DefaultButton
-          variant="primary"
-          size="lg"
-          type="submit"
-          style={{ width: '100%' }}
-          playSound={false}
-          disabled={isPending}
-        >
-          {isPending ? t('common.loading') : t('landing.forgotPassword.submit')}
-        </DefaultButton>
-
-        <button
-          type="button"
-          className={styles.forgotPassword}
-          onClick={onBack}
-        >
-          {t('landing.login.back')}
-        </button>
-      </div>
-    </form>
+      <AuthField
+        label={t('landing.login.email')}
+        error={errors.email}
+        type="email"
+        autoComplete="username"
+        placeholder="mail@example.com"
+        {...register('email', emailRules)}
+      />
+    </AuthForm>
   );
 };

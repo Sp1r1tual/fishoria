@@ -49,9 +49,7 @@ export const HUDActionButtons = React.memo(function HUDActionButtons({
 
       <HUDSlot
         label={t('mainMenu.equipment')}
-        onClick={() => {
-          if (phase === 'idle') dispatch(navigateTo('gear'));
-        }}
+        onClick={() => dispatch(navigateTo('gear'))}
         attention={needsAttention}
         disabled={phase !== 'idle'}
       >
@@ -62,7 +60,7 @@ export const HUDActionButtons = React.memo(function HUDActionButtons({
         <HUDSlot
           label={t('gear_items.echo_sounder.name')}
           onClick={onToggleEchoSounder}
-          active={localEchoActive}
+          isPressed={localEchoActive}
         >
           <img
             src={echoSounderIcon}

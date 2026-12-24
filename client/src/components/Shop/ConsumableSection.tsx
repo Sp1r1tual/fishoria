@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
+
 import { ItemIcon } from '../UI/ItemIcon/ItemIcon';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { QuantityInput } from './QuantityInput';
@@ -38,6 +40,7 @@ export function ConsumableSection({
   onBuy,
 }: IConsumableSectionProps) {
   const { t, i18n } = useTranslation();
+  const formatNumber = useFormatNumber();
 
   return (
     <div className={styles['shop__section']}>
@@ -67,7 +70,7 @@ export function ConsumableSection({
                       alt=""
                       className={styles['shop-item__coin-icon-sm']}
                     />
-                    {item.price} {t('shop.perEach')}
+                    {formatNumber(item.price)} {t('shop.perEach')}
                   </div>
                 </div>
               </div>

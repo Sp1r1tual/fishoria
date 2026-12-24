@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
+import type { ILossEvent } from '@/common/types';
+
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 
 import { InfoPopup } from '@/components/UI/InfoPopup/InfoPopup';
@@ -13,24 +15,28 @@ import snagIcon from '@/assets/ui/snag_event.webp';
 
 import styles from './LossSync.module.css';
 
-const LOSS_ICON_MAP: Record<string, React.ReactNode> = {
-  tension: <img src={tensionIcon} alt="tension" width={56} />,
-  bite: <img src={biteIcon} alt="bite" width={56} />,
-  escape: <img src={escapeIcon} alt="escape" width={56} />,
-  strain: <img src={escapeIcon} alt="strain" width={56} />,
-  snag: <img src={snagIcon} alt="snag" width={56} />,
+const LOSS_ICONS: Record<ILossEvent['reason'], string> = {
+  tension: tensionIcon,
+  bite: biteIcon,
+  escape: escapeIcon,
+  strain: escapeIcon,
+  snag: snagIcon,
 };
 
 export function LossSync() {
   const dispatch = useAppDispatch();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const lossEvent = useAppSelector((s) => s.game.lossEvent);
 
   if (!lossEvent) return null;
 
   const { reason, itemNames, lostMeters } = lossEvent;
-  const icon = LOSS_ICON_MAP[reason] ?? '💥';
-  const itemsFormatted = itemNames.map((n) => `«${n}»`).join(t('nav.and'));
+
+  const lost = itemNames.map((name) => t('loss.item', { name }));
+  if (lostMeters) {
+    lost.push(t('loss.line', { meters: Math.round(lostMeters) }));
+  }
+  const items = new Intl.ListFormat(i18n.language).format(lost);
 
   return (
     <InfoPopup
@@ -38,19 +44,12 @@ export function LossSync() {
       type="danger"
       title={t(`loss.${reason}.title`)}
       confirmLabel={t('nav.ok')}
-      icon={icon}
+      icon={<img src={LOSS_ICONS[reason]} alt="" className={styles.icon} />}
       message={
-        <div>
+        <>
           <p>{t(`loss.${reason}.msg`)}</p>
-          <p className={styles.lostItems}>
-            {t('loss.lost', { items: itemsFormatted })}
-          </p>
-          {lostMeters ? (
-            <p className={styles.lostLineDetails}>
-              {t('loss.lostLine', { meters: Math.round(lostMeters) })}
-            </p>
-          ) : null}
-        </div>
+          <p className={styles.lost}>{t('loss.lost', { items })}</p>
+        </>
       }
       onConfirm={() => dispatch(clearLossEvent())}
     />

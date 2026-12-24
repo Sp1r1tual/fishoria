@@ -122,6 +122,9 @@ export function GearCategory({
               equippedLabel={
                 isConsumable ? t('hud.active') : t('gear.equipped')
               }
+              actionLabel={
+                item.id === 'repair_kit' ? t('gear.repair') : undefined
+              }
             />
           ))}
         </div>

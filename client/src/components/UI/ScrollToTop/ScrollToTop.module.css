@@ -1,6 +1,6 @@
 .wrapper {
   position: sticky;
-  bottom: 30px;
+  bottom: calc(30px + var(--bottom-bar, 0px));
   height: 50px;
   margin-top: -70px;
   margin-bottom: 20px;
@@ -70,7 +70,7 @@
 
 @media (max-width: 768px) {
   .wrapper {
-    bottom: 75px;
+    bottom: calc(75px + var(--bottom-bar, 0px));
     height: 44px;
     margin-top: -64px;
     margin-bottom: 20px;

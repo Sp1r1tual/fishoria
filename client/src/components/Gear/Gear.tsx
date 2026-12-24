@@ -12,7 +12,6 @@ import { GearCategory } from './GearCategory';
 import { RepairModal } from './RepairModal';
 
 import equipmentIcon from '@/assets/ui/equipment.webp';
-import coinIcon from '@/assets/ui/coin.webp';
 
 import styles from './Gear.module.css';
 
@@ -37,12 +36,11 @@ export function Gear({ onClose }: { onClose?: () => void }) {
     player,
     activeBait,
     activeGroundbait,
-    deleteModal,
-    setDeleteModal,
+    itemToDelete,
+    setItemToDelete,
     repairModal,
     setRepairModal,
     handleEquip,
-    handleDelete,
     confirmDelete,
     handleRepair,
     isRepairing,
@@ -59,8 +57,6 @@ export function Gear({ onClose }: { onClose?: () => void }) {
   } = useGear();
 
   const repairableItems = getRepairableItems();
-
-  const guideText = t('gear.equipment_guide');
 
   const handleShowInfo = () => {
     setIsInfoOpen(true);
@@ -97,7 +93,6 @@ export function Gear({ onClose }: { onClose?: () => void }) {
             titleIcon={equipmentIcon}
             onBack={() => handleBack(onClose)}
             onInfo={handleShowInfo}
-            infoText={guideText}
             sticky
           />
         </>
@@ -133,13 +128,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
             items={getRodInstances()}
             currentUid={player.equippedRodUid}
             onEquip={(item) => handleEquip('rod', item, item.uid ?? null)}
-            onDelete={(item) =>
-              handleDelete(
-                'rod',
-                item.uid as string,
-                t(`gear_items.${item.id}.name`),
-              )
-            }
+            onDelete={setItemToDelete}
             styles={styles}
           />
         )}
@@ -150,13 +139,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
             items={getReelInstances()}
             currentUid={player.equippedReelUid}
             onEquip={(item) => handleEquip('reel', item, item.uid ?? null)}
-            onDelete={(item) =>
-              handleDelete(
-                'reel',
-                item.uid as string,
-                t(`gear_items.${item.id}.name`),
-              )
-            }
+            onDelete={setItemToDelete}
             styles={styles}
           />
         )}
@@ -167,13 +150,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
             items={getLineInstances()}
             currentUid={player.equippedLineUid}
             onEquip={(item) => handleEquip('line', item, item.uid ?? null)}
-            onDelete={(item) =>
-              handleDelete(
-                'line',
-                item.uid as string,
-                t(`gear_items.${item.id}.name`),
-              )
-            }
+            onDelete={setItemToDelete}
             styles={styles}
           />
         )}
@@ -184,13 +161,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
             items={getHookInstances()}
             currentUid={player.equippedHookUid}
             onEquip={(item) => handleEquip('hook', item, item.uid ?? null)}
-            onDelete={(item) =>
-              handleDelete(
-                'hook',
-                item.uid as string,
-                t(`gear_items.${item.id}.name`),
-              )
-            }
+            onDelete={setItemToDelete}
             styles={styles}
             isSpinningActive={isSpinningRod}
           />
@@ -237,15 +208,15 @@ export function Gear({ onClose }: { onClose?: () => void }) {
   const modals = (
     <>
       <ConfirmChoiceModal
-        isOpen={deleteModal.isOpen}
+        isOpen={!!itemToDelete}
         title={t('inventory.deleteConfirmTitle')}
         message={t('inventory.deleteConfirmMessage', {
-          name: deleteModal.name,
+          name: itemToDelete && t(`gear_items.${itemToDelete.id}.name`),
         })}
+        icon={itemToDelete?.icon}
         onConfirm={confirmDelete}
-        onCancel={() => setDeleteModal((p) => ({ ...p, isOpen: false }))}
+        onCancel={() => setItemToDelete(null)}
         confirmLabel={t('inventory.deleteConfirmBtn')}
-        coinIcon={coinIcon}
         confirmButtonVariant="red"
       />
 
@@ -269,7 +240,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
         closeButtonVariant="wooden"
         maxWidth="500px"
       >
-        <p className={styles['gear__info-text']}>{guideText}</p>
+        <p className={styles['gear__info-text']}>{t('gear.equipment_guide')}</p>
       </Modal>
     </>
   );
@@ -289,7 +260,6 @@ export function Gear({ onClose }: { onClose?: () => void }) {
       titleIcon={equipmentIcon}
       onBack={() => handleBack(onClose)}
       onInfo={handleShowInfo}
-      infoText={guideText}
       width="lg"
     >
       {content}

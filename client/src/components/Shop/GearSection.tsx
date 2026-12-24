@@ -7,6 +7,8 @@ import type {
   IGearItemDisplay,
 } from '@/common/types';
 
+import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
+
 import { ItemIcon } from '../UI/ItemIcon/ItemIcon';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { SlidingTextTabs } from '../UI/SlidingTextTabs/SlidingTextTabs';
@@ -36,6 +38,7 @@ export function GearSection({
   styles,
   t,
 }: IGearSectionProps) {
+  const formatNumber = useFormatNumber();
   const [rodFilter, setRodFilter] = useState<'all' | 'float' | 'spinning'>(
     'all',
   );
@@ -135,7 +138,7 @@ export function GearSection({
                           alt=""
                           className={styles['shop-item__coin-icon-sm']}
                         />
-                        {item.price}
+                        {formatNumber(item.price)}
                       </>
                     )}
                   </div>

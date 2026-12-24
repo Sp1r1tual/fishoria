@@ -84,10 +84,6 @@
   margin: 0;
 }
 
-.info_btn {
-  pointer-events: auto;
-}
-
 @media (max-width: 1000px) {
   .header {
     padding: 8px 12px;

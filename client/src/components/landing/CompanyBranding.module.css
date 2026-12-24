@@ -1,89 +1,60 @@
-.companySection {
+.company {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 40px;
+  gap: 14px;
 }
 
 .developedBy {
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
+  color: #9db3c7;
+  font-size: 0.9rem;
   font-weight: 600;
-  color: var(--clr-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.4em;
-  opacity: 0.5;
-  margin-bottom: -10px;
-  animation: float-soft 3s ease-in-out infinite;
 }
 
-@keyframes float-soft {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
-  }
-}
-
-.companyLogo {
-  height: 300px;
-  width: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 32px rgba(0, 0, 0, 0.5));
+/* The part of the square picture above the letters. */
+.emblem {
+  width: 168px;
+  aspect-ratio: 845 / 768;
+  overflow: hidden;
   opacity: 0;
-  transform: translateY(80px) scale(1.1) rotate(5deg);
+  transform: translateY(48px) rotate(5deg);
   transition:
-    opacity 1s ease,
-    transform 1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  will-change: transform, opacity;
+    opacity 0.9s ease,
+    transform 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.companySection.visible .companyLogo {
+.emblem img {
+  display: block;
+  width: 121.2%;
+  margin: -6.3% 0 0 -12.3%;
+}
+
+.visible .emblem {
   opacity: 1;
-  transform: translateY(0) scale(1) rotate(0deg);
+  transform: none;
 }
 
-@media (max-width: 768px) {
-  .companySection {
-    padding: 30px 20px;
-  }
-
-  .companyLogo {
-    height: 180px;
-  }
-
-  .developedBy {
-    font-size: 0.7rem;
-    letter-spacing: 0.3em;
-  }
+.name {
+  color: var(--clr-text);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
 }
 
-@media (max-width: 480px) {
-  .companySection {
-    padding: 20px 15px;
-    gap: 12px;
-  }
-
-  .companyLogo {
-    height: 140px;
-  }
-
-  .developedBy {
-    font-size: 0.65rem;
-    letter-spacing: 0.25em;
-  }
+.kind {
+  display: block;
+  margin-top: 4px;
+  color: #6fcf6a;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  /* The spacing after the last letter must not push the word to the left. */
+  margin-right: -0.34em;
 }
 
-@media (max-height: 550px) and (orientation: landscape) {
-  .companySection {
-    padding: 20px 10px;
-    gap: 8px;
-  }
-
-  .companyLogo {
-    height: 140px;
+@media (max-width: 640px) {
+  .emblem {
+    width: 140px;
   }
 }

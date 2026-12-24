@@ -1,39 +1,87 @@
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
+import { Trans, useTranslation } from 'react-i18next';
 
+import { SUPPORT_EMAIL } from '@/common/constants/links';
+import { formatDate } from '@/common/utils/date.util';
+
+import { LandingLayout } from '@/layouts/LandingLayout';
+import { LanguageSwitch } from '../landing/LanguageSwitch';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
-import { Bubbles } from '../UI/Bubbles/Bubbles';
 
 import styles from './LegalPage.module.css';
 
-interface LegalPageProps {
+/** Change it together with the texts. */
+const UPDATED = '2026-12-24';
+
+interface ILegalSection {
   title: string;
-  text: string;
+  text?: string;
+  items?: { name: string; text: string }[];
+}
+
+interface LegalPageProps {
+  /** Where the texts are. */
+  name: 'privacy' | 'terms';
 }
 
 /** The privacy policy and the terms: the same page with another text. */
-export function LegalPage({ title, text }: LegalPageProps) {
+export function LegalPage({ name }: LegalPageProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  const { key } = useLocation();
+
+  const sections = t(`${name}.sections`, {
+    returnObjects: true,
+  }) as ILegalSection[];
 
   return (
-    <div className={styles.pageWrapper}>
-      <div className={styles.backgroundGradients} />
-      <Bubbles count={45} isFixed />
-
+    <LandingLayout hasTopBar={false}>
       <ScreenContainer
-        title={title}
-        onBack={() =>
-          window.history.length > 1 ? navigate(-1) : navigate('/')
-        }
-        className={styles.legal}
+        title={t(`${name}.title`)}
+        // `default`: opened by a link from outside, there is no page before it.
+        onBack={() => (key === 'default' ? navigate('/') : navigate(-1))}
         showBgImage={false}
         showBlur={false}
       >
-        <section className={styles.content}>
-          <div className={`glass ${styles.textBlock}`}>
-            <p className={styles.text}>{text}</p>
+        <article className={`glass ${styles.document}`}>
+          <div className={styles.top}>
+            <p className={styles.updated}>
+              {t('legal.updated', { date: formatDate(UPDATED) })}
+            </p>
+            <LanguageSwitch />
           </div>
-        </section>
+
+          <p className={styles.intro}>{t(`${name}.intro`)}</p>
+
+          <ol className={styles.sections}>
+            {sections.map(({ title, text, items }) => (
+              <li key={title} className={styles.section}>
+                <h3 className={styles.title}>{title}</h3>
+                {text && <p>{text}</p>}
+                {items && (
+                  <dl className={styles.items}>
+                    {items.map((item) => (
+                      <div key={item.name}>
+                        <dt>{item.name}</dt>
+                        <dd>{item.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </li>
+            ))}
+          </ol>
+
+          <p className={styles.contact}>
+            <Trans
+              t={t}
+              i18nKey="legal.contact"
+              values={{ email: SUPPORT_EMAIL }}
+              components={{ mail: <a href={`mailto:${SUPPORT_EMAIL}`} /> }}
+            />
+          </p>
+        </article>
       </ScreenContainer>
-    </div>
+    </LandingLayout>
   );
 }

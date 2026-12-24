@@ -12,8 +12,8 @@ interface ScreenHeaderProps {
   onBack?: () => void;
   headerExtra?: ReactNode;
   showBack?: boolean;
+  /** Shows the button that explains the page. */
   onInfo?: () => void;
-  infoText?: string;
   sticky?: boolean;
 }
 
@@ -24,7 +24,6 @@ export function ScreenHeader({
   headerExtra,
   showBack = true,
   onInfo,
-  infoText,
   sticky = false,
 }: ScreenHeaderProps) {
   const { t } = useTranslation();
@@ -53,13 +52,7 @@ export function ScreenHeader({
 
         <div className={styles.header_extra}>
           {headerExtra}
-          {infoText && (
-            <InfoButton
-              title={infoText}
-              onClick={onInfo || (() => {})}
-              className={styles.info_btn}
-            />
-          )}
+          {onInfo && <InfoButton onClick={onInfo} />}
         </div>
       </header>
     </div>

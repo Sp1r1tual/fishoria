@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 
@@ -14,12 +14,11 @@ import {
 import { PLAYER_KEYS } from '@/queries/player.queries';
 
 import { PlayerService } from '@/services/player.service';
-import { isPublicRoute, PUBLIC_ROUTES } from '@/common/constants/routes';
+import { isPublicRoute } from '@/common/constants/routes';
 
 export const useAuthInitialization = () => {
   const dispatch = useAppDispatch();
   const location = useLocation();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const { isInitialized } = useAppSelector((state) => state.auth);
@@ -53,15 +52,6 @@ export const useAuthInitialization = () => {
 
         dispatch(setUser(data.user));
         localStorage.setItem('hasSession', 'true');
-
-        const redirectPath = sessionStorage.getItem('redirectAfterLogin');
-        if (
-          redirectPath &&
-          !(PUBLIC_ROUTES as readonly string[]).includes(redirectPath)
-        ) {
-          sessionStorage.removeItem('redirectAfterLogin');
-          navigate(redirectPath);
-        }
       } catch (error) {
         console.error('[AuthLayout] Initialization failed:', error);
 
@@ -100,14 +90,7 @@ export const useAuthInitialization = () => {
       initRef.current = true;
       initializeAuth();
     }
-  }, [
-    dispatch,
-    isInitialized,
-    navigate,
-    location.pathname,
-    searchParams,
-    queryClient,
-  ]);
+  }, [dispatch, isInitialized, location.pathname, searchParams, queryClient]);
 
   useEffect(() => {
     const handlePageShow = (event: PageTransitionEvent) => {

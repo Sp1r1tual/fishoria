@@ -16,8 +16,7 @@ interface UniversalModalProps {
   actions?: React.ReactNode;
   header?: React.ReactNode;
   type?: UniversalModalType;
-  description?: string | React.ReactNode;
-  large?: boolean;
+  description?: React.ReactNode;
 }
 
 export function UniversalModal({
@@ -29,7 +28,6 @@ export function UniversalModal({
   header,
   type = 'default',
   description,
-  large = false,
 }: UniversalModalProps) {
   const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
   const titleId = useId();
@@ -38,7 +36,7 @@ export function UniversalModal({
 
   return createPortal(
     <div className={styles.overlay} onClick={onClose}>
-      <BluredOverlay opacity={0.65} blurSize="12px" onClick={onClose} />
+      <BluredOverlay opacity={0.65} blurSize="12px" />
 
       <div
         ref={dialogRef}
@@ -46,12 +44,7 @@ export function UniversalModal({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className={`
-          ${styles.modal} 
-          ${styles[`modal--${type}`]} 
-          ${large ? styles.modalLarge : ''} 
-          dialog-in
-        `}
+        className={`${styles.modal} ${styles[`modal--${type}`] ?? ''} dialog-in`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className={styles.glow} />

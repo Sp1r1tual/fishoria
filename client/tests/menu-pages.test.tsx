@@ -1,20 +1,11 @@
-import { act, type ReactNode } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { Provider } from 'react-redux';
-import { MemoryRouter } from 'react-router';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import axios, { AxiosError, type AxiosAdapter } from 'axios';
+import { act } from 'react';
+import axios, {
+  AxiosError,
+  type AxiosAdapter,
+  type AxiosRequestConfig,
+} from 'axios';
 import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
-import {
-  beforeAll,
-  beforeEach,
-  afterEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { LAKES } from '@/common/configs/game';
 import { formatDate } from '@/common/utils/date.util';
@@ -26,14 +17,19 @@ import { SettingToggle } from '@/components/Settings/SettingToggle';
 import { QuantityInput } from '@/components/Shop/QuantityInput';
 import { ErrorView } from '@/components/UI/ErrorView/ErrorView';
 import { errorInterceptors } from '@/http/interceptors/error.interceptor';
-import { PLAYER_KEYS } from '@/queries/player.queries';
 import { store } from '@/store/store';
-import uiReducer, { addToast, removeToast } from '@/store/slices/uiSlice';
+import uiReducer, { addToast } from '@/store/slices/uiSlice';
 
-import en from '../public/locales/en/translation.json';
 import uk from '../public/locales/uk/translation.json';
-
-vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+import {
+  button,
+  find,
+  must,
+  render,
+  renderApp,
+  setUpPage,
+  typeInto,
+} from './helpers';
 
 vi.mock(import('@/hooks/audio/useSoundEffect'), async (original) => ({
   ...(await original()),
@@ -43,63 +39,16 @@ vi.mock(import('@/hooks/audio/useSoundEffect'), async (original) => ({
 // The real one asks a server for the texts.
 vi.mock('@/i18n', async () => ({ default: (await import('i18next')).default }));
 
-let root: Root;
-
-const render = (node: ReactNode) => act(() => root.render(node));
-
-/** Throws when there is nothing: the test must not go on without it. */
-const must = <T,>(value: T | null | undefined): T => {
-  if (value == null) throw new Error('Not on the page');
-  return value;
-};
-
-const find = <T extends HTMLElement>(selector: string) =>
-  must(document.querySelector<T>(selector));
-
-const button = (text: string) =>
-  must(
-    [...document.querySelectorAll('button')].find((b) =>
-      b.textContent?.includes(text),
-    ),
-  );
-
-const type = (input: HTMLInputElement, text: string) =>
-  act(() => {
-    // React listens to the native setter, not to the property.
-    const { set } = must(
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value'),
-    );
-    set?.call(input, text);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-  });
-
-beforeAll(async () => {
-  await i18n.use(initReactI18next).init({
-    lng: 'uk',
-    resources: { uk: { translation: uk }, en: { translation: en } },
-    interpolation: { escapeValue: false },
-  });
-});
-
-beforeEach(() => {
-  const host = document.createElement('div');
-  document.body.append(host);
-  root = createRoot(host);
-});
-
-afterEach(async () => {
-  act(() => root.unmount());
-  document.body.innerHTML = '';
-  for (const { id } of store.getState().ui.toasts) {
-    store.dispatch(removeToast(id));
-  }
-  await i18n.changeLanguage('uk');
-});
+setUpPage();
 
 describe('error messages', () => {
   const toasts = () => store.getState().ui.toasts.map((t) => t.message);
 
-  const failWith = async (status: number, message: string) => {
+  const failWith = async (
+    status: number,
+    message: string,
+    options?: AxiosRequestConfig,
+  ) => {
     const adapter: AxiosAdapter = async (config) => {
       throw new AxiosError('failed', undefined, config, null, {
         status,
@@ -111,7 +60,7 @@ describe('error messages', () => {
     };
     const http = axios.create({ adapter });
     errorInterceptors(http);
-    await http.get('/x').catch(() => {});
+    await http.get('/x', options).catch(() => {});
   };
 
   it('does not show the player a text meant for developers', async () => {
@@ -127,6 +76,11 @@ describe('error messages', () => {
   it('translates a key sent by the server', async () => {
     await failWith(400, 'shop.notEnoughMoney');
     expect(toasts()).toEqual([uk.shop.notEnoughMoney]);
+  });
+
+  it('leaves the failure of a form to the form', async () => {
+    await failWith(400, 'errors.unknown', { showsOwnErrors: true });
+    expect(toasts()).toEqual([]);
   });
 
   it('says the same thing once', async () => {
@@ -166,15 +120,15 @@ describe('QuantityInput', () => {
 
   it('takes a typed number', () => {
     const { onChange, input } = setup();
-    type(input, '25');
+    typeInto(input, '25');
     expect(onChange.mock.calls).toEqual([[25]]);
   });
 
   it('never buys nothing: an empty field keeps the last number', () => {
     const { onChange, input } = setup();
-    type(input, '');
+    typeInto(input, '');
     expect(input.value).toBe('');
-    type(input, '0');
+    typeInto(input, '0');
     expect(onChange).not.toHaveBeenCalled();
 
     act(() => {
@@ -185,7 +139,7 @@ describe('QuantityInput', () => {
 
   it('ignores letters and a third digit', () => {
     const { onChange, input } = setup();
-    type(input, '1a234');
+    typeInto(input, '1a234');
     expect(onChange).toHaveBeenLastCalledWith(12);
   });
 
@@ -247,17 +201,7 @@ describe('RepairModal', () => {
 
 describe('LakeSelect', () => {
   it('does not let the player in too early and says when to come back', () => {
-    const client = new QueryClient();
-    client.setQueryData(PLAYER_KEYS.profile(), { level: 1 });
-    render(
-      <Provider store={store}>
-        <QueryClientProvider client={client}>
-          <MemoryRouter>
-            <LakeSelect />
-          </MemoryRouter>
-        </QueryClientProvider>
-      </Provider>,
-    );
+    renderApp(<LakeSelect />, { player: { level: 1 } });
 
     const actions = [...document.querySelectorAll('article')].map((card) =>
       must([...card.querySelectorAll('button')].at(-1)),

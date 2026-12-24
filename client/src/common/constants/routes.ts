@@ -1,4 +1,4 @@
-export const PUBLIC_ROUTES = [
+const PUBLIC_ROUTES = [
   '/welcome',
   '/reset-password',
   '/privacy',

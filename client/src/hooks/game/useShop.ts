@@ -189,6 +189,7 @@ export function useShop() {
           qty: 1,
           name: t(`gear_items.${item.id}.name`),
         }),
+        icon: item.icon,
         price: item.price,
       },
       async () => {
@@ -234,6 +235,7 @@ export function useShop() {
           qty: 1,
           name: t(`gear_items.${item.id}.name`),
         }),
+        icon: item.icon,
         price: item.price,
       },
       async () => {

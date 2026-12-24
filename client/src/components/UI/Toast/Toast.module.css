@@ -79,8 +79,10 @@
   transition: color 0.2s;
 }
 
-.toast__close:hover {
-  color: #fff;
+@media (hover: hover) {
+  .toast__close:hover {
+    color: #fff;
+  }
 }
 
 .toast--success {
@@ -117,11 +119,9 @@
 
 .toast--achievement {
   border-left: 4px solid #3b82f6;
-  background: linear-gradient(
-    90deg,
-    rgba(59, 130, 246, 0.1) 0%,
-    rgba(15, 23, 42, 0.95) 100%
-  );
+  background:
+    linear-gradient(90deg, rgba(59, 130, 246, 0.25), transparent 70%),
+    rgba(15, 23, 42, 0.95);
 }
 
 .toast--achievement .toast__icon {
@@ -141,22 +141,21 @@
 
 .toast--quest {
   border-left: 4px solid var(--clr-primary);
-  background: linear-gradient(
-    90deg,
-    rgba(255, 204, 0, 0.1) 0%,
-    rgba(15, 23, 42, 0.95) 100%
-  );
+  background:
+    linear-gradient(90deg, rgba(46, 204, 113, 0.25), transparent 70%),
+    rgba(15, 23, 42, 0.95);
 }
 
 .toast--quest .toast__icon {
   background: var(--clr-primary);
   color: #1a1200;
-  box-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+  box-shadow: 0 0 10px rgba(46, 204, 113, 0.5);
   overflow: hidden;
   padding: 2px;
 }
 
-@media (max-width: 768px) {
+/* The game is played with the phone on its side: low screens count too. */
+@media (max-width: 768px), (max-height: 500px) {
   .container {
     padding-top: max(8px, env(safe-area-inset-top));
     gap: 8px;

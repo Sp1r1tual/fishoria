@@ -7,6 +7,7 @@ import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
 import { WoodySelect } from '../UI/WoodySelect/WoodySelect';
 
 import { FISH_SPECIES, LAKES } from '@/common/configs/game';
+import { getBaitName } from '@/common/utils/bait.util';
 
 import guideIcon from '@/assets/ui/guide.webp';
 
@@ -100,7 +101,7 @@ export function Guide() {
                   <p>
                     <strong>{t('guide.favoredBaits')}:</strong>{' '}
                     {fish.preferredBaits
-                      .map((b) => t(`baits.${b}.name`))
+                      .map((b) => getBaitName(t, b))
                       .join(', ') || t('guide.any')}
                   </p>
                   <p>

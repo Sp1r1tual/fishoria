@@ -18,6 +18,7 @@ import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
 import { PlayerSkeleton } from './PlayerSkeleton';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
+import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 import {
   navigateTo,
   openProfileModal,
@@ -46,6 +47,7 @@ export function MainMenu() {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isBaseModalOpen, setIsBaseModalOpen] = useState(false);
   const { t } = useTranslation();
+  const formatNumber = useFormatNumber();
 
   const connectionStatus = useAppSelector(selectGlobalConnectionStatus);
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
@@ -137,7 +139,7 @@ export function MainMenu() {
                     {t('mainMenu.level', { level })}
                   </div>
                   <div className={styles['main-menu__xp-counter']}>
-                    {Math.floor(xp)} / {xpNeeded}
+                    {formatNumber(xp)} / {formatNumber(xpNeeded)}
                   </div>
                 </div>
                 <div className={styles['main-menu__xp-bar']}>
@@ -156,19 +158,17 @@ export function MainMenu() {
                   alt=""
                   className={styles['main-menu__coin-icon']}
                 />
-                {money}
+                {formatNumber(money)}
               </div>
 
               <WeatherStatus
                 className={styles['main-menu__weather']}
                 onClick={() => dispatch(openWeatherModal())}
-                title={t('weather.viewForecast', 'View Forecast')}
               />
 
               <GameClock
                 className={styles['main-menu__time']}
                 iconClassName={styles['main-menu__clock-icon']}
-                mode={'game'}
               />
             </div>
           </section>

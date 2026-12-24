@@ -3,34 +3,28 @@ import { useTranslation } from 'react-i18next';
 
 import { useDialog } from '@/hooks/ui/useDialog';
 
+import { FEATURES } from '@/components/landing/Features.config';
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
-
-import lakeIcon from '@/assets/ui/echo_sounder.webp';
-import weatherIcon from '@/assets/ui/cellphone.webp';
-import spinningIcon from '@/assets/ui/bite_event.webp';
-import shopIcon from '@/assets/ui/shop.webp';
 
 import styles from './WelcomeModal.module.css';
 
 const WELCOME_KEY = 'fishoria_welcome_shown';
 
-interface WelcomeModalProps {
+interface IWelcomeModalProps {
   onClose?: () => void;
 }
 
-export const WelcomeModal: React.FC<WelcomeModalProps> = ({ onClose }) => {
+/** The first window a new player sees. */
+export const WelcomeModal = ({ onClose }: IWelcomeModalProps) => {
   const { t } = useTranslation();
-  const [isVisible, setIsVisible] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return !localStorage.getItem(WELCOME_KEY);
-    }
-    return false;
-  });
+  const [isVisible, setIsVisible] = useState(
+    () => !localStorage.getItem(WELCOME_KEY),
+  );
 
   const handleClose = () => {
     localStorage.setItem(WELCOME_KEY, 'true');
     setIsVisible(false);
-    if (onClose) onClose();
+    onClose?.();
   };
 
   const dialogRef = useDialog<HTMLDivElement>(isVisible, handleClose);
@@ -39,79 +33,43 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({ onClose }) => {
   if (!isVisible) return null;
 
   return (
-    <div className={styles['welcome-overlay']}>
+    <div className={styles.overlay}>
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`${styles['welcome-modal']} dialog-in`}
+        className={`${styles.window} dialog-in`}
       >
-        <div className={styles['welcome-header']}>
-          <h1 id={titleId} className={styles['welcome-title']}>
+        <header className={styles.header}>
+          <h2 id={titleId} className={styles.title}>
             {t('welcome.title')}
-          </h1>
-          <div className={styles['welcome-subtitle']}>
-            {t('welcome.subtitle')}
-          </div>
-        </div>
+          </h2>
+          <p className={styles.subtitle}>{t('welcome.subtitle')}</p>
+        </header>
 
-        <div className={styles['welcome-content']}>
-          <div className={styles['tutorial-grid']}>
-            <div className={styles['tutorial-step']}>
-              <div className={styles['step-header']}>
-                <div className={styles['step-icon']}>
-                  <img src={lakeIcon} alt="" />
-                </div>
-                <strong>{t('welcome.depth_title')}</strong>
+        <ul className={styles.topics}>
+          {FEATURES.map(({ id, icon }) => (
+            <li key={id} className={styles.topic}>
+              <img src={icon} alt="" className={styles.icon} />
+              <div>
+                <h3 className={styles.topicTitle}>
+                  {t(`welcome.${id}_title`)}
+                </h3>
+                <p className={styles.topicText}>{t(`welcome.${id}_desc`)}</p>
               </div>
-              <p>{t('welcome.depth_desc')}</p>
-            </div>
+            </li>
+          ))}
+        </ul>
 
-            <div className={styles['tutorial-step']}>
-              <div className={styles['step-header']}>
-                <div className={styles['step-icon']}>
-                  <img src={weatherIcon} alt="" />
-                </div>
-                <strong>{t('welcome.weather_title')}</strong>
-              </div>
-              <p>{t('welcome.weather_desc')}</p>
-            </div>
-
-            <div className={styles['tutorial-step']}>
-              <div className={styles['step-header']}>
-                <div className={styles['step-icon']}>
-                  <img src={spinningIcon} alt="" />
-                </div>
-                <strong>{t('welcome.spinning_title')}</strong>
-              </div>
-              <p>{t('welcome.spinning_desc')}</p>
-            </div>
-
-            <div className={styles['tutorial-step']}>
-              <div className={styles['step-header']}>
-                <div className={styles['step-icon']}>
-                  <img src={shopIcon} alt="" />
-                </div>
-                <strong>{t('welcome.economy_title')}</strong>
-              </div>
-              <p>{t('welcome.economy_desc')}</p>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles['welcome-footer']}>
-          <WoodyButton
-            variant="brown"
-            size="md"
-            onClick={handleClose}
-            className={styles['start-button']}
-            isShining
-          >
-            {t('welcome.start_btn')}
-          </WoodyButton>
-        </div>
+        <WoodyButton
+          variant="green"
+          onClick={handleClose}
+          className={styles.start}
+          label={t('welcome.start_btn')}
+          isShining
+        />
       </div>
     </div>
   );

@@ -43,7 +43,7 @@
 
 .description {
   font-size: 1rem;
-  color: #94a3b8;
+  color: #dbe4ee;
   line-height: 1.4;
   margin-bottom: 0;
   max-width: 90%;
@@ -61,6 +61,19 @@
   color: #fff;
   font-size: 0.9rem;
   line-height: 1.4;
+}
+
+/* Next to a button that does it, the hint is only for the next time. */
+.hintLater {
+  color: var(--clr-muted);
+  font-size: 0.8125rem;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
 
 .isMobile .modal {

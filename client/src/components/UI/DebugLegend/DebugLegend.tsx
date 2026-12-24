@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import styles from './DebugLegend.module.css';
 
@@ -7,31 +8,27 @@ interface IDebugLegendProps {
   maxDepth: number;
 }
 
+/** The depths to show: a scale of about ten lines, whatever the lake. */
+function getDepths(min: number, max: number): number[] {
+  const step = max - min > 5 ? 1 : 0.5;
+  const depths: number[] = [];
+  for (let depth = min; depth < max - 0.1; depth += step) depths.push(depth);
+  return [...depths, max];
+}
+
+/** What the colours of the echo sounder mean. Can be dragged out of the way. */
 export function DebugLegend({ minDepth, maxDepth }: IDebugLegendProps) {
+  const { t } = useTranslation();
   const position = useRef({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const dragStartPos = useRef({ x: 0, y: 0 });
   const legendRef = useRef<HTMLDivElement>(null);
 
-  const step = 0.5;
-  const items: { label: string; color: string }[] = [];
-
-  let totalSteps = Math.floor((maxDepth - minDepth) / step) + 1;
-  const lastStepVal = minDepth + (totalSteps - 1) * step;
-  if (lastStepVal < maxDepth - 0.01) {
-    totalSteps++;
-  }
-
-  for (let i = 0; i < totalSteps; i++) {
-    const isLast = i === totalSteps - 1;
-    const d = isLast ? maxDepth : minDepth + i * step;
-    if (!isLast && d >= maxDepth - 0.1) continue;
-    const depthNorm = (d - minDepth) / Math.max(0.1, maxDepth - minDepth);
-    const hue = 40 + depthNorm * 220;
-    const color = `hsl(${hue}, 90%, 45%)`;
-    const label = `${d.toFixed(1)}m`;
-    items.push({ label, color });
-  }
+  // The same colours as on the map of depths.
+  const getColor = (depth: number) => {
+    const share = (depth - minDepth) / Math.max(0.1, maxDepth - minDepth);
+    return `hsl(${40 + share * 220}, 90%, 45%)`;
+  };
 
   const handleStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     setIsDragging(true);
@@ -132,13 +129,15 @@ export function DebugLegend({ minDepth, maxDepth }: IDebugLegendProps) {
         <div className={styles.dragDots}>:::</div>
       </div>
       <div className={styles.itemsWrapper}>
-        {items.map((item, i) => (
-          <div key={i} className={styles.item}>
+        {getDepths(minDepth, maxDepth).map((depth) => (
+          <div key={depth} className={styles.item}>
             <div
               className={styles.dot}
-              style={{ backgroundColor: item.color }}
+              style={{ backgroundColor: getColor(depth) }}
             />
-            <span className={styles.label}>{item.label}</span>
+            <span className={styles.label}>
+              {depth.toFixed(1)} {t('units.m')}
+            </span>
           </div>
         ))}
       </div>

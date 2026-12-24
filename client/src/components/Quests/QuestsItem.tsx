@@ -10,6 +10,7 @@ import { ExpandButton } from '../UI/buttons/ExpandButton/ExpandButton';
 import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 
+import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 import { useClaimQuestReward } from '@/queries/quest.queries';
 
 import coinIcon from '@/assets/ui/coin.webp';
@@ -27,6 +28,7 @@ export function QuestItem({
   onToggle?: () => void;
 }) {
   const { t } = useTranslation();
+  const formatNumber = useFormatNumber();
   const claimMutation = useClaimQuestReward();
 
   const quest = pq.quest;
@@ -163,12 +165,12 @@ export function QuestItem({
           {quest.moneyReward > 0 && (
             <div className={`${styles.reward_item} ${styles.money}`}>
               <img src={coinIcon} alt="" className={styles.reward_icon} />
-              <span>{quest.moneyReward}</span>
+              <span>{formatNumber(quest.moneyReward)}</span>
             </div>
           )}
           {quest.xpReward > 0 && (
             <div className={`${styles.reward_item} ${styles.xp}`}>
-              <span>+{quest.xpReward} XP</span>
+              <span>+{formatNumber(quest.xpReward)} XP</span>
             </div>
           )}
         </div>

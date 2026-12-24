@@ -1,226 +1,107 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
-import { AxiosError } from 'axios';
 
-import type { ILoginResponse, IAuthForm } from '@/common/types';
+import type { ILoginData, ILoginResponse } from '@/common/types';
 
-import { DefaultButton } from '@/components/UI/buttons/DefaultButton/DefaultButton';
-import { EyeIconOpen, EyeIconClosed } from '@/components/UI/icons/EyeIcons';
+import { useLoginMutation } from '@/queries/auth.queries';
+import { getAuthErrorText, isAuthError } from '@/common/utils/auth-error.util';
+import { emailRules, requiredRules } from '@/common/utils/auth-rules.util';
 
-import {
-  useLoginMutation,
-  useResendActivationMutation,
-} from '@/queries/auth.queries';
+import { AuthField } from './AuthField';
+import { AuthForm } from './AuthForm';
+import { AuthNotice } from './AuthNotice';
+import { GoogleButton } from './GoogleButton';
+import { PasswordField } from './PasswordField';
+import { ResendActivation } from './ResendActivation';
 
 import styles from './AuthForm.module.css';
 
 interface LoginFormProps {
+  /** The address typed in another form. */
+  email: string;
   onBack: () => void;
-  onForgotPassword: () => void;
-  onSuccess: (data: ILoginResponse) => void;
+  onForgotPassword: (email: string) => void;
   onRegister: () => void;
+  onSuccess: (data: ILoginResponse) => void;
 }
 
 export const LoginForm = ({
+  email,
   onBack,
   onForgotPassword,
-  onSuccess,
   onRegister,
+  onSuccess,
 }: LoginFormProps) => {
-  const { t, i18n } = useTranslation();
-  const [showPassword, setShowPassword] = useState(false);
-  const [serverError, setServerError] = useState<string | null>(null);
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
-  const isActivated = searchParams.get('activated') === 'true';
-  const activationError = searchParams.get('activationError') === 'true';
 
   const {
     register,
     handleSubmit,
     getValues,
     formState: { errors },
-  } = useForm<IAuthForm>({
-    mode: 'onSubmit',
-  });
+  } = useForm<ILoginData>({ defaultValues: { email, password: '' } });
 
-  const resendActivation = useResendActivationMutation();
-  const needsActivation =
-    serverError === 'landing.auth.errors.emailNotActivated';
-
-  const { mutate, isPending } = useLoginMutation(
-    (data) => onSuccess(data),
-    (error: AxiosError<{ message: string }>) => {
-      setServerError(
-        error.response?.data?.message || 'landing.auth.errors.generic',
-      );
-    },
-  );
+  const { mutate, isPending, isIdle, error, variables } =
+    useLoginMutation(onSuccess);
 
   return (
-    <form
-      className={styles.authForm}
+    <AuthForm
+      title={t('landing.login.title')}
+      submitText={t('landing.auth.login')}
+      isPending={isPending}
       onSubmit={handleSubmit((data) => mutate(data))}
-      noValidate
-      aria-label={t('landing.login.title')}
+      onBack={onBack}
+      footer={
+        <p className={styles.switch}>
+          {t('landing.auth.noAccount')}{' '}
+          <button type="button" className={styles.link} onClick={onRegister}>
+            {t('landing.auth.register')}
+          </button>
+        </p>
+      }
     >
-      <h2 className={styles.formTitle}>{t('landing.login.title')}</h2>
-
-      {isActivated && !serverError && (
-        <div className={styles.serverSuccess} role="status">
-          {t('landing.auth.errors.accountActivated')}
-        </div>
+      {/* How the link from the letter worked. */}
+      {isIdle && searchParams.get('activated') === 'true' && (
+        <AuthNotice type="success">{t('landing.auth.activated')}</AuthNotice>
       )}
-
-      {activationError && !serverError && (
-        <div className={styles.serverError} role="alert">
+      {isIdle && searchParams.get('activationError') === 'true' && (
+        <AuthNotice type="error">
           {t('landing.auth.errors.invalidActivationLink')}
-        </div>
+        </AuthNotice>
       )}
 
-      {serverError && (
-        <div className={styles.serverError} role="alert">
-          {serverError.startsWith('landing.auth.errors.accountBanned:::')
-            ? `${t('landing.auth.errors.accountBanned')}: ${serverError.split(':::')[1]}`
-            : t(serverError)}
-        </div>
+      {error && (
+        <AuthNotice type="error">{getAuthErrorText(t, error)}</AuthNotice>
+      )}
+      {isAuthError(error, 'googleAccount') && <GoogleButton />}
+      {isAuthError(error, 'emailNotActivated') && variables && (
+        <ResendActivation email={variables.email} />
       )}
 
-      {needsActivation &&
-        (resendActivation.isSuccess ? (
-          <div className={styles.serverSuccess} role="status">
-            {t('landing.auth.activationResent')}
-          </div>
-        ) : (
-          <button
-            type="button"
-            className={styles.forgotPassword}
-            disabled={resendActivation.isPending}
-            onClick={() =>
-              resendActivation.mutate({
-                email: getValues('email'),
-                language: i18n.language,
-              })
-            }
-          >
-            {resendActivation.isPending
-              ? t('common.loading')
-              : t('landing.auth.resendActivation')}
-          </button>
-        ))}
+      <AuthField
+        label={t('landing.login.email')}
+        error={errors.email}
+        type="email"
+        autoComplete="username"
+        placeholder="mail@example.com"
+        {...register('email', emailRules)}
+      />
+      <PasswordField
+        label={t('landing.login.password')}
+        error={errors.password}
+        autoComplete="current-password"
+        {...register('password', requiredRules)}
+      />
 
-      <div className={styles.formGroup}>
-        <label htmlFor="login-email" className={styles.formLabel}>
-          {t('landing.login.email')}
-        </label>
-        <input
-          id="login-email"
-          type="email"
-          autoComplete="username"
-          inputMode="email"
-          className={`${styles.formInput} ${errors.email ? styles.formInputError : ''}`}
-          placeholder="mail@example.com"
-          aria-invalid={!!errors.email}
-          aria-describedby={errors.email ? 'login-email-error' : undefined}
-          {...register('email', {
-            required: t('validation.required'),
-            pattern: {
-              value: /\S+@\S+\.\S+/,
-              message: t('validation.emailFormat'),
-            },
-          })}
-        />
-        {errors.email && (
-          <span
-            id="login-email-error"
-            className={styles.errorMessage}
-            role="alert"
-          >
-            {errors.email.message}
-          </span>
-        )}
-      </div>
-
-      <div className={styles.formGroup}>
-        <label htmlFor="login-password" className={styles.formLabel}>
-          {t('landing.login.password')}
-        </label>
-        <div className={styles.passwordWrapper}>
-          <input
-            id="login-password"
-            type={showPassword ? 'text' : 'password'}
-            className={`${styles.formInput} ${errors.password ? styles.formInputError : ''}`}
-            placeholder="••••••••"
-            aria-invalid={!!errors.password}
-            aria-describedby={
-              errors.password ? 'login-password-error' : undefined
-            }
-            autoComplete="current-password"
-            {...register('password', {
-              required: t('validation.required'),
-            })}
-          />
-          <button
-            type="button"
-            className={styles.eyeBtn}
-            onClick={() => setShowPassword((p) => !p)}
-            aria-label={
-              showPassword
-                ? t('landing.auth.hidePassword')
-                : t('landing.auth.showPassword')
-            }
-            aria-pressed={showPassword}
-          >
-            {showPassword ? <EyeIconClosed /> : <EyeIconOpen />}
-          </button>
-        </div>
-        {errors.password && (
-          <span
-            id="login-password-error"
-            className={styles.errorMessage}
-            role="alert"
-          >
-            {errors.password.message}
-          </span>
-        )}
-      </div>
-
-      <div className={styles.formActions}>
-        <DefaultButton
-          size="lg"
-          type="submit"
-          style={{ width: '100%' }}
-          playSound={false}
-          disabled={isPending}
-        >
-          {isPending ? t('common.loading') : t('landing.auth.login')}
-        </DefaultButton>
-
-        <button
-          type="button"
-          className={styles.forgotPassword}
-          onClick={onForgotPassword}
-        >
-          {t('landing.login.forgot')}
-        </button>
-
-        <button
-          type="button"
-          className={styles.forgotPassword}
-          onClick={onRegister}
-        >
-          {t('landing.auth.noAccount')}
-        </button>
-
-        <button
-          type="button"
-          className={styles.forgotPassword}
-          onClick={onBack}
-        >
-          {t('landing.login.back')}
-        </button>
-      </div>
-    </form>
+      <button
+        type="button"
+        className={`${styles.link} ${styles.forgot}`}
+        onClick={() => onForgotPassword(getValues('email'))}
+      >
+        {t('landing.login.forgot')}
+      </button>
+    </AuthForm>
   );
 };

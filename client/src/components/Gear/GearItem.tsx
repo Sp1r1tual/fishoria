@@ -17,6 +17,8 @@ interface IGearItemProps {
   name: string;
   description?: string;
   equippedLabel: string;
+  /** What a click does, when it is not simply putting the item on. */
+  actionLabel?: string;
   deleteTooltip?: string;
 }
 
@@ -30,6 +32,7 @@ export function GearItem({
   name,
   description,
   equippedLabel,
+  actionLabel,
   deleteTooltip,
 }: IGearItemProps) {
   const isBroken =
@@ -157,6 +160,11 @@ export function GearItem({
           </div>
         )}
 
+        {actionLabel && canEquip && (
+          <div className={styles['gear-item__status--action']}>
+            {actionLabel}
+          </div>
+        )}
         {isSelected && (
           <div className={styles['gear-item__status--equipped']}>
             {equippedLabel}

@@ -1,100 +1,73 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
-import { useScrollCssVar } from '@/hooks/ui/useScrollCssVar';
-import { useDynamicBounds } from '@/hooks/game/useDynamicBounds';
+import type { AuthModeType } from '@/common/types';
+
 import { useResetScrollOnMount } from '@/hooks/ui/useResetScrollOnMount';
 
 import { LandingLayout } from '@/layouts/LandingLayout';
-import { Masonry } from '@/components/landing/Masonry';
-import { BrandingHeader } from '@/components/landing/BrandingHeader';
-import { BottomInfo } from '@/components/landing/BottomInfo';
-import { CompanyBranding } from '@/components/landing/CompanyBranding';
-import { AuthBox } from '@/components/landing/AuthBox';
-import { ScrollHint } from '@/components/landing/ScrollHint';
-import { TapHint } from '@/components/landing/TapHint';
 import { ScrollToTop } from '@/components/UI/ScrollToTop/ScrollToTop';
+
+import { AuthBox } from './AuthBox';
+import { BottomInfo } from './BottomInfo';
+import { BrandingHeader } from './BrandingHeader';
+import { CompanyBranding } from './CompanyBranding';
+import { Features } from './Features';
+import { LandingSection } from './LandingSection';
+import { Masonry } from './Masonry';
+import { ScrollHint } from './ScrollHint';
 
 import styles from './Landing.module.css';
 
-/** One column: narrow screens and phones on their side. Same as in the CSS. */
-const ONE_COLUMN =
-  '(max-width: 900px), (max-height: 550px) and (orientation: landscape)';
-
 export const Landing = () => {
   const { t } = useTranslation();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const leftColumnRef = useRef<HTMLDivElement>(null);
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
 
-  const [isSmallScreen, setIsSmallScreen] = useState(
-    () =>
-      typeof window !== 'undefined' && window.matchMedia(ONE_COLUMN).matches,
-  );
-  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<AuthModeType>(() => {
+    // The link from the activation letter leads to the sign-in form.
+    if (searchParams.has('activated') || searchParams.has('activationError')) {
+      return 'login';
+    }
+    // The page of the new password asks for a certain form.
+    const state = location.state as { authMode?: AuthModeType } | null;
+    return state?.authMode ?? 'selection';
+  });
+  const isFormOpen = authMode !== 'selection';
 
   useResetScrollOnMount();
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia(ONE_COLUMN);
-    const handleMediaChange = (event: MediaQueryListEvent | MediaQueryList) => {
-      setIsSmallScreen(event.matches);
-    };
-
-    handleMediaChange(mediaQuery);
-    mediaQuery.addEventListener('change', handleMediaChange);
-
-    return () => {
-      mediaQuery.removeEventListener('change', handleMediaChange);
-    };
-  }, []);
-
-  useDynamicBounds(leftColumnRef, containerRef, '--min-allowed-height', 60, []);
-  useScrollCssVar(containerRef, containerRef, '--scroll-y');
-  const dynamicMinHeight = `max(var(--min-allowed-height, 500px), calc(100dvh - calc(var(--scroll-y, 0px) * 1.5)))`;
-
   return (
-    <LandingLayout
-      ref={containerRef}
-      bubbleCount={30}
-      contentClassName={styles.content}
-    >
-      <section
-        className={styles.topSection}
-        style={{ minHeight: dynamicMinHeight }}
-        aria-label={t('landing.hero.ariaLabel', 'Game introduction')}
-      >
-        <div ref={leftColumnRef} className={styles.leftColumn}>
-          {!isFormOpen && <BrandingHeader />}
-
-          <AuthBox
-            onModeChange={(mode) => setIsFormOpen(mode !== 'selection')}
-          />
-        </div>
-
-        {!isSmallScreen ? <Masonry /> : <ScrollHint hidden={isFormOpen} />}
-      </section>
-
-      <section
-        className={styles.bottomReveal}
-        aria-label={t('landing.features.ariaLabel', 'Game features')}
-      >
-        {isSmallScreen && <Masonry />}
-
-        <div className={styles.bottomInfoContainer}>
-          <div className={styles.bottomInfoHeader}>
-            <h2>- {t('bottomInfo.title')} -</h2>
+    <LandingLayout>
+      <main className={styles.page}>
+        <section
+          className={styles.hero}
+          aria-label={t('landing.hero.ariaLabel')}
+        >
+          <div className={styles.intro}>
+            <BrandingHeader isCompact={isFormOpen} />
+            <AuthBox mode={authMode} onModeChange={setAuthMode} />
+            {!isFormOpen && (
+              <div className={styles.scrollHint}>
+                <ScrollHint />
+              </div>
+            )}
           </div>
-          <div className={styles.bottomInfoWrapper}>
-            <BottomInfo />
-            <TapHint
-              hidden={isFormOpen}
-              hideOnHover
-              top={isSmallScreen ? '25%' : '50%'}
-            />
-          </div>
-          <CompanyBranding />
-        </div>
-      </section>
+
+          <Masonry />
+        </section>
+
+        <LandingSection title={t('landing.features.title')}>
+          <Features />
+        </LandingSection>
+
+        <LandingSection title={t('bottomInfo.title')}>
+          <BottomInfo />
+        </LandingSection>
+
+        <CompanyBranding />
+      </main>
 
       <ScrollToTop />
     </LandingLayout>

@@ -1,173 +1,169 @@
-.rewardContainer {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* Four days in a row; the main prize takes the rest of the second one. */
+.week {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 10px;
-  padding: 10px 14px;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  width: 100%;
+  padding: 6px 2px;
+  list-style: none;
 }
 
-.calendarGrid {
-  display: flex;
-  justify-content: flex-start;
-  gap: 6px;
-  width: 100%;
-  margin-bottom: 8px;
-  padding: 6px 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  cursor: grab;
-  user-select: none;
-}
-
-.calendarGrid:active {
-  cursor: grabbing;
-}
-
-@media (pointer: fine) {
-  .calendarGrid {
-    scrollbar-width: none;
-  }
-  .calendarGrid::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-@media (pointer: coarse) {
-  .calendarGrid {
-    scrollbar-width: thin;
-  }
-  .calendarGrid::-webkit-scrollbar {
-    height: 4px;
-    display: block;
-  }
-  .calendarGrid::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 2px;
-  }
-  .calendarGrid::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 2px;
-  }
-}
-
-.calendarCell {
-  flex: 1 0 54px;
+.day {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 8px 4px;
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  position: relative;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  gap: 6px;
+  padding: 10px 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(148, 163, 184, 0.24),
+    rgba(148, 163, 184, 0.05) 75%
+  );
 }
 
-.calendarCellTitle {
-  font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.6);
-  font-weight: bold;
-  margin-bottom: 4px;
+.day:last-child {
+  grid-column: span 2;
+  border-color: rgba(251, 191, 36, 0.35);
 }
 
-.calendarCellIcon {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  margin-bottom: 4px;
+.name {
+  color: var(--clr-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 
-.iconStack {
-  position: relative;
-  width: 36px;
-  height: 28px;
-  margin-bottom: 4px;
+.icons {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
+  height: 40px;
 }
 
-.stackedIcon {
-  position: absolute;
-  width: 18px;
-  height: 18px;
+.icon {
+  width: 40px;
+  height: 40px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
 }
 
-.stackedIcon:nth-child(1) {
-  transform: translateX(-8px) translateY(3px) rotate(-15deg);
-  z-index: 1;
+/* A handful of things: they lie one on another. */
+.icon:not(:only-child) {
+  width: 34px;
+  height: 34px;
 }
 
-.stackedIcon:nth-child(2) {
-  transform: translateX(8px) translateY(3px) rotate(15deg);
-  z-index: 2;
+.icon + .icon {
+  margin-left: -10px;
 }
 
-.stackedIcon:nth-child(3) {
-  transform: translateY(-4px) scale(1.1);
-  z-index: 3;
+.day:last-child .icon {
+  width: 44px;
+  height: 44px;
 }
 
-.calendarCellQty {
-  font-size: 0.7rem;
-  font-weight: bold;
-  color: #ffd700;
+.day:last-child .icon + .icon {
+  margin-left: 4px;
 }
 
-.claimedCell {
-  background: rgba(74, 222, 128, 0.08);
-  border-color: rgba(74, 222, 128, 0.2);
-  opacity: 0.7;
+.amount {
+  color: var(--clr-accent);
+  font-size: 0.9rem;
+  font-weight: 800;
 }
 
-.claimedCell .calendarCellTitle {
-  color: rgba(74, 222, 128, 0.8);
+.day.claimed {
+  border-color: rgba(46, 204, 113, 0.35);
+  background: rgba(46, 204, 113, 0.08);
 }
 
-.claimedBadge {
+.claimed .icons,
+.claimed .amount {
+  opacity: 0.5;
+}
+
+.check {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 16px;
-  height: 16px;
-  background: #4ade80;
-  color: #000;
+  top: -6px;
+  right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-  font-weight: bold;
-  box-shadow: 0 0 6px rgba(74, 222, 128, 0.6);
+  background: var(--clr-primary);
+  color: #06210f;
+  font-size: 0.75rem;
+  font-weight: 900;
 }
 
-.activeCell {
-  background: rgba(255, 215, 0, 0.12);
-  border: 1px solid #ffd700;
-  box-shadow: 0 0 10px rgba(255, 215, 0, 0.25);
-  transform: scale(1.04);
+.day.today {
+  border-color: var(--clr-accent);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(251, 191, 36, 0.32),
+    rgba(251, 191, 36, 0.08) 75%
+  );
+  animation: today-glow 1.6s ease-in-out infinite alternate;
 }
 
-.activeCell .calendarCellTitle {
-  color: #ffd700;
+@keyframes today-glow {
+  from {
+    box-shadow: 0 0 6px rgba(251, 191, 36, 0.2);
+  }
+  to {
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.5);
+  }
 }
 
-.activeCell .calendarCellQty {
+.today .name {
   color: #fff;
 }
 
-.lockedCell {
-  opacity: 0.4;
+@media (max-width: 480px) {
+  .week {
+    gap: 8px;
+  }
+
+  .icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .icon:not(:only-child) {
+    width: 28px;
+    height: 28px;
+  }
+
+  .day:last-child .icon {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+/* Phones on their side. */
+@media (max-height: 480px) {
+  .week {
+    gap: 6px 8px;
+  }
+
+  .day {
+    gap: 2px;
+    padding: 6px 4px;
+  }
+
+  .icons,
+  .day .icon {
+    height: 30px;
+  }
+
+  .day .icon {
+    width: 30px;
+  }
+
+  .amount {
+    font-size: 0.8rem;
+  }
 }

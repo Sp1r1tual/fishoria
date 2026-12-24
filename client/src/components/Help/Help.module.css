@@ -16,7 +16,7 @@
 
 .help__guide-title {
   font-size: 1.2rem;
-  color: var(--clr-primary-light);
+  color: var(--clr-text);
   margin: 0;
   font-weight: 600;
 }
@@ -47,7 +47,7 @@
 
 .help__category-title {
   font-size: 1.2rem;
-  color: var(--clr-primary-light);
+  color: var(--clr-text);
   margin: 0 0 8px 0;
   padding-left: 8px;
   border-left: 4px solid var(--clr-accent);

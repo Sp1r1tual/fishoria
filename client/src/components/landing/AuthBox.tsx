@@ -1,126 +1,98 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import { addToast } from '@/store/slices/uiSlice';
 
-import type { ILoginResponse } from '@/common/types';
+import type { AuthModeType, ILoginResponse } from '@/common/types';
 
 import { DefaultButton } from '@/components/UI/buttons/DefaultButton/DefaultButton';
-import { LoginForm } from '@/components/landing/LoginForm';
-import { RegisterForm } from '@/components/landing/RegisterForm';
-import { ForgotPasswordForm } from '@/components/landing/ForgotPasswordForm';
 
+import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { setUser } from '@/store/slices/authSlice';
-import { type AppDispatch } from '@/store/store';
+import { translateAuthMessage } from '@/common/utils/auth-error.util';
 
-import { AuthService } from '@/services/auth.service';
+import { AuthNotice } from './AuthNotice';
+import { ForgotPasswordForm } from './ForgotPasswordForm';
+import { GoogleButton } from './GoogleButton';
+import { LegalNotice } from './LegalNotice';
+import { LoginForm } from './LoginForm';
+import { MailSent } from './MailSent';
+import { RegisterForm } from './RegisterForm';
 
-import googleIcon from '@/assets/landing/google.webp';
-
-import styles from './AuthBox.module.css';
-
-type AuthMode = 'selection' | 'login' | 'register' | 'forgot' | 'success';
+import styles from './AuthForm.module.css';
 
 interface AuthBoxProps {
-  onModeChange?: (mode: AuthMode) => void;
+  mode: AuthModeType;
+  onModeChange: (mode: AuthModeType) => void;
 }
 
-export const AuthBox = ({ onModeChange }: AuthBoxProps) => {
+/** Where the player goes on after another form has opened. */
+const focusForm = (box: HTMLElement | null) => {
+  // A touch screen would open its keyboard over the form.
+  const canType = window.matchMedia('(pointer: fine)').matches;
+  const target =
+    (canType && box?.querySelector('input')) ||
+    box?.querySelector('h2') ||
+    box?.querySelector('button');
+  target?.focus();
+};
+
+export const AuthBox = ({ mode, onModeChange }: AuthBoxProps) => {
   const { t } = useTranslation();
-  const dispatch = useDispatch<AppDispatch>();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [authMode, setAuthMode] = useState<AuthMode>(() =>
-    searchParams.get('activated') === 'true' ||
-    searchParams.get('activationError') === 'true'
-      ? 'login'
-      : 'selection',
-  );
-  const [successMessage, setSuccessMessage] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const hasNotifiedRef = useRef(false);
+  const boxRef = useRef<HTMLElement>(null);
+  const shownModeRef = useRef(mode);
+  // One address for all forms: nobody wants to type it twice.
+  const [email, setEmail] = useState('');
+  const [letter, setLetter] = useState<'activation' | 'reset'>('activation');
+
+  // The server brings the player back from Google with it.
+  const [googleError] = useState(() => searchParams.get('error'));
+  useEffect(() => {
+    if (!searchParams.has('error')) return;
+    const rest = new URLSearchParams(searchParams);
+    rest.delete('error');
+    setSearchParams(rest, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
-    if (!hasNotifiedRef.current) {
-      hasNotifiedRef.current = true;
-      if (authMode !== 'selection' && onModeChange) {
-        onModeChange(authMode);
-      }
-    }
-  }, [authMode, onModeChange]);
+    if (shownModeRef.current === mode) return;
+    shownModeRef.current = mode;
+    focusForm(boxRef.current);
+  }, [mode]);
 
-  const hasNotifiedErrorRef = useRef(false);
-
-  useEffect(() => {
-    const error = searchParams.get('error');
-    if (error && !hasNotifiedErrorRef.current) {
-      hasNotifiedErrorRef.current = true;
-
-      let toastMsg = t(error);
-      if (error.startsWith('landing.auth.errors.accountBanned:::')) {
-        const reason = error.split(':::')[1];
-        toastMsg = `${t('landing.auth.errors.accountBanned')}: ${reason}`;
-      }
-
-      dispatch(addToast({ message: toastMsg, type: 'error' }));
-
-      const newParams = new URLSearchParams(searchParams);
-
-      newParams.delete('error');
-
-      navigate({ search: newParams.toString() }, { replace: true });
-    }
-  }, [searchParams, dispatch, t, navigate]);
-
-  const handleModeChange = useCallback(
-    (newMode: AuthMode) => {
-      setAuthMode(newMode);
-      if (onModeChange) {
-        onModeChange(newMode);
-      }
-    },
-    [onModeChange],
-  );
-
-  const handleLoginSuccess = (data: ILoginResponse) => {
+  const handleLogin = ({ user }: ILoginResponse) => {
     sessionStorage.removeItem('loggedOut');
     localStorage.setItem('hasSession', 'true');
-    dispatch(setUser(data.user));
-
-    const redirect = sessionStorage.getItem('redirectAfterLogin') || '/';
-    sessionStorage.removeItem('redirectAfterLogin');
-    navigate(redirect);
+    dispatch(setUser(user));
+    navigate('/', { replace: true });
   };
 
-  const handleRegisterSuccess = () => {
-    setSuccessMessage('landing.register.success');
-    handleModeChange('success');
-  };
-
-  const handleForgotSuccess = (message: string) => {
-    setSuccessMessage(message);
-    handleModeChange('success');
+  const handleMailSent = (kind: typeof letter) => (address: string) => {
+    setEmail(address);
+    setLetter(kind);
+    onModeChange('mailSent');
   };
 
   return (
     <section
-      className={styles.authBox}
-      aria-label={t('landing.auth.ariaLabel', 'Authentication')}
+      ref={boxRef}
+      className={styles.card}
+      aria-label={t('landing.auth.ariaLabel')}
     >
-      {authMode === 'selection' && (
-        <div
-          className={styles.authButtons}
-          role="group"
-          aria-label={t(
-            'landing.auth.methodsAriaLabel',
-            'Sign in or create account',
+      {mode === 'selection' && (
+        <div className={`${styles.form} fade-in`}>
+          {googleError && (
+            <AuthNotice type="error">
+              {translateAuthMessage(t, googleError)}
+            </AuthNotice>
           )}
-        >
           <DefaultButton
             size="lg"
             playSound={false}
-            onClick={() => handleModeChange('login')}
+            onClick={() => onModeChange('login')}
           >
             {t('landing.auth.login')}
           </DefaultButton>
@@ -128,67 +100,53 @@ export const AuthBox = ({ onModeChange }: AuthBoxProps) => {
             variant="secondary"
             size="lg"
             playSound={false}
-            onClick={() => handleModeChange('register')}
+            onClick={() => onModeChange('register')}
           >
             {t('landing.auth.register')}
           </DefaultButton>
 
-          <div className={styles.divider}>
-            <span>{t('landing.or_continue_with')}</span>
-          </div>
+          <p className={styles.divider}>{t('landing.auth.or')}</p>
 
-          <DefaultButton
-            variant="google"
-            size="lg"
-            playSound={false}
-            onClick={() => AuthService.googleLogin()}
-          >
-            <img src={googleIcon} alt="" className={styles.googleIcon} />
-            {t('landing.auth.google_short', 'Google')}
-          </DefaultButton>
+          <GoogleButton />
+          <LegalNotice />
         </div>
       )}
 
-      {authMode === 'login' && (
-        <div className={styles.animateContainer}>
-          <LoginForm
-            onSuccess={handleLoginSuccess}
-            onForgotPassword={() => handleModeChange('forgot')}
-            onRegister={() => handleModeChange('register')}
-            onBack={() => handleModeChange('selection')}
-          />
-        </div>
+      {mode === 'login' && (
+        <LoginForm
+          email={email}
+          onBack={() => onModeChange('selection')}
+          onForgotPassword={(address) => {
+            setEmail(address);
+            onModeChange('forgot');
+          }}
+          onRegister={() => onModeChange('register')}
+          onSuccess={handleLogin}
+        />
       )}
 
-      {authMode === 'register' && (
-        <div className={styles.animateContainer}>
-          <RegisterForm
-            onSuccess={handleRegisterSuccess}
-            onBack={() => handleModeChange('selection')}
-          />
-        </div>
+      {mode === 'register' && (
+        <RegisterForm
+          onBack={() => onModeChange('selection')}
+          onLogin={() => onModeChange('login')}
+          onSuccess={handleMailSent('activation')}
+        />
       )}
 
-      {authMode === 'forgot' && (
-        <div className={styles.animateContainer}>
-          <ForgotPasswordForm
-            onSuccess={handleForgotSuccess}
-            onBack={() => handleModeChange('login')}
-          />
-        </div>
+      {mode === 'forgot' && (
+        <ForgotPasswordForm
+          email={email}
+          onBack={() => onModeChange('login')}
+          onSuccess={handleMailSent('reset')}
+        />
       )}
 
-      {authMode === 'success' && (
-        <div className={styles.successBox} role="status" aria-live="polite">
-          <p className={styles.successMessage}>{t(successMessage)}</p>
-          <DefaultButton
-            size="lg"
-            playSound={false}
-            onClick={() => handleModeChange('login')}
-          >
-            {t('landing.auth.backToLogin')}
-          </DefaultButton>
-        </div>
+      {mode === 'mailSent' && (
+        <MailSent
+          letter={letter}
+          email={email}
+          onLogin={() => onModeChange('login')}
+        />
       )}
     </section>
   );

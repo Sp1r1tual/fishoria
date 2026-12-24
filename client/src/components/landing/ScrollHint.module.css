@@ -1,47 +1,27 @@
+/* Only where the rest of the page is out of sight: see Landing.module.css. */
 .scrollHint {
-  display: none;
   position: absolute;
-  bottom: 40px;
+  bottom: 12px;
   left: 50%;
-  transform: translateX(-50%);
-  color: rgba(255, 255, 255, 0.7);
-  z-index: 10;
-  animation: bounce 2s infinite ease-in-out;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  fill: none;
+  stroke: rgba(214, 240, 252, 0.75);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   pointer-events: none;
+  transition: opacity 0.3s ease;
+  animation: scroll-hint 2s infinite ease-in-out;
 }
 
-@keyframes bounce {
-  0%,
-  20% {
-    transform: translateX(-50%) translateY(0);
-  }
+.hidden {
+  opacity: 0;
+}
+
+@keyframes scroll-hint {
   50% {
-    transform: translateX(-50%) translateY(12px);
-  }
-  80%,
-  100% {
-    transform: translateX(-50%) translateY(0);
-  }
-}
-
-@media (max-width: 900px), (max-height: 550px) and (orientation: landscape) {
-  .scrollHint {
-    display: block;
-  }
-}
-
-@media (max-width: 640px) {
-  .scrollHint {
-    bottom: 30px;
-    color: rgba(255, 255, 255, 0.6);
-  }
-}
-
-@media (max-height: 550px) and (orientation: landscape) {
-  .scrollHint {
-    bottom: 5px;
-    /* Not in `transform`: the bounce sets that one. */
-    scale: 0.8;
-    transform-origin: left;
+    transform: translateY(8px);
   }
 }

@@ -3,10 +3,12 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
 import { useDialog } from '@/hooks/ui/useDialog';
+import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
 import { WoodyButton } from '../../buttons/WoodyButton/WoodyButton';
 import { CircleButton } from '../../buttons/CircleButton/CircleButton';
 import { BluredOverlay } from '../../BluredOverlay/BluredOverlay';
+import { ItemIcon } from '../../ItemIcon/ItemIcon';
 
 import styles from './ConfirmChoiceModal.module.css';
 
@@ -42,10 +44,10 @@ export function ConfirmChoiceModal({
   confirmButtonVariant = 'green',
 }: IConfirmChoiceModalProps) {
   const { t } = useTranslation();
-  const dialogRef = useDialog<HTMLDivElement>(
-    isOpen,
-    isLoading ? undefined : onCancel,
-  );
+  const formatNumber = useFormatNumber();
+  // The answer is on its way: too late to change it.
+  const handleClose = isLoading ? undefined : onCancel;
+  const dialogRef = useDialog<HTMLDivElement>(isOpen, handleClose);
   const titleId = useId();
 
   if (!isOpen) return null;
@@ -54,8 +56,8 @@ export function ConfirmChoiceModal({
   const finalCancelLabel = cancelLabel || t('nav.back');
 
   return createPortal(
-    <div className={styles.modal} onClick={onCancel}>
-      <BluredOverlay opacity={0.6} blurSize="8px" onClick={onCancel} />
+    <div className={styles.modal} onClick={handleClose}>
+      <BluredOverlay opacity={0.6} blurSize="8px" />
       <div
         ref={dialogRef}
         role="dialog"
@@ -79,28 +81,13 @@ export function ConfirmChoiceModal({
         </div>
 
         <div className={styles.modal__content}>
-          {icon && (
-            <div className={styles.modal__icon}>
-              {icon.includes('/') || icon.includes('data:') ? (
-                <img
-                  src={icon}
-                  alt=""
-                  style={{
-                    maxWidth: '100%',
-                    maxHeight: '100%',
-                    objectFit: 'contain',
-                  }}
-                />
-              ) : (
-                icon
-              )}
-            </div>
-          )}
+          <ItemIcon icon={icon} className={styles.modal__icon} />
           <p className={styles.modal__message}>{message}</p>
 
           {price !== undefined && coinIcon && (
             <div className={styles.modal__price}>
-              {t('shop.totalCost')} <img src={coinIcon} alt="" /> {price}
+              {t('shop.totalCost')} <img src={coinIcon} alt="" />{' '}
+              {formatNumber(price)}
             </div>
           )}
 

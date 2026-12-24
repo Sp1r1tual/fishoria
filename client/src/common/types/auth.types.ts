@@ -17,10 +17,20 @@ export interface ILoginResponse {
   success: boolean;
 }
 
-export interface IAuthForm {
+export interface ILoginData {
   email: string;
   password: string;
-  confirmPassword?: string;
-  username?: string;
-  language?: string;
 }
+
+export interface IRegisterData extends ILoginData {
+  username: string;
+  language: string;
+}
+
+/** What the sign-in card of the landing shows. */
+export type AuthModeType =
+  | 'selection'
+  | 'login'
+  | 'register'
+  | 'forgot'
+  | 'mailSent';

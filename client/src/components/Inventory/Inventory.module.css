@@ -151,8 +151,10 @@
   vertical-align: middle;
 }
 
-.inventory__table tr:hover {
-  background: rgba(255, 255, 255, 0.02);
+@media (hover: hover) {
+  .inventory__table tr:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
 }
 
 @media (max-width: 480px) {
@@ -226,11 +228,4 @@
   width: 72px;
   height: 72px;
   object-fit: contain;
-}
-
-.inventory__coin-icon-btn-sm {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-  margin-top: -2px;
 }

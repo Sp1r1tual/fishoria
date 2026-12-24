@@ -37,11 +37,6 @@
   box-sizing: border-box;
 }
 
-.lake-info--has-gb {
-  width: 250px;
-  min-width: 250px;
-}
-
 @media (min-width: 1045px) {
   .lake-info {
     width: 210px;
@@ -178,8 +173,6 @@
   background: transparent;
   height: 26px;
   padding: 0 12px;
-  box-sizing: border-box;
-  border-radius: 0;
   border: 1px solid rgba(255, 255, 255, 0.15);
   cursor: pointer;
   pointer-events: all;
@@ -190,6 +183,7 @@
 }
 
 .lake-info__activate-gb span {
+  white-space: nowrap;
   font-size: 0.75rem;
   font-weight: 700;
   color: #fff;
@@ -197,25 +191,16 @@
   letter-spacing: 0.5px;
 }
 
-.lake-info__groundbait-timer img {
-  width: 16px;
-  height: 16px;
-  object-fit: contain;
-}
-
-.lake-info__activate-gb img {
+.lake-info__gb-icon {
+  flex-shrink: 0;
   width: 20px;
   height: 20px;
-  object-fit: contain;
 }
 
-.lake-info__activate-gb:hover {
-  background: #485978;
-}
-
-.lake-info__activate-gb:hover span {
-  color: #fff;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+@media (hover: hover) {
+  .lake-info__activate-gb:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
 }
 
 .lake-info__activate-gb:active {
@@ -224,14 +209,12 @@
 
 @media (max-width: 1080px) {
   .lake-info__activate-gb {
-    height: 26px;
     padding: 0 6px;
     gap: 4px;
-    border-radius: 8px;
   }
-  .lake-info__activate-gb img {
-    width: 12px;
-    height: 12px;
+  .lake-info__gb-icon {
+    width: 16px;
+    height: 16px;
   }
   .lake-info__activate-gb span {
     font-size: 0.7rem;
@@ -298,14 +281,12 @@
   transition:
     background-color 0.2s ease,
     transform 0.2s ease;
-  padding: 0;
-  margin: 0;
-  outline: none;
 }
 
-.lake-info__cancel-gb:hover {
-  background: #dc2626;
-  transform: none;
+@media (hover: hover) {
+  .lake-info__cancel-gb:hover {
+    background: #dc2626;
+  }
 }
 
 .lake-info__cancel-gb:active {

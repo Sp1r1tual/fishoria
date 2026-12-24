@@ -35,8 +35,9 @@ export function AccountSection() {
           {t('settings.account')}
         </h3>
         <div className={styles['settings__logout-container']}>
+          {/* Red is for what cannot be undone: the button below. */}
           <WoodyButton
-            variant="red"
+            variant="brown"
             size="md"
             onClick={handleLogout}
             label={t('settings.logoutButton')}

@@ -10,10 +10,12 @@ import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
 
 import { useAppDispatch } from '@/hooks/core/useAppStore';
+import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 import { navigateTo, addToast } from '@/store/slices/uiSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useSellMutation } from '@/queries/shop.queries';
 
+import { getBaitName } from '@/common/utils/bait.util';
 import { getFishPrice } from '@/common/utils/fish.utils';
 
 import coinIcon from '@/assets/ui/coin.webp';
@@ -34,6 +36,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
 
   const { onPurchase } = useGameAudio(false);
   const { t } = useTranslation();
+  const formatNumber = useFormatNumber();
 
   const totalWeight = inventory.reduce(
     (s: number, f: IFishCatchMetadata) => s + f.weight,
@@ -60,7 +63,9 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
       onPurchase();
       dispatch(
         addToast({
-          message: t('inventory.soldMessage', { value: soldAmount }),
+          message: t('inventory.soldMessage', {
+            value: formatNumber(soldAmount),
+          }),
           type: 'success',
         }),
       );
@@ -145,7 +150,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
               alt=""
               className={styles['inventory__stat-icon']}
             />{' '}
-            {money}
+            {formatNumber(money)}
           </div>
           <div className={styles['inventory__stat-label']}>
             {t('inventory.balance')}
@@ -190,7 +195,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
                       {f.weight.toFixed(3)} {t('units.kg')}
                     </td>
                     <td className={styles['inventory__bait-cell']}>
-                      {t(`baits.${f.baitUsed}.name`)}
+                      {getBaitName(t, f.baitUsed)}
                     </td>
                     <td className={styles['inventory__lake-cell']}>
                       {t(`lakes.${f.lakeId}.name`)}
@@ -201,7 +206,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
                         alt=""
                         className={styles['inventory__coin-icon-sm']}
                       />{' '}
-                      {getFishPrice(f)}
+                      {formatNumber(getFishPrice(f))}
                     </td>
                   </tr>
                 ))}

@@ -1,0 +1,108 @@
+.water {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A fan of light from a point above the page. */
+.rays {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 110vh;
+  max-height: 1200px;
+  background: conic-gradient(
+    from 128deg at 26% -14%,
+    transparent 0deg,
+    rgba(176, 232, 255, 0.11) 7deg,
+    transparent 13deg,
+    transparent 21deg,
+    rgba(176, 232, 255, 0.15) 28deg,
+    transparent 37deg,
+    transparent 43deg,
+    rgba(176, 232, 255, 0.09) 49deg,
+    transparent 58deg,
+    transparent 66deg,
+    rgba(176, 232, 255, 0.12) 73deg,
+    transparent 80deg
+  );
+  -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 88%);
+  mask-image: linear-gradient(to bottom, #000 10%, transparent 88%);
+  transform-origin: 26% -14%;
+  animation: rays-sway 14s ease-in-out infinite alternate;
+}
+
+.raysSlow {
+  background: conic-gradient(
+    from 116deg at 68% -20%,
+    transparent 0deg,
+    rgba(120, 214, 255, 0.1) 10deg,
+    transparent 19deg,
+    transparent 34deg,
+    rgba(120, 214, 255, 0.12) 43deg,
+    transparent 54deg,
+    transparent 71deg,
+    rgba(120, 214, 255, 0.08) 80deg,
+    transparent 92deg
+  );
+  transform-origin: 68% -20%;
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+}
+
+@keyframes rays-sway {
+  from {
+    opacity: 0.55;
+    transform: rotate(-2.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(2.5deg);
+  }
+}
+
+/* The pictures look to the left, so the fish swim there. */
+.fish {
+  position: absolute;
+  left: 100%;
+  animation: swim-by 70s linear infinite;
+}
+
+.pike {
+  top: min(16vh, 160px);
+  width: 210px;
+  opacity: 0.5;
+  animation-duration: 58s;
+  animation-delay: -21s;
+}
+
+.carp {
+  top: min(74vh, 640px);
+  width: 260px;
+  opacity: 0.42;
+  animation-duration: 84s;
+  animation-delay: -52s;
+}
+
+.perch {
+  top: 128vh;
+  width: 170px;
+  opacity: 0.6;
+  animation-duration: 66s;
+  animation-delay: -30s;
+}
+
+@keyframes swim-by {
+  25% {
+    transform: translate3d(calc(-25vw - 80px), -22px, 0) rotate(1.5deg);
+  }
+  50% {
+    transform: translate3d(calc(-50vw - 160px), 8px, 0) rotate(-1.5deg);
+  }
+  75% {
+    transform: translate3d(calc(-75vw - 240px), -14px, 0) rotate(1deg);
+  }
+  100% {
+    transform: translate3d(calc(-100vw - 320px), 6px, 0);
+  }
+}

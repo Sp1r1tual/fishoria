@@ -10,45 +10,33 @@ import styles from './GameClock.module.css';
 interface IGameClockProps {
   className?: string;
   iconClassName?: string;
-  mode?: 'game' | 'real';
 }
 
 export function GameClock({
   className = '',
   iconClassName = '',
-  mode = 'game',
 }: IGameClockProps) {
   const timeTextRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const update = () => {
-      if (timeTextRef.current) {
-        const now = TimeManager.getTime(mode);
-        timeTextRef.current.innerText = now.toLocaleTimeString([], {
-          hour: '2-digit',
-          minute: '2-digit',
-          timeZone: 'UTC',
-        });
-      }
+      if (!timeTextRef.current) return;
+      // Hours and minutes of the ISO form: the same width in every language.
+      timeTextRef.current.innerText = TimeManager.getTime('game')
+        .toISOString()
+        .slice(11, 16);
     };
 
     update();
 
     const interval = setInterval(update, 1000);
-    const unbind = GameEvents.on(
-      'timeUpdate',
-      (data: { hour: number; mode: string }) => {
-        if (data.mode === mode) {
-          update();
-        }
-      },
-    );
+    const unbind = GameEvents.on('timeUpdate', update);
 
     return () => {
       clearInterval(interval);
       unbind();
     };
-  }, [mode]);
+  }, []);
 
   return (
     <div className={`${styles.clock} ${className}`}>

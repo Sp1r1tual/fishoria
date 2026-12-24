@@ -13,3 +13,10 @@
   color: #fff;
   font-weight: 700;
 }
+
+@media (max-width: 1024px) {
+  .message {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+}

@@ -1,66 +1,59 @@
-import { activateOnKey } from '@/common/utils/a11y.util';
-
 import styles from './HUDSlot.module.css';
 
 interface IHUDSlotProps {
+  label: string;
   children?: React.ReactNode;
   badge?: React.ReactNode;
-  onClick?: (e: React.MouseEvent) => void;
-  className?: string;
-  badgeClassName?: string;
-  active?: boolean;
+  onClick?: () => void;
+  /** For a switch. */
+  isPressed?: boolean;
+  /** For a button that opens a list. */
+  isExpanded?: boolean;
   disabled?: boolean;
-  title?: string;
-  /** Accessible name when there is no `title`. */
-  label?: string;
   attention?: boolean;
-  id?: string;
 }
 
+/**
+ * A round button of the bottom bar. A real <button>, not a div: only so the
+ * Space that hooks the fish does not also press the slot clicked last.
+ */
 export function HUDSlot({
+  label,
   children,
   badge,
   onClick,
-  className = '',
-  badgeClassName = '',
-  active = false,
+  isPressed,
+  isExpanded,
   disabled = false,
-  title = '',
-  label,
   attention = false,
-  id,
 }: IHUDSlotProps) {
   const circleClass = [
     styles['hud-slot__circle'],
-    active ? styles['hud-slot__circle--active'] : '',
-    disabled ? styles['hud-slot__circle--disabled'] : '',
+    isPressed || isExpanded ? styles['hud-slot__circle--active'] : '',
     attention ? styles['hud-slot__circle--attention'] : '',
-    className,
   ]
     .filter(Boolean)
     .join(' ');
 
   return (
-    <div className={styles['hud-slot']} id={id}>
-      <div
+    <div className={styles['hud-slot']}>
+      <button
+        type="button"
         className={circleClass}
-        onClick={!disabled ? onClick : undefined}
-        title={title}
-        aria-label={label || title || undefined}
-        role="button"
-        tabIndex={disabled ? -1 : 0}
-        aria-disabled={disabled || undefined}
-        onKeyDown={activateOnKey}
+        onClick={onClick}
+        disabled={disabled}
+        title={label}
+        aria-label={label}
+        aria-pressed={isPressed}
+        aria-expanded={isExpanded}
       >
         {children}
         {attention && (
-          <div className={styles['hud-slot__attention-marker']}>!</div>
+          <span className={styles['hud-slot__attention-marker']}>!</span>
         )}
-      </div>
+      </button>
       {badge !== undefined && (
-        <div className={`${styles['hud-slot__badge']} ${badgeClassName}`}>
-          {badge}
-        </div>
+        <div className={styles['hud-slot__badge']}>{badge}</div>
       )}
     </div>
   );

@@ -13,7 +13,7 @@ export const router = createBrowserRouter([
     path: '/server-unavailable',
     lazy: Pages.ServerUnavailablePage,
     handle: {
-      title: (t: TFunction) => t('serverUnavailable.title'),
+      title: (t: TFunction) => `Fishoria | ${t('serverUnavailable.title')}`,
       description: (t: TFunction) => t('serverUnavailable.description'),
       noindex: true,
     },
@@ -56,6 +56,15 @@ export const router = createBrowserRouter([
         handle: {
           title: (t: TFunction) => `Fishoria | ${t('terms.title')}`,
           description: (t: TFunction) => t('meta.terms'),
+          noindex: true,
+        },
+      },
+      {
+        path: '*',
+        lazy: Pages.NotFoundPage,
+        handle: {
+          title: (t: TFunction) => `Fishoria | ${t('notFound.title')}`,
+          description: (t: TFunction) => t('notFound.description'),
           noindex: true,
         },
       },

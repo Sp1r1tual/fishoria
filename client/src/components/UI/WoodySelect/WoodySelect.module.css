@@ -21,14 +21,14 @@
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
 }
 
-.woody-select__trigger:hover {
-  border-color: rgba(251, 191, 36, 0.6);
-  background: linear-gradient(135deg, #253347 0%, #172033 100%);
+@media (hover: hover) {
+  .woody-select__trigger:hover {
+    border-color: rgba(251, 191, 36, 0.6);
+    background: linear-gradient(135deg, #253347 0%, #172033 100%);
+  }
 }
 
-.woody-select__trigger--open {
-  transform: none;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+.woody-select__trigger.woody-select__trigger--open {
   border-color: #fbbf24;
 }
 
@@ -61,7 +61,7 @@
   border: 1px solid rgba(251, 191, 36, 0.7);
   border-radius: 12px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
-  z-index: 2000;
+  z-index: 50; /* over the page, under its sticky header */
   overflow: hidden;
   opacity: 0;
   visibility: hidden;
@@ -74,6 +74,7 @@
 }
 
 .woody-select__dropdown-inner {
+  list-style: none;
   overflow-y: auto;
   overflow-x: hidden;
   max-height: 192px; /* 4 items * 48px */
@@ -107,7 +108,7 @@
   opacity: 1;
   visibility: visible;
   transform: translateY(0) scale(1);
-  pointer-events: all;
+  pointer-events: auto;
 }
 
 .woody-select__option {
@@ -134,8 +135,8 @@
   border-bottom: none;
 }
 
-.woody-select__option--active,
-.woody-select__option:hover {
+/* The pointer moves the active option too. */
+.woody-select__option--active {
   background: rgba(251, 191, 36, 0.1);
   color: #fff;
   padding-left: 24px;
@@ -169,8 +170,7 @@
   font-size: 0.75rem;
   padding: 0 16px;
 }
-.woody-select--sm .woody-select__option--active,
-.woody-select--sm .woody-select__option:hover {
+.woody-select--sm .woody-select__option--active {
   padding-left: 20px;
 }
 .woody-select--sm .woody-select__arrow {
@@ -179,10 +179,4 @@
 }
 .woody-select--sm .woody-select__check {
   font-size: 0.95rem;
-}
-
-.woody-select__dropdown-inner {
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }

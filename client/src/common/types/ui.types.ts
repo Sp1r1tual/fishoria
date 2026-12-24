@@ -15,14 +15,10 @@ export interface IToast {
 }
 
 export type UniversalModalType =
+  | 'default'
   | 'info'
-  | 'error'
   | 'success'
   | 'warning'
-  | 'question'
-  | 'store'
-  | 'gear'
-  | 'default'
   | 'danger';
 
 export interface IModalConfig {

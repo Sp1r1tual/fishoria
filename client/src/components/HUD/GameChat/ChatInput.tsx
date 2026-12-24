@@ -5,6 +5,9 @@ import { useIOSInputFix } from '@/hooks/ui/useIOSInputFix';
 
 import styles from './GameChat.module.css';
 
+/** The same limit as on the server. */
+const MAX_LENGTH = 100;
+
 interface ChatInputProps {
   onSendMessage: (text: string) => void;
 }
@@ -32,22 +35,27 @@ export const ChatInput = ({ onSendMessage }: ChatInputProps) => {
         type="text"
         className={styles.chat__input}
         placeholder={t('hud.chat.placeholder')}
-        maxLength={100}
+        aria-label={t('hud.chat.tabs.messages')}
+        maxLength={MAX_LENGTH}
         value={inputValue}
         onChange={(e) => setInputValue(e.target.value)}
         {...inputProps}
       />
       <span
         className={`${styles.chat__counter} ${
-          inputValue.length >= 90 ? styles['chat__counter--warning'] : ''
+          inputValue.length >= MAX_LENGTH - 10
+            ? styles['chat__counter--warning']
+            : ''
         }`}
       >
-        {inputValue.length}/100
+        {inputValue.length}/{MAX_LENGTH}
       </span>
       <button
         type="submit"
         className={styles.chat__send_btn}
         disabled={!inputValue.trim()}
+        aria-label={t('hud.chat.actions.send')}
+        title={t('hud.chat.actions.send')}
       >
         <svg
           viewBox="0 0 24 24"

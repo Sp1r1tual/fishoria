@@ -12,7 +12,6 @@ import { store } from '@/store/store';
 
 import { TimeManager } from '@/game/managers/TimeManager';
 import { getGameSocket } from '@/services/socket.service';
-import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './DebugTerminal.module.css';
 
@@ -257,27 +256,15 @@ export function DebugTerminal({
     <div
       className={`${styles.terminal} ${!isExpanded ? styles['terminal--collapsed'] : ''} ${!isVisible ? styles['terminal--hidden'] : ''}`}
     >
-      <div
+      <button
+        type="button"
         className={styles.header}
-        role="button"
-        tabIndex={0}
-        onKeyDown={activateOnKey}
         aria-expanded={isExpanded}
         onClick={() => setIsExpanded(!isExpanded)}
       >
         <span className={styles.title}>DEBUG SHELL v0.1.7</span>
-        <WoodyButton
-          variant="brown"
-          size="sm"
-          className={styles.toggleBtn}
-          onClick={(e) => {
-            e.stopPropagation();
-            setIsExpanded(!isExpanded);
-          }}
-        >
-          {isExpanded ? '[ _ ]' : '[ □ ]'}
-        </WoodyButton>
-      </div>
+        <span aria-hidden="true">{isExpanded ? '[ _ ]' : '[ □ ]'}</span>
+      </button>
 
       {isExpanded && (
         <>
@@ -302,6 +289,7 @@ export function DebugTerminal({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
+              aria-label="Command"
               autoComplete="off"
               spellCheck="false"
               autoFocus

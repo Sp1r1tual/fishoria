@@ -52,8 +52,10 @@
   text-underline-offset: 2px;
 }
 
-.note a:hover {
-  color: #fff;
+@media (hover: hover) {
+  .note a:hover {
+    color: #fff;
+  }
 }
 
 .avatarGrid {
@@ -105,18 +107,20 @@
   border: 2px dashed rgba(255, 255, 255, 0.15);
 }
 
-.avatarUpload:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.3);
-}
-
 .uploadIcon {
   color: rgba(255, 255, 255, 0.5);
   transition: color 0.2s;
 }
 
-.avatarUpload:hover .uploadIcon {
-  color: var(--clr-primary);
+@media (hover: hover) {
+  .avatarUpload:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.3);
+  }
+
+  .avatarUpload:hover .uploadIcon {
+    color: var(--clr-primary);
+  }
 }
 
 .uploadLabel {

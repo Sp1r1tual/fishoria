@@ -9,7 +9,7 @@ import {
   reloadForNewVersion,
 } from '@/common/utils/chunk-error.util';
 
-import styles from './errors.module.css';
+import { ErrorScreen } from './ErrorScreen';
 
 interface IErrorBoundaryProps {
   children?: ReactNode;
@@ -51,27 +51,22 @@ export class ErrorBoundary extends Component<
       return (
         <Translation>
           {(t: TFunction) => (
-            <div className={styles.errorContainer}>
-              <div className={styles.errorBox}>
-                <h1>{t('errorPage.boundaryTitle')}</h1>
-                <p>{t('errorPage.boundaryDescription')}</p>
-
-                {import.meta.env.DEV && this.state.error && (
-                  <div className={styles.errorDetails}>
-                    {this.state.error.toString()}
-                  </div>
-                )}
-
-                <div className={styles.buttonGroup}>
-                  <WoodyButton variant="brown" onClick={this.handleReload}>
-                    {t('errorPage.reload')}
-                  </WoodyButton>
-                  <WoodyButton variant="green" onClick={this.handleGoHome}>
-                    {t('errorPage.goHome')}
-                  </WoodyButton>
-                </div>
-              </div>
-            </div>
+            <ErrorScreen
+              title={t('errorPage.title')}
+              text={t('errorPage.boundaryDescription')}
+              details={this.state.error?.toString()}
+            >
+              <WoodyButton
+                variant="brown"
+                onClick={this.handleReload}
+                label={t('errorPage.reload')}
+              />
+              <WoodyButton
+                variant="green"
+                onClick={this.handleGoHome}
+                label={t('errorPage.goHome')}
+              />
+            </ErrorScreen>
           )}
         </Translation>
       );

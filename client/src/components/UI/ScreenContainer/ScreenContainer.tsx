@@ -18,7 +18,6 @@ interface ScreenContainerProps {
   showBgImage?: boolean;
   showBlur?: boolean;
   onInfo?: () => void;
-  infoText?: string;
   width?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   withScrollFade?: boolean;
 }
@@ -34,7 +33,6 @@ export function ScreenContainer({
   showBgImage = true,
   showBlur = true,
   onInfo,
-  infoText,
   width = 'md',
   withScrollFade = false,
 }: ScreenContainerProps) {
@@ -62,7 +60,6 @@ export function ScreenContainer({
           onBack={onBack}
           headerExtra={headerExtra}
           onInfo={onInfo}
-          infoText={infoText}
         />
 
         <div

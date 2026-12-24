@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { IGadgetConfig } from '@/common/types';
 
 import { useShop } from '@/hooks/game/useShop';
+import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
 import { ConfirmChoiceModal } from '../UI/modals/ConfirmChoiceModal/ConfirmChoiceModal';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
@@ -44,6 +45,7 @@ type TabType = (typeof TABS)[number];
 export function Shop() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const formatNumber = useFormatNumber();
   const [activeTab, setActiveTab] = useState<TabType>('bait');
 
   const {
@@ -76,7 +78,7 @@ export function Shop() {
               alt={t('shop.yourBalance')}
               className={styles['shop__coin-icon']}
             />
-            {money}
+            {formatNumber(money)}
           </div>
         }
       >

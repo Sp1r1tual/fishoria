@@ -1,155 +1,73 @@
-@keyframes fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.content {
-  --content-pad: 80px;
-  position: relative;
-  z-index: 2;
+.page {
   display: flex;
   flex-direction: column;
-  gap: 80px;
-  align-items: center;
+  gap: clamp(72px, 12vh, 128px);
   width: 100%;
-  margin: auto;
-  padding: 0px var(--content-pad);
-  animation: fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-  overflow-anchor: none;
-  overflow-y: hidden;
+  max-width: 1376px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 48px) 72px;
 }
 
-@media (max-height: 550px) and (orientation: landscape) {
-  .content {
-    --content-pad: 40px;
-    gap: 40px;
-  }
-}
-
-.topSection {
+/* With the bar above it takes exactly the first screen. `svh`: the height
+   must not change when a phone hides its toolbar. */
+.hero {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 60px;
+  grid-template-columns: minmax(0, 460px) minmax(0, 660px);
   align-items: center;
-  width: 100%;
-  overflow-anchor: none;
-  transition: min-height 280ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  justify-content: space-between;
+  gap: 56px;
+  min-height: calc(100vh - var(--top-bar));
+  min-height: calc(100svh - var(--top-bar) - var(--safe-top));
+  padding-bottom: 40px;
 }
 
-.bottomInfoContainer {
-  width: 100%;
+.intro {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 18px;
-  align-items: center;
-}
-
-.bottomInfoWrapper {
-  position: relative;
-  width: 100%;
-}
-
-.bottomInfoHeader {
-  width: 100%;
-  text-align: center;
-  font-family: var(--font-display);
-  z-index: 10;
-  position: relative;
-}
-
-.bottomInfoHeader h2 {
-  margin: 0;
-  font-size: clamp(1.35rem, 2vw, 2rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--clr-text);
-}
-
-.leftColumn {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
+  gap: 32px;
   min-width: 0;
 }
 
-.bottomReveal {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 80px;
+.scrollHint {
+  display: none;
 }
 
+/* One column: the sign-in card has the first screen, the pictures follow. */
 @media (max-width: 900px), (max-height: 550px) and (orientation: landscape) {
-  .topSection {
-    grid-template-columns: 1fr;
-    gap: 40px;
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-bottom: 0;
+  }
+
+  .intro {
     align-items: center;
     justify-content: center;
-    min-height: calc(
-      100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)
-    );
-    position: relative;
+    min-height: calc(100vh - var(--top-bar));
+    min-height: calc(100svh - var(--top-bar) - var(--safe-top));
+    padding-bottom: 56px;
   }
 
-  .leftColumn {
-    flex: none;
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    justify-content: center;
-    margin: 0 auto;
-  }
-}
-
-@media (max-height: 550px) and (orientation: landscape) {
-  .topSection {
-    min-height: calc(100dvh - 40px);
-    gap: 20px;
-  }
-
-  .leftColumn {
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    gap: 40px;
-    max-width: 1000px;
-    margin: 0 auto;
+  .scrollHint {
+    display: block;
   }
 }
 
 @media (max-width: 640px) {
-  .content {
-    --content-pad: 24px;
-    gap: 60px;
-  }
-
-  .topSection {
-    gap: 30px;
-  }
-
-  .leftColumn {
-    width: 100%;
+  .intro {
     gap: 24px;
-  }
-
-  .bottomInfoContainer {
-    align-items: center;
-    text-align: center;
-  }
-
-  .bottomInfoContainer > * {
-    width: 100%;
   }
 }
 
-@media (max-height: 700px) {
-  .content {
-    margin: auto;
+@media (max-height: 550px) and (orientation: landscape) {
+  .intro {
+    flex-direction: row;
+    gap: 40px;
+    padding-bottom: 40px;
+  }
+
+  .intro > * {
+    flex: 0 1 auto;
   }
 }

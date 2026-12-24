@@ -8,7 +8,6 @@ import { GameEvents } from '@/game/engine/GameEvents';
 
 import reelIcon from '@/assets/ui/reel.webp';
 import extractIcon from '@/assets/ui/extract.webp';
-import { activateOnKey } from '@/common/utils/a11y.util';
 
 import styles from './ActionControl.module.css';
 
@@ -144,6 +143,9 @@ export const ActionControl = React.memo(function ActionControl({
   const handleReel = (on: boolean) => sceneRef.current?.setPlayerReeling(on);
   const handleCancelCast = () => sceneRef.current?.resetCast();
 
+  const isLineOut =
+    phase === 'waiting' || phase === 'bite' || phase === 'reeling';
+
   return (
     <>
       <div className={styles['action__slot']}>
@@ -189,26 +191,24 @@ export const ActionControl = React.memo(function ActionControl({
       <div
         className={[
           styles['action__extract-container'],
-          phase === 'waiting' || phase === 'bite' || phase === 'reeling'
-            ? styles['action__extract-container--visible']
-            : '',
+          isLineOut ? styles['action__extract-container--visible'] : '',
         ].join(' ')}
       >
         <div className={styles['action__slot']}>
-          <div
+          <button
+            type="button"
             className={styles['action__slot-circle']}
-            role="button"
-            tabIndex={0}
-            onKeyDown={activateOnKey}
             onClick={handleCancelCast}
+            disabled={!isLineOut}
             title={t('hud.extract')}
+            aria-label={t('hud.extract')}
           >
             <img
               src={extractIcon}
               alt=""
               className={styles['action__slot-icon']}
             />
-          </div>
+          </button>
         </div>
       </div>
     </>

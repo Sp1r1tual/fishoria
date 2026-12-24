@@ -37,7 +37,7 @@
   box-shadow:
     0 0 15px rgba(40, 202, 145, 0.3),
     0 4px 10px rgba(0, 0, 0, 0.3);
-  background-color: var(--color-glass-bg, rgba(255, 255, 255, 0.1));
+  background-color: rgba(255, 255, 255, 0.1);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -76,7 +76,7 @@
 .name {
   font-size: 1.5rem;
   font-weight: 800;
-  color: var(--color-text-bright, #fff);
+  color: #fff;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
 }
 
@@ -87,7 +87,7 @@
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  background-color: var(--color-brown-dark, #5d4037);
+  background-color: #5d4037;
   color: #fff;
   width: fit-content;
 }
@@ -105,9 +105,9 @@
 }
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
   background: rgba(0, 0, 0, 0.2);
   padding: 12px 10px;
   border-radius: 12px;
@@ -130,12 +130,14 @@
 .statValue {
   font-size: 1rem;
   font-weight: 600;
-  color: var(--color-text-main, #eee);
+  color: #eee;
+  white-space: nowrap;
 }
 
 @media (max-width: 480px) {
   .container {
     gap: 12px;
+    min-height: 155px;
   }
 
   .avatarWrapper {
@@ -160,10 +162,4 @@
   .statValue {
     font-size: 0.9rem;
   }
-}
-
-.footer {
-  display: flex;
-  justify-content: center;
-  margin-top: 10px;
 }
