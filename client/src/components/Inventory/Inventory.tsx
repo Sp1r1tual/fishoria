@@ -112,7 +112,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
         </div>
         <div className={styles['inventory__stat']}>
           <div className={styles['inventory__stat-value']}>
-            {totalWeight.toFixed(2)}
+            {totalWeight.toFixed(3)}
           </div>
           <div className={styles['inventory__stat-label']}>
             {t('inventory.totalKg')}
@@ -131,7 +131,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
               alt=""
               className={styles['inventory__stat-icon']}
             />{' '}
-            {totalValue}
+            {formatNumber(totalValue)}
           </div>
           <div className={styles['inventory__stat-label']}>
             {t('inventory.sellValue')}
