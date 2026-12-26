@@ -16,10 +16,12 @@ import {
 } from '@/common/configs/game';
 import { DAILY_REWARDS } from '@/common/configs/game/daily-rewards.config';
 import { getXpNeededForLevel } from '@/common/utils/experience.util';
+import { getLureMultiplier } from '@/game/domain/mechanics/bite-factors';
 
 import * as serverFish from '../../server/src/common/configs/fish.config';
 import * as serverGame from '../../server/src/common/configs/game.config';
 import * as serverPrices from '../../server/src/common/configs/prices.config';
+import * as serverTackle from '../../server/src/common/configs/tackle.config';
 import { DAILY_REWARDS as SERVER_DAILY_REWARDS } from '../../server/src/common/configs/daily-rewards.config';
 import { getXpNeededForLevel as serverXpNeeded } from '../../server/src/player/utils/player-experience.util';
 
@@ -61,6 +63,31 @@ describe('client and server configs match', () => {
     expect(serverPrices.getFishSellPrice(species.id, max)).toBe(
       Math.ceil(
         max * ECONOMY.baseFishPricePerKg * (species.priceMultiplier ?? 1),
+      ),
+    );
+  });
+
+  it.each([...SHOP_RODS, ...SHOP_REELS, ...SHOP_LINES, ...SHOP_HOOKS])(
+    '$id: what it is made for',
+    (item) => {
+      expect(serverTackle.TACKLE_MAX_WEIGHT[item.id]).toBe(item.maxWeight);
+      if ('rigType' in item) {
+        expect(serverTackle.getRigType(item.id)).toBe(item.rigType);
+      }
+      if ('rodCategory' in item) {
+        expect(serverTackle.isSpinningRod(item.id)).toBe(
+          item.rodCategory === 'spinning',
+        );
+      }
+    },
+  );
+
+  it.each(Object.values(FISH_SPECIES))('$id: what it takes', (species) => {
+    expect(serverFish.FISH_BAITS[species.id]).toEqual(species.preferredBaits);
+    expect(serverFish.PREDATORS_ON_LURES.has(species.id)).toBe(
+      SHOP_HOOKS.some(
+        ({ id, rigType }) =>
+          rigType === 'spinning' && getLureMultiplier(species, id) > 0,
       ),
     );
   });

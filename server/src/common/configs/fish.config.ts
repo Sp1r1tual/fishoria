@@ -47,6 +47,67 @@ export const FISH_SPECIES_LIMITS: Record<string, IFishSpeciesLimits> = {
   hake: { minWeight: 1.0, maxWeight: 8.5 },
 };
 
+/** Mirrors `preferredBaits` in the client fish config. */
+export const FISH_BAITS: Record<string, readonly string[]> = {
+  perch: ['worm', 'maggot'],
+  pike: ['live_bait'],
+  carp: ['corn', 'dough'],
+  crucian: ['worm', 'bread'],
+  roach: ['maggot', 'bread'],
+  zander: ['live_bait'],
+  ruffe: ['worm', 'maggot'],
+  catfish: ['live_bait'],
+  grass_carp: ['corn', 'bread'],
+  american_catfish: ['worm', 'maggot'],
+  asp: ['live_bait'],
+  bream: ['maggot', 'worm', 'dough'],
+  crayfish: ['worm', 'bread'],
+  eel: ['worm', 'live_bait'],
+  gudgeon: ['worm', 'maggot'],
+  silver_carp: ['bread', 'dough'],
+  tench: ['worm', 'maggot'],
+  weatherfish: ['worm'],
+  pond_turtle: ['worm', 'maggot'],
+  rotan: ['worm', 'maggot'],
+  chub: ['worm', 'maggot', 'bread', 'live_bait'],
+  brown_trout: ['worm', 'live_bait'],
+  grayling: ['maggot', 'worm', 'bread'],
+  barbel: ['worm', 'dough', 'bread'],
+  danube_salmon: ['live_bait'],
+  spiny_dogfish: ['live_bait'],
+  turbot: ['worm', 'live_bait'],
+  red_mullet: ['worm', 'maggot'],
+  garfish: ['worm', 'maggot'],
+  goby: ['worm', 'maggot'],
+  annular_seabream: ['worm', 'dough', 'maggot'],
+  horse_mackerel: ['worm', 'maggot'],
+  mullet: ['worm', 'dough'],
+  beluga: ['live_bait', 'worm'],
+  bonito: ['live_bait'],
+  hake: ['live_bait', 'worm'],
+};
+
+/** Mirrors `isPredator` in the client fish config: only they take lures. */
+export const PREDATORS_ON_LURES: ReadonlySet<string> = new Set([
+  'perch',
+  'pike',
+  'zander',
+  'catfish',
+  'american_catfish',
+  'asp',
+  'eel',
+  'rotan',
+  'chub',
+  'brown_trout',
+  'danube_salmon',
+  'spiny_dogfish',
+  'garfish',
+  'horse_mackerel',
+  'beluga',
+  'bonito',
+  'hake',
+]);
+
 export const LAKE_SPECIES: Record<string, readonly string[]> = {
   forest_lake: [
     'perch',

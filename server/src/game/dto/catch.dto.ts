@@ -15,10 +15,10 @@ const CatchSchema = z.object({
   method: z.enum(['float', 'spinning', 'feeder']),
   rodDamage: wear.optional(),
   reelDamage: wear.optional(),
-  // Sent by the client but ignored: the server derives both from its config.
+  isReleased: z.boolean().optional(),
+  // Sent by the client but ignored: the server derives them itself.
   maxWeight: z.number().optional(),
   sizeRank: z.enum(['small', 'good', 'trophy']).optional(),
-  isReleased: z.boolean().optional(),
   tackleStrengthExceeded: z.boolean().optional(),
 });
 

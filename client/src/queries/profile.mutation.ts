@@ -8,6 +8,7 @@ import type { AxiosError } from 'axios';
 import type { IPlayerProfile } from '@/common/types';
 
 import { updateProfilePreservingGear } from '@/common/utils/gear.util';
+import { isRejectedRequest } from '@/common/utils/http.util';
 
 import { PLAYER_KEYS } from './player.queries';
 import { QUEST_KEYS } from './quest.queries';
@@ -58,13 +59,16 @@ export function useProfileMutation<TVariables>({
       }
       return { previous };
     },
-    onError: (_error, _variables, context) => {
+    onError: (error, _variables, context) => {
       if (context?.previous) {
         queryClient.setQueryData(queryKey, context.previous);
       }
       // The previous profile may hold choices the server never got (they are
-      // sent together on leaving the page): ask what it really has.
-      if (isAboutGear) queryClient.invalidateQueries({ queryKey });
+      // sent together on leaving the page): ask what it really has. The same
+      // after a refusal: the two sides do not know the same about the player.
+      if (isAboutGear || isRejectedRequest(error)) {
+        queryClient.invalidateQueries({ queryKey });
+      }
     },
     onSuccess: (data) => {
       if (!data) return;

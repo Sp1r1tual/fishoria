@@ -4,7 +4,7 @@ The Game module is the heart of the gameplay. It combines fish catching mechanic
 
 ## 🚀 Key Features
 
-- **Anti-cheat protection**: Duplicate catch prevention (anti-spam) and fish parameter validation.
+- **Anti-cheat protection**: The client says what was caught, and the server checks that the player could have caught it (see below).
 - **Transactional catching**: The entire catch process (XP gain, gear wear, quest updates, lake stats, bait consumption, achievements) happens atomically. If any part fails, the database rolls back.
 - **Smart consumption**: Bait is only consumed for classic tackle. Spinning lures (`lure_*`) are not spent.
 - **Dynamic wear**: Rods and reels lose durability based on `rodDamage` and `reelDamage` values sent by the client.
@@ -13,9 +13,24 @@ The Game module is the heart of the gameplay. It combines fish catching mechanic
 
 ## 🛠 Technical Details
 
-### 1. Duplicate Protection & Anti-spam
+### 1. What the Server Checks
 
-A catch is refused with `429` when the player's previous one was less than **2 seconds** ago. An honest catch takes about 3 seconds at the very least, from cast to shore.
+A catch that could not have happened is refused with `400 game.errors.invalidCatch`. The reason is written to the server log only.
+
+| What        | Rule                                                                                                                                                                                                                                                                   |
+| :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lake**    | It is unlocked or was fished before, and the species lives there.                                                                                                                                                                                                      |
+| **Tackle**  | The player **has** an unbroken rod, reel, line and hook for this method. What is equipped does not matter: equipping is free for a cheater, and an honest player may change the tackle while the catch is on its way.                                                  |
+| **Bait**    | This species takes it (`FISH_BAITS`); lures are taken by predators only. For trash any bait will do.                                                                                                                                                                   |
+| **Weight**  | Not more than the species can weigh, and not more than **twice** the limit of the weakest part of the tackle. In a simulation of the client's fights nobody has landed a fish heavier by 1.75 times.                                                                   |
+| **Pace**    | Every catch adds the time it needs: 3 s for a small fish, up to 21 s for one of 100 kg. When a player is more than 60 s ahead of the clock, the catch is refused with `429 game.errors.catchTooFast`. A tireless bot in the best conditions gets no further than 17 s. |
+| **Repeats** | The previous catch was at least **2 seconds** ago, or `429`.                                                                                                                                                                                                           |
+
+The pace is kept in Redis (`game:busy_until:<userId>`). If Redis does not answer, the catch is let through.
+
+The limits live in `game/utils/catch-rules.util.ts`, the data in `fish.config.ts` and `tackle.config.ts`. `client/tests/server-parity.test.ts` fails when they drift apart from the client's.
+
+What is still up to the client: which fish it was and how the fight ended.
 
 ### 2. XP Calculation
 
@@ -54,7 +69,6 @@ Every catch updates the global location statistics for the player's profile:
 
 A fish is considered a trophy if:
 
-- `sizeRank === 'trophy'` (sent by the client), **or**
 - `weight >= maxWeight * 0.75` (where `maxWeight` is the maximum possible weight for that species).
 
 Trophy catches trigger the `sportsman_fisher` achievement check.
@@ -110,7 +124,7 @@ Both endpoints return the updated full player profile.
 
 ## 📦 Schemas
 
-- **CatchDto**: `speciesId`, `speciesName`, `weight`, `length`, `lakeId`, `lakeName`, `baitUsed`, `method` (FLOAT/SPINNING/FEEDER), `rodDamage?`, `reelDamage?`, `maxWeight?`, `sizeRank?` (small/good/trophy), `isReleased?`.
+- **CatchDto**: `speciesId`, `speciesName`, `weight`, `length`, `lakeId`, `lakeName`, `baitUsed`, `method` (FLOAT/SPINNING/FEEDER), `rodDamage?`, `reelDamage?`, `isReleased?`. Sent but ignored: `maxWeight?`, `sizeRank?`, `tackleStrengthExceeded?`.
 - **BreakDto**: `type` (rod/reel/line/hook/bait), `baitId?`, `lostMeters?`, `rodDamage?`, `reelDamage?`.
 
 ## 💡 Developer Tip

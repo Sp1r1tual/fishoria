@@ -44,6 +44,13 @@ export class GameEntity {
     });
   }
 
+  async findProfileWithGear(userId: string) {
+    return this.prisma.playerProfile.findUnique({
+      where: { userId },
+      include: { gearItems: true },
+    });
+  }
+
   async hasFishedAt(profileId: string, lakeId: string): Promise<boolean> {
     const stat = await this.prisma.lakeStatistic.findUnique({
       where: { profileId_lakeId: { profileId, lakeId } },
