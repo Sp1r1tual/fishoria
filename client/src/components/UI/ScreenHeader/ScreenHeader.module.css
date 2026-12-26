@@ -26,9 +26,6 @@
 }
 
 .header {
-  /* Three columns instead of an absolutely centred title: the sides grow
-     equally, so the title stays centred, and a long title takes the
-     remaining space (wrapping if needed) instead of covering the buttons. */
   display: grid;
   grid-template-columns:
     minmax(max-content, 1fr) minmax(0, auto)

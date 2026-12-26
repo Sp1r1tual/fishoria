@@ -13,11 +13,6 @@ export interface IHelpMatch extends IHelpItem {
   itemIndex: number;
 }
 
-/**
- * The end of a word is dropped: Ukrainian words change it, and "щука" must
- * find «Щуку» as well. Short words like "як" say nothing, unless there is
- * nothing else yet.
- */
 const getStems = (text: string) => {
   const words = text
     .toLowerCase()
@@ -30,10 +25,6 @@ const getStems = (text: string) => {
   );
 };
 
-/**
- * The questions that have the most words of the text: a whole phrase need not
- * be there word for word. Those that ask it themselves come first.
- */
 export function searchHelp(topics: IHelpTopic[], text: string): IHelpMatch[] {
   const stems = getStems(text);
   const count = (where: string) => {

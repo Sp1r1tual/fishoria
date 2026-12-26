@@ -15,7 +15,6 @@ interface IChatMessageProps {
   message: IChatMessage;
   isFirstUnread: boolean;
   onOpenProfile: (userId: string) => void;
-  /** Without it the message is not the player's own. */
   onDelete?: (id: string) => void;
 }
 
@@ -67,7 +66,6 @@ export function ChatMessage({
   );
 }
 
-/** The picture, the name and the weight; the medal when it is a big one. */
 function Catch({ message }: { message: IChatMessage }) {
   const { t } = useTranslation();
   const { fishId, fish = '' } = message;

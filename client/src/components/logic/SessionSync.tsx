@@ -13,10 +13,8 @@ import type { AppDispatch } from '@/store/store';
 import { TimeManager } from '@/game/managers/TimeManager';
 import { getNextForecast } from '@/common/utils/weather-forecast.util';
 
-/** The session is saved this often, hours of the game. */
 const SAVE_EVERY_HOURS = 0.5;
 
-/** Brings the forecast up to the present hour of the game. */
 const updateForecast = (
   dispatch: AppDispatch,
   forecast: WeatherType[] | undefined,
@@ -49,7 +47,6 @@ export function SessionSync() {
     stateRef.current = { weatherForecast, lastWeatherUpdateHour, onlineMode };
   }, [weatherForecast, lastWeatherUpdateHour, onlineMode]);
 
-  // What was saved the last time goes on from where it was.
   useEffect(() => {
     const session = TimeManager.loadSessionData();
     const savedForecast = session?.weatherForecast as WeatherType[] | undefined;
@@ -80,7 +77,6 @@ export function SessionSync() {
         lastAutoSaveRef.current = now;
       }
 
-      // Online the weather comes from the server.
       const known = stateRef.current;
       if (known.onlineMode) return;
       updateForecast(

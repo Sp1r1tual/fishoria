@@ -115,7 +115,6 @@
   filter: drop-shadow(0 2px 4px rgba(3, 10, 24, 0.5));
 }
 
-/* The lakes are photographs: they fill their place. */
 .picture[src*='/locations/'],
 .picture[src*='_day'] {
   object-fit: cover;
@@ -167,7 +166,6 @@
   }
 }
 
-/* A phone on its side. */
 @media (max-height: 480px) {
   .content {
     --bar-gap: 10px;

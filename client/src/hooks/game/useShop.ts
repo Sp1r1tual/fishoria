@@ -33,7 +33,6 @@ interface IOffer extends IBuyItemPayload {
   title: string;
   name: string;
   icon?: string;
-  /** Of one piece. */
   price: number;
   quantity: number;
 }
@@ -74,24 +73,16 @@ export function useShop() {
     onConfirm: () => {},
   });
 
-  // ─── Notifications ────────────────────────────────────────────────────────
-
   const notifySuccess = (message: string) =>
     dispatch(addToast({ message, type: 'success' }));
 
   const notifyError = (message: string) =>
     dispatch(addToast({ message, type: 'error' }));
 
-  // ─── Modal ────────────────────────────────────────────────────────────────
-
   const closeModal = () => setModal((p) => ({ ...p, isOpen: false }));
-
-  // ─── Qty ──────────────────────────────────────────────────────────────────
 
   const setQty = (id: string, qty: number) =>
     setQtys((p) => ({ ...p, [id]: qty }));
-
-  // ─── Owned count ──────────────────────────────────────────────────────────
 
   const getOwnedCount = useCallback(
     (type: GearTypeType, id: string): number => {
@@ -113,9 +104,6 @@ export function useShop() {
     [player, baitCounts, groundbaitCounts, gearCounts],
   );
 
-  // ─── Buying ───────────────────────────────────────────────────────────────
-
-  /** Asks the player first. The answer of the server comes as a toast. */
   const offer = ({ title, name, icon, price, ...payload }: IOffer) => {
     const { quantity } = payload;
     const total = price * quantity;
@@ -145,7 +133,6 @@ export function useShop() {
     });
   };
 
-  /** What is sold by the piece: as many as the player has chosen. */
   const offerBaits = (
     itemType: 'bait' | 'groundbait',
     id: string,

@@ -12,7 +12,6 @@ import { AuthNotice } from './AuthNotice';
 import styles from './AuthForm.module.css';
 
 interface ForgotPasswordFormProps {
-  /** The address typed in the sign-in form. */
   email: string;
   onBack: () => void;
   onSuccess: (email: string) => void;

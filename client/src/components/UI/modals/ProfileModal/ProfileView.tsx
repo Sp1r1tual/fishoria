@@ -26,7 +26,6 @@ import styles from './ProfileModal.module.css';
 
 interface IProfileViewProps {
   player: IPublicPlayerProfile;
-  /** The player's own profile: about others the server tells less. */
   own?: IPlayerProfile;
   status: ConnectionStatusType;
   onEdit?: () => void;

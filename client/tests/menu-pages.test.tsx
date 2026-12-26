@@ -35,7 +35,6 @@ vi.mock(import('@/hooks/audio/useSoundEffect'), async (original) => ({
   useClickSound: () => () => {},
 }));
 
-// The real one asks a server for the texts.
 vi.mock('@/i18n', async () => ({ default: (await import('i18next')).default }));
 
 setUpPage();

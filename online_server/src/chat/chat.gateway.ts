@@ -47,7 +47,6 @@ export class ChatGateway
 {
   private readonly logger = new Logger(ChatGateway.name);
   private readonly socketMeta = new Map<string, ISocketMeta>();
-  /** The last join or leave of a socket: an older join must stop. */
   private readonly lastMove = new Map<string, symbol>();
   private readonly catchCooldown = new Cooldown(CATCH_EVENT_COOLDOWN_MS);
 
@@ -60,7 +59,6 @@ export class ChatGateway
   ) {}
 
   afterInit(namespace: Namespace) {
-    // Chat needs a user: reject anonymous sockets at connect time.
     namespace.use(createWsAuthMiddleware(this.authService, { required: true }));
 
     this.logger.log('Chat gateway initialized on /chat namespace');
@@ -96,10 +94,6 @@ export class ChatGateway
     );
   }
 
-  /**
-   * Forgets one socket. The user stays in the lake's online list while any
-   * other tab of theirs is still in that lake.
-   */
   private async detachSocket(socketId: string, userId: string, lakeId: string) {
     this.socketMeta.delete(socketId);
 
@@ -217,7 +211,6 @@ export class ChatGateway
       lakeId,
       payload,
     );
-    // Empty, or sent too soon after the last one.
     if (!message) return { ok: false };
 
     this.server.to(lakeId).emit('chat:message', message);

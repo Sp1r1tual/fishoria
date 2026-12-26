@@ -14,13 +14,11 @@ import { isIOS } from '@/common/utils/device.util';
 const SW_URL = '/notification-sw.js';
 const BITE_TAG = 'fishoria-bite';
 const ICON_URL = '/favicon/android-chrome-192x192.png';
-/** One notification per this many ms, however often fish bite. */
 const MIN_INTERVAL_MS = 5000;
 
 let lastShownAt = 0;
 let pageNotification: Notification | null = null;
 
-/** 'ios-browser': iOS outside a Home Screen web app, which has no API. */
 type BiteNotificationSupportType = 'supported' | 'unsupported' | 'ios-browser';
 
 export function getBiteNotificationSupport(): BiteNotificationSupportType {
@@ -37,7 +35,6 @@ export function getNotificationPermission(): NotificationPermission {
   return Notification.permission;
 }
 
-/** How long to wait for the service worker before showing without it. */
 const SW_READY_TIMEOUT_MS = 3000;
 
 async function getRegistration(): Promise<ServiceWorkerRegistration | null> {
@@ -57,10 +54,6 @@ async function getRegistration(): Promise<ServiceWorkerRegistration | null> {
   }
 }
 
-/**
- * Call from the settings toggle (a user gesture): asks for permission and
- * gets the service worker ready. Resolves whether notifications may show.
- */
 export async function enableBiteNotifications(): Promise<boolean> {
   if (getBiteNotificationSupport() !== 'supported') return false;
 
@@ -84,12 +77,10 @@ async function closeBiteNotifications() {
   shown?.forEach((notification) => notification.close());
 }
 
-/** Through the service worker where there is one, else from the page. */
 async function displayNotification(
   title: string,
   body: string,
 ): Promise<boolean> {
-  // `renotify`: a new bite alerts again even though it replaces the last one.
   const options = {
     body,
     icon: ICON_URL,
@@ -116,7 +107,6 @@ async function displayNotification(
   }
 }
 
-/** Shows the bite notification if the page is hidden and it is allowed. */
 export async function showBiteNotification(title: string, body: string) {
   if (!document.hidden) return;
   if (getNotificationPermission() !== 'granted') return;
@@ -128,11 +118,6 @@ export async function showBiteNotification(title: string, body: string) {
   await displayNotification(title, body);
 }
 
-/**
- * From the settings: shows one now, even with the game on screen, so the
- * player sees whether the browser and the system let it through (Windows
- * Focus / Do not disturb, the browser's own notification switch).
- */
 export async function showTestNotification(
   title: string,
   body: string,
@@ -142,7 +127,6 @@ export async function showTestNotification(
   return displayNotification(title, body);
 }
 
-// Back in the game: the notification has done its job.
 if (typeof document !== 'undefined') {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) closeBiteNotifications().catch(() => {});

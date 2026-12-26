@@ -7,7 +7,6 @@ interface InfoButtonProps {
   onClick: () => void;
 }
 
-/** Opens an explanation of the page it stands on. */
 export const InfoButton = ({ onClick }: InfoButtonProps) => {
   const { t } = useTranslation();
 

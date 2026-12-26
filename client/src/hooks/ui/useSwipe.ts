@@ -1,14 +1,8 @@
 import { useRef, type TouchEvent } from 'react';
 
-/** Shorter than this it is a tap, px. */
 const MIN_DISTANCE = 45;
-/** A swipe goes to the side: this many times more than up or down. */
 const MIN_SLOPE = 1.4;
 
-/**
- * Handlers for swipes to the left and right. What is inside an element with
- * `data-no-swipe` has its own scrolling and is left alone.
- */
 export function useSwipe(onSwipe: (direction: 'left' | 'right') => void) {
   const startRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -17,7 +11,6 @@ export function useSwipe(onSwipe: (direction: 'left' | 'right') => void) {
       const isOwnScroll =
         e.target instanceof Element && e.target.closest('[data-no-swipe]');
       const touch = e.touches[0];
-      // Two fingers zoom the page.
       startRef.current =
         isOwnScroll || e.touches.length > 1
           ? null

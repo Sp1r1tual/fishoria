@@ -154,7 +154,6 @@
   padding: 2px;
 }
 
-/* The game is played with the phone on its side: low screens count too. */
 @media (max-width: 768px), (max-height: 500px) {
   .container {
     padding-top: max(8px, env(safe-area-inset-top));

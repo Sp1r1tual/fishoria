@@ -21,7 +21,6 @@ export function GameClock({
   useEffect(() => {
     const update = () => {
       if (!timeTextRef.current) return;
-      // Hours and minutes of the ISO form: the same width in every language.
       timeTextRef.current.innerText = TimeManager.getTime('game')
         .toISOString()
         .slice(11, 16);

@@ -25,21 +25,11 @@ export const mergeServerProfile = (
   );
 
 interface IProfileMutationOptions<TVariables> {
-  /** Without a profile in the answer nothing is changed by it. */
   mutationFn: (variables: TVariables) => Promise<IPlayerProfile | null>;
-  /**
-   * Makes of the profile what it will most likely be, before the server
-   * answers. It gets a copy that may be changed.
-   */
   predict: (profile: IPlayerProfile, variables: TVariables) => void;
-  /** The server was asked about the gear in use: its word is the last one. */
   isAboutGear?: boolean;
 }
 
-/**
- * An action of the player that is seen at once. When the server refuses it,
- * the profile becomes what it was.
- */
 export function useProfileMutation<TVariables>({
   mutationFn,
   predict,

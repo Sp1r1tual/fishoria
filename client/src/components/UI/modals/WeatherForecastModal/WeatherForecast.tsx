@@ -12,7 +12,6 @@ import styles from './WeatherForecast.module.css';
 
 const HOURS = 24;
 
-/** The weather of the chosen hour over the next day hour by hour. */
 export function WeatherForecast() {
   const { t } = useTranslation();
   const forecast = useAppSelector((s) => s.game.weatherForecast);

@@ -7,11 +7,9 @@ interface ISettingToggleProps {
   label: string;
   isChecked: boolean;
   onChange: (isChecked: boolean) => void;
-  /** Next to the switch: how loud it is now. */
   value?: string;
 }
 
-/** A row with a name and a switch: a click on either of them switches it. */
 export function SettingToggle({
   id,
   label,

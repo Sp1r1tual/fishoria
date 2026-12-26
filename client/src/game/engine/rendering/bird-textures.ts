@@ -4,41 +4,30 @@ import type { BirdType } from '@/common/types';
 
 import { createSpriteSheet, paint, sample, smoothstep } from './sprite-sheet';
 
-/** Frames of one flap; after them the wings open for gliding. */
 export const FLAP_FRAMES = 14;
 export const GLIDE_FRAMES = [14, 15] as const;
 const FRAMES = FLAP_FRAMES + GLIDE_FRAMES.length;
 
 const CELL = 128;
 const COLUMNS = 4;
-/** Length of a bird from beak to tail in the pictures, px. */
 export const BIRD_LENGTH = 58;
 
-/** The bird flies a little towards us and we look at it from below. */
 const YAW = 0.42;
 const PITCH = 0.34;
 const WING_STEPS = 14;
-/** Place of the wrist on the wing. */
 const WRIST = { from: 0.28, to: 0.56 };
 
 const DEG = Math.PI / 180;
 
-/**
- * All sizes are in lengths of the bird: `x` runs forward, `y` up and `z`
- * to us from the middle of the body.
- */
 interface IBirdLook {
-  /** Outline of the body from tail to beak: x, top, bottom. */
   body: readonly [number, number, number][];
   back: number;
   belly: number;
-  /** Painted parts of the body, by x. */
   patches: readonly { from: number; to: number; color: number }[];
   beak: { length: number; thickness: number; color: number };
   tail: {
     length: number;
     width: number;
-    /** How much longer the sides are than the middle. */
     fork: number;
     color: number;
     band?: number;
@@ -46,9 +35,7 @@ interface IBirdLook {
   wing: {
     x: number;
     length: number;
-    /** Depth of the wing from the shoulder to the tip. */
     chord: readonly number[];
-    /** How far back the arm and the hand lean. */
     sweep: readonly [number, number];
     top: number;
     flight: number;
@@ -56,7 +43,6 @@ interface IBirdLook {
     tip: { from: number; color: number };
     bar?: { from: number; to: number; color: number };
   };
-  /** Degrees above the body: middle and swing of the arm and of the hand. */
   stroke: { arm: readonly [number, number]; hand: readonly [number, number] };
 }
 
@@ -187,7 +173,6 @@ const LOOKS: Record<BirdType, IBirdLook> = {
   },
 };
 
-/** What the wings do in a frame: angles in radians, `fold` 0–1. */
 interface IWingPose {
   arm: number;
   hand: number;
@@ -199,16 +184,13 @@ const GLIDE: IWingPose = { arm: 15 * DEG, hand: -3 * DEG, fold: 0.1 };
 const getPose = ({ stroke }: IBirdLook, frame: number): IWingPose => {
   if (frame === GLIDE_FRAMES[1]) return GLIDE;
 
-  // The flap goes on into gliding from the middle of its way down.
   const isOpening = frame === GLIDE_FRAMES[0];
   const phase = isOpening ? Math.PI / 2 : (frame / FLAP_FRAMES) * Math.PI * 2;
   const [arm, armSwing] = stroke.arm;
   const [hand, handSwing] = stroke.hand;
   const pose = {
     arm: (arm + armSwing * Math.cos(phase)) * DEG,
-    // The hand follows the arm a little later.
     hand: (hand + handSwing * Math.cos(phase - 0.65)) * DEG,
-    // On the way up the wing is half closed.
     fold: phase > Math.PI ? Math.sin(phase - Math.PI) ** 2 : 0,
   };
   if (!isOpening) return pose;
@@ -238,7 +220,6 @@ const fillShape = (
   ctx.closePath();
   ctx.fillStyle = style;
   ctx.fill();
-  // Hides the seams between the pieces.
   ctx.strokeStyle = style;
   ctx.lineWidth = 0.7;
   ctx.lineJoin = 'round';
@@ -252,7 +233,6 @@ interface IRib {
   chord: number;
 }
 
-/** The bones of the wing, from the shoulder to the tip. */
 const getRibs = ({ wing }: IBirdLook, pose: IWingPose): IRib[] => {
   const ribs: IRib[] = [{ x: wing.x, y: 0.05, z: 0.05, chord: wing.chord[0] }];
   const [armSweep, handSweep] = wing.sweep;
@@ -278,7 +258,6 @@ const getRibs = ({ wing }: IBirdLook, pose: IWingPose): IRib[] => {
   return ribs;
 };
 
-/** `side`: 1 for the wing near us, -1 for the far one. */
 const drawWing = (
   ctx: CanvasRenderingContext2D,
   look: IBirdLook,
@@ -287,7 +266,6 @@ const drawWing = (
 ): void => {
   const { wing } = look;
   const ribs = getRibs(look, pose);
-  /** `depth`: 0 at the front edge of the wing, 1 at the back one. */
   const at = ({ x, y, z, chord }: IRib, depth: number) =>
     project(x + chord * (0.35 - depth), y - chord * depth * 0.12, side * z);
 
@@ -300,7 +278,6 @@ const drawWing = (
       at(ribs[i], to),
     ];
 
-    // The way round the corners tells which side of the wing we see.
     const [a, b, , d] = piece(0, 1);
     const turn = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]);
     const isTop = turn * side > 0;
@@ -395,7 +372,6 @@ const drawBody = (ctx: CanvasRenderingContext2D, look: IBirdLook): void => {
     ctx.fillRect(left, 0, right - left, CELL);
   }
 
-  // The sun is above: the back is lit, the belly is in the shade.
   const shade = ctx.createLinearGradient(0, top, 0, bottom);
   shade.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
   shade.addColorStop(0.4, 'rgba(255, 255, 255, 0)');
@@ -412,7 +388,6 @@ const drawBody = (ctx: CanvasRenderingContext2D, look: IBirdLook): void => {
   ctx.fill();
 };
 
-/** A bird flying to the right, frame by frame. */
 export const createBirdTextures = (type: BirdType): Texture[] =>
   createSpriteSheet(
     { cell: CELL, columns: COLUMNS, frames: FRAMES },

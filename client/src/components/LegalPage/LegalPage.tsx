@@ -23,11 +23,9 @@ interface ILegalSection {
 }
 
 interface LegalPageProps {
-  /** Where the texts are. */
   name: 'privacy' | 'terms';
 }
 
-/** The privacy policy and the terms: the same page with another text. */
 export function LegalPage({ name }: LegalPageProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();

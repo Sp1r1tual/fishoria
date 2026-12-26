@@ -39,7 +39,6 @@ export function GearCategory({
   const [filter, setFilter] = useState<GearFilterType>('all');
 
   const isConsumable = type === 'bait' || type === 'groundbait';
-  // With a spinning rod only lures are listed: there is nothing to filter.
   const filterType =
     type === 'rod' || (type === 'hook' && !isSpinningActive) ? type : null;
 

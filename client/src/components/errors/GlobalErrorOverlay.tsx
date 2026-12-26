@@ -15,7 +15,6 @@ interface IRuntimeError {
   timestamp: string;
 }
 
-/** An error in the game loop comes sixty times a second. */
 const MAX_ERRORS = 3;
 
 /** The browser only postponed a resize notification: nothing is broken. */
@@ -100,7 +99,6 @@ export const GlobalErrorOverlay = () => {
 
   if (errors.length === 0) return null;
 
-  // Players get one plain message; the details are in the browser console.
   if (!import.meta.env.DEV) {
     return (
       <div className={styles.overlay} role="alert" aria-live="assertive">

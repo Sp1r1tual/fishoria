@@ -17,7 +17,6 @@
 
 .view {
   position: absolute;
-  /* The blur must not show its soft edges. */
   inset: -40px;
   background-position: center;
   background-size: cover;
@@ -31,7 +30,6 @@
   height: 104px;
   object-fit: contain;
   filter: drop-shadow(0 0 16px rgba(0, 207, 255, 0.5));
-  /* A quick loading goes without it: nothing blinks. */
   animation:
     ring-spin 6s linear infinite,
     ring-in 0.4s ease-out 1s backwards;
@@ -39,7 +37,6 @@
   pointer-events: none;
 }
 
-/* Too late for the ring to appear when the loader is already fading out. */
 .leaving .ring {
   animation-play-state: running, paused;
 }

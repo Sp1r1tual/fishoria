@@ -25,7 +25,6 @@ const withFreshGear =
     return send(payload);
   };
 
-/** The fish has eaten it. A lure stays. */
 const spendBait = (profile: IPlayerProfile, baitId?: string) => {
   if (!baitId || isLure(baitId)) return;
   const bait = profile.consumables.find(

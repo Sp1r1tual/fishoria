@@ -14,12 +14,9 @@ export type WeatherType = 'clear' | 'cloudy' | 'rain';
 
 export type RetrieveSpeedType = 'slow' | 'normal' | 'fast';
 
-/** A mix that is in the water, which is not always the one picked for later. */
 export interface IThrownGroundbait {
   id: GroundbaitTypeType;
-  /** It works only on the lake it was thrown into. */
   lakeId: string;
-  /** Absolute game time, see TimeManager.getGameTimeHours(). */
   expiresAt: number;
 }
 

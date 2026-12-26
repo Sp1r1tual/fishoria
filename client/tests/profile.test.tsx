@@ -47,15 +47,9 @@ vi.mock(import('@/hooks/audio/useSoundEffect'), async (original) => ({
   useClickSound: () => () => {},
 }));
 
-// The real one asks a server for the texts.
 vi.mock('@/i18n', async () => ({ default: (await import('i18next')).default }));
 
 setUpPage();
-
-/*
- * The profile changes at once, before the answer of the server. The server may
- * refuse, and then everything has to be as it was.
- */
 
 const gear = (
   uid: string,
@@ -142,7 +136,6 @@ const show = (node: React.ReactNode) =>
     </Provider>,
   );
 
-/** Calls the hook in a component and gives what it returned the last time. */
 const probe = <T,>(useValue: () => T) => {
   const seen = { current: undefined as T };
   const Probe = ({ onValue }: { onValue: (value: T) => void }) => {
@@ -222,7 +215,6 @@ const CATCH = {
   isReleased: false,
 };
 
-/** What the player does, the request, and what is seen before the answer. */
 const ACTIONS: {
   title: string;
   name: HookName;
@@ -725,7 +717,6 @@ describe('the weather of the session', () => {
 });
 
 describe('the sockets', () => {
-  /** The functions of the module with fake sockets under them. */
   const open = async () => {
     const calls: string[] = [];
     const io = vi.fn((url: string) => {

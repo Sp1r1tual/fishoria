@@ -27,7 +27,6 @@ interface IQuestItemProps {
   onToggle?: () => void;
 }
 
-/** Blue on the way, green when it is done. */
 const getColor = (value: number, max: number) =>
   value >= max ? 'green' : 'blue';
 
@@ -45,11 +44,9 @@ export function QuestItem({
   const conditions = quest.conditions || [];
   const hasDetails = conditions.length > 1;
 
-  // The server counts on after the goal is met: "14 / 10" is not shown.
   const getProgress = (cond: IQuestCondition) =>
     Math.min(pq.progress[cond.id] || 0, cond.target);
 
-  // One goal is counted by itself, several by how many of them are met.
   const value = hasDetails
     ? conditions.filter((cond) => getProgress(cond) >= cond.target).length
     : conditions.reduce((sum, cond) => sum + getProgress(cond), 0);

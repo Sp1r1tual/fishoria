@@ -25,7 +25,6 @@ describe('BirdFlock', () => {
         flock.update(STEP, (x) => touches.set(x, (touches.get(x) ?? 0) + 1));
         time += STEP;
         for (const { y, groundY, frame, pitch } of flock.birds) {
-          // Not behind the panels at the top and not under the water.
           if (y < LAKE.height * 0.185 || y > groundY)
             throw new Error(`${kind} is at ${y}, the water is at ${groundY}`);
           if (!(frame >= 0 && frame < 16)) throw new Error(`frame ${frame}`);

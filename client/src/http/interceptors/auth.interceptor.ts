@@ -56,12 +56,10 @@ const REFRESH_LOCK = 'fishoria-auth-refresh';
  * rejected, and that answer clears the cookies for every tab.
  */
 const withRefreshLock = async (task: () => Promise<void>): Promise<void> => {
-  // Web Locks need HTTPS (or localhost) and a browser from 2022 or later.
   if (!navigator.locks) return task();
   await navigator.locks.request(REFRESH_LOCK, task);
 };
 
-/** True if the session was renewed after `previousExpiry` was read. */
 const isRefreshedByOtherTab = (previousExpiry: string | null): boolean => {
   const expiry = localStorage.getItem('authExpiry');
   return (

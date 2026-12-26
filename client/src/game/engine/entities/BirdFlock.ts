@@ -9,20 +9,15 @@ import {
 } from '../rendering/bird-textures';
 
 interface IBirdHabits {
-  /** Length of a bird that is near, px on a usual screen. */
   size: number;
-  /** Pixels per second when near. */
   speed: number;
   flapsPerSec: number;
-  /** How long it flaps and then glides, sec. */
   flapSec: RangeType;
   glideSec: RangeType;
   count: RangeType;
   formation: 'loose' | 'wedge';
-  /** Distance between birds and how far each strays, in its lengths. */
   spread: number;
   wander: number;
-  /** Chance to fly low over the water, and then to touch it. */
   lowChance: number;
   skimChance: number;
 }
@@ -86,32 +81,24 @@ export const MAX_BIRDS = Math.max(
   ...Object.values(HABITS).map((h) => h.count[1]),
 );
 
-/** Shares of the screen height. Higher up the birds are behind the panels. */
 const SKY_TOP = 0.19;
-/** The lowest way across the sky, in shares of the sky above the shore. */
 const SKY_BOTTOM = 0.66;
-/** Size of a far bird against a near one. */
 const FAR_SCALE = 0.45;
 const REFERENCE_HEIGHT = 560;
-/** A gliding bird that sinks or climbs steeper than this starts to flap. */
 const CLIMB_SLOPE = 0.14;
-/** Part of the flap where the wings can open for gliding. */
 const OPENING_PHASE = { from: 0.2, to: 0.32 };
 const OPENING_SEC = 0.09;
 
 export interface IBirdScene {
   width: number;
   height: number;
-  /** Where the water meets the far shore, px. */
   shoreY: number;
 }
 
 export interface IBird {
   x: number;
   y: number;
-  /** The water under the bird: its reflection is as far below it. */
   groundY: number;
-  /** Radians, nose up is negative; the picture may be mirrored. */
   pitch: number;
   frame: number;
 }
@@ -121,25 +108,19 @@ interface IFlockBird extends IBird {
   above: number;
   seed: number;
   dipX: number;
-  /** Touches the water at the lowest place, and has already done it. */
   skims: boolean;
   hasSkimmed: boolean;
   phase: number;
   isGliding: boolean;
-  /** Seconds since it began to flap or to glide. */
   time: number;
   timeLeft: number;
 }
 
-/** A few birds of one kind crossing the lake. */
 export class BirdFlock {
   readonly birds: readonly IBird[];
   readonly type: BirdType;
-  /** 1 to the right, -1 to the left. */
   readonly direction: 1 | -1;
-  /** Scale of the pictures. */
   readonly scale: number;
-  /** 0 far, 1 near. */
   readonly nearness: number;
 
   private readonly flock: IFlockBird[];
@@ -147,7 +128,6 @@ export class BirdFlock {
   private readonly scene: IBirdScene;
   private readonly length: number;
   private readonly isLow: boolean;
-  /** Height over the water, px, and the same at the lowest place. */
   private readonly flightHeight: number;
   private readonly dipHeight: number;
   private readonly climb: number;
@@ -175,7 +155,6 @@ export class BirdFlock {
       groundY += (height - shoreY) * (0.1 + 0.36 * (this.nearness - 0.5));
       this.flightHeight = height * randomIn([0.09, 0.17]);
     } else {
-      // The nearer, the higher in the sky.
       const top = height * SKY_TOP;
       const bottom = Math.max(top, shoreY * SKY_BOTTOM);
       this.flightHeight =
@@ -207,7 +186,6 @@ export class BirdFlock {
     this.flock.forEach((bird) => Object.assign(bird, this.getPosition(bird)));
   }
 
-  /** Place in the flock, in lengths of the bird. */
   private getPlace(index: number): { behind: number; above: number } {
     const { formation, spread } = this.habits;
     if (formation === 'wedge') {
@@ -251,7 +229,6 @@ export class BirdFlock {
     return { x, y: Math.max(height * SKY_TOP, bird.groundY - over) };
   }
 
-  /** `onSkim`: a bird has touched the water here. */
   update(dt: number, onSkim: (x: number, y: number) => void): void {
     if (dt <= 0) return;
     this.time += dt;
@@ -288,7 +265,6 @@ export class BirdFlock {
         bird.timeLeft = randomIn(flapSec);
       }
     } else {
-      // It is harder to climb.
       bird.phase = (bird.phase + flapsPerSec * (isClimbing ? 1.2 : 1) * dt) % 1;
       const canOpen =
         bird.phase > OPENING_PHASE.from && bird.phase < OPENING_PHASE.to;
@@ -304,7 +280,6 @@ export class BirdFlock {
       : Math.floor(bird.phase * FLAP_FRAMES);
   }
 
-  /** All the birds have crossed the lake. */
   get isGone(): boolean {
     const { width } = this.scene;
     const margin = this.length * 2;

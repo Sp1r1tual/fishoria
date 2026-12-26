@@ -10,25 +10,20 @@ import {
 } from '../rendering/rod-textures';
 import { createStripIndices } from '../rendering/strip';
 
-/** The line reddens from the first tension to the second, not at once. */
 const LINE_WARN_TENSION = 0.55;
 const LINE_CRITICAL_TENSION = 0.8;
-/** Lighter than dark water and darker than light water: seen on both. */
 const LINE_COLOR = 0x86;
 
-/** Grey to red: 0x868686 to 0xff0000. */
 const getLineColor = (danger: number): number => {
   const red = Math.round(LINE_COLOR + (0xff - LINE_COLOR) * danger);
   const rest = Math.round(LINE_COLOR * (1 - danger));
   return (red << 16) | (rest << 8) | rest;
 };
 
-/** The handle stays straight, the blank bends in this many pieces. */
 const BLANK_PIECES = 20;
 const ROWS = BLANK_PIECES + 2;
 
 export class RodEntity {
-  /** The picture of the rod on a strip that bends with it. */
   private readonly mesh = new MeshSimple({
     texture: Texture.EMPTY,
     vertices: new Float32Array(ROWS * 4),
@@ -38,7 +33,6 @@ export class RodEntity {
   private lineGfx: Graphics;
   private rodId: string | null = null;
   private handleLength = 0;
-  /** Where the line touches the rod: the reel seat, then the guides. */
   private linePlaces: { at: number; offset: number }[] = [];
 
   baseX = 80;
@@ -58,7 +52,6 @@ export class RodEntity {
     parent.addChild(this.mesh);
   }
 
-  /** Every rod of the shop looks its own way. */
   setModel(rodId: string): void {
     if (rodId === this.rodId) return;
     this.rodId = rodId;
@@ -83,7 +76,6 @@ export class RodEntity {
     this.lineGfx.visible = visible;
   }
 
-  /** Light of the scene. The line keeps its colour: it must stay visible. */
   setTint(tint: number): void {
     this.mesh.tint = tint;
   }
@@ -140,10 +132,6 @@ export class RodEntity {
     return this.handleLength + (blank * (row - 1)) / BLANK_PIECES;
   }
 
-  /**
-   * Point of the bent rod: `at` goes along it, `offset` to the side of the
-   * guides, which look where the angler does.
-   */
   private placeOnRod(
     at: number,
     offset: number,

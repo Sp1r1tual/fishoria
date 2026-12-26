@@ -57,7 +57,6 @@ export const useBuyMutation = () =>
         return;
       }
 
-      // Not a gear item: the server keeps it as a flag on the profile.
       if (itemId === 'echo_sounder') {
         profile.hasEchoSounder = true;
         return;

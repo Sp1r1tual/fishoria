@@ -68,7 +68,6 @@ export function Gear({ onClose }: { onClose?: () => void }) {
       </div>
     );
 
-    // On the page the header is there from the start, so nothing jumps later.
     return onClose ? (
       loading
     ) : (

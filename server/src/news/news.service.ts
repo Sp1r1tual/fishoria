@@ -93,7 +93,6 @@ export class NewsService {
 
     const created = await this.newsEntity.create(createInput);
 
-    // Every language lists every published item, translated or not.
     for (const lang of SUPPORTED_LANGUAGES) {
       await this.redis.del(`cache:news:${lang}`).catch(() => null);
     }

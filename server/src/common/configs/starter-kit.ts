@@ -3,7 +3,6 @@ export const STARTER_LEVEL = 1;
 export const STARTER_XP = 0;
 export const DEFAULT_AVATAR = 'profile_01.webp';
 
-/** Built-in avatars shipped with the client. */
 export const PRESET_AVATARS = [
   'profile_01.webp',
   'profile_02.webp',

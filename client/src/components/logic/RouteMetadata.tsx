@@ -93,7 +93,6 @@ export const RouteMetadata = () => {
         }
       | undefined;
 
-    // Guests get the landing at `/` too: for search engines it is one page.
     const { pathname } = window.location;
     const currentUrl = `https://www.fishoria.online${pathname === '/welcome' ? '/' : pathname}`;
 

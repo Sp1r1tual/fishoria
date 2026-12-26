@@ -43,8 +43,6 @@ const uiSlice = createSlice({
     addToast: {
       reducer(state, action: PayloadAction<IToast>) {
         const { type, message } = action.payload;
-        // Two requests can fail for the same reason, and a retry fails again:
-        // one toast says it.
         if (
           type === 'error' &&
           state.toasts.some((t) => t.type === type && t.message === message)

@@ -9,7 +9,6 @@ import styles from './ItemCard.module.css';
 
 interface IItemGridProps {
   children: ReactNode;
-  /** Wider cards, for those that have more to hold. */
   isWide?: boolean;
 }
 
@@ -23,20 +22,15 @@ interface IItemCardProps extends HTMLAttributes<HTMLDivElement> {
   icon?: string;
   name: ReactNode;
   description?: string;
-  /** The numbers of the tackle, if it has any. */
   stats?: Pick<IGearItemDisplay, 'maxWeight' | 'speed' | 'quality'>;
-  /** Over the picture, in the left and the right corner. */
   badge?: ReactNode;
   corner?: ReactNode;
-  /** Right under the name: the price, the wear. */
   children?: ReactNode;
   footer?: ReactNode;
-  /** The player uses it now. */
   isActive?: boolean;
   isBroken?: boolean;
 }
 
-/** A thing in the shop or in the tackle box. */
 export function ItemCard({
   icon,
   name,

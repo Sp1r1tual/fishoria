@@ -212,7 +212,6 @@ export const AdminDashboardScript = () => {
           return;
         }
 
-        // Reload so the server renders the moderator view with the new cookie.
         window.location.reload();
       } else {
         window.showApiError('login', data.message || 'Login failed');
@@ -276,7 +275,7 @@ export const AdminDashboardScript = () => {
       });
       if (res.ok) {
         setSuccess('btn-submit-ban', 'Banned Successfully');
-        return; // Success handled
+        return;
       } else {
         const data = await res.json();
         window.showApiError('ban', data.message || 'Failed to ban user');

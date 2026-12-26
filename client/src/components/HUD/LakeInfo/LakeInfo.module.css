@@ -128,7 +128,6 @@
   }
 }
 
-/* The button is low; a finger may also come beside it, inside the plate. */
 .lake-info__weather::after {
   content: '';
   position: absolute;

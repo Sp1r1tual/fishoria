@@ -1,9 +1,7 @@
 import type { IFishVisualState } from '@/common/types';
 
-/** Narrower than this the fish is smaller and calmer. */
 const SMALL_WIDTH = 640;
 
-/** The way the fish swims in the text "About the game": after the pointer. */
 export const createTextFish = () => {
   const fish: IFishVisualState = {
     x: 0,
@@ -17,7 +15,6 @@ export const createTextFish = () => {
   const target = { x: 0, y: 0 };
   let isFollowing = false;
 
-  /** Behind the edge that is the nearest to the point. */
   const placeOutside = (x: number, y: number, w: number, h: number) => {
     const nearest = Math.min(x, w - x, y, h - y);
     if (nearest === x) Object.assign(fish, { x: -40, y });
@@ -35,7 +32,6 @@ export const createTextFish = () => {
 
     isVisible: () => isFollowing || fish.opacity > 0.01,
 
-    /** Comes to the point. One that has not swum away yet just turns. */
     call(x: number, y: number, width: number, height: number) {
       if (fish.opacity < 0.05) placeOutside(x, y, width, height);
       Object.assign(target, { x, y });

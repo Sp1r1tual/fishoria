@@ -1,14 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-/**
- * A list that opens at its button. It closes:
- * - on a press outside;
- * - on Escape, which the game must not see: there it leaves the lake;
- * - when it may not be open any more, so that it does not come back by itself.
- *
- * Put the returned ref on the element that holds the button and, after it,
- * the list.
- */
 export function usePopover<T extends HTMLElement>(canOpen = true) {
   const ref = useRef<T>(null);
   const [isOpen, setIsOpen] = useState(false);

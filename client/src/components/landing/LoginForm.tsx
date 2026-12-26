@@ -18,7 +18,6 @@ import { ResendActivation } from './ResendActivation';
 import styles from './AuthForm.module.css';
 
 interface LoginFormProps {
-  /** The address typed in another form. */
   email: string;
   onBack: () => void;
   onForgotPassword: (email: string) => void;
@@ -62,7 +61,6 @@ export const LoginForm = ({
         </p>
       }
     >
-      {/* How the link from the letter worked. */}
       {isIdle && searchParams.get('activated') === 'true' && (
         <AuthNotice type="success">{t('landing.auth.activated')}</AuthNotice>
       )}

@@ -5,7 +5,6 @@ import { getItemPrice, getShopItemType } from '../common/configs/prices.config';
 import type { BuyDto } from './dto/shop.dto';
 import { PlayerService } from '../player/player.service';
 
-/** How many unbroken copies of a free starter item a player may hold. */
 const FREE_ITEM_MAX_OWNED = 1;
 
 @Injectable()

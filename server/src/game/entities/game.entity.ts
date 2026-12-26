@@ -14,7 +14,6 @@ import { FULL_PROFILE_INCLUDE } from '../../player/constants/player.constants';
 import { CatchDto } from '../dto/catch.dto';
 import { BreakDto } from '../dto/break-gear.dto';
 
-/** A catch after server-side checks: weight, length and flags are trusted. */
 export type VerifiedCatch = Omit<
   CatchDto,
   'maxWeight' | 'sizeRank' | 'isReleased' | 'rodDamage' | 'reelDamage'
@@ -44,7 +43,6 @@ export class GameEntity {
     });
   }
 
-  /** Statistics appear with the first fish and outlive its sale. */
   async hasFishedAt(profileId: string, lakeId: string): Promise<boolean> {
     const stat = await this.prisma.lakeStatistic.findUnique({
       where: { profileId_lakeId: { profileId, lakeId } },
@@ -91,14 +89,12 @@ export class GameEntity {
         }));
 
       if (recentStat) {
-        // Tell the client, so it does not show a fish that was not saved.
         throw new HttpException(
           'game.errors.catchTooFast',
           HttpStatus.TOO_MANY_REQUESTS,
         );
       }
 
-      // The bait or lure must really be in the inventory.
       if (body.baitUsed.startsWith('lure_')) {
         const lure = await tx.gearItem.findFirst({
           where: { profileId: profile.id, itemId: body.baitUsed },

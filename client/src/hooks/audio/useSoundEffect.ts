@@ -9,10 +9,6 @@ export const UI_SOUND_URLS = {
     .href,
 } as const;
 
-/**
- * A stable callback that plays a one-shot UI sound. The SFX setting is the
- * volume of the 'sfx' bus: off means the sound is not even started.
- */
 function useSoundEffect(url: string) {
   return useCallback(() => playOneShot(url), [url]);
 }

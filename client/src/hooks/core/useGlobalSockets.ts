@@ -117,7 +117,6 @@ export function useGlobalSockets() {
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        // Force ping on visibility change to ensure quick wakeup
         OnlineService.pingStatus(true);
 
         if (isSessionOfflineRef.current) {
@@ -181,7 +180,6 @@ export function useGlobalSockets() {
         return;
       }
 
-      // Proactively ping on error to wake up server if it's still asleep
       OnlineService.pingStatus();
 
       if (!isSessionOfflineRef.current) {

@@ -41,7 +41,6 @@ vi.mock(import('@/hooks/audio/useSoundEffect'), async (original) => ({
   useClickSound: () => () => {},
 }));
 
-// The real one asks a server for the texts.
 vi.mock('@/i18n', async () => ({ default: (await import('i18next')).default }));
 
 setUpPage();
@@ -70,7 +69,6 @@ afterEach(() => {
   $mainApi.defaults.adapter = realAdapter;
 });
 
-/** Answers instead of the server and writes down what was asked. */
 const answer = (status: number, data: { message?: string; email?: string }) => {
   const asked: { url?: string; body: unknown }[] = [];
   $mainApi.defaults.adapter = async (config) => {

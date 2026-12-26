@@ -24,7 +24,6 @@
   font-weight: 900;
 }
 
-/* A phone on its side. */
 @media (max-height: 480px) {
   .cells {
     gap: 7px;

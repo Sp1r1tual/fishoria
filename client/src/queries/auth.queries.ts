@@ -31,7 +31,6 @@ export const useForgotPasswordMutation = (onSuccess: (email: string) => void) =>
     onSuccess: (_data, { email }) => onSuccess(email),
   });
 
-/** Whose password a link from a letter changes; an error for a dead link. */
 export const useResetTokenQuery = (token: string) =>
   useQuery({
     queryKey: ['auth', 'reset-token', token],

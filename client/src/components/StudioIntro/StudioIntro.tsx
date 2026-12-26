@@ -15,18 +15,13 @@ import introMusic from '@/assets/intro/intro.mp3';
 
 import styles from './StudioIntro.module.css';
 
-/** Seconds of fading in over the loader and out over the menu. */
 const FADE_IN = 0.6;
 const FADE_OUT = 0.7;
-/** The intro is a decoration: a slow connection goes without it. */
 const MAX_WAIT_MS = 3000;
-/** The picture jumps to the music only when it is this far behind. */
 const MAX_LAG = 0.12;
 
 interface IStudioIntroProps {
-  /** Loads quietly until then. */
   isPlaying: boolean;
-  /** Starts to fade out: what is under it is seen from now on. */
   onLeaving: () => void;
   onFinish: () => void;
 }
@@ -34,7 +29,6 @@ interface IStudioIntroProps {
 const wait = (ms: number) =>
   new Promise<null>((resolve) => setTimeout(() => resolve(null), ms));
 
-/** The intro of Atmosphoria Software between the loader and the menu. */
 export function StudioIntro({
   isPlaying,
   onLeaving,
@@ -61,8 +55,6 @@ export function StudioIntro({
       return null;
     });
     stageRef.current = stage;
-    // Into the browser's cache; decoded after the click, when there may be
-    // an audio context.
     fetch(introMusic, { signal: controller.signal })
       .then((response) => response.blob())
       .catch(() => {});
@@ -95,7 +87,6 @@ export function StudioIntro({
 
       setIsShown(true);
       isSkippedRef.current = false;
-      // Below zero it only fades in.
       let time = -FADE_IN;
       let musicStartedAt: number | null = null;
       let isLeaving = false;

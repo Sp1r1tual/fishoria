@@ -28,7 +28,6 @@ export class CsrfGuard implements CanActivate {
       return true;
     }
 
-    // Skip CSRF for public auth routes that may be accessed before cookie is set.
     // Match the path exactly: `request.url` also contains the query string,
     // so `/player/reset?/auth/login` must not count as a public route.
     const path = (request.path || '').replace(/\/+$/, '') || '/';

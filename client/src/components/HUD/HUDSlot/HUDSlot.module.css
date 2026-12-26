@@ -41,7 +41,6 @@
     height: 42px;
   }
 
-  /* A finger needs more than the circle. */
   .hud-slot__circle::before {
     content: '';
     position: absolute;

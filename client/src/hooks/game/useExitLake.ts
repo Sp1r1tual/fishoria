@@ -11,7 +11,6 @@ import { flushPendingEquips } from '@/queries/inventory.queries';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { TimeManager } from '@/game/managers/TimeManager';
 
-/** Leaves the lake for the main menu (exit button and Esc). */
 export function useExitLake(sceneRef: RefObject<LakeScene | null>) {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();

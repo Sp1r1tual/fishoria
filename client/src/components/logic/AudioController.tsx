@@ -7,7 +7,6 @@ import { useAppSelector } from '@/hooks/core/useAppStore';
 import { setBusVolume } from '@/common/media/audio-engine';
 
 interface IAudioControllerProps {
-  /** The menu is open: before that the volumes are set, but no music. */
   isMenuReady: boolean;
 }
 
@@ -20,8 +19,6 @@ export function AudioController({ isMenuReady }: IAudioControllerProps) {
 
   useMenuAudio(isMenuReady && !isInGame);
 
-  // The settings are the volumes of the three buses: the single source of
-  // truth for every sound in the game.
   const musicEnabled = useAppSelector((s) => s.settings.musicEnabled);
   const musicVolume = useAppSelector((s) => s.settings.musicVolume);
   const sfxEnabled = useAppSelector((s) => s.settings.sfxEnabled);

@@ -29,14 +29,12 @@ export type AudioBusType = 'music' | 'ambient' | 'sfx';
 
 const BUS_TYPES: AudioBusType[] = ['music', 'ambient', 'sfx'];
 
-/** Music and ambience come back with a fade when the page is shown. */
 const SHOW_FADE_SEC = 0.6;
 const BUS_SHOW_FADE_SEC: Record<AudioBusType, number> = {
   music: SHOW_FADE_SEC,
   ambient: SHOW_FADE_SEC,
   sfx: 0.05,
 };
-/** Volume slider and toggle changes. */
 const VOLUME_FADE_SEC = 0.1;
 
 let ctx: AudioContext | null = null;
@@ -47,25 +45,16 @@ const busLevels: Record<AudioBusType, number> = {
   sfx: 0,
 };
 
-/** Says 'running' but its clock stands still: it renders nothing. */
 let isStalled = false;
-/** Back from the background, rendering not seen yet: no one-shots. */
 let awaitingRender = false;
-/** Restarts tried without a gesture since rendering was last seen. */
 let restartAttempts = 0;
 let renderCheckTimer: ReturnType<typeof setTimeout> | undefined;
-/** The context has run once, so a user gesture has allowed it. */
 let hasRun = false;
-/** Inside the dispatch of a user gesture (see handleGesture). */
 let inGesture = false;
 
 const noop = () => {};
 
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
-
-// ---------------------------------------------------------------------------
-// Context and buses
-// ---------------------------------------------------------------------------
 
 /**
  * Safari 16.4+: the kind of sound this is. 'playback' keeps the game audible
@@ -121,7 +110,6 @@ export function getAudioBus(bus: AudioBusType): GainNode {
   return getAudioGraph().buses[bus];
 }
 
-/** Ramps an AudioParam from its current value; no clicks, no timers. */
 export function rampParam(param: AudioParam, value: number, seconds: number) {
   const context = getAudioContext();
   const now = context.currentTime;
@@ -135,18 +123,10 @@ function applyBusLevel(bus: AudioBusType, seconds: number) {
   rampParam(buses[bus].gain, effectiveLevel(bus), seconds);
 }
 
-/**
- * Volume of a settings channel, 0..1 (0 when the channel is off).
- * Stores the level only, until the context exists.
- */
 export function setBusVolume(bus: AudioBusType, level: number) {
   busLevels[bus] = clamp01(level);
   applyBusLevel(bus, VOLUME_FADE_SEC);
 }
-
-// ---------------------------------------------------------------------------
-// Running, suspending and resuming
-// ---------------------------------------------------------------------------
 
 function resumeContext() {
   if (!ctx || ctx.state === 'closed') return;
@@ -168,7 +148,6 @@ function resumeInGesture(context: AudioContext) {
   source.start();
 }
 
-/** How long the clock of a running context must move to count as alive. */
 const RENDER_CHECK_MS = 300;
 const MAX_RESTART_ATTEMPTS = 2;
 
@@ -195,7 +174,6 @@ function verifyRendering() {
     isStalled = true;
     if (restartAttempts >= MAX_RESTART_ATTEMPTS) return;
     restartAttempts++;
-    // statechange to 'running' checks it again.
     context
       .suspend()
       .then(() => context.resume())
@@ -210,7 +188,6 @@ function handleStateChange() {
     verifyRendering();
     return;
   }
-  // iOS stopped it ('interrupted': the background, a call, Siri, an alarm).
   // resume() waits for the interruption to end; if iOS wants a gesture, the
   // next tap does it.
   if (hasRun && !document.hidden) resumeContext();
@@ -220,7 +197,6 @@ function handlePageVisibility() {
   if (!ctx || !buses) return;
 
   if (document.hidden) {
-    // Muted at once; the sound comes back with a fade.
     clearTimeout(renderCheckTimer);
     const now = ctx.currentTime;
     for (const bus of BUS_TYPES) {
@@ -249,7 +225,6 @@ function handlePageVisibility() {
 function handleGesture() {
   if (!inGesture) {
     inGesture = true;
-    // Cleared once this event's dispatch is over.
     setTimeout(() => {
       inGesture = false;
     }, 0);
@@ -279,7 +254,6 @@ if (typeof window !== 'undefined') {
   }
 }
 
-/** Call from a user gesture: creates the context and starts it. */
 export function unlockAudioContext() {
   const context = getAudioContext();
   if (context.state !== 'running') resumeInGesture(context);
@@ -297,14 +271,9 @@ function canPlayOneShot(context: AudioContext): boolean {
   return context.state === 'running' || inGesture;
 }
 
-// ---------------------------------------------------------------------------
-// Buffers
-// ---------------------------------------------------------------------------
-
 const pendingBuffers = new Map<string, Promise<AudioBuffer>>();
 const loadedBuffers = new Map<string, AudioBuffer>();
 
-/** Fetches and decodes once per URL; concurrent calls share the request. */
 export function loadAudioBuffer(url: string): Promise<AudioBuffer> {
   const loaded = loadedBuffers.get(url);
   if (loaded) return Promise.resolve(loaded);
@@ -318,7 +287,6 @@ export function loadAudioBuffer(url: string): Promise<AudioBuffer> {
       })
       .then((data) => getAudioContext().decodeAudioData(data))
       .then((buffer) => {
-        // Released while loading: hand it over, keep nothing.
         if (pendingBuffers.get(url) === pending) loadedBuffers.set(url, buffer);
         return buffer;
       })
@@ -338,21 +306,11 @@ export function preloadAudioBuffers(urls: readonly string[]) {
   }
 }
 
-/** Drops a large buffer (ambience, music) once it is no longer played. */
 export function releaseAudioBuffer(url: string) {
   loadedBuffers.delete(url);
   pendingBuffers.delete(url);
 }
 
-// ---------------------------------------------------------------------------
-// Playback
-// ---------------------------------------------------------------------------
-
-/**
- * Plays a short sound once, now or never (see canPlayOneShot). A buffer
- * that is not loaded yet starts loading, and this play is skipped.
- * `level` evens out recordings of different loudness (1: as recorded).
- */
 export function playOneShot(url: string, level = 1, bus: AudioBusType = 'sfx') {
   if (busLevels[bus] <= 0) return;
 
@@ -380,14 +338,9 @@ export function playOneShot(url: string, level = 1, bus: AudioBusType = 'sfx') {
 
 export interface IAudioLoop {
   stop(): void;
-  /** Playback speed, 1 is the recorded one. Changes glide, so call it freely. */
   setRate(rate: number): void;
 }
 
-/**
- * Starts a looping sound (the reel). Unlike a one-shot it is a state, not
- * an event: started while the context waits, it simply begins with it.
- */
 export function startAudioLoop(
   url: string,
   bus: AudioBusType = 'sfx',
@@ -430,7 +383,6 @@ export function startAudioLoop(
         source.stop();
         return;
       }
-      // A short fade: cutting a waveform mid-cycle clicks.
       rampParam(gain.gain, 0, 0.03);
       source.stop(context.currentTime + 0.04);
     },

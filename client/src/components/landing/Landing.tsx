@@ -26,11 +26,9 @@ export const Landing = () => {
   const [searchParams] = useSearchParams();
 
   const [authMode, setAuthMode] = useState<AuthModeType>(() => {
-    // The link from the activation letter leads to the sign-in form.
     if (searchParams.has('activated') || searchParams.has('activationError')) {
       return 'login';
     }
-    // The page of the new password asks for a certain form.
     const state = location.state as { authMode?: AuthModeType } | null;
     return state?.authMode ?? 'selection';
   });

@@ -18,7 +18,6 @@ interface IPreloaderScreenProps {
   error?: boolean;
   onRetry?: () => void;
   isLeaving?: boolean;
-  /** Something else is on top, so it leaves at once, without the fading. */
   isCovered?: boolean;
 }
 
@@ -37,7 +36,6 @@ export function PreloaderScreen({
 
   const screenRef = useRef<HTMLDivElement>(null);
   const [percent, setPercent] = useState(0);
-  // The button is pressed, but the profile may still be on its way.
   const [isEntering, setIsEntering] = useState(false);
   const [isViewReady, setIsViewReady] = useState(false);
 
@@ -69,7 +67,6 @@ export function PreloaderScreen({
   const handleStart = () => {
     unlockAudio();
     setIsEntering(true);
-    // Lets the click be heard.
     setTimeout(onComplete, 200);
   };
 
@@ -106,7 +103,6 @@ export function PreloaderScreen({
       }`}
       inert={isLeaving}
     >
-      {/* The menu's own view: it comes out of the dark as the loading goes. */}
       <img
         src={mainBg}
         alt=""

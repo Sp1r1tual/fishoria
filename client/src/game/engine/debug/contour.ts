@@ -1,9 +1,5 @@
 type LineType = [x1: number, y1: number, x2: number, y2: number];
 
-/**
- * The line where the values of a grid are equal to the level, in short pieces
- * (marching squares). Coordinates are columns and rows of the grid.
- */
 export function getContour(values: number[][], level: number): LineType[] {
   const lines: LineType[] = [];
 
@@ -13,7 +9,6 @@ export function getContour(values: number[][], level: number): LineType[] {
       const b = values[row][col + 1];
       const c = values[row + 1][col + 1];
       const d = values[row + 1][col];
-      // Most squares are wholly on one side.
       if (Math.max(a, b, c, d) < level || Math.min(a, b, c, d) >= level) {
         continue;
       }
@@ -41,7 +36,6 @@ export function getContour(values: number[][], level: number): LineType[] {
   return lines;
 }
 
-/** Every value becomes the mean of its neighbours: no corners on the slopes. */
 export function smooth(values: number[][], passes: number): number[][] {
   let result = values;
   for (let pass = 0; pass < passes; pass++) {

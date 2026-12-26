@@ -16,11 +16,9 @@ interface ITrophy {
 }
 
 interface IProfileTrophiesProps {
-  /** Without it the player is still loading: the size is the same. */
   earnedIds?: string[];
 }
 
-/** All the achievements of the game, those of the player first. */
 export function ProfileTrophies({ earnedIds }: IProfileTrophiesProps) {
   const { t } = useTranslation();
   const { data: achievements } = useAchievements();

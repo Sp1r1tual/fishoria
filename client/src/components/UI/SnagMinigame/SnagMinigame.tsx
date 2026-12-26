@@ -11,7 +11,6 @@ import gearSuccess from '@/assets/ui/gear_success.webp';
 
 import styles from './SnagMinigame.module.css';
 
-/** Time to see the result before the dialog closes. */
 const RESULT_MS = 1200;
 
 interface Props {

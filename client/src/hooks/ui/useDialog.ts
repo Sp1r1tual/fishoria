@@ -3,18 +3,8 @@ import { useEffect, useRef } from 'react';
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** Open dialogs, newest last. Only the top one reacts to keys. */
 const openDialogs: symbol[] = [];
 
-/**
- * Keyboard behaviour for a modal dialog:
- * - moves focus into the dialog when it opens and back when it closes;
- * - keeps Tab inside the dialog;
- * - closes it on Escape. A dialog without `onClose` stays open: it needs an
- *   answer. Either way the game does not see that Escape.
- *
- * Put the returned ref on the dialog element and give it `tabIndex={-1}`.
- */
 export function useDialog<T extends HTMLElement>(
   isOpen: boolean,
   onClose?: () => void,

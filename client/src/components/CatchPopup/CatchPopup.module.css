@@ -8,7 +8,6 @@
   align-items: center;
 }
 
-/* The same for every fish, also before its picture comes. */
 .fishPicture {
   width: 100%;
   height: 120px;
@@ -18,7 +17,6 @@
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
 }
 
-/* The medal is hung on a moment after the fish is seen. */
 .medal {
   position: absolute;
   top: 0;
@@ -140,7 +138,6 @@
   }
 }
 
-/* Phones on their side. */
 @media (max-height: 500px) {
   .fishImageContainer {
     max-width: 190px;

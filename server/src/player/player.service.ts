@@ -139,7 +139,6 @@ export class PlayerService {
     return profile;
   }
 
-  /** Returns the reward to grant now, or null if it was already granted today. */
   private getDueDailyReward(
     state: { lastLoginAt: Date | null; consecutiveDays: number },
     now: Date,
@@ -187,7 +186,6 @@ export class PlayerService {
     return avatar.startsWith(ownUploadPrefix) && !avatar.includes('..');
   }
 
-  /** Profile as other players see it: no email, inventory or rewards. */
   async getPublicProfile(userId: string) {
     const profile = await this.playerEntity.findPublicProfile(userId);
     if (!profile) {

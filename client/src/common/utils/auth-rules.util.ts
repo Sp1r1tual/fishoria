@@ -15,11 +15,6 @@ const lengthOf = ({ min, max }: { min: number; max: number }) => ({
 
 const trim = (value = '') => value.trim();
 
-/*
- * Rules for react-hook-form. A failed check gives the error its name, and the
- * field shows the text `validation.<name>` in the language of the moment.
- */
-
 export const requiredRules = { validate: { required } };
 
 export const usernameRules = {
@@ -36,7 +31,6 @@ export const passwordRules = {
   validate: { required, ...lengthOf(PASSWORD_LENGTH) },
 };
 
-/** For the second password field; `getPassword` reads the first one. */
 export const repeatRules = (getPassword: () => string) => ({
   validate: {
     required,

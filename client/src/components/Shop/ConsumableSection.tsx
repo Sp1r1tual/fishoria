@@ -20,7 +20,6 @@ interface IConsumable {
 interface IConsumableSectionProps {
   title: string;
   items: IConsumable[];
-  /** Where the names and descriptions are in the translations. */
   namespace: 'baits' | 'groundbaits';
   money: number;
   ownedCounts: Record<string, number>;
@@ -29,7 +28,6 @@ interface IConsumableSectionProps {
   onBuy: (id: string) => void;
 }
 
-/** Things bought by the piece: baits and groundbaits. */
 export function ConsumableSection({
   title,
   items,

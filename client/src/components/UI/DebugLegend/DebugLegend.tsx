@@ -10,11 +10,9 @@ interface IDebugLegendProps {
   maxDepth: number;
 }
 
-/** What the colours on the water mean. Can be dragged out of the way. */
 export function DebugLegend({ minDepth, maxDepth }: IDebugLegendProps) {
   const { t } = useTranslation();
   const [shift, setShift] = useState({ x: 0, y: 0 });
-  /** Where the legend may go from the place where it was taken. */
   const drag = useRef<{
     startX: number;
     startY: number;

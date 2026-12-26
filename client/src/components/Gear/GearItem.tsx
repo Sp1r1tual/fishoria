@@ -18,7 +18,6 @@ interface IGearItemProps {
   name: string;
   description?: string;
   equippedLabel: string;
-  /** What a click does, when it is not simply putting the item on. */
   actionLabel?: string;
   deleteTooltip?: string;
 }
@@ -86,7 +85,6 @@ export function GearItem({
           />
         )
       }
-      // In the place of the button: every card ends with the same line.
       footer={
         isBroken ? (
           <div
@@ -103,7 +101,6 @@ export function GearItem({
         ) : (
           actionLabel &&
           canEquip && (
-            // The whole card is pressed, and Tab stops at the card.
             <WoodyButton
               variant="green"
               size="sm"

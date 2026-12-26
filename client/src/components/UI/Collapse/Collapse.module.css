@@ -3,7 +3,6 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 0fr;
   opacity: 0;
-  /* Closed content is out of reach for Tab and screen readers. */
   visibility: hidden;
   transition:
     grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1),

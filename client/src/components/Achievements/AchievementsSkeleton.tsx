@@ -14,7 +14,6 @@ import styles from './Achievements.module.css';
 
 const CARDS = [1, 2, 3];
 
-/** The same wall with empty frames: the lamps are lit when it is known where. */
 export const AchievementsSkeleton = ({ label }: { label: string }) => (
   <section className={styles.content}>
     <ProgressSummarySkeleton />

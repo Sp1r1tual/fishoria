@@ -182,7 +182,6 @@
   }
 }
 
-/* A low window of a laptop: all the pictures in one row. */
 @media (max-height: 900px) and (min-height: 481px) and (min-width: 600px) {
   .form {
     gap: 12px;
@@ -202,8 +201,6 @@
   }
 }
 
-/* A phone on its side: the bars of the browser leave less than 300 pixels,
-   so the name with the buttons stands beside the pictures. */
 @media (max-height: 480px) {
   .form {
     display: grid;

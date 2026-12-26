@@ -17,8 +17,6 @@ export const CompanyBranding = () => {
       aria-label={t('landing.branding.ariaLabel')}
     >
       <p className={styles.developedBy}>{t('landing.branding.developedBy')}</p>
-      {/* The name in the picture is dark blue, unreadable here: only the
-          emblem is shown, the name is a text. */}
       <span className={styles.emblem}>
         <img src={companyLogo} alt="" loading="lazy" />
       </span>

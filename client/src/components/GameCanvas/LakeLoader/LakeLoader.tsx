@@ -16,10 +16,6 @@ interface ILakeLoaderProps {
   isVisible: boolean;
 }
 
-/**
- * The way to the lake: its own view, blurred, that clears up into the scene.
- * The ring comes only if the loading takes a while.
- */
 export function LakeLoader({ lakeId, isVisible }: ILakeLoaderProps) {
   const { t } = useTranslation();
   const isShown = useLingering(isVisible, FADE_MS);

@@ -7,11 +7,9 @@ interface IRodVisualInput {
   hookY: number;
   castX: number;
   castY: number;
-  /** Where the line is tied to the float; null for other tackle. */
   floatKnot: { x: number; y: number } | null;
   canvasWidth: number;
   canvasHeight: number;
-  /** Left screen inset (notch in landscape): the rod butt stays clear of it. */
   safeLeft: number;
   renderScale: number;
   tension: ITensionState;
@@ -23,11 +21,8 @@ interface IRodVisualInput {
   maxInterest: number;
   time: number;
   timeSinceCast: number;
-  /** 0–1: how hard the hooked fish runs. */
   runPower: number;
-  /** 0–1: how fast it swims to the angler, the line hangs. */
   slackPower: number;
-  /** 0–1: strength of the hooked fish, by its weight. */
   fishStrength: number;
 }
 
@@ -91,13 +86,10 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
   let lineSlack = 0;
 
   if (phase === 'reeling') {
-    // The rod nods under the runs and trembles at its limit.
     const nod = (Math.sin(time * 19) + Math.sin(time * 31)) * 0.035 * runPower;
     const tremble = Math.sin(time * 70) * 0.03 * tension.strain;
-    // The line sags when the fish turns back or is about to shake the hook off.
     const sag = Math.max(slackPower, tension.escapeProgress / 60);
     lineSlack = 0.6 * Math.min(1, sag);
-    // On a free line the rod still holds the fish and sways as it swims.
     const sway = Math.sin(time * 2.1) + Math.sin(time * 3.4);
     const hold =
       0.06 + fishStrength * (0.12 + 0.015 * sway) * (1 - Math.min(1, sag));

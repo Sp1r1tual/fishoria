@@ -9,14 +9,12 @@ import { useEquipMutation } from '@/queries/inventory.queries';
 
 import { GROUNDBAITS, GROUNDBAIT_IDS } from '@/common/configs/game';
 
-/** Any of them: a mix as such. */
 const EMPTY_ICON = GROUNDBAITS.vanillin.icon;
 
 interface IGroundbaitPickerProps {
   phase: GamePhaseType;
 }
 
-/** Picks the mix to throw next; the throw itself is in LakeInfo. */
 export function GroundbaitPicker({ phase }: IGroundbaitPickerProps) {
   const { t } = useTranslation();
   const { data: player } = usePlayerQuery();

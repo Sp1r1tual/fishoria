@@ -26,7 +26,6 @@ export const FullscreenTip: React.FC<FullscreenTipProps> = ({ onClose }) => {
   const isPortrait = useIsPortrait();
   const dialogRef = useDialog<HTMLDivElement>(true, onClose);
   const titleId = useId();
-  // Not on an iPhone: there the hint is the only way.
   const canEnter = document.fullscreenEnabled;
 
   const handleEnter = () => {

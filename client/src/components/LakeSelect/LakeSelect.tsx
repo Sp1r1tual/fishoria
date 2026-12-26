@@ -24,7 +24,6 @@ import boatIcon from '@/assets/ui/boat.webp';
 
 import styles from './LakeSelect.module.css';
 
-/** The chosen lake on the whole screen, and the others in a strip under it. */
 export function LakeSelect() {
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
@@ -40,7 +39,6 @@ export function LakeSelect() {
   const isLocked = (lake: (typeof LAKES)[number]) =>
     !!player && !isLakeUnlocked(player, lake);
 
-  // Where the player fished the last time, else the first one.
   const lake =
     LAKES.find(({ id }) => id === (chosen?.id ?? lastLakeId)) ?? LAKES[0];
   const previousLake = LAKES.find(({ id }) => id === chosen?.previousId);
@@ -66,7 +64,6 @@ export function LakeSelect() {
     playClick();
     choose(next.id);
   });
-  // The card comes from the side of its picture in the strip.
   const isFromLeft =
     !!previousLake && LAKES.indexOf(previousLake) > LAKES.indexOf(lake);
 
@@ -90,7 +87,6 @@ export function LakeSelect() {
 
   return (
     <main className={styles.page} {...swipe}>
-      {/* The next lake comes up over the one that was here. */}
       {previousLake && (
         <img
           src={previousLake.timeOfDayConfig.day.bgImageUrl}

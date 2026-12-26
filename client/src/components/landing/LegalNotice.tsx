@@ -3,7 +3,6 @@ import { Link } from 'react-router';
 
 import styles from './AuthForm.module.css';
 
-/** A new tab: a half-filled form must survive the reading. */
 const link = (to: string) => <Link to={to} target="_blank" />;
 
 export const LegalNotice = () => {

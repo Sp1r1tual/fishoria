@@ -9,7 +9,6 @@ export class AuthEntity {
   constructor(private readonly prisma: PrismaService) {}
 
   async findUserByGoogleOrEmail(googleId: string, email: string) {
-    // Prefer the account already linked to this Google id.
     const linked = await this.prisma.user.findUnique({ where: { googleId } });
     if (linked) return linked;
 
@@ -146,7 +145,6 @@ export class AuthEntity {
         where: { userId },
       });
 
-      // A new password ends every existing session.
       await tx.refreshToken.deleteMany({
         where: { userId },
       });

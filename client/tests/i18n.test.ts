@@ -12,7 +12,6 @@ vi.mock('i18next-http-backend', () => ({
   },
 }));
 
-/** Browsers say `uk-UA`; the server refuses everything but `uk` and `en`. */
 it.each([
   ['uk-UA', 'uk'],
   ['en-US', 'en'],

@@ -27,8 +27,6 @@ export function SlidingTextTabs({
     null,
   );
 
-  // Every tab is as wide as its word, so the line is measured: at the choice,
-  // and when the size changes (the font has loaded, another language).
   useLayoutEffect(() => {
     const measure = () => {
       const button = activeRef.current;

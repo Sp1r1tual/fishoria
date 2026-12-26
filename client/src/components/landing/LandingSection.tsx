@@ -9,7 +9,6 @@ interface LandingSectionProps {
   children: ReactNode;
 }
 
-/** A part below the first screen: comes up when the page gets to it. */
 export const LandingSection = ({ title, children }: LandingSectionProps) => {
   const titleId = useId();
   const { elementRef, isVisible } = useScrollReveal({ threshold: 0.1 });

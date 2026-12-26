@@ -1,6 +1,5 @@
 import type { WeatherType } from '../types';
 
-/** The forecast covers a whole day of the game, an hour in each place. */
 const HOURS = 24;
 
 const getRandomWeather = (): WeatherType => {
@@ -10,10 +9,6 @@ const getRandomWeather = (): WeatherType => {
   return 'clear';
 };
 
-/**
- * The forecast from `currentHour` on, or null while the known one is still
- * right. The hours that have passed go, and new ones come at the end.
- */
 export function getNextForecast(
   forecast: WeatherType[] | undefined,
   lastHour: number | null,

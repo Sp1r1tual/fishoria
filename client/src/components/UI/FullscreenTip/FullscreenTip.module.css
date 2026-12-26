@@ -56,7 +56,6 @@
   line-height: 1.4;
 }
 
-/* Next to a button that does it, the hint is only for the next time. */
 .hintLater {
   color: var(--clr-muted);
   font-size: 0.8125rem;

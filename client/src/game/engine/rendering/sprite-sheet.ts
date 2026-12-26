@@ -8,7 +8,6 @@ const toRgb = (color: number): RgbType => [
   color & 0xff,
 ];
 
-/** Colour for a canvas: `light` below 1 darkens it, above 1 whitens it. */
 export const paint = (color: number, light = 1, alpha = 1): string => {
   const [r, g, b] = toRgb(color).map((channel) =>
     Math.round(
@@ -25,14 +24,12 @@ export const smoothstep = (from: number, to: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-/** Value of a line drawn through evenly spaced points, `t` 0–1. */
 export const sample = (points: readonly number[], t: number): number => {
   const at = Math.max(0, Math.min(1, t)) * (points.length - 1);
   const i = Math.min(points.length - 2, Math.floor(at));
   return points[i] + (points[i + 1] - points[i]) * (at - i);
 };
 
-/** A picture painted once, larger than it is drawn: sharp on any screen. */
 export function paintTexture(
   width: number,
   height: number,
@@ -48,9 +45,6 @@ export function paintTexture(
   return Texture.from({ resource: canvas, autoGenerateMipmaps: true });
 }
 
-/**
- * Pictures of one creature in different poses, painted once on one canvas.
- */
 export function createSpriteSheet(
   { cell, columns, frames }: { cell: number; columns: number; frames: number },
   drawFrame: (ctx: CanvasRenderingContext2D, frame: number) => void,

@@ -7,16 +7,13 @@ import { parseStat } from './lake-stats.util';
 
 export interface ITrophy {
   speciesId: string;
-  /** The heaviest one; without it the fish was not caught here yet. */
   record?: number;
   smallest: number;
   count: number;
   totalWeight: number;
-  /** Of the heaviest one, if it is worth a medal. */
   medal?: MedalType;
 }
 
-/** Everything that lives in the lake: the caught first, by their weight. */
 export function getTrophies(
   lakeId: string,
   stats?: ILakeStatMetadata,

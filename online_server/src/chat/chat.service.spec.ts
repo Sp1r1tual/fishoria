@@ -39,7 +39,6 @@ describe('ChatService', () => {
       lakeName: 'Forest Lake',
       method: 'float',
     });
-    // Unhandled rejections are reported once the microtask queue is empty.
     await new Promise((resolve) => setTimeout(resolve, 20));
     process.off('unhandledRejection', onUnhandled);
 

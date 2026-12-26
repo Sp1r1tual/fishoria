@@ -13,12 +13,9 @@ import {
 import { createBirdTextures } from '../rendering/bird-textures';
 import { destroySpriteSheet } from '../rendering/sprite-sheet';
 
-/** Pause before the first birds and between the next ones, sec. */
 const FIRST_PAUSE_SEC = [3, 9] as const;
 const PAUSE_SEC = [10, 26] as const;
-/** The first kind of bird of the lake is seen this often. */
 const MAIN_KIND_CHANCE = 0.7;
-/** Far birds melt into the air. */
 const FAR_ALPHA = 0.7;
 
 interface IBirdSprites {
@@ -26,7 +23,6 @@ interface IBirdSprites {
   reflection: Sprite;
 }
 
-/** Birds over the lake, a flock at a time, and their reflections. */
 export class BirdsEffect {
   private readonly kinds: readonly BirdType[];
   private readonly textures = new Map<BirdType, Texture[]>();
@@ -37,7 +33,6 @@ export class BirdsEffect {
   private flock: BirdFlock | null = null;
   private pause = randomIn(FIRST_PAUSE_SEC);
 
-  /** `water`: what is put there is bent by the waves. */
   constructor(
     sky: Container,
     water: Container,
@@ -59,7 +54,6 @@ export class BirdsEffect {
     water.addChild(this.reflections);
   }
 
-  /** `canFly`: birds hide from the rain and sleep at night. */
   update(dt: number, scene: IBirdScene, canFly: boolean, tint: number): void {
     if (!this.flock) {
       if (!canFly || !this.kinds.length) return;
@@ -79,7 +73,6 @@ export class BirdsEffect {
     flock.birds.forEach((bird, i) => this.draw(this.sprites[i], bird, flock));
   }
 
-  /** Sends a new flock instead of the one that is flying. */
   launch(kind: BirdType, scene: IBirdScene): void {
     this.clear();
     this.flock = new BirdFlock(kind, scene);
@@ -117,7 +110,6 @@ export class BirdsEffect {
     reflection.alpha = alpha;
   }
 
-  /** The birds that are flying now are gone, the next ones come later. */
   clear(): void {
     this.flock = null;
     this.pause = randomIn(PAUSE_SEC);

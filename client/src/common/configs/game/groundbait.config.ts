@@ -4,10 +4,8 @@ import vanillinIcon from '@/assets/ui/vanillin_mix.webp';
 import peasIcon from '@/assets/ui/crushed_peas.webp';
 import bloodIcon from '@/assets/ui/dried_blood.webp';
 
-/** How long a thrown portion works, in game hours (12 real minutes). */
 export const GROUNDBAIT_DURATION_HOURS = 4;
 
-/** Who takes which mix is set by `preferredGroundbait` in fish.config.ts. */
 export const GROUNDBAITS: Record<string, IGroundbaitConfig> = {
   vanillin: {
     id: 'vanillin',

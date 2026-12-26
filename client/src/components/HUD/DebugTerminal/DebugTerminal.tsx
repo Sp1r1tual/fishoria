@@ -27,12 +27,9 @@ interface ILogLine {
 
 const MAX_LINES = 40;
 const MAX_COMMANDS = 20;
-/** The morning, the day, the evening and the night. */
 const HOURS = [6, 12, 19, 23];
-/** The key that opens the debug mode, in any layout. */
 const TOGGLE_KEYS = ['`', 'ё', 'Ё'];
 
-/** For moderators: see `selectIsModerator`. */
 export function DebugTerminal({
   onClose,
   isVisible = true,
@@ -41,7 +38,6 @@ export function DebugTerminal({
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [lines, setLines] = useState<ILogLine[]>([]);
-  /** The last one first, for the arrows; the index is -1 for a new line. */
   const [commands, setCommands] = useState<string[]>([]);
   const [commandIndex, setCommandIndex] = useState(-1);
 

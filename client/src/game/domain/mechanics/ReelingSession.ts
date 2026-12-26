@@ -45,12 +45,10 @@ interface IReelingUpdateParams {
   lakeName: string;
   trashChance: number;
   waterBoundaryY: number;
-  /** Depth of the water at a point of the canvas. */
   getDepthAt: (x: number, y: number) => number;
   isPositionAllowed?: (x: number, y: number) => boolean;
 }
 
-/** What gives way first, and how heavy the fish is for it. */
 function getWeakestGear(params: IReelingUpdateParams): {
   type: GearPartType;
   load: number;
@@ -207,7 +205,6 @@ export function updateReelingPhase(
   const isAtShore =
     H - hookY <= Math.max(10 * scale, REELING_PHYSICS.shoreBoundaryPx);
 
-  // Nobody lifts out a fish that is dashing away.
   if (isAtShore && playerReeling && !(isRunning && fight.drive > 0.25)) {
     let method: RigTypeType = 'float';
 

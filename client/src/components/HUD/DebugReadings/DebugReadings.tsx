@@ -37,10 +37,6 @@ interface ISceneProps {
   sceneRef: RefObject<LakeScene | null>;
 }
 
-/**
- * What the scene knows and the player does not. Only to look at. Each part
- * asks for its own data, so a jump of one number does not render the others.
- */
 export function DebugReadings({ sceneRef }: ISceneProps) {
   const { t } = useTranslation();
 
@@ -126,7 +122,6 @@ function Place({ sceneRef }: ISceneProps) {
           })}
         </p>
       )}
-      {/* The likeliest first; those with no room for a whole row are hidden. */}
       <ul className={styles.fish}>
         {biting.map((fish) => (
           <FishRow key={fish.speciesId} {...fish} />

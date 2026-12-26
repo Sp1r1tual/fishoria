@@ -4,15 +4,12 @@ import styles from './SideNav.module.css';
 
 interface ISideNavProps {
   label: string;
-  /** `mark`: a picture or a number before the title. */
   items: { title: string; mark: ReactNode }[];
-  /** -1: none of them. */
   currentIndex: number;
   onChoose: (index: number) => void;
   className?: string;
 }
 
-/** The topics of a long page. It stays in sight beside the text. */
 export const SideNav = ({
   label,
   items,

@@ -11,13 +11,11 @@ interface IWeatherIconProps {
 const CLOUD =
   'M17 47a10 10 0 0 1-1.4-19.9A15 15 0 0 1 44.6 23 11.6 11.6 0 0 1 48 47z';
 
-/** Top and bottom of the cloud. At night it is darker than the moon behind it. */
 const CLOUD_COLORS = {
   day: { cloudy: ['#ffffff', '#b4c3d6'], rain: ['#c3d0e0', '#71839b'] },
   night: { cloudy: ['#8fa2bf', '#4d607f'], rain: ['#74869f', '#3d4d68'] },
 };
 
-/** The sun, the moon, a cloud, the rain. At night the moon is behind them. */
 export function WeatherIcon({
   weather,
   isNight = false,

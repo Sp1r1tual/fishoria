@@ -33,7 +33,6 @@ export function AccountSection() {
     <>
       <section className={`panel ${styles.section}`}>
         <SectionHeader title={t('settings.account')} />
-        {/* Red is for what cannot be undone: the button below. */}
         <WoodyButton
           variant="brown"
           onClick={handleLogout}

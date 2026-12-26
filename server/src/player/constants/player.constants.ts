@@ -1,7 +1,6 @@
 export const FULL_PROFILE_INCLUDE = {
   gearItems: true,
   consumables: true,
-  // Only the keepnet: released fish and trash are not part of the profile.
   fishCatches: { where: { isReleased: false } },
   lakeStats: true,
   playerQuests: {

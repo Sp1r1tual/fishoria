@@ -27,9 +27,7 @@ async function convertImages() {
   for (let file of pngFiles) {
     const webpFile = file.replace(/\.png$/, '.webp');
     try {
-      await sharp(file)
-        .webp({ quality: 80 }) // 80 is a good balance for compression
-        .toFile(webpFile);
+      await sharp(file).webp({ quality: 80 }).toFile(webpFile);
 
       console.log(
         `Converted: ${path.basename(file)} -> ${path.basename(webpFile)}`,

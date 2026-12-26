@@ -56,7 +56,6 @@ function App() {
           <Outlet />
         </>
       )}
-      {/* Fades out over the menu that is already there. */}
       {isPreloaderShown && (
         <PreloaderScreen
           isLeaving={!isInitializing}
@@ -66,7 +65,6 @@ function App() {
           onRetry={refetch}
         />
       )}
-      {/* The menu comes out from under it, without the loader in between. */}
       {intro !== 'none' && (
         <StudioIntro
           isPlaying={intro === 'playing'}

@@ -28,7 +28,6 @@ export function Achievements() {
 
   const isLoading = isAchLoading || isPlayerLoading;
 
-  // The server writes the record at the moment the trophy is won.
   const earnedAt = new Map(
     (player?.playerAchievements ?? []).map((pa) => [
       pa.achievementId,

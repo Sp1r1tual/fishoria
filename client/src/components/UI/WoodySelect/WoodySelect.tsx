@@ -18,7 +18,6 @@ interface WoodySelectProps {
   onChange: (value: string) => void;
   className?: string;
   size?: 'sm' | 'md' | 'lg';
-  /** Id of the visible label element. */
   ariaLabelledBy?: string;
 }
 

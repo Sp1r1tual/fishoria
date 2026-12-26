@@ -14,7 +14,6 @@ import styles from './News.module.css';
 interface INewsCardProps {
   item: INews;
   isRead: boolean;
-  /** The latest one: it takes the whole row. */
   isMain?: boolean;
   onOpen: () => void;
 }
@@ -51,7 +50,6 @@ export function NewsCard({
           {formatDate(item.createdAt, 'date', i18n.language)}
         </p>
         <h3 className={styles.title}>
-          {/* The whole card is pressed: the button covers it. */}
           <button type="button" className={styles.open} onClick={onOpen}>
             {item.title}
           </button>

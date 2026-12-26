@@ -35,11 +35,9 @@ interface IMeteor {
   active: boolean;
 }
 
-/** How the rain is drawn: a scene shown smaller than it is needs it bolder. */
 export interface IRainLook {
   width: number;
   alpha: number;
-  /** Size of the drops on the glass. */
   dropletScale: number;
 }
 

@@ -18,7 +18,6 @@ import statisticsIcon from '@/assets/ui/statistics.webp';
 
 import styles from './Statistics.module.css';
 
-/** The records of the player as a trophy room: every lake has its own wall. */
 export function Statistics() {
   const navigate = useNavigate();
   const { t } = useTranslation();

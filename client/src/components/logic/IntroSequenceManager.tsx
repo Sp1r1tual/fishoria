@@ -9,7 +9,6 @@ type SequenceStep = 'welcome' | 'fullscreen' | 'none';
 const WELCOME_KEY = 'fishoria_welcome_shown';
 const FULLSCREEN_KEY = 'fishoria_fullscreen_tip_shown';
 
-/** The windows of the first visit, one after another; the reward comes last. */
 export const IntroSequenceManager = () => {
   const [step, setStep] = useState<SequenceStep>(() => {
     if (!localStorage.getItem(WELCOME_KEY)) return 'welcome';

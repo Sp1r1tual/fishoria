@@ -5,7 +5,6 @@
   pointer-events: none;
 }
 
-/* A fan of light from a point above the page. */
 .rays {
   position: absolute;
   inset: 0 0 auto;
@@ -61,7 +60,6 @@
   }
 }
 
-/* The pictures look to the left, so the fish swim there. */
 .fish {
   position: absolute;
   left: 100%;

@@ -10,7 +10,6 @@
   align-items: center;
   background-color: #050b18;
   overflow: hidden;
-  /* What loads at once goes without the whole screen blinking. */
   animation: appear 0.3s ease-out 0.2s backwards;
 }
 

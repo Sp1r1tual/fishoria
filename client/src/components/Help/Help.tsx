@@ -43,7 +43,6 @@ export function Help() {
     setTopicIndex(index);
     setSearch('');
     setOpenId(null);
-    // On a phone the bar with the topics takes care of it.
     if (isWide) window.scrollTo({ top: 0 });
   };
 

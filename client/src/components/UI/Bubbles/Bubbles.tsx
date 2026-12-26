@@ -22,7 +22,6 @@ const generateBubbles = (count: number): Bubble[] =>
 
 interface BubblesProps {
   count?: number;
-  /** Stay on the screen while the page scrolls. */
   isFixed?: boolean;
 }
 

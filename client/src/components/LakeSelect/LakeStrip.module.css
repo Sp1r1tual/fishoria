@@ -3,7 +3,6 @@
   display: flex;
   flex-shrink: 0;
   gap: 8px;
-  /* Room for the ring of the chosen one. */
   margin: 0 -6px;
   padding: 6px;
   overflow-x: auto;

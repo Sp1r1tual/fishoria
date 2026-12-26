@@ -33,7 +33,6 @@
   display: none;
 }
 
-/* One column: the sign-in card has the first screen, the pictures follow. */
 @media (max-width: 900px), (max-height: 550px) and (orientation: landscape) {
   .hero {
     grid-template-columns: minmax(0, 1fr);

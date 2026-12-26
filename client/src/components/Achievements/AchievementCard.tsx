@@ -25,7 +25,6 @@ interface IAchievementCardProps {
   earnedAt?: string;
 }
 
-/** A picture under its own lamp, which is lit when the player has earned it. */
 export function AchievementCard({
   achievement: { title, description, imageUrl },
   isEarned,

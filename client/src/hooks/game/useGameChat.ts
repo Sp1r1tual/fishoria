@@ -10,14 +10,12 @@ const TYPES = {
   messages: 'chat',
 } as const satisfies Record<ChatTabType, IChatMessage['type']>;
 
-/** So near the end counts as the end. */
 const END_PX = 24;
 
 /** From `msg_<time>_<user>`. Works also when the message is deleted. */
 const getTime = (id: string | undefined): number =>
   Number(id?.split('_')[1]) || 0;
 
-/** The messages of the lake: the tabs, what is read and the scrolling. */
 export function useGameChat() {
   const lakeId = useAppSelector((s) => s.game.currentLakeId);
   const messages = useAppSelector((s) => s.online.messages);
@@ -27,7 +25,6 @@ export function useGameChat() {
   const [tab, setTab] = useState<ChatTabType>('events');
   const [isOpen, setIsOpen] = useState(false);
   const [isAtEnd, setIsAtEnd] = useState(true);
-  /** The line "new messages" stands above it until the tab is left. */
   const [firstUnreadId, setFirstUnreadId] = useState<string>();
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -62,7 +59,6 @@ export function useGameChat() {
     return isSent;
   };
 
-  // Who reads the end stays at the end.
   useEffect(() => {
     if (!isOpen || !isAtEnd) return;
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });

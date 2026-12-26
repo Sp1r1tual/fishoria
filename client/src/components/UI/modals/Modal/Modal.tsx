@@ -9,14 +9,12 @@ import styles from './Modal.module.css';
 
 interface IModalProps {
   isOpen: boolean;
-  /** Without it the window stays until the answer. */
   onClose?: () => void;
   title?: string;
   children: ReactNode;
   width?: string;
   maxWidth?: string;
   showCloseButton?: boolean;
-  /** Above everything else, other windows included. */
   isOnTop?: boolean;
   disableScroll?: boolean;
 }

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import styles from './BrandingHeader.module.css';
 
 interface BrandingHeaderProps {
-  /** Only the name: next to a form, which needs the room. */
   isCompact?: boolean;
 }
 

@@ -9,7 +9,6 @@ import {
 const BACK = 0x5d7480;
 const BELLY = 0xe9f2f4;
 
-/** A predator strikes at the fry somewhere on the lake: only for the eye. */
 export class PredatorEffect {
   private readonly hunt = new PredatorHunt();
   private readonly gfx = new Graphics();
@@ -28,7 +27,6 @@ export class PredatorEffect {
     this.gfx.clear();
     this.gfx.tint = tint;
     for (const { x, y, vx, vy, size } of this.hunt.fry) {
-      // A silver sliver that points where it flies.
       const speed = Math.hypot(vx, vy) || 1;
       const [dx, dy] = [(vx / speed) * size, (vy / speed) * size];
       const [nx, ny] = [-dy * 0.3, dx * 0.3];

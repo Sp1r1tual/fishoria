@@ -26,13 +26,10 @@ import type { DepthSystem } from '../systems/DepthSystem';
 import type { SectorSystem } from '../systems/SectorSystem';
 import { getContour, smooth } from './contour';
 
-/** How fast the map appears, in shares of a second. */
 const FADE_SPEED = 5;
 const MAP_SIZE = 128;
-/** Thin lines between two depths of the legend. */
 const LINES_BETWEEN = 4;
 
-/** What the scene knows about the bait; its depth depends on the place. */
 export interface IPlaceConditions extends Omit<
   IBiteConditions,
   'hookDepthM' | 'isOnBottom'
@@ -40,10 +37,6 @@ export interface IPlaceConditions extends Omit<
   getBaitDepth: (groundDepthM: number) => number;
 }
 
-/**
- * The map of the depths over the water. The echo sounder shows only it, the
- * debug mode adds the squares of the fish and the one under the pointer.
- */
 export class DebugLayer {
   private readonly container = new Container();
   private readonly map = new Container();
@@ -114,7 +107,6 @@ export class DebugLayer {
     this.container.visible = this.container.alpha > 0 || this.targetAlpha > 0;
   }
 
-  /** Marks the square under the pointer and tells who may bite there. */
   readPlace({
     getBaitDepth,
     ...conditions
@@ -182,7 +174,6 @@ export class DebugLayer {
     if (this.hasGrid) this.drawGrid();
   }
 
-  /** The map lies on the water only. */
   private drawMask(): void {
     const { width, height } = this.app.renderer;
     const { type, points } = this.config.allowedCastArea;
@@ -196,7 +187,6 @@ export class DebugLayer {
     this.mapMask.fill(0xffffff);
   }
 
-  /** The colour of the depth, with the slopes lit from the upper left. */
   private drawDepths(depths: number[][], relief: number[][]): void {
     const canvas = document.createElement('canvas');
     canvas.width = MAP_SIZE;
@@ -220,7 +210,6 @@ export class DebugLayer {
           range;
         const light = 1 - Math.max(-0.35, Math.min(0.35, slope * 5));
         const [r, g, b] = getDepthColor(share);
-        // The edges melt into the water.
         const edge =
           Math.min(last / 10, col, last - col, last - row) / (last / 10);
         image.data.set(
@@ -240,10 +229,6 @@ export class DebugLayer {
     this.mapSprite.setSize(width, height * (maxY - minY));
   }
 
-  /**
-   * The lines of equal depth, as on the charts of the bottom: the strong ones
-   * at the depths of the legend, the thin ones between them.
-   */
   private drawContours(relief: number[][]): void {
     const { minDepth, maxDepth } = this.config.depthMap;
     const { width, height } = this.app.renderer;
@@ -285,7 +270,6 @@ export class DebugLayer {
     };
   }
 
-  /** The squares where the fish is counted. */
   private drawGrid(): void {
     const { left, top, cellW, cellH } = this.getGridBox();
 

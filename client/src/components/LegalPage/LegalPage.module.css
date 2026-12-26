@@ -1,4 +1,3 @@
-/* The contents stay in sight beside the text. */
 .page {
   display: grid;
   grid-template-columns: 280px minmax(0, 1fr);

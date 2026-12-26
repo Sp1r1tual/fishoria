@@ -21,7 +21,6 @@ import { InventoryService } from '../services/inventory.service';
 import { PLAYER_KEYS } from './player.queries';
 import { useProfileMutation } from './profile.mutation';
 
-/** Where the profile keeps what is in use. */
 const EQUIPPED_FIELDS = {
   rod: 'equippedRodUid',
   reel: 'equippedReelUid',

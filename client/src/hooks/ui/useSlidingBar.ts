@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-/** Smaller moves are a trembling finger and not a decision. */
 const MIN_MOVE = 6;
 
-/** What is left above the bar when the list is back at its beginning. */
 const START_AIR = 10;
 
 const findScroller = (from: HTMLElement): HTMLElement | null => {
@@ -14,21 +12,8 @@ const findScroller = (from: HTMLElement): HTMLElement | null => {
   return null;
 };
 
-/**
- * - `resting`: at its place, moves together with the page;
- * - `away`: waits above the edge of the screen;
- * - `shown`: has slid in over the list;
- * - `leaving`: slides out again.
- */
 type SlidingBarState = 'resting' | 'away' | 'shown' | 'leaving';
 
-/**
- * A bar that goes away with the page on the way down and slides back at the
- * first move up. Works on a page and in a window that scrolls.
- *
- * `startRef` goes on an empty element right above the bar: it is the place
- * where the list begins.
- */
 export function useSlidingBar() {
   const startRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -62,7 +47,6 @@ export function useSlidingBar() {
       if (isMove) last = top;
 
       setState((prev) => {
-        // It sticks only when it is out of sight: the list never runs into it.
         if (prev === 'resting') {
           return place < -bar.offsetHeight - stickyTop ? 'away' : prev;
         }
@@ -77,7 +61,6 @@ export function useSlidingBar() {
     return () => target.removeEventListener('scroll', handleScroll);
   }, []);
 
-  /** Back to the beginning of the list, if it is already out of sight. */
   const goToStart = () => {
     const start = startRef.current;
     if (!start || state === 'resting') return;

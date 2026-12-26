@@ -151,7 +151,6 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
       (customFile !== null || !isCurrentExternal)) ||
     (selectedAvatar !== 'custom' && selectedAvatar !== currentAvatar);
 
-  // A picture of the player's own and the ones of the game, in one list.
   const avatars = [
     ...AVATARS.map(({ id, img }, index) => ({
       id,
@@ -176,7 +175,6 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
         void handleSave();
       }}
     >
-      {/* What the others will see. */}
       <ProfileHero
         avatar={
           selectedAvatar === 'custom' && customPreview

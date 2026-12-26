@@ -7,48 +7,29 @@ import { FIGHT, REELING_PHYSICS } from '@/common/configs/game';
 
 type StrongMoveType = keyof typeof FIGHT.moves;
 
-/** Directions, radians. */
 const AWAY = -Math.PI / 2;
 const TO_SHORE = Math.PI / 2;
 
-/**
- * How a hooked fish fights: it swims about, makes a strong move, gets tired,
- * rests and starts again. The player gives line when it pulls, takes it in when
- * it turns back and reels in between.
- */
 export interface IFightState {
-  /** Seconds since the hook-up. */
   elapsed: number;
-  /** 1 – fresh, 0 – tired out: no strong moves until it has rested. */
   stamina: number;
   isResting: boolean;
-  /** How many times it has been tired out. */
   rests: number;
   move: 'swim' | StrongMoveType;
-  /** Seconds left of the move; of a swim – until the next strong move. */
   timer: number;
-  /** 0–1: how hard it goes. It builds up, so a move is felt before its peak. */
   drive: number;
-  /** The move that `drive` belongs to: it fades out after the move is over. */
   drivenBy: StrongMoveType | null;
-  /** Where it swims, radians; it turns to `aim` little by little. */
   heading: number;
   aim: number;
-  /** Seconds until a swimming fish goes to the other side. */
   tackTimer: number;
-  /** Seconds until it can dash away from the shore again. */
   boltTimer: number;
-  /** 0–1, follows the player's reeling: the reel has weight. */
   reelPower: number;
 }
 
 interface IFightParams {
   behavior: IFishSpeciesConfig['behavior'];
-  /** 0–1, see `getStrength`. */
   strength: number;
-  /** 1 – the far edge of the water, 0 – the shore. */
   shoreDistance: number;
-  /** 0 – the left edge of the water, 1 – the right one. */
   sidePlace: number;
   isReeling: boolean;
   isTrash: boolean;
@@ -78,39 +59,28 @@ export const createFight = (): IFightState => ({
   reelPower: 0,
 });
 
-/** Strength of a fish by its weight alone, 0–1. */
 export function getStrength(weight: number): number {
   const { weakestKg, tenfolds } = FIGHT.strength;
   return clamp01(Math.log10(weight / weakestKg) / tenfolds);
 }
 
-/**
- * How hard the fish is on the line; above 1 it is too heavy for the tackle.
- * `tackleShare` is its weight against the weakest piece.
- */
 export const getLoad = (strength: number, tackleShare: number): number =>
   Math.max(tackleShare, FIGHT.load.base + FIGHT.load.byStrength * strength);
 
-/** The fish takes line in every strong move but one: back to the angler. */
 export const isTakingLine = ({ move }: IFightState): boolean =>
   move !== 'swim' && move !== 'charge';
 
-/** 0–1: how hard the fish pulls the line. */
 export const getRunPower = ({ drive, drivenBy }: IFightState): number =>
   drivenBy ? drive * FIGHT.moves[drivenBy].pull : 0;
 
-/** 0–1: how fast it swims to the angler and leaves the line hanging. */
 export const getSlackPower = ({ drive, drivenBy }: IFightState): number =>
   drivenBy === 'charge' ? drive : 0;
 
-/** Where the fish looks, radians. */
 export function getHeading({ drive, reelPower, heading }: IFightState): number {
   if (drive > 0.25 || reelPower < 0.3) return heading;
-  // The line turns the head to the angler, but it still goes from side to side.
   return TO_SHORE - Math.cos(heading) * 0.6;
 }
 
-/** `lean` goes from the pure side (0) to straight away from the shore (1). */
 const aimAside = (isRight: boolean, lean: number): number =>
   AWAY + (isRight ? 1 : -1) * (1 - lean) * (Math.PI / 2);
 
@@ -121,7 +91,6 @@ function pickAim(move: StrongMoveType, sidePlace: number): number {
     case 'charge':
       return TO_SHORE + (Math.random() - 0.5) * Math.PI * 0.4;
     case 'sweep': {
-      // To the side where there is more room, but not always.
       const isRight = Math.random() < 0.95 - sidePlace * 0.9;
       return aimAside(isRight, randomIn([-0.15, 0.3]));
     }
@@ -156,7 +125,6 @@ function startMove(
   fight.drivenBy = move;
   fight.timer = randomIn(sec) + perStrength * strength;
   fight.aim = pickAim(move, sidePlace);
-  // Straight out of another move: it slows down to turn.
   fight.drive *= 0.3;
 }
 
@@ -175,7 +143,6 @@ function endMove(fight: IFightState, params: IFightParams): void {
     Math.random() * pause.range;
 }
 
-/** Close to the shore a fish that still has strength dashes away from it. */
 function shouldBolt(fight: IFightState, params: IFightParams): boolean {
   const { distance, minStamina, minStrength } = FIGHT.bolt;
   return (
@@ -214,7 +181,6 @@ function updateMove(fight: IFightState, params: IFightParams): void {
   if (isOver) endMove(fight, params);
 }
 
-/** Between the strong moves it tacks from side to side. */
 function updateTack(
   fight: IFightState,
   { shoreDistance, deltaTime }: IFightParams,
@@ -225,7 +191,6 @@ function updateTack(
 
   fight.tackTimer = randomIn(FIGHT.swim.tackSec);
   const wasRight = Math.cos(fight.aim) > 0;
-  // Far from the shore it turns back in wide arcs instead of leaving.
   const lean = randomIn(shoreDistance > 0.75 ? [-0.3, 0.2] : [0.1, 0.65]);
   fight.aim = aimAside(Math.random() < 0.8 ? !wasRight : wasRight, lean);
 }
@@ -266,7 +231,6 @@ export function updateFight(fight: IFightState, params: IFightParams): void {
     isReeling ? 1 : 0,
     deltaTime / spinSec,
   );
-  // An old boot does not fight.
   if (isTrash) return;
 
   updateMove(fight, params);

@@ -81,7 +81,6 @@
   animation: tension-pulse 0.5s infinite alternate;
 }
 
-/* The fish runs: time to give line. */
 .tension__wrap--run {
   border-color: rgba(251, 191, 36, 0.9);
   box-shadow:
@@ -89,7 +88,6 @@
     0 8px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* Full tension: the hook is tearing out. */
 .tension__wrap--strain {
   border-color: rgba(239, 68, 68, 0.95);
   box-shadow:

@@ -70,7 +70,6 @@
   margin: 0;
 }
 
-/* A phone on its side. */
 @media (max-height: 480px) {
   .guide__content {
     gap: 10px;

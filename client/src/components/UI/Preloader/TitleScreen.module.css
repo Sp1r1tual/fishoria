@@ -7,7 +7,6 @@
   padding: calc(16px + var(--safe-top)) calc(20px + var(--safe-right))
     calc(20px + var(--safe-bottom)) calc(20px + var(--safe-left));
   text-align: center;
-  /* Dark at the top and the bottom, the sunset in the middle stays bright. */
   background: linear-gradient(
     rgba(5, 11, 24, 0.6) 0%,
     rgba(5, 11, 24, 0.22) 34%,
@@ -35,7 +34,6 @@
   animation: title-in 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s backwards;
 }
 
-/* The colours of the landing. */
 .name {
   background: linear-gradient(
     100deg,
@@ -86,7 +84,6 @@
     start-glow 2.8s ease-in-out 1.3s infinite;
 }
 
-/* The sunset around the button, breathing slowly. */
 @keyframes start-glow {
   0%,
   100% {
@@ -103,7 +100,6 @@
   }
 }
 
-/* The intro or the menu usually opens at once: then no spinner blinks. */
 .entering {
   animation: appear 0.3s ease-out 1.2s backwards;
 }
@@ -159,7 +155,6 @@
   }
 }
 
-/* A phone on its side. */
 @media (max-height: 500px) {
   .title {
     margin-top: 2vh;

@@ -12,7 +12,6 @@ interface ScreenHeaderProps {
   onBack?: () => void;
   headerExtra?: ReactNode;
   showBack?: boolean;
-  /** Shows the button that explains the page. */
   onInfo?: () => void;
   sticky?: boolean;
 }

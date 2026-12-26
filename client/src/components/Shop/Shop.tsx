@@ -41,7 +41,6 @@ const TABS = [
 ] as const;
 type TabType = (typeof TABS)[number];
 
-/** The tabs with tackle. The baits are sold by the piece and look another way. */
 const GEAR_TABS: Partial<
   Record<
     TabType,

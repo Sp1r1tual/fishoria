@@ -2,7 +2,6 @@ import type { Application } from 'pixi.js';
 
 import type { GamePhaseType } from '@/common/types';
 
-/** Keys the browser must not handle itself (scrolling, button clicks). */
 const GAME_KEYS = new Set([
   'Space',
   'ArrowUp',
@@ -12,7 +11,6 @@ const GAME_KEYS = new Set([
   'Digit3',
 ]);
 
-/** True while the player types or a dialog waits for an answer. */
 const isKeyboardBusy = (e: KeyboardEvent): boolean =>
   (e.target instanceof Element &&
     e.target.closest('input, textarea, select') !== null) ||
@@ -74,7 +72,6 @@ export class InputHandler {
     };
 
     this.keyDownBound = (e: KeyboardEvent) => {
-      // Browser shortcuts (Ctrl+W, Ctrl+1, ...) are not game input.
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (isKeyboardBusy(e)) return;
 

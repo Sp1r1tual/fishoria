@@ -14,7 +14,6 @@
     drop-shadow(0 11px 9px rgba(15, 5, 0, 0.5));
 }
 
-/* Walnut with a routed edge. */
 .board {
   position: absolute;
   inset: 0;
@@ -87,7 +86,6 @@
   width: 42px;
 }
 
-/* A pale board and the shadow of the fish. */
 .missing .board {
   filter: saturate(0.45) brightness(0.72);
 }

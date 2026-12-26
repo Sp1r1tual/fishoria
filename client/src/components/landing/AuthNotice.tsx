@@ -7,7 +7,6 @@ interface AuthNoticeProps {
   children: ReactNode;
 }
 
-/** The answer of the server, above the fields. */
 export const AuthNotice = ({ type, children }: AuthNoticeProps) => (
   <p
     className={`${styles.notice} ${styles[type]}`}

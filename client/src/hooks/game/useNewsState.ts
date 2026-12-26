@@ -29,7 +29,6 @@ export function useNewsState() {
   return {
     news,
     isLoading,
-    /** Nothing could be loaded at all. */
     isError: isError && news.length === 0,
     refetch,
     readIds,

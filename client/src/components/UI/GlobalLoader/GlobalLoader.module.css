@@ -15,12 +15,10 @@
   transform-origin: left;
 }
 
-/* A page that is ready at once goes without the line. */
 .loading {
   animation: appear 0.2s ease-out 0.15s backwards;
 }
 
-/* Quick at first, then slower and slower: it never stands still. */
 .loading .line {
   animation: grow 12s cubic-bezier(0, 0.75, 0.15, 1) 0.15s both;
 }

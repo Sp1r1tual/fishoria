@@ -15,23 +15,18 @@ interface IPickerOption<T> {
 }
 
 interface IPickerProps<T> {
-  /** Name of the button and heading of the list. */
   label: string;
-  /** Picture or emoji on the button. */
   icon?: string;
-  /** Shown pale while there is no `icon`: what the slot is for. */
   emptyIcon?: string;
   badge?: React.ReactNode;
   options: readonly IPickerOption<T>[];
   activeId: T;
   onPick: (id: T) => void;
-  /** Width of the list. */
   size: 'items' | 'depth' | 'speed';
   disabled?: boolean;
   attention?: boolean;
 }
 
-/** A round button of the bottom bar with a list above it. */
 export function Picker<T extends string | number>({
   label,
   icon,
@@ -48,7 +43,6 @@ export function Picker<T extends string | number>({
   const { ref, isOpen, setIsOpen } = usePopover<HTMLDivElement>(!disabled);
   const activeRowRef = useRef<HTMLButtonElement>(null);
 
-  // The list of depths is long: it opens at the chosen one.
   useEffect(() => {
     if (!isOpen) return;
     activeRowRef.current?.scrollIntoView({ block: 'center' });

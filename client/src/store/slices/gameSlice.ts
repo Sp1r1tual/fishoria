@@ -39,7 +39,6 @@ const gameSlice = createSlice({
     clearPendingEquips(state) {
       state.pendingEquips = [];
     },
-    /** Puts back changes whose flush failed, ahead of anything queued since. */
     requeuePendingEquips(state, action: PayloadAction<IGearAction[]>) {
       state.pendingEquips.unshift(...action.payload);
     },

@@ -28,7 +28,6 @@ export class GameService {
     const profile = await this.gameEntity.findProfile(userId);
     if (!profile) throw new BadRequestException('Profile not found');
 
-    // A lake stays open to those who fished there before its level was raised.
     const isLakeOpen =
       profile.level >= (LAKE_UNLOCK_LEVELS[body.lakeId] ?? 1) ||
       (await this.gameEntity.hasFishedAt(profile.id, body.lakeId));
@@ -90,7 +89,6 @@ export class GameService {
       throw new BadRequestException('game.errors.invalidCatch');
     }
 
-    // Small tolerance for float rounding on the client.
     if (body.weight <= 0 || body.weight > limits.maxWeight + 0.001) {
       throw new BadRequestException('game.errors.invalidCatch');
     }

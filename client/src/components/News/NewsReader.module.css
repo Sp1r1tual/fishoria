@@ -5,14 +5,12 @@
   padding: 8px 6px 14px;
 }
 
-/* Whole, however high it is: the pictures have texts on them. */
 .picture {
   overflow: hidden;
   border: 1px solid var(--panel-border);
   border-radius: var(--radius-md);
 }
 
-/* Its skeleton needs a height. */
 .picture:has(> div) {
   min-height: min(380px, 50vw);
 }
@@ -103,7 +101,6 @@
 }
 
 @media (max-height: 480px) {
-  /* Beside the text there is more use of the low screen. */
   .reader > a:first-child {
     float: left;
     width: 44%;

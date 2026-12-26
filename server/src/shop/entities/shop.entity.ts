@@ -75,7 +75,6 @@ export class ShopEntity {
     });
   }
 
-  /** `maxOwned` limits how many unbroken copies the player may hold. */
   async executeBuyGearTx(
     profileId: string,
     price: number,

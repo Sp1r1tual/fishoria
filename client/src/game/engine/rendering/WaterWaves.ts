@@ -1,34 +1,25 @@
-/** Splashes on the water that the shader draws at the same time. */
 export const MAX_WAVES = 12;
 
-/** A strong wave is seen this long, a weak one less. */
 const LIFE_SEC = { base: 1.2, perStrength: 4.6 };
-/** A weak touch makes small waves: their size against those of a big splash. */
 const SIZE = { base: 0.8, perStrength: 1 };
-/** A wave this close to a fresh one joins it (a thrashing fish, px and sec). */
 const JOIN_DISTANCE = 14;
 const JOIN_SEC = 0.35;
 
 interface IWave {
   x: number;
   y: number;
-  /** Seconds; below zero – until it starts. */
   age: number;
-  /** 0–1: from a nibble to a heavy splash. */
   strength: number;
-  /** Radians: no two splashes are uneven in the same way. */
   turn: number;
 }
 
 const getLife = ({ strength }: IWave) =>
   LIFE_SEC.base + LIFE_SEC.perStrength * strength;
 
-/** What is left of the wave, 0–1. */
 const getPower = (wave: IWave) =>
   wave.strength *
   Math.pow(Math.max(0, 1 - Math.max(0, wave.age) / getLife(wave)), 1.5);
 
-/** The rings that are on the water now. */
 export class WaterWaves {
   private waves: IWave[] = [];
   /** x, y, age, power of every wave: goes to the shader as it is. */
@@ -36,7 +27,6 @@ export class WaterWaves {
   /** Size and turn of every wave, then two empty places. */
   readonly kinds = new Float32Array(MAX_WAVES * 4);
 
-  /** `delay`: seconds until the wave starts. */
   add(x: number, y: number, strength: number, delay = 0): void {
     const wave = {
       x,

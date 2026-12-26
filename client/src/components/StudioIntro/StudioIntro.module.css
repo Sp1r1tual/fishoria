@@ -4,11 +4,9 @@
   z-index: var(--z-loader);
   overflow: hidden;
   background: #e3e9e7;
-  /* Set every frame while it plays. */
   opacity: 0;
 }
 
-/* Laid out all the same: the scene is prepared at its real size. */
 .waiting {
   visibility: hidden;
 }

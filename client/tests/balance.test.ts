@@ -22,7 +22,6 @@ import { DepthSystem } from '@/game/engine/systems/DepthSystem';
 import { SectorSystem } from '@/game/engine/systems/SectorSystem';
 import { TimeManager } from '@/game/managers/TimeManager';
 
-/** The same numbers every run, so a rare fish cannot fail the test by luck. */
 const seedRandom = () => {
   let state = 1;
   vi.spyOn(Math, 'random').mockImplementation(() => {
@@ -110,7 +109,6 @@ describe('fish balance', () => {
 
   describe('waiting for a bite', () => {
     const config = FISH_SPECIES.roach;
-    /** Checks the bait many times in a row and counts what happened. */
     const check = (
       extra: Partial<Parameters<typeof detectSectorBite>[0]>,
       availability = 0.02,
@@ -280,7 +278,6 @@ describe('groundbait', () => {
   });
 });
 
-// Every bait must be somebody's favourite, or buying it is a trap.
 it.each(Object.keys(BAITS))('some fish take %s', (id) => {
   expect(
     Object.values(FISH_SPECIES).some((species) =>

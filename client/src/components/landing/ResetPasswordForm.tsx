@@ -112,7 +112,6 @@ export const ResetPasswordForm = () => {
         <AuthNotice type="error">{getAuthErrorText(t, error)}</AuthNotice>
       )}
 
-      {/* Tells the player and the password manager whose password it is. */}
       {link.data && (
         <input
           className={styles.account}

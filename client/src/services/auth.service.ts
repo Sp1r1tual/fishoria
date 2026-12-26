@@ -2,7 +2,6 @@ import type { ILoginData, ILoginResponse, IRegisterData } from '@/common/types';
 
 import { $mainApi } from '@/http/axios';
 
-/** The forms show these failures next to their fields. */
 const OWN_ERRORS = { showsOwnErrors: true };
 
 export class AuthService {
@@ -20,7 +19,6 @@ export class AuthService {
     return response;
   }
 
-  /** `language`: the one a new account gets. */
   static googleLogin(language: string) {
     sessionStorage.removeItem('loggedOut');
 

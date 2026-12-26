@@ -8,7 +8,6 @@ import { Assets } from 'pixi.js';
  */
 const users = new Map<string, number>();
 
-/** Leaving a lake and coming straight back does not load it again. */
 const RELEASE_DELAY_MS = 5000;
 
 export function retainBackgrounds(urls: readonly string[]): void {

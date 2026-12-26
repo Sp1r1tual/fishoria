@@ -18,10 +18,6 @@ export const isSafari =
   typeof navigator !== 'undefined' &&
   (/^((?!chrome|android).)*safari/i.test(navigator.userAgent) || isIOS);
 
-/**
- * The notch / rounded-corner insets in CSS pixels, read from the
- * `--safe-*` variables (env(safe-area-inset-*)); zeros where unsupported.
- */
 export const getSafeAreaInsets = () => {
   const zero = { top: 0, right: 0, bottom: 0, left: 0 };
   if (typeof document === 'undefined') return zero;

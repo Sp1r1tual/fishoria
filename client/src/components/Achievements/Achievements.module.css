@@ -9,7 +9,6 @@
   text-align: center;
 }
 
-/* Between the rows there is room for the lamps of the next one. */
 .wall {
   --in-row: 3;
   --gap: 30px;
@@ -19,7 +18,6 @@
   gap: 88px var(--gap);
 }
 
-/* A walnut board. The picture of it is stretched between its edges. */
 .card {
   --board-edge: 30px;
   position: relative;
@@ -42,7 +40,6 @@
     drop-shadow(0 10px 9px rgba(15, 5, 0, 0.45));
 }
 
-/* A little under the edges of the frame. */
 .canvas {
   position: absolute;
   inset: 12%;
@@ -141,7 +138,6 @@
   }
 }
 
-/* A phone on its side: the whole wall is seen at once. */
 @media (max-height: 480px) {
   .content {
     gap: 8px;

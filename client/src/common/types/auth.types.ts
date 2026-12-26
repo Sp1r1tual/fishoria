@@ -27,7 +27,6 @@ export interface IRegisterData extends ILoginData {
   language: string;
 }
 
-/** What the sign-in card of the landing shows. */
 export type AuthModeType =
   | 'selection'
   | 'login'

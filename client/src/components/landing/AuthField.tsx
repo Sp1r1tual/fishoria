@@ -7,13 +7,10 @@ import styles from './AuthForm.module.css';
 export interface AuthFieldProps extends ComponentProps<'input'> {
   label: string;
   error?: FieldError;
-  /** The limits that the text of an error names. */
   length?: { min: number; max: number };
-  /** Shown while there is no error. */
   hint?: string;
 }
 
-/** A labelled text field with its error. `children` go into the field. */
 export const AuthField = ({
   label,
   error,

@@ -15,7 +15,6 @@ interface INewsReaderProps {
   onClose: () => void;
 }
 
-/** The whole text of the news in a window. */
 export function NewsReader({ item, onClose }: INewsReaderProps) {
   const { t, i18n } = useTranslation();
 

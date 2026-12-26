@@ -17,7 +17,6 @@ import { PlayerService } from '@/services/player.service';
 
 import styles from './GameChat.module.css';
 
-/** `player` is null while the profile is loading. */
 interface IOpenProfile {
   userId: string;
   player: IPublicPlayerProfile | null;

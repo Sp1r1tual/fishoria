@@ -61,7 +61,6 @@ import echoSounderIcon from '@/assets/ui/echo_sounder.webp';
 import repairKitIcon from '@/assets/ui/repair_kit.webp';
 
 export const SHOP_RODS: IRodConfig[] = [
-  // --- Float Rods (8 Items) ---
   {
     id: 'rod_starter',
     name: 'Bamboo Stick',
@@ -136,7 +135,6 @@ export const SHOP_RODS: IRodConfig[] = [
     icon: rodKraken,
   },
 
-  // --- Spinning Rods (8 Items) ---
   {
     id: 'rod_spinning_basic',
     name: 'Basic Spinning',

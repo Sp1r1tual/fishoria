@@ -8,7 +8,6 @@ import {
 } from './audio-engine';
 import { getAmbientGain, getSeamlessLoop } from './audio-shaping';
 
-/** Waits before a failed track is tried again; the last one repeats. */
 const RETRY_DELAYS_MS = [2_000, 5_000, 15_000, 30_000];
 
 interface ITrackPlayerOptions {
@@ -16,7 +15,6 @@ interface ITrackPlayerOptions {
   loop: boolean;
   fadeInSec: number;
   fadeOutSec: number;
-  /** The track played to its end (never for a looping one). */
   onEnded?: () => void;
 }
 
@@ -26,12 +24,6 @@ interface IPlayingTrack {
   gain: GainNode;
 }
 
-/**
- * One long track at a time on a bus (music, ambience), from an AudioBuffer,
- * with a crossfade when the track changes. A looping track has no audible
- * seam. A decoded track takes tens of megabytes: it is dropped as soon as it
- * is no longer played.
- */
 export class TrackPlayer {
   private readonly options: ITrackPlayerOptions;
   private current: IPlayingTrack | null = null;
@@ -45,7 +37,6 @@ export class TrackPlayer {
     this.options = options;
   }
 
-  /** Plays this track (null: stops). The same track keeps playing. */
   play(url: string | null, fadeInSec = this.options.fadeInSec) {
     if (url === this.targetUrl) return;
     this.targetUrl = url;
@@ -67,7 +58,6 @@ export class TrackPlayer {
     loadAudioBuffer(url)
       .then((buffer) => {
         if (generation !== this.generation) {
-          // Another track was chosen while this one was loading.
           this.release(url);
           return;
         }

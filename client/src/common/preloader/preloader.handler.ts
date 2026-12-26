@@ -1,11 +1,9 @@
 import { isSafari } from '@/common/utils/device.util';
 
-/** A file that sends nothing for this long is left alone. */
 const STALL_MS = 15000;
 
 const AUDIO_FILE = /\.(mp3|wav|ogg)(\?.*)?$/i;
 
-/** Keeps the pictures in memory, so that they appear at once. */
 const pictures = new Set<HTMLImageElement>();
 
 function keepPicture(url: string): void {
@@ -14,12 +12,6 @@ function keepPicture(url: string): void {
   pictures.add(img);
 }
 
-/**
- * Brings a file into the browser's cache. Never fails: a missing picture must
- * not close the entrance, the browser asks for it again where it is shown.
- *
- * @param onFraction how much of the file is here, 0..1
- */
 export async function loadAsset(
   url: string,
   onFraction?: (fraction: number) => void,

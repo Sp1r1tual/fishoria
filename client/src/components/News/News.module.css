@@ -29,7 +29,6 @@
   }
 }
 
-/* The pictures have texts on them, so they keep their shape. */
 .picture {
   flex-shrink: 0;
   width: 100%;
@@ -82,7 +81,6 @@
   background: none;
 }
 
-/* The button is as large as the card. */
 .open::after {
   content: '';
   position: absolute;
@@ -131,7 +129,6 @@
   object-fit: contain;
 }
 
-/* On a phone only the latest one is large, the others are rows. */
 @media (max-width: 639px) {
   .list {
     gap: 12px;
@@ -197,7 +194,6 @@
   }
 }
 
-/* Two in a row: the last one without a pair lies across both columns. */
 @media (min-width: 640px) and (max-width: 959px) {
   .main .body {
     gap: 8px;
@@ -225,8 +221,6 @@
   }
 }
 
-/* Three in a row, and when they do not come out even, the last ones are
-   wider: no hole beside them. */
 @media (min-width: 960px) {
   .list {
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -243,7 +237,6 @@
   }
 }
 
-/* A phone on its side: rows instead of tall cards. */
 @media (max-height: 480px) {
   .list {
     gap: 10px;

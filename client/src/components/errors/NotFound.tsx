@@ -5,7 +5,6 @@ import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 
 import { ErrorScreen } from './ErrorScreen';
 
-/** An address that leads nowhere. */
 export function NotFound() {
   const navigate = useNavigate();
   const { t } = useTranslation();

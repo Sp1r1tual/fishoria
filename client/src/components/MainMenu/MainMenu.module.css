@@ -20,7 +20,6 @@
   top: 0;
   left: 0;
   width: 100%;
-  /* As in ScreenContainer, so the picture does not jump between pages. */
   height: 100lvh;
   background: center / cover no-repeat;
   pointer-events: none;
@@ -31,7 +30,6 @@
 
 .main-menu__news-btn {
   position: absolute;
-  /* Absolute: the parent's safe-area padding does not move it. */
   top: calc(20px + var(--safe-top));
   right: calc(20px + var(--safe-right));
   width: 44px;
@@ -106,8 +104,6 @@
   }
 }
 
-/* The two panels of the menu look like the panels of the pages, but let a
-   little of the lake through. */
 .main-menu__player,
 .main-menu__nav {
   display: flex;
@@ -198,7 +194,6 @@
   transition: color 0.2s ease;
 }
 
-/* A finger needs more room than the word takes. */
 .main-menu__player-name::after {
   content: '';
   position: absolute;
@@ -235,8 +230,6 @@
   margin-top: 6px;
 }
 
-/* The money, the weather and the time: equal cells, unless the money needs
-   more room. */
 .main-menu__player-bottom {
   display: grid;
   grid-template-columns: repeat(3, minmax(max-content, 1fr));

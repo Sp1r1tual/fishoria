@@ -9,7 +9,6 @@ import styles from './SkeletonImage.module.css';
 interface ISkeletonImageProps {
   src: string;
   alt: string;
-  /** One of the game's own pictures, for when `src` cannot be loaded. */
   fallbackSrc?: string;
   className?: string;
   wrapperClassName?: string;
@@ -38,11 +37,9 @@ export const SkeletonImage = ({
   imgProps,
   isLoading = false,
 }: ISkeletonImageProps) => {
-  // Addresses, not flags: a new picture starts as not loaded by itself.
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [cachedSrc, setCachedSrc] = useState<string | null>(null);
-  // The skeleton is there until the picture has come up over it.
   const [shownSrc, setShownSrc] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
 

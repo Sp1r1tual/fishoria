@@ -127,7 +127,6 @@
   }
 }
 
-/* Phones on their side. */
 @media (max-height: 480px) {
   .window {
     gap: 10px;

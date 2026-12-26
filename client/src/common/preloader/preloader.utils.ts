@@ -3,15 +3,9 @@ import type { IPreloadPlan } from '@/common/types';
 const WOOD_PATTERN_URL =
   'https://www.transparenttextures.com/patterns/wood-pattern.png';
 
-/** The intro loads its files itself, and only when it is going to play. */
 const SKIPPED_FOLDERS = /\/assets\/(global|landing|fish|intro)\//;
 const LAKES_FOLDER = '/assets/locations/';
 
-/**
- * The lake pictures are almost half of all the bytes and the menu does not
- * need them: a lake has its own loading screen. So they do not hold the
- * player at the entrance.
- */
 export function discoverAssets(): IPreloadPlan {
   const pictures = import.meta.glob<string>(
     '/src/assets/**/*.{png,jpg,jpeg,svg,webp,gif}',
@@ -24,7 +18,6 @@ export function discoverAssets(): IPreloadPlan {
   });
 
   const required = new Set<string>();
-  // By day first: these are on the cards of the lake list.
   const lakesByDay = new Set<string>();
   const lakesOther = new Set<string>();
 
@@ -39,12 +32,10 @@ export function discoverAssets(): IPreloadPlan {
 
   return {
     required: [...required],
-    // Someone else's server: it must never keep the player waiting.
     later: [WOOD_PATTERN_URL, ...lakesByDay, ...lakesOther],
   };
 }
 
-/** Runs the task for every item, at most `limit` of them at a time. */
 export async function runPool<T>(
   items: readonly T[],
   limit: number,

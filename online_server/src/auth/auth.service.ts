@@ -22,13 +22,11 @@ export class AuthService {
     private readonly redis: RedisService,
   ) {}
 
-  /** Ban reason if the user is banned right now, otherwise null. */
   async getBanReason(userId: string): Promise<string | null> {
     const reason = await this.redis.get(`ban:${userId}`);
     return reason ? String(reason) : null;
   }
 
-  /** Access token from the socket handshake: auth payload, header or cookie. */
   extractToken(socket: Socket): string | null {
     const authToken = socket.handshake?.auth?.token;
     if (typeof authToken === 'string' && authToken) return authToken;

@@ -6,12 +6,10 @@ import styles from './Cabin.module.css';
 
 interface ICabinWallProps {
   label: string;
-  /** Places what hangs on the wall. */
   className?: string;
   children: ReactNode;
 }
 
-/** The wall of a wooden cabin with its floor. */
 export const CabinWall = ({
   label,
   className = '',
@@ -23,7 +21,6 @@ export const CabinWall = ({
   </section>
 );
 
-/** Hangs over its parent, which has to be positioned, and lights it. */
 export const WallLamp = ({ isLit = true }: { isLit?: boolean }) => (
   <>
     <img
@@ -41,7 +38,6 @@ export const WallLamp = ({ isLit = true }: { isLit?: boolean }) => (
 );
 
 interface IBrassPlateProps {
-  /** Of dark wood and without screws: nothing to be proud of yet. */
   isEmpty?: boolean;
   className?: string;
   children: ReactNode;
@@ -64,7 +60,6 @@ interface ICarvedPanelProps {
   children: ReactNode;
 }
 
-/** A dark panel cut into the wood, so the letters stand out. */
 export const CarvedPanel = ({
   className = '',
   children,
@@ -77,7 +72,6 @@ interface IHangingSignProps {
   children: ReactNode;
 }
 
-/** An oak plank on two ropes. */
 export const HangingSign = ({
   className = '',
   children,

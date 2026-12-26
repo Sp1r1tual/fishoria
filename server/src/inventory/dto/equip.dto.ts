@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { createZodDto } from 'nestjs-zod';
 
-/** The client queues changes made during a cast and sends them together. */
 const MAX_EQUIPS_PER_REQUEST = 200;
 
 const EquipItemSchema = z.object({

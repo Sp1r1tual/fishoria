@@ -6,7 +6,6 @@ export const getXpNeededForLevel = (level: number): number => {
   return Math.floor(100 * Math.pow(level, 1.5));
 };
 
-/** How far it is to the next level. */
 export const getXpProgress = (level: number, xp: number) => {
   const needed = getXpNeededForLevel(level);
   return { needed, percent: getPercent(xp, needed) };

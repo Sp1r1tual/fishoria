@@ -30,10 +30,6 @@ const LURE_TYPES = new Map<string, LureTypeType | undefined>(
   SHOP_HOOKS.map((hook) => [hook.id, hook.lureType]),
 );
 
-/**
- * How well a lure works on the species; 0 for fish that ignore lures.
- * `lureId` is the shop id: heavy versions count as the lure they are made from.
- */
 export function getLureMultiplier(
   species: IFishSpeciesConfig,
   lureId: string,
@@ -44,7 +40,6 @@ export function getLureMultiplier(
   return (lureType && species.lureMultipliers?.[lureType]) ?? 1;
 }
 
-/** A thrown mix works on the fish that name it as their favourite. */
 export function getGroundbaitMultiplier(
   species: IFishSpeciesConfig,
   groundbait: IGroundbaitConfig | null,
@@ -54,7 +49,6 @@ export function getGroundbaitMultiplier(
     : 1;
 }
 
-/** 1 inside the range the species likes, less the further from it. */
 function getDepthScore(depthM: number, { min, max }: IDepthRange): number {
   if (depthM >= min && depthM <= max) return 1;
   const gap = Math.min(Math.abs(depthM - min), Math.abs(depthM - max));
@@ -67,14 +61,12 @@ function getRigMultiplier({ rigType, isOnBottom }: IBiteConditions): number {
   return isOnBottom ? BITE_DETECTION.floatBottomBiteMultiplier : 1;
 }
 
-/** Everything the chance of a bite is made of, for the game and its debug. */
 export function getBiteFactors(
   species: IFishSpeciesConfig,
   depthRange: IDepthRange,
   conditions: IBiteConditions,
 ): IBiteFactors {
   const { baitType, timeOfDay, weather } = conditions;
-  // Far from its depth the fish does not see the bait at all.
   const depth = getDepthScore(conditions.hookDepthM, depthRange);
 
   return {
@@ -90,7 +82,6 @@ export function getBiteFactors(
   };
 }
 
-/** Chance per second. */
 export const getBiteChance = (
   availability: number,
   { depth, bait, time, weather, groundbait, rig }: IBiteFactors,

@@ -9,12 +9,10 @@ import styles from './GameChat.module.css';
 
 /** The same limit as on the server. */
 const MAX_LENGTH = 100;
-/** From here on the player sees how much is left. */
 const COUNT_FROM = 80;
 
 interface IChatInputProps {
   isConnected: boolean;
-  /** Whether the message has been taken. */
   onSend: (text: string) => Promise<boolean>;
 }
 
@@ -34,7 +32,6 @@ export function ChatInput({ isConnected, onSend }: IChatInputProps) {
     const isSent = await onSend(text);
     setIsSending(false);
     setIsRefused(!isSent);
-    // The text stays when it was not sent, or when the next one is begun.
     if (isSent) setValue((now) => (now.trim() === text ? '' : now));
   };
 

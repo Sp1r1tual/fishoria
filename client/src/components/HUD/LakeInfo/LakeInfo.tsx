@@ -55,7 +55,6 @@ export function LakeInfo({ sceneRef }: ILakeInfoProps) {
 
     consumeMutation.mutate(
       { itemId: portion.id, itemType: 'groundbait' },
-      // The portion was not taken from the bag, so it is not in the water.
       { onError: () => dispatch(setThrownGroundbait(null)) },
     );
     dispatch(setThrownGroundbait(portion));

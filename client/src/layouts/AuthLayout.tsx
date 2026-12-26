@@ -72,7 +72,6 @@ export const AuthLayout = () => {
       !isActivationFlow &&
       location.pathname === '/welcome'
     ) {
-      // `replace`: the way back must not lead here again.
       navigate('/', { replace: true });
     }
   }, [
@@ -109,7 +108,6 @@ export const AuthLayout = () => {
         <Outlet />
       </Suspense>
 
-      {/* At the lake it would cover the tackle. */}
       {!isFishing && <CookieConsent />}
     </>
   );

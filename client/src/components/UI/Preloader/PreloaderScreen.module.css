@@ -4,8 +4,6 @@
   overflow: hidden;
 }
 
-/* Nothing is loading any more: the loader gives way to the title screen and
-   the view behind it clears up. */
 .screen :global(.loader-content) {
   transition:
     opacity 0.4s ease-out,
@@ -34,7 +32,6 @@
   height: 100%;
   object-fit: cover;
   filter: blur(8px) brightness(0.72);
-  /* The blur must not show its soft edges. */
   transform: scale(1.12);
   transition:
     opacity 1.2s ease-out,
@@ -44,7 +41,6 @@
   pointer-events: none;
 }
 
-/* The same view as in the menu, so that one can turn into the other. */
 .loaded .view {
   filter: blur(0) brightness(1);
   transform: none;

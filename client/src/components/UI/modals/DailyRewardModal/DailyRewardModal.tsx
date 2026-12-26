@@ -17,10 +17,8 @@ import coinIcon from '@/assets/ui/coin.webp';
 
 import styles from './DailyRewardModal.module.css';
 
-/** More of them would not fit on one card. */
 const MAX_ICONS = 3;
 
-/** What a day gives: pictures of it and how much there is. */
 function getPreview(
   { money, consumables = [], gearItems = [] }: IDailyReward,
   formatNumber: (value: number) => string,

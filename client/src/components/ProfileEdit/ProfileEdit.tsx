@@ -6,7 +6,6 @@ import { usePlayerQuery } from '@/queries/player.queries';
 import styles from './ProfileEdit.module.css';
 
 interface IProfileEditProps {
-  /** The changes are saved, or not wanted any more. */
   onClose: () => void;
 }
 

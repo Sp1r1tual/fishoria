@@ -5,18 +5,15 @@ import { createTextFish } from '@/common/graphic/text-fish';
 
 interface ILetter {
   char: string;
-  /** The left end of the baseline. */
   x: number;
   y: number;
   centerX: number;
   centerY: number;
-  /** Where the letter drifts and turns when the fish comes near. */
   driftX: number;
   driftY: number;
   turn: number;
 }
 
-/** Letters of one element: they share the font and the colour. */
 interface ITextRun {
   font: string;
   color: string;
@@ -29,12 +26,9 @@ interface IFishTextRefs {
   canvasRef: RefObject<HTMLCanvasElement | null>;
 }
 
-/** Pixels per second of the first swim, which shows that the text is alive. */
 const DEMO_SPEED = 170;
-/** How long the fish stays when the finger is gone, in milliseconds. */
 const TOUCH_STAY = 1800;
 
-/** Every letter where the browser has put it, relative to the area. */
 const readLetters = (
   area: HTMLElement,
   text: HTMLElement,
@@ -84,14 +78,6 @@ const readLetters = (
   return runs;
 };
 
-/**
- * Draws a text on a canvas, letter over letter, so that a fish can swim
- * through it and push the letters apart. The text itself stays in the page for
- * selection, search and screen readers, only without its colour.
- *
- * The canvas is drawn once and then only while the fish is in sight. For
- * players who ask for less motion there is no canvas at all.
- */
 export const useFishText = (
   { areaRef, textRef, canvasRef }: IFishTextRefs,
   language: string,
@@ -110,7 +96,6 @@ export const useFishText = (
     let height = 0;
     let frameId = 0;
     let lastTime = 0;
-    /** Seconds since the start of the first swim; null when it is over. */
     let demoTime: number | null = null;
     let leaveTimer = 0;
 
@@ -124,7 +109,6 @@ export const useFishText = (
 
       const presence = Math.min(1, fish.opacity * 3);
       const reach = (size * 1.75 + 6) * 2.5;
-      // The middle of the body, not of the picture.
       const bodyX = fish.x - Math.cos(fish.angle) * size * 0.3;
       const bodyY = fish.y - Math.sin(fish.angle) * size * 0.3;
 
@@ -229,7 +213,6 @@ export const useFishText = (
       );
     };
 
-    // `enter` for a mouse, and for a finger that touches the text.
     area.addEventListener('pointerenter', call);
     area.addEventListener('pointermove', move);
     area.addEventListener('pointerleave', leave);

@@ -10,7 +10,6 @@ interface IHookRenderState {
   rigType?: string;
 }
 
-/** The end of the line on the water; the float is drawn by FloatEntity. */
 export class HookEntity {
   private container: Container;
   private gfx: Graphics;

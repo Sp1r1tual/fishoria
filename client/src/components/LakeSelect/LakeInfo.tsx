@@ -24,7 +24,6 @@ interface ILakeInfoProps {
   onGo: () => void;
 }
 
-/** What waits for the player at the lake. */
 export function LakeInfo({
   lake,
   stats,

@@ -11,7 +11,6 @@ interface INewPasswordFieldsProps {
   errors: { password?: FieldError; confirmPassword?: FieldError };
 }
 
-/** A password that is being made up, and the same one again. */
 export const NewPasswordFields = ({
   password,
   confirmation,

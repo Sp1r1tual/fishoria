@@ -13,18 +13,12 @@ import {
 } from './rendering/background-textures';
 
 export interface ILakeViewLook {
-  /** What is drawn, px; the page cuts and scales what it shows. */
   width: number;
   height: number;
-  /** It is only a view: the battery matters more. */
   maxFps: number;
   rain: IRainLook;
 }
 
-/**
- * A lake to look at, without the fishing: the same water, light, mist, rain
- * and birds as in the game.
- */
 export class LakeView {
   private readonly app = new Application();
   private readonly config: ILakeConfig;
@@ -49,7 +43,6 @@ export class LakeView {
     ];
   }
 
-  /** The canvas with the first frame, or null if it is not needed any more. */
   async start(): Promise<HTMLCanvasElement | null> {
     retainBackgrounds(this.pictures);
     const { app } = this;
@@ -102,7 +95,6 @@ export class LakeView {
     this.draw();
   }
 
-  /** Nothing is drawn while nobody sees it. */
   setVisible(isVisible: boolean): void {
     this.isVisible = isVisible;
     if (!this.background) return;
@@ -113,7 +105,6 @@ export class LakeView {
   destroy(): void {
     if (this.isDestroyed) return;
     this.isDestroyed = true;
-    // Still loading: `start` cleans up when it is over.
     if (this.background) this.release();
   }
 

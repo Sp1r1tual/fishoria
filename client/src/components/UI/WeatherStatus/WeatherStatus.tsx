@@ -16,7 +16,6 @@ interface IWeatherStatusProps {
   onClick: () => void;
 }
 
-/** The weather now; a press shows the forecast. */
 export function WeatherStatus({
   className = '',
   iconClassName = '',

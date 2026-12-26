@@ -14,7 +14,6 @@
   top: var(--top);
   pointer-events: none;
   z-index: 1;
-  /* Negative delay: each one is already somewhere on its way at the start. */
   animation: drift var(--duration) ease-in-out calc(var(--delay) * -1) infinite;
 }
 

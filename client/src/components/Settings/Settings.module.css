@@ -5,14 +5,12 @@
   gap: 16px;
 }
 
-/* A phone on its side has room for two columns as well. */
 @media (min-width: 640px) {
   .columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Both columns end at the same line. */
   .column > :last-child {
     flex: 1;
   }
@@ -116,7 +114,6 @@
 
 .slider {
   --thumb: 26px;
-  /* The colour ends under the middle of the thumb. */
   --filled: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--level));
   --track: linear-gradient(
     to right,
@@ -145,7 +142,6 @@
 .slider::-webkit-slider-runnable-track {
   height: 12px;
   background: var(--track);
-  /* From under the border too: else the green shows at the far end. */
   background-origin: border-box;
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 6px;
@@ -222,7 +218,6 @@
   border-radius: var(--radius-md);
 }
 
-/* A phone on its side. */
 @media (max-height: 480px) {
   .columns,
   .column {

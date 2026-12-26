@@ -10,7 +10,6 @@ import { getDepthInArea, getWaterArea } from '@/game/utils/water-area';
 import { getDepthColor, getDepthLevels } from '@/common/utils/depth-scale.util';
 import { getContour } from '@/game/engine/debug/contour';
 
-/** Rings that are drawn now: x, y, age and power of each. */
 const drawn = ({ data }: WaterWaves) =>
   Array.from({ length: MAX_WAVES }, (_, i) => {
     const [x, y, age, power] = data.slice(i * 4, i * 4 + 4);
@@ -106,7 +105,6 @@ describe('FloatEntity', () => {
   const PLACE = { x: 300, y: 400 };
   type StateType = NonNullable<Parameters<FloatEntity['update']>[0]>;
 
-  /** Where the line is tied to the float through two seconds. */
   const play = (change: Partial<StateType>) => {
     const over = new Container();
     const water = new Container();
@@ -133,7 +131,6 @@ describe('FloatEntity', () => {
     ['in a bite', { isBite: true }],
   ])('holds the line %s', (_, change) => {
     for (const { x, y } of play(change).knots) {
-      // The line is tied to the float and does not go under the water.
       expect(Math.hypot(x - PLACE.x, y - PLACE.y)).toBeLessThan(12);
       expect(y).toBeLessThanOrEqual(PLACE.y);
     }
@@ -209,7 +206,6 @@ describe.each(LAKES)('the bottom of $id', (lake) => {
 
 describe('the map of the depths', () => {
   it('draws a line where the depth is equal to the level', () => {
-    // It gets deeper from the left to the right: 0, 2, 4.
     const slope = [
       [0, 2, 4],
       [0, 2, 4],

@@ -5,9 +5,7 @@ interface IHUDSlotProps {
   children?: React.ReactNode;
   badge?: React.ReactNode;
   onClick?: () => void;
-  /** For a switch. */
   isPressed?: boolean;
-  /** For a button that opens a list. */
   isExpanded?: boolean;
   disabled?: boolean;
   attention?: boolean;

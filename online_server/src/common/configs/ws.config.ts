@@ -21,7 +21,6 @@ export const isAllowedOrigin = (origin: string | undefined): boolean =>
  * is created with the options of whichever gateway Nest sets up first.
  */
 export const WS_GATEWAY_OPTIONS: GatewayMetadata = {
-  // CORS only covers HTTP long-polling.
   cors: {
     origin: (
       origin: string | undefined,

@@ -5,10 +5,6 @@ import { useTranslation } from 'react-i18next';
 import { getAchievementsQuery } from '@/queries/achievement.queries';
 import { getQuestsQuery } from '@/queries/quest.queries';
 
-/**
- * Asks for the data of the next pages in advance, so they open without
- * skeletons. A failure is of no matter here: the page asks again by itself.
- */
 export function usePagesPrefetch(isReady: boolean) {
   const queryClient = useQueryClient();
   const { i18n } = useTranslation();

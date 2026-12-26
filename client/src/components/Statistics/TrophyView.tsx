@@ -28,7 +28,6 @@ interface ITrophyViewProps {
   onStep: (step: 1 | -1) => void;
 }
 
-/** The board turns after the pointer, as if it were in the hands. */
 const turn = (e: PointerEvent<HTMLElement>) => {
   const { left, top, width, height } = e.currentTarget.getBoundingClientRect();
   const x = (e.clientX - left) / width;
@@ -43,7 +42,6 @@ const release = (e: PointerEvent<HTMLElement>) => {
   e.currentTarget.style.setProperty('--turn-y', '0deg');
 };
 
-/** One trophy taken from the wall. */
 export function TrophyView({ trophy, onClose, onStep }: ITrophyViewProps) {
   const { t } = useTranslation();
   const formatNumber = useFormatNumber();

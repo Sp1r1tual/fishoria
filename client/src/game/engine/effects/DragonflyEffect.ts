@@ -12,10 +12,8 @@ import {
 } from '../rendering/dragonfly-textures';
 import { destroySpriteSheet } from '../rendering/sprite-sheet';
 
-/** Length on a usual screen, px. */
 const SIZE = 34;
 
-/** A dragonfly that visits the water and rests on the tip of the rod. */
 export class DragonflyEffect {
   private readonly sprite = new Sprite({
     anchor: DRAGONFLY_FEET,
@@ -31,7 +29,6 @@ export class DragonflyEffect {
     parent.addChild(this.sprite);
   }
 
-  /** Every new guest is of another colour. */
   private paint(): void {
     const kind =
       DRAGONFLY_KINDS[Math.floor(Math.random() * DRAGONFLY_KINDS.length)];
@@ -57,7 +54,6 @@ export class DragonflyEffect {
     sprite.visible = true;
     sprite.texture = this.textures[flight.frame];
     sprite.position.set(flight.x, flight.y);
-    // Turning around it is seen from the front for a moment.
     const side = flight.facing < 0 ? -1 : 1;
     const width = Math.max(0.25, Math.abs(flight.facing));
     sprite.scale.set(scale * side * width, scale);

@@ -69,7 +69,6 @@ describe('ChatGateway', () => {
     await joining;
     chatService.createChatMessage.mockResolvedValueOnce({ id: 'msg_1_u1' });
     await expect(send()).resolves.toEqual({ ok: true });
-    // Too soon after the last one.
     chatService.createChatMessage.mockResolvedValueOnce(null);
     await expect(send()).resolves.toEqual({ ok: false });
   });

@@ -1,5 +1,4 @@
 /* global self */
-// Service worker for bite notifications only: no fetch handler, no cache.
 // Android Chrome shows notifications only through a service worker.
 
 self.addEventListener('install', () => self.skipWaiting());

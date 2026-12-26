@@ -19,7 +19,6 @@
   border-radius: 20px;
 }
 
-/* On the lake itself, so with a shadow. */
 .heading {
   display: flex;
   align-items: center;
@@ -59,7 +58,6 @@
   grid-template-columns: 64px minmax(0, 1fr);
 }
 
-/* Over, but still readable. */
 .card_claimed .picture {
   width: 64px;
   height: 64px;
@@ -167,7 +165,6 @@
   gap: 12px;
 }
 
-/* As high as with the button: the cards of a row are of one height. */
 @media (min-width: 700px) {
   .card:not(.card_claimed) .footer {
     min-height: 46px;
@@ -180,7 +177,6 @@
   gap: 8px;
 }
 
-/* What the quest is done for. */
 .reward {
   display: flex;
   align-items: center;
@@ -247,7 +243,6 @@
   }
 }
 
-/* A phone on its side. */
 @media (max-height: 480px) {
   .content {
     gap: 10px;

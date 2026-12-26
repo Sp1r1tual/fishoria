@@ -36,7 +36,6 @@ export class AdminController {
     const user = req.user as { role?: string } | null | undefined;
     const isModerator = user?.role === 'MODERATOR';
 
-    // Without a moderator session the page only offers the login form.
     const stats = isModerator ? await this.adminService.getStats() : null;
     const docFiles = isModerator ? this.adminService.getDocFiles() : [];
 

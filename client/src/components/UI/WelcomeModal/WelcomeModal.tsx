@@ -14,7 +14,6 @@ interface IWelcomeModalProps {
   onClose?: () => void;
 }
 
-/** The first window a new player sees. */
 export const WelcomeModal = ({ onClose }: IWelcomeModalProps) => {
   const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(

@@ -9,11 +9,9 @@ export const parseStat = (
 export interface ICatchTotals {
   count: number;
   weight: number;
-  /** The heaviest fish of all, if anything was caught. */
   record?: { speciesId: string; weight: number };
 }
 
-/** The catch on all the lakes together. */
 export function getCatchTotals(stats: ILakeStatMetadata[]): ICatchTotals {
   const totals: ICatchTotals = { count: 0, weight: 0 };
 

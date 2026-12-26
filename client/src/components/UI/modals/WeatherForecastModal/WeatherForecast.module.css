@@ -5,7 +5,6 @@
   padding: 8px 4px 10px;
 }
 
-/* The sky of the chosen hour. */
 .stage {
   display: flex;
   align-items: center;
@@ -36,7 +35,6 @@
   background: linear-gradient(180deg, #0a1230 0%, #1f3263 100%) border-box;
 }
 
-/* Clouds take the colours away. */
 .overcast {
   position: relative;
   isolation: isolate;
@@ -151,8 +149,6 @@
   }
 }
 
-/* A phone on its side. The bars of the browser leave less than 300 pixels:
-   the chosen hour stands beside the others and not above them. */
 @media (max-height: 480px) {
   .forecast {
     grid-template-columns: 150px minmax(0, 1fr);

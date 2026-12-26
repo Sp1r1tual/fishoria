@@ -4,11 +4,6 @@ import { MAX_WAVES, WaterWaves } from './WaterWaves';
 
 import type { TimeOfDayType, WeatherType } from '@/common/types';
 
-/**
- * Living water made of a still picture. The reflections are bent by small
- * waves lying in perspective, long at the shore and fine at the horizon, by
- * rings from everything that touches the water, and by drops of rain.
- */
 const fragment = `
 in vec2 vTextureCoord;
 out vec4 finalColor;
@@ -157,7 +152,6 @@ void main(void) {
  */
 const TIME_WRAP = Math.PI * 200;
 
-/** `waves`: height against a clear day, `glitter`: sun on the waves. */
 const WEATHER_WATER: Record<
   WeatherType,
   { waves: number; rain: number; glitter: number }
@@ -171,15 +165,11 @@ interface IWaterWeather {
   waves: number;
   rain: number;
   glitter: number;
-  /** Brightness of the light on the rings. */
   light: number;
 }
 
-/** Share of the way to the new weather covered in a second. */
 const WEATHER_CHANGE_PER_SEC = 0.35;
-/** The moon lights the rings less than the sun. */
 const NIGHT_LIGHT = 0.3;
-/** Height of the waves in pixels for `waterRippleScale` 1. */
 const WAVE_PX = 0.75;
 const REFERENCE_WATER_HEIGHT = 300;
 
@@ -192,7 +182,6 @@ export class WaterFilter extends Filter {
   private readonly motion = new Float32Array([0, 1, 0, 1]);
   private readonly glitter = new Float32Array([1, 1, 1]);
 
-  /** `rippleScale`: how rough the water of this lake is, 6 is a calm lake. */
   constructor(rippleScale: number) {
     super({
       glProgram: GlProgram.from({
@@ -219,7 +208,6 @@ export class WaterFilter extends Filter {
           },
         },
       },
-      // As sharp as the rest of the scene.
       resolution: 'inherit',
     });
 
@@ -232,7 +220,6 @@ export class WaterFilter extends Filter {
     uniforms.uWaveKinds = this.waves.kinds;
   }
 
-  /** Place of the water on the screen, px. */
   setArea(top: number, width: number, height: number): void {
     const scale = Math.max(0.5, Math.min(1.5, height / REFERENCE_WATER_HEIGHT));
     this.water.set([top, Math.max(1, height), width, scale]);
@@ -249,7 +236,6 @@ export class WaterFilter extends Filter {
     this.weather ??= { ...this.targetWeather };
   }
 
-  /** `light`: colour of the light on the lake. */
   update(dt: number, light: number): void {
     this.waves.update(dt);
 

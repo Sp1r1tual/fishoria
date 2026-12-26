@@ -36,7 +36,6 @@ export function ProfileModal({
   const connectionStatus = useAppSelector(selectGlobalConnectionStatus);
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
   const roomState = useAppSelector((s) => s.online.roomState);
-  // At the lake the form would cover the fishing.
   const isInMenu = useAppSelector((s) => s.ui.screen !== 'game');
 
   if (!isOpen) return null;
@@ -63,7 +62,6 @@ export function ProfileModal({
 
     return (
       <ProfileView
-        // The window was opened with a copy: after an edit it is old.
         player={isOwn && own ? own : player}
         own={isOwn ? own : undefined}
         status={getStatus()}

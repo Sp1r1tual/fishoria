@@ -5,7 +5,6 @@ import { useFishText } from '@/hooks/ui/useFishText';
 
 import styles from './BottomInfo.module.css';
 
-/** "About the game": a text with a fish that follows the pointer. */
 export const BottomInfo = () => {
   const { t, i18n } = useTranslation();
   const areaRef = useRef<HTMLDivElement>(null);

@@ -25,7 +25,6 @@ interface IGearParameterPickerProps {
   phase: GamePhaseType;
 }
 
-/** Speed of the retrieve for a spinning rod, depth of the bait for a float. */
 export function GearParameterPicker({
   sceneRef,
   phase,
@@ -39,7 +38,6 @@ export function GearParameterPicker({
 
   const [currentSpeed, setCurrentSpeed] = useState<RetrieveSpeedType>('normal');
 
-  // The keys 1, 2 and 3 change it too.
   useEffect(() => GameEvents.on('retrieveSpeed', setCurrentSpeed), []);
 
   const itemIdOf = (uid: string | null | undefined) =>
@@ -68,7 +66,6 @@ export function GearParameterPicker({
     );
   }
 
-  // A feeder lies on the bottom: it has no depth to set.
   if (rod?.rodCategory !== 'float' || hook?.rigType === 'feeder') return null;
 
   const lake = currentLakeId ? getLakeById(currentLakeId) : null;

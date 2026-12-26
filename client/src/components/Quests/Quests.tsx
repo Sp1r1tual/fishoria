@@ -28,7 +28,6 @@ export function Quests() {
 
   const quests =
     rawQuests &&
-    // A reward that waits comes first.
     [...rawQuests].sort(
       (a, b) =>
         Number(isReady(b)) - Number(isReady(a)) ||

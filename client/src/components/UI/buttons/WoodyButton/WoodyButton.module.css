@@ -300,7 +300,6 @@
 
 .tile-style .label {
   flex: 1;
-  /* The default 0.08em spacing truncates "Налаштування" in the menu tile. */
   letter-spacing: 0.03em;
 }
 
@@ -314,7 +313,6 @@
   height: 34px;
 }
 
-/* The light glow of the other buttons makes these pictures pale. */
 .tile-style .icon img {
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
 }
@@ -338,7 +336,6 @@
   }
 }
 
-/* Phones: long labels ("Налаштування", "Спорядження") must fit the tile. */
 @media (max-width: 480px) {
   .tile-style {
     padding-left: 10px;
@@ -356,7 +353,6 @@
   }
 }
 
-/* Too narrow for icon and label side by side: stack them. */
 @media (max-width: 380px) {
   .tile-style {
     flex-direction: column;

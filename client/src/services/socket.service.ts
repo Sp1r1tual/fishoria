@@ -14,7 +14,6 @@ const OPTIONS = {
   timeout: 60000,
 };
 
-/** One namespace of the online server. Its socket is made when first needed. */
 class Channel {
   private readonly name: string;
   private socket: Socket | null = null;
@@ -34,7 +33,6 @@ class Channel {
     if (!socket.connected) socket.connect();
   }
 
-  /** Nothing to do when the socket was never needed. */
   disconnect(): void {
     this.socket?.disconnect();
   }

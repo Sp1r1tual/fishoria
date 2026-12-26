@@ -13,7 +13,6 @@
   transition: background-color 0.3s ease;
 }
 
-/* Text over the bright sky needs a darker plate. */
 .open {
   background: rgba(15, 24, 44, 0.84);
 }
@@ -166,7 +165,6 @@
   }
 }
 
-/* A long word without spaces must not make the list wider. */
 .message p {
   flex: 1;
   min-width: 0;
@@ -234,7 +232,6 @@
   cursor: pointer;
 }
 
-/* With a mouse the cross is there only when it is wanted. */
 @media (hover: hover) {
   .delete {
     opacity: 0;
@@ -337,7 +334,6 @@
     font-size: 0.72rem;
   }
 
-  /* Wide enough to read, even over the bar of the level. */
   .open {
     flex-shrink: 0;
   }
@@ -366,14 +362,12 @@
   }
 }
 
-/* No room for it beside the tabs. */
 @media (max-width: 760px) {
   .chat:not(.open) .online {
     display: none;
   }
 }
 
-/* The smallest phones: the keyboard leaves almost nothing. */
 @media (max-height: 340px) {
   .list {
     height: 74px;

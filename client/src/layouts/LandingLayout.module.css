@@ -10,7 +10,6 @@
      sticks to the screen. */
   overflow: hidden;
   overflow: clip;
-  /* The page goes from the surface down to the dark. */
   background: linear-gradient(
     180deg,
     #0d4a6d 0,
@@ -29,8 +28,6 @@
   flex-direction: column;
 }
 
-/* Without the bar the content is a ScreenContainer, which avoids the notch
-   itself. */
 .withTopBar {
   --top-bar: 64px;
   padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);

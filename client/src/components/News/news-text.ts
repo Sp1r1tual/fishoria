@@ -1,4 +1,3 @@
-/** The beginning of the text without its headings and marks, for the card. */
 export function getNewsExcerpt(markdown: string, maxLength = 220): string {
   const text = markdown
     .replace(/^#{1,6}\s.*$/gm, '')

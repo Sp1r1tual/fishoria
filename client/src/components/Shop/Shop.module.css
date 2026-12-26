@@ -120,7 +120,6 @@ button.shop-item__buy-btn {
   filter: grayscale(1);
 }
 
-/* Two cards in a row on a phone. */
 @media (max-width: 639px) {
   .shop__section {
     padding: 16px 10px;

@@ -21,10 +21,8 @@ interface LightboxProps {
   onClose: () => void;
 }
 
-/** How far a finger moves, in pixels, to turn the page. */
 const SWIPE = 48;
 
-/** One picture over the whole screen, with a way to the others. */
 export const Lightbox = ({
   pictures,
   index,
@@ -65,7 +63,6 @@ export const Lightbox = ({
     >
       <div
         className={styles.stage}
-        // Only the dark around the picture.
         onClick={(e) => e.target === e.currentTarget && onClose()}
         onPointerDown={(e) => {
           swipeStartRef.current = e.pointerType === 'mouse' ? null : e.clientX;

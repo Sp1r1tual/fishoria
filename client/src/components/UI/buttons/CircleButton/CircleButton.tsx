@@ -11,11 +11,9 @@ interface ICircleButtonProps {
   onClick: (e: MouseEvent) => void;
   variant?: 'brown' | 'glass';
   size?: 'xs' | 'sm' | 'md' | 'lg';
-  /** The cross that closes, unless another one is given. */
   icon?: React.ReactNode;
   className?: string;
   title?: string;
-  /** Accessible name. Defaults to `title`, or to "Close" for the cross. */
   ariaLabel?: string;
   disabled?: boolean;
 }

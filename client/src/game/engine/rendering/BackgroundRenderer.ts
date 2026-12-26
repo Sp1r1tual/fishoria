@@ -13,25 +13,16 @@ import { MorningMist } from './MorningMist';
 import { SceneLight } from './SceneLight';
 import { WaterFilter } from './WaterFilter';
 
-/** Day turns into night over this time, about a minute and a half of game. */
 const PICTURE_FADE_SEC = 5;
 
-/**
- * How well the water mirrors what flies over it: a calm lake (its
- * `waterRippleScale` is 6) is a mirror, the sea (8) is hardly one.
- */
 const getMirrorAlpha = (rippleScale: number): number =>
   Math.max(0.08, 0.42 - (rippleScale - 6) * 0.17);
 
-/** The cast area stops just short of the sides, the water does not. */
 const toWaterX = (x: number): number => (x <= 0.02 ? 0 : x >= 0.98 ? 1 : x);
 
 export class BackgroundRenderer {
-  /** What is under the water: the waves bend it. */
   readonly underwater = new Container();
-  /** Reflections of what is over the water: the waves bend them. */
   readonly reflections = new Container();
-  /** Where the water meets the far shore, px. */
   shoreY = 0;
   private bgSprite: Sprite;
   private waterGfx: Graphics;
@@ -45,7 +36,6 @@ export class BackgroundRenderer {
 
   private waterContainer: Container;
   private waterBgSprite: Sprite;
-  /** The previous picture, fading out over the new one. */
   private oldBgSprite: Sprite;
   private oldWaterSprite: Sprite;
   private waterMaskGfx: Graphics;
@@ -88,10 +78,6 @@ export class BackgroundRenderer {
     this.mist = new MorningMist(bgLayer);
   }
 
-  /**
-   * Rings run from this place; `strength` 0–1, from a touch to a splash,
-   * `delay` – seconds until they start.
-   */
   addWave(x: number, y: number, strength: number, delay = 0): void {
     this.waterFilter.waves.add(x, y, strength, delay);
   }
@@ -100,7 +86,6 @@ export class BackgroundRenderer {
     this.wantedUrl = url;
 
     if (!Assets.cache.has(url)) {
-      // Still loading (it starts after the first picture), or it failed.
       Assets.load(url)
         .then(() => {
           if (!this.isDestroyed && this.wantedUrl === url) {
@@ -179,7 +164,6 @@ export class BackgroundRenderer {
       weather === 'rain' ? 0.5 : weather === 'cloudy' ? 0.4 : 0.3;
     this.waterGfx.fill({ color: tod.waterColor, alpha: waterAlpha });
 
-    // Only the water goes through the shader, not the sky above it.
     this.waterContainer.filterArea = new Rectangle(0, waterY, W, H - waterY);
     this.waterFilter.setArea(waterY, W, H - waterY);
     this.mist.resize(W, H, waterY);
@@ -194,12 +178,10 @@ export class BackgroundRenderer {
     this.oldWaterSprite.tint = tint;
   }
 
-  /** The light over the lake now. */
   get sceneTint(): number {
     return this.light.sceneTint;
   }
 
-  /** The light that falls on the rod now. */
   get rodTint(): number {
     return this.light.rodTint;
   }
@@ -216,7 +198,6 @@ export class BackgroundRenderer {
     }
   }
 
-  /** `hour`: of the game, with its fraction. */
   public update(dtSeconds: number, hour: number): void {
     this.light.update(dtSeconds);
     this.applyLight();

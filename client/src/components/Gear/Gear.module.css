@@ -34,7 +34,6 @@
 }
 
 .with_fade {
-  /* With the padding of the header it is as much as below the bar. */
   --bar-gap: 12px;
   margin-top: -16px;
   padding-top: 8px;
@@ -110,7 +109,6 @@
   font-size: 0.8rem;
 }
 
-/* A pressed button: the thing is in use already. */
 .gear-item__state {
   display: flex;
   flex: 1;

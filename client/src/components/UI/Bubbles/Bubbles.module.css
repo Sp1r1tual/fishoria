@@ -9,8 +9,6 @@
   overflow: hidden;
 }
 
-/* For pages taller than the screen: from the bottom of the page the bubbles
-   would never reach the top. */
 .fixed {
   position: fixed;
 }
@@ -18,7 +16,6 @@
 .bubbles span {
   position: absolute;
   bottom: 0;
-  /* A light spot, a clear middle and a rim. */
   background: radial-gradient(
     circle at 34% 30%,
     rgba(255, 255, 255, 0.5) 0 9%,

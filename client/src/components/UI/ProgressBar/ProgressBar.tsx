@@ -10,15 +10,11 @@ type ColorType = (typeof COLORS)[number];
 interface IProgressBarProps {
   value: number;
   max: number;
-  /** One of the common colours, or any other one of CSS. */
   color?: ColorType | (string & {});
-  /** Its height is `--bar-height`. */
   className?: string;
-  /** Marks over the bar. */
   children?: ReactNode;
 }
 
-/** Made of spans: it may stand inside a button. */
 export function ProgressBar({
   value,
   max,

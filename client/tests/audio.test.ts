@@ -8,7 +8,6 @@ import {
 
 const RATE = 8000;
 
-/** Noise of the given level per part: [seconds, amplitude]. */
 function makeBuffer(parts: [number, number][], channels = 2) {
   const length = parts.reduce((sum, [sec]) => sum + Math.round(sec * RATE), 0);
   let seed = 1;
@@ -73,7 +72,6 @@ describe('getSeamlessLoop', () => {
     ]);
     const { start, end } = getSeamlessLoop(buffer);
     expect(start).toBeCloseTo(0.3, 5);
-    // The tail (a tenth) is mixed into the head, so the loop ends earlier.
     expect(end).toBeCloseTo(2.1, 1);
   });
 
@@ -91,7 +89,6 @@ describe('getSeamlessLoop', () => {
     const buffer = makeBuffer([[2, 0.3]], 1);
     const original = Float32Array.from(buffer.getChannelData(0));
     const { start, end } = getSeamlessLoop(buffer);
-    // What follows the end of the loop is what the loop starts with.
     expect(buffer.getChannelData(0)[Math.round(start * RATE)]).toBeCloseTo(
       original[Math.round(end * RATE)],
       5,

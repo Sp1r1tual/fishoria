@@ -2,12 +2,9 @@ import type { Texture } from 'pixi.js';
 
 import { paint, paintTexture } from './sprite-sheet';
 
-/** Lengths are scene pixels at scale 1: the butt is at 0, the tip here. */
 export const ROD_LENGTH = 280;
-/** Half of the strip a rod is painted on: the guides need the room. */
 export const ROD_HALF_WIDTH = 15;
 
-/** Pixels of the picture in one pixel of the scene. */
 const DETAIL = 4;
 const TIP_COLOR = 0xff4444;
 
@@ -19,32 +16,24 @@ const DARK = 0x4a4e55;
 const BLACK = 0x1c1e22;
 
 interface IRodLook {
-  /** Bamboo has nodes, a telescopic rod has steps, others have one joint. */
   build: 'bamboo' | 'telescopic' | 'two-piece';
   blank: number;
-  /** Second thread of the carbon cloth. */
   weave?: number;
-  /** Coloured band wound around the blank above the handle. */
   spiral?: { color: number; length: number };
   wraps: number;
-  /** Metal of the rings on the handle and of the joints. */
   accent: number;
   guides: { color: number; ring: number; count: number; radius: number };
   handle: {
     color: number;
     length: number;
     radius: number;
-    /** Two grips with the bare blank between them. */
     isSplit?: boolean;
     cap: number;
   };
-  /** Radius of the blank at the handle and at the tip. */
   radius: [number, number];
 }
 
-/** The same rods as on the pictures in the shop. */
 export const ROD_LOOKS: Record<string, IRodLook> = {
-  // --- Float rods ---
   rod_starter: {
     build: 'bamboo',
     blank: 0xcf9f4a,
@@ -129,7 +118,6 @@ export const ROD_LOOKS: Record<string, IRodLook> = {
     radius: [4.6, 0.9],
   },
 
-  // --- Spinning rods ---
   rod_spinning_basic: {
     build: 'two-piece',
     blank: 0x2f7a40,
@@ -246,14 +234,11 @@ const getLook = (rodId: string): IRodLook =>
   ROD_LOOKS[rodId] ?? ROD_LOOKS[DEFAULT_ROD];
 
 export interface IRodGuide {
-  /** Place along the rod. */
   at: number;
-  /** From the middle of the blank to the middle of the ring. */
   offset: number;
   radius: number;
 }
 
-/** Radius of the blank at `at`: it narrows evenly or step by step. */
 const getBlankRadius = (look: IRodLook, at: number): number => {
   const [from, to] = look.radius;
   const { length } = look.handle;
@@ -271,8 +256,6 @@ const createGuides = (look: IRodLook): IRodGuide[] => {
 
   return Array.from({ length: count }, (_, i) => {
     const fromTip = (count - 1 - i) / count;
-    // Every step of a telescopic rod ends with a guide; on the others they
-    // stand closer and closer to the tip.
     const share =
       look.build === 'telescopic' ? fromTip : Math.pow(fromTip, 1.35);
     const at = ROD_LENGTH - blank * share;
@@ -285,11 +268,9 @@ const createGuides = (look: IRodLook): IRodGuide[] => {
   });
 };
 
-/** Rings the line runs through, from the handle to the tip. */
 export const getRodGuides = (rodId: string): IRodGuide[] =>
   createGuides(getLook(rodId));
 
-/** Where the line leaves the handle. */
 export const getReelSeat = (rodId: string): { at: number; offset: number } => {
   const { length, radius } = getLook(rodId).handle;
   return { at: length - 8, offset: radius };
@@ -298,7 +279,6 @@ export const getReelSeat = (rodId: string): { at: number; offset: number } => {
 export const getHandleLength = (rodId: string): number =>
   getLook(rodId).handle.length;
 
-/** A round stick lit from one side. */
 const drawTube = (
   ctx: CanvasRenderingContext2D,
   [from, to]: [number, number],
@@ -322,7 +302,6 @@ const drawTube = (
   ctx.fill();
 };
 
-/** Slanted threads between two places; the shading below shows through. */
 const drawThreads = (
   ctx: CanvasRenderingContext2D,
   look: IRodLook,
@@ -346,7 +325,6 @@ const drawBlank = (ctx: CanvasRenderingContext2D, look: IRodLook): void => {
   const from = handle.length;
   const length = ROD_LENGTH - from;
 
-  // Drawn in short pieces: the light follows the narrowing blank.
   const pieces = build === 'telescopic' ? guides.count : 24;
   for (let i = 0; i < pieces; i++) {
     const start = from + (length * i) / pieces;
@@ -382,7 +360,6 @@ const drawBlank = (ctx: CanvasRenderingContext2D, look: IRodLook): void => {
       drawTube(ctx, [at - 3.5, at], [radius, radius], accent, 0.8);
     }
   } else {
-    // The joint is near the middle, between two guides.
     const places = createGuides(look).map((guide) => guide.at);
     const next = places.findIndex((place) => place > from + length * 0.5);
     const at = (places[next - 1] + places[next]) / 2;
@@ -415,7 +392,6 @@ const drawGuides = (ctx: CanvasRenderingContext2D, look: IRodLook): void => {
       ctx.stroke();
     }
 
-    // We look along the rod a little, so the ring is an oval.
     ctx.beginPath();
     ctx.ellipse(at - (isTip ? 1 : 0), offset, radius * 0.55, radius, 0, 0, 7);
     ctx.strokeStyle = paint(color, 1.2);
@@ -436,7 +412,6 @@ const drawGrip = (
   [from, to]: [number, number],
   isCord: boolean,
 ): void => {
-  // A little thinner in the middle, where the hand holds it.
   const middle = (from + to) / 2;
   const waist = radius * 0.92;
   const gloss = color === CORK ? 0.25 : 0.18;
@@ -455,7 +430,6 @@ const drawGrip = (
     return;
   }
 
-  // Pores of the cork or the texture of the foam.
   ctx.fillStyle = color === CORK ? paint(0x6e4522, 1, 0.55) : paint(0, 1, 0.3);
   const dots = Math.round((to - from) * 1.6);
   for (let i = 0; i < dots; i++) {
@@ -492,7 +466,6 @@ const drawHandle = (ctx: CanvasRenderingContext2D, look: IRodLook): void => {
     drawGrip(ctx, handle, [5, seat], false);
   }
 
-  // The reel seat: a dark tube, a hood on each side and a nut.
   const tube = radius * 0.76;
   drawTube(ctx, [seat, length], [tube, tube], BLACK, 0.4);
   ring(seat + 1.4, 1.4, radius * 0.96);
@@ -509,7 +482,6 @@ const drawHandle = (ctx: CanvasRenderingContext2D, look: IRodLook): void => {
   ring(4.9, 0.6, radius * 1.08);
 };
 
-/** The rod lies along the picture: the butt on the left, guides below. */
 export function createRodTexture(rodId: string): Texture {
   const look = getLook(rodId);
 

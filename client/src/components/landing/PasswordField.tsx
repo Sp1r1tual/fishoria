@@ -7,7 +7,6 @@ import { AuthField, type AuthFieldProps } from './AuthField';
 
 import styles from './AuthForm.module.css';
 
-/** A password with a button that shows it. */
 export const PasswordField = (
   props: Omit<AuthFieldProps, 'type' | 'children'>,
 ) => {

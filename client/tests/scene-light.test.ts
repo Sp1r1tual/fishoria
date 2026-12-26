@@ -7,7 +7,6 @@ const channels = (tint: number) => [
   (tint >> 8) & 0xff,
   tint & 0xff,
 ];
-/** How much warmer than grey: red over blue. */
 const warmth = (tint: number) => channels(tint)[0] - channels(tint)[2];
 
 const lightAt = (...args: Parameters<SceneLight['set']>) => {

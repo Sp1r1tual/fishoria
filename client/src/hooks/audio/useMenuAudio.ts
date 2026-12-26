@@ -25,12 +25,6 @@ if (import.meta.hot) {
   import.meta.hot.dispose(stopMusic);
 }
 
-/**
- * useMenuAudio – App-level hook for the menu music. The volume is
- * the 'music' bus (AudioController); this only starts and stops the music.
- *
- * @param musicActive  Pass `false` to stop music (e.g. while in-game).
- */
 export function useMenuAudio(musicActive = true) {
   const musicEnabled = useAppSelector((s) => s.settings.musicEnabled);
 

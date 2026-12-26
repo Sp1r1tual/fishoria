@@ -18,9 +18,7 @@ interface ISpinningLureUpdateParams {
   deltaTime: number;
   hookConfig: IHookConfig;
   retrieveSpeed: RetrieveSpeedType;
-  /** Deepest place of the lake: lures for deep water are heavier. */
   lakeMaxDepthM: number;
-  /** Depth of the water at a point of the canvas. */
   getDepthAt: (x: number, y: number) => number;
   isPositionAllowed?: (x: number, y: number) => boolean;
 }
@@ -76,7 +74,6 @@ export function updateSpinningLure(
     }
 
     if (lureType === 'wobbler') {
-      // The faster the retrieve, the deeper the wobbler works.
       const runningDepthM =
         groundDepthM * SPINNING_LURE.wobblerRunningDepth[retrieveSpeed];
       const step =

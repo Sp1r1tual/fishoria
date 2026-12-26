@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 
 import styles from './ScrollHint.module.css';
 
-/** An arrow at the edge of the first screen until the page is scrolled. */
 export const ScrollHint = () => {
   const [isVisible, setIsVisible] = useState(true);
 

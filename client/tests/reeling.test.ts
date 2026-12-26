@@ -24,7 +24,6 @@ const strong = <T extends { maxWeight: number }>(item: T): T => ({
   maxWeight: 100,
 });
 
-/** A fish at the end of its fight, one step from the break. */
 const createParams = (weak: 'rod' | 'reel' | 'line' | 'hook') => {
   const gear = {
     rod: strong(SHOP_RODS[0]),
@@ -112,7 +111,6 @@ describe('LakeScene when the tackle is lost', () => {
     vi.useRealTimers();
   });
 
-  /** The scene without its canvas: only the state the step below needs. */
   const createScene = (weak: 'rod' | 'line') => {
     const callbacks = createCallbacks();
     const scene = new LakeScene(
@@ -201,7 +199,6 @@ describe('LakeScene.toggleDebug', () => {
 });
 
 describe('LakeScene when a fish is hooked', () => {
-  // The player reels in a lure and holds the button when the fish strikes.
   it.each([1, 9.5, 30])('keeps the reel going with a %s kg fish', (weight) => {
     const callbacks = {
       ...createCallbacks(),
@@ -235,7 +232,6 @@ describe('LakeScene when a fish is hooked', () => {
 });
 
 describe('LakeScene hints', () => {
-  /** Waits with a bait that nobody takes there; returns the hints. */
   const waitForHints = (bait: string, availabilityList: [string, number][]) => {
     const callbacks = { ...createCallbacks(), onHint: vi.fn() };
     const scene = new LakeScene(
@@ -304,7 +300,6 @@ describe('TensionSystem', () => {
     });
   });
 
-  /** Seconds until the fight is over, and how it ends. */
   const play = (
     params: Partial<Parameters<typeof TensionSystem.update>[0]>,
     maxSec = 60,

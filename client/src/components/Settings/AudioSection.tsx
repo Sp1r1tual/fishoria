@@ -48,8 +48,6 @@ export function AudioSection() {
         dispatch(updateSettings({ sfxEnabled: isOn })),
       onVolumeChange: (volume: number) =>
         dispatch(updateSettings({ sfxVolume: volume })),
-      // The music and the nature are heard while the slider moves, the effects
-      // are not: a click shows how loud they are now.
       onRelease: playClick,
     },
     {

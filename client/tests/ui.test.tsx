@@ -62,9 +62,7 @@ describe('SnagMinigame', () => {
     const onComplete = vi.fn();
     render(<SnagMinigame onComplete={onComplete} />);
 
-    // The marker starts at the edge, far from the target.
     pressSpace();
-    // A new callback on a re-render must not start the wait again.
     wait(1000);
     render(<SnagMinigame onComplete={(success) => onComplete(success)} />);
     wait(300);

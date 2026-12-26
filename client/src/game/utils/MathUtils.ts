@@ -1,6 +1,5 @@
 import type { IVec2 } from '@/common/types';
 
-/** From one end of the range to the other, `share` 0–1. */
 export const mix = (
   [from, to]: readonly [number, number],
   share: number,

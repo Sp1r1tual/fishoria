@@ -17,12 +17,7 @@ export class GroundbaitEffect {
   private particles: IParticle[] = [];
   private gfx: Graphics;
   private readonly PALETTE = [
-    0x5d4037, // Dark Brown
-    0x8d6e63, // Soft Brown
-    0x4e342e, // Deep Umber
-    0x795548, // Terra Cotta
-    0x3e2723, // Black Coffee
-    0xd7ccc8, // Sand/Beige
+    0x5d4037, 0x8d6e63, 0x4e342e, 0x795548, 0x3e2723, 0xd7ccc8,
   ];
 
   constructor(parent: Container) {

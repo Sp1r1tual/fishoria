@@ -39,8 +39,6 @@ export default defineConfig({
             if (id.includes('socket.io-client')) {
               return 'utils';
             }
-            // Everything else stays with the code that imports it, so
-            // packages used by lazy pages only (markdown) load with them.
           }
         },
       },

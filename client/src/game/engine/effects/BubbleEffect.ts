@@ -8,7 +8,6 @@ import {
   createBubbleTexture,
 } from '../rendering/bubble-texture';
 
-/** `size` 0–1: from the smallest bubble to the biggest one. */
 type BurstHandlerType = (x: number, y: number, size: number) => void;
 
 interface IBubble {
@@ -16,9 +15,7 @@ interface IBubble {
   x: number;
   y: number;
   drift: number;
-  /** Radius, px at the near shore. */
   radius: number;
-  /** Seconds; below zero – until it comes up. */
   age: number;
   life: number;
   perspectiveScale: number;
@@ -26,15 +23,12 @@ interface IBubble {
 }
 
 const POOL_SIZE = 64;
-/** Most of the bubbles are small. */
 const RADIUS = { min: 1.8, max: 5.2 };
 const LIFE_SEC = [0.5, 2.4] as const;
 const RISE_SEC = 0.14;
 const BURST_SEC = 0.07;
-/** They come up around the place, not from one point, px. */
 const SPREAD = { x: 32, y: 14 };
 
-/** Bubbles of gas on the water: they come up, drift a little and burst. */
 export class BubbleEffect {
   private readonly container = new Container();
   private readonly texture: Texture;
@@ -67,7 +61,6 @@ export class BubbleEffect {
     parent.addChild(this.container);
   }
 
-  /** The bubbles come up one after another. */
   spawn(x: number, y: number, amount = 3, perspectiveScale = 1): void {
     const free = this.pool.filter(({ isActive }) => !isActive);
     let delay = 0;
@@ -85,7 +78,6 @@ export class BubbleEffect {
     }
   }
 
-  /** `tint`: the light over the lake. */
   update(dt: number, scale: number, tint: number): void {
     this.time += dt;
     for (const bubble of this.pool) {
@@ -118,7 +110,6 @@ export class BubbleEffect {
       return;
     }
 
-    // It pops up a little higher than it will lie, then rides on the waves.
     const rise = Math.min(1, age / RISE_SEC);
     const pop = rise * (1 + 0.5 * Math.sin(Math.PI * rise)) * (1 + burst * 0.4);
     const sway = Math.sin(this.time * 2.2 + bubble.x * 0.05) * 0.6;

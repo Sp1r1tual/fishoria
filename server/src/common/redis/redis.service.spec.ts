@@ -3,10 +3,6 @@ import { ConfigService } from '@nestjs/config';
 
 import { RedisService } from './redis.service';
 
-/**
- * Only the network is faked. The Upstash client parses stored JSON on its own,
- * and these tests are about how the helpers cope with exactly that.
- */
 describe('RedisService cache helpers', () => {
   const service = new RedisService({
     get: (key: string) =>

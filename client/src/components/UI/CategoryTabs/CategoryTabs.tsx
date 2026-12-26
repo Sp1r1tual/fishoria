@@ -12,14 +12,9 @@ interface ICategoryTabsProps<T extends string> {
   tabs: readonly { id: T; label: string }[];
   activeTab: T;
   onChange: (tab: T) => void;
-  /** In the window over the lake there is less room. */
   isCompact?: boolean;
 }
 
-/**
- * A row of categories. What does not fit fades out and can be scrolled to.
- * It stays above the list, but gives way to it on the way down.
- */
 export function CategoryTabs<T extends string>({
   tabs,
   activeTab,

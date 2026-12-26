@@ -6,37 +6,29 @@ const FIRST_PAUSE_SEC = [6, 18] as const;
 const PAUSE_SEC = [15, 40] as const;
 const HOVER_SEC = [0.25, 1.1] as const;
 const PERCH_SEC = [8, 24] as const;
-/** After a rest it takes one more turn over the water or flies away. */
 const STAY_CHANCE = 0.4;
 const WATER_VISIT_CHANCE = 0.65;
 
-/** It flies in quick darts, px per second. */
 const DART_SPEED = 430;
 const ESCAPE_SPEED = 620;
 const DART_SEC = { min: 0.16, max: 1.6 };
-/** Height at which it hangs over the water before touching it, px. */
 const OVER_WATER = 16;
-/** The tip of the rod that moves faster than this shakes it off, px/sec. */
 const SHAKE_SPEED = 260;
 
 const BEAT_FRAMES_PER_SEC = 40;
 const TURN_PER_SEC = 9;
 const DROOP_PER_SEC = 1.6;
-/** Now and then a resting one lifts its wings for a moment. */
 const TWITCH_SEC = [1.8, 5] as const;
 const TWITCH_LENGTH_SEC = 0.3;
 
 export interface IDragonflyScene {
   width: number;
   height: number;
-  /** Where the water meets the far shore, px. */
   shoreY: number;
   tipX: number;
   tipY: number;
   scale: number;
-  /** Dragonflies like it dry and light. */
   canFly: boolean;
-  /** Nothing moves the rod: it is safe to sit on. */
   isCalm: boolean;
 }
 
@@ -51,13 +43,10 @@ type StateType = 'away' | 'darting' | 'hovering' | 'perched';
 const easeInOut = (t: number): number =>
   t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2;
 
-/** Where the dragonfly is and what it does. */
 export class DragonflyFlight {
   x = 0;
   y = 0;
-  /** 1 looks to the right, -1 to the left; between them it is turning. */
   facing = 1;
-  /** Radians, nose up is negative. */
   pitch = 0;
   frame = 0;
   state: StateType = 'away';
@@ -74,7 +63,6 @@ export class DragonflyFlight {
   private droop = 0;
   private twitchTimer = 0;
 
-  /** `onTouch`: it has touched the water here. */
   update(
     dt: number,
     scene: IDragonflyScene,
@@ -118,7 +106,6 @@ export class DragonflyFlight {
 
   private arrive(scene: IDragonflyScene): void {
     const { width, height, tipX } = scene;
-    // From the side that is nearer to the rod: it is seen all the way.
     const isLeft = tipX < width / 2;
     this.x = isLeft ? -20 : width + 20;
     this.y = height * randomIn([0.3, 0.6]);
@@ -128,7 +115,6 @@ export class DragonflyFlight {
     this.next(scene);
   }
 
-  /** A turn around the rod that ends on its tip. */
   private planTurn({
     width,
     height,
@@ -217,13 +203,11 @@ export class DragonflyFlight {
     const { step, from } = this;
     if (!step) return;
     this.progress = Math.min(1, this.progress + dt / this.duration);
-    // The tip of the rod may move while it flies there.
     const to = step.kind === 'perch' ? { x: scene.tipX, y: scene.tipY } : step;
     const t = easeInOut(this.progress);
     this.x = from.x + (to.x - from.x) * t;
     this.y = from.y + (to.y - from.y) * t + Math.sin(t * Math.PI) * this.arc;
 
-    // Nose down to speed up, nose up to brake.
     const slope = Math.atan2(to.y - from.y, Math.abs(to.x - from.x) + 20);
     const push = Math.cos(this.progress * Math.PI) * 0.22;
     this.lean(slope * 0.35 + push, dt);
@@ -250,7 +234,6 @@ export class DragonflyFlight {
     }
   }
 
-  /** Hangs in the air, hardly moving. */
   private hover(dt: number, scene: IDragonflyScene): void {
     this.x = this.from.x + Math.sin(this.time * 5.3) * 1.6 * scene.scale;
     this.y = this.from.y + Math.sin(this.time * 7.9) * 1.8 * scene.scale;

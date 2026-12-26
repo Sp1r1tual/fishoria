@@ -32,7 +32,6 @@ import { LineIcon } from '../UI/icons/LineIcon';
 
 import styles from './HUD.module.css';
 
-// Players never load these two.
 const DebugTerminal = lazy(() =>
   import('./DebugTerminal/DebugTerminal').then((m) => ({
     default: m.DebugTerminal,
@@ -253,7 +252,6 @@ export function HUD({
         </div>
       )}
 
-      {/* The page has two of these panels, but one of each of these. */}
       {showBottom && (
         <>
           <LureDepthIndicator />

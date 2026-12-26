@@ -14,7 +14,6 @@ interface IRepairModalProps {
     targetUid: string,
     targetType: 'rod' | 'reel',
   ) => void;
-  /** The previous repair has no answer yet. */
   isRepairing: boolean;
   onClose: () => void;
   styles: Record<string, string>;

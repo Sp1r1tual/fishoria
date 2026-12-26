@@ -39,7 +39,6 @@
   white-space: nowrap;
 }
 
-/* A row that is not full hangs in the middle. */
 .others {
   --in-row: 4;
   --gap: 26px;
@@ -57,7 +56,6 @@
   );
 }
 
-/* The main trophy with its lamp is always on top: the light comes from there. */
 @media (max-width: 860px) {
   .wall {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -103,7 +101,6 @@
   }
 }
 
-/* A phone on its side. */
 @media (max-height: 480px) and (min-width: 600px) {
   .wall {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);

@@ -6,7 +6,6 @@ import { isIOS } from '@/common/utils/device.util';
 
 import BackgroundTimerWorker from './workers/backgroundTimer.worker?worker';
 
-/** The longest simulation step; Pixi's ticker caps its frames the same. */
 const MAX_BACKGROUND_STEP_SEC = 0.1;
 /**
  * The longest background gap that is still simulated. Browsers wake a

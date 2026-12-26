@@ -11,7 +11,6 @@ export const createTension = (): ITensionState => ({
   escapeProgress: 0,
 });
 
-/** Tension gained per second of reeling: in all, and by the player alone. */
 function getReelingRates({
   load,
   fishAggression,
@@ -44,14 +43,12 @@ const reelIn = (value: number, params: ITensionUpdateParams): number => {
   );
 };
 
-/** What a running fish holds on its own; a too heavy one is beyond the drag. */
 const getRunDrag = ({ load, runPower }: ITensionUpdateParams): number => {
   const { perLoad, max, perOverload } = TENSION.runDrag;
   const drag = Math.min(max, load * perLoad);
   return runPower * Math.min(1, drag + Math.max(0, load - 1) * perOverload);
 };
 
-/** What the runs of a too heavy fish tear of the tackle per second. */
 const getDamageRate = ({ load, runPower }: ITensionUpdateParams): number => {
   const { perSec, softness } = TENSION.overloadDamage;
   const overload = Math.max(0, load - 1);
@@ -63,7 +60,6 @@ export class TensionSystem {
     const { current, load, runPower, playerReeling, playerRelaxing } = params;
     const dtSec = params.deltaTime;
     const isOverloaded = load > 1;
-    // The fish swims to the angler: there is nothing to pull.
     const isSlack = params.slackPower > 0.3;
     let value = current.value;
 
@@ -82,7 +78,6 @@ export class TensionSystem {
     } else if (playerRelaxing) {
       value -= TENSION.relaxRate * dtSec;
     } else {
-      // The running fish keeps the line tight on its own.
       const drag = getRunDrag(params);
       value =
         value > drag
@@ -98,7 +93,6 @@ export class TensionSystem {
       : TENSION.strainLimitSec;
     const damage = Math.min(1, current.damage + getDamageRate(params) * dtSec);
     const strain = Math.max(
-      // Every run of a too heavy fish takes over where the last one stopped.
       runPower > 0.2 ? damage : 0,
       Math.min(
         1,
@@ -117,7 +111,6 @@ export class TensionSystem {
         isOverloaded: true,
       };
     }
-    // Tackle that can hold the fish does not break, but the hook tears out.
     if (strain >= 1) {
       return {
         ...current,
@@ -128,8 +121,6 @@ export class TensionSystem {
       };
     }
 
-    // A slack line lets the fish shake the hook off. A run keeps it tight, but
-    // only the player can take the slack in.
     let escapeRate = 0;
     if (playerReeling || playerRelaxing) escapeRate = -TENSION.escapeResetRate;
     else if (isSlack) escapeRate = TENSION.escapeSlackRate;

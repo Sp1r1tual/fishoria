@@ -59,7 +59,6 @@
   }
 }
 
-/* A picture beside the text: the column is narrow, the page is long. */
 @media (max-width: 640px) {
   .features {
     grid-template-columns: minmax(0, 1fr);

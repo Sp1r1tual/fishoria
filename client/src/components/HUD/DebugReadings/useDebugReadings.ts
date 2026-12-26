@@ -6,13 +6,11 @@ import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
 type SceneRefType = RefObject<LakeScene | null>;
 
-/** Asks the scene again and again, but renders only what has changed. */
 function usePolled<T>(
   sceneRef: SceneRefType,
   read: (scene: LakeScene) => T,
   periodMs: number,
 ): T | null {
-  // The same text is the same state, and React does nothing.
   const [text, setText] = useState('null');
 
   useEffect(() => {

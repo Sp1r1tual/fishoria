@@ -11,7 +11,6 @@ const LANGUAGES: { code: SupportedLanguageType; name: string }[] = [
   { code: 'en', name: 'English' },
 ];
 
-/** For guests: they cannot open the settings of the game. */
 export const LanguageSwitch = () => {
   const { t, i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();

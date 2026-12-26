@@ -32,7 +32,6 @@ export class AuthService {
     private readonly authEntity: AuthEntity,
   ) {}
 
-  /** `language`: the one a new account gets. */
   async validateOAuthUser(user: GoogleAuthPayloadDto, language?: string) {
     // Without an email we cannot safely match an existing account:
     // `{ email: undefined }` in a Prisma OR would match any user.

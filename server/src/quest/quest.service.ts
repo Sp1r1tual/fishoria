@@ -32,7 +32,6 @@ export class QuestService {
     const cached = await this.redis.getCached<QuestDefinition[]>(cacheKey);
     if (Array.isArray(cached)) {
       const definitions = byId(cached);
-      // A quest added after the cache was filled must not show up untitled.
       if (requiredIds.every((id) => definitions.has(id))) return definitions;
     }
 

@@ -1,6 +1,4 @@
 .hud {
-  /* Room kept free on both sides of the bottom bar for the debug button
-     (both sides, so the slots stay centred), plus the notch in landscape. */
   --hud-debug-space: 44px;
   --hud-side: max(var(--safe-left), var(--safe-right));
   font-family: var(--font-sans);
@@ -10,8 +8,6 @@
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
-  /* Of the plates over the lake: the blue of the menu, lighter at night, when
-     the lake itself is dark. */
   --hud-glass: rgba(20, 32, 56, 0.7);
 }
 
@@ -62,7 +58,6 @@
   pointer-events: all;
 }
 
-/* As high as the lake, for the panel of the debug mode. */
 .hud__top-left {
   flex: 1;
   display: flex;
@@ -114,7 +109,6 @@
 }
 
 @media (max-width: 1080px) {
-  /* Phones: smaller gaps, but still clear of the notch and rounded corners. */
   .hud__top {
     padding: max(8px, var(--safe-top)) max(12px, var(--safe-right)) 8px
       max(12px, var(--safe-left));
@@ -163,7 +157,6 @@
   }
 }
 
-/* Too narrow to keep the side free: the debug button moves above the bar. */
 @media (max-width: 600px) {
   .hud {
     --hud-debug-space: 8px;
@@ -273,7 +266,6 @@
     bottom: calc(8px + var(--safe-bottom));
   }
 
-  /* A bigger invisible hit area than the 22px icon. */
   .hud__debug-btn::after {
     content: '';
     position: absolute;

@@ -48,7 +48,6 @@ function findTranslationKeysInCode(dir, extensions = [".ts", ".tsx"]) {
       } else if (extensions.some((ext) => entry.name.endsWith(ext))) {
         const content = fs.readFileSync(fullPath, "utf8");
 
-        // Match t('key'), t("key"), t(`key`), i18n.t('key'), i18n.t("key")
         const patterns = [
           /(?<!\w)t\(\s*['"]([^'"]+)['"]/g,
           /(?<!\w)t\(\s*`([^`$]+)`/g,
@@ -62,7 +61,6 @@ function findTranslationKeysInCode(dir, extensions = [".ts", ".tsx"]) {
           }
         }
 
-        // Detect dynamic keys like t(`fish.${xxx}.name`)
         const dynamicPattern = /(?<!\w)t\(\s*`([^`]*\$\{[^`]+\}[^`]*)`/g;
         let dynMatch;
         while ((dynMatch = dynamicPattern.exec(content)) !== null) {
@@ -118,8 +116,6 @@ const allTranslationKeys = new Set([...enKeys, ...ukKeys]);
 let missingFromTranslations = 0;
 const sortedCodeKeys = [...codeKeys].sort();
 for (const key of sortedCodeKeys) {
-  // Skip keys that look like they have fallback values (second argument)
-  // Also skip keys that are clearly not translation keys
   if (!allTranslationKeys.has(key) && !key.includes("${")) {
     const missingIn = [];
     if (!enKeys.has(key)) missingIn.push("EN");
@@ -162,7 +158,6 @@ console.log(
 );
 const dynamicPrefixes = dynamicKeys
   .map((dk) => {
-    // Extract prefix before ${
     const idx = dk.pattern.indexOf("${");
     return idx > 0 ? dk.pattern.substring(0, idx) : null;
   })
@@ -172,7 +167,6 @@ let unusedCount = 0;
 const allCodeAndServerKeys = new Set([...codeKeys, ...serverKeys]);
 for (const key of [...allTranslationKeys].sort()) {
   if (!allCodeAndServerKeys.has(key)) {
-    // Check if it might match a dynamic key prefix
     const matchesDynamic = dynamicPrefixes.some((prefix) =>
       key.startsWith(prefix),
     );

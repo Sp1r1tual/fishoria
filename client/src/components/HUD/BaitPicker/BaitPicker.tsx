@@ -46,7 +46,6 @@ export function BaitPicker({
   const activeCount = isLureActive
     ? countLure(activeBait)
     : countBait(activeBait);
-  // A lure may lie in the box while no hook is tied on.
   const isReady = activeCount > 0 && !!current;
   const isWrongForRod = isSpinningRod !== isLureActive;
 

@@ -9,7 +9,6 @@ interface IErrorViewProps {
   className?: string;
   icon?: string;
   noPadding?: boolean;
-  /** Shows a button that loads the content again. */
   onRetry?: () => void;
 }
 

@@ -9,11 +9,9 @@ interface IProgressSummaryProps {
   label: string;
   value: number;
   max: number;
-  /** Opposite the label: what is waiting for the player. */
   children?: ReactNode;
 }
 
-/** How much of everything on the page is already done. */
 export const ProgressSummary = ({
   label,
   value,
@@ -29,7 +27,6 @@ export const ProgressSummary = ({
   </div>
 );
 
-/** While it is not known: of the same height. */
 export const ProgressSummarySkeleton = () => (
   <div className={`panel ${styles.summary}`}>
     <div className={styles.row}>

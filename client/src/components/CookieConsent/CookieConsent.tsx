@@ -20,8 +20,6 @@ export function CookieConsent() {
     return () => clearTimeout(timer);
   }, []);
 
-  // The footer grows by the height of the bar: every line of the page can be
-  // scrolled above it.
   useEffect(() => {
     const bar = barRef.current;
     if (!isVisible || !bar) return;

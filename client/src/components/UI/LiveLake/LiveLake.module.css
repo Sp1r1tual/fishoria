@@ -10,7 +10,6 @@
   object-fit: cover;
 }
 
-/* The living view over the still picture. */
 .view {
   position: absolute;
   inset: 0;

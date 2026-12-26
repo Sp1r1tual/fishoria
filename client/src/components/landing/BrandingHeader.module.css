@@ -6,7 +6,6 @@
   line-height: 1.05;
 }
 
-/* The colours of the loading screen. */
 .name {
   width: fit-content;
   background: linear-gradient(
@@ -86,7 +85,6 @@
     line-height: 1.5;
   }
 
-  /* The form takes the whole height. The name stays for screen readers. */
   .compact {
     position: absolute;
     width: 1px;

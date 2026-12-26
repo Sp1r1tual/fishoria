@@ -4,7 +4,6 @@
  */
 
 const ITEM_PRICES: Record<string, number> = {
-  // ─── Float Rods ───────────────────────────────────────────────────
   rod_starter: 0,
   rod_basic: 500,
   rod_amateur: 1500,
@@ -14,7 +13,6 @@ const ITEM_PRICES: Record<string, number> = {
   rod_nanotube: 30000,
   rod_kraken: 52000,
 
-  // ─── Spinning Rods ───────────────────────────────────────────────
   rod_spinning_basic: 0,
   rod_spinning_amateur: 600,
   rod_spinning_classic: 1800,
@@ -24,7 +22,6 @@ const ITEM_PRICES: Record<string, number> = {
   rod_spinning_ocean: 34000,
   rod_spinning_leviathan: 55000,
 
-  // ─── Reels ───────────────────────────────────────────────────────
   reel_handmade: 0,
   reel_basic: 400,
   reel_amateur: 1200,
@@ -34,7 +31,6 @@ const ITEM_PRICES: Record<string, number> = {
   reel_marine: 28000,
   reel_poseidon: 52000,
 
-  // ─── Lines ──────────────────────────────
   line_thread: 0,
   line_mono: 150,
   line_fluorocarbon_basic: 500,
@@ -44,7 +40,6 @@ const ITEM_PRICES: Record<string, number> = {
   line_tungsten: 6500,
   line_nanofiber: 11000,
 
-  // ─── Hooks float ──────────────────────────────
   hook_rusted: 0,
   hook_iron: 60,
   hook_steel: 200,
@@ -52,20 +47,17 @@ const ITEM_PRICES: Record<string, number> = {
   hook_tungsten: 2000,
   hook_kraken: 4500,
 
-  // ─── Hooks feeder ────────────────────────────────────────────────
   hook_feeder_basic: 120,
   hook_feeder_pro: 1200,
   hook_feeder_heavy: 2200,
   hook_feeder_titan: 4500,
 
-  // ─── Lures spinning ─────────────────────────
   lure_vibrotail: 100,
   lure_spoon: 300,
   lure_wobbler: 1500,
   lure_spoon_heavy: 2500,
   lure_wobbler_titan: 5000,
 
-  // ─── Baits ───────────────────────────
   worm: 2,
   maggot: 2,
   bread: 1,
@@ -73,20 +65,16 @@ const ITEM_PRICES: Record<string, number> = {
   dough: 2,
   live_bait: 10,
 
-  // ─── Groundbaits ─────────────────────────────────────────────────────────
   vanillin: 15,
   peas: 50,
   dried_blood: 60,
 
-  // ─── Gadgets ─────────────────────────────────────────────────────────────
   echo_sounder: 5000,
   repair_kit: 350,
 };
 
-/** Fish base sell price multiplier: total = weight * FISH_SELL_MULTIPLIER * speciesMultiplier */
 const FISH_SELL_MULTIPLIER = 7;
 
-/** Species-specific multipliers to match client fish.config.ts */
 export const FISH_SPECIES_MULTIPLIERS: Record<string, number> = {
   perch: 1.5,
   pike: 1.6,
@@ -149,7 +137,6 @@ const GROUNDBAIT_IDS = new Set(['vanillin', 'peas', 'dried_blood']);
 export const isBaitId = (itemId: string) => BAIT_IDS.has(itemId);
 export const isGroundbaitId = (itemId: string) => GROUNDBAIT_IDS.has(itemId);
 
-/** The one item type a shop item may be bought as, or null if it is not sold. */
 export function getShopItemType(itemId: string): ShopItemType | null {
   if (!(itemId in ITEM_PRICES)) return null;
 

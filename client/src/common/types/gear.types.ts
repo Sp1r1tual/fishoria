@@ -25,7 +25,6 @@ export interface IGroundbaitConfig {
   description: string;
   price: number;
   icon: string;
-  /** Bite chance of the species that name this mix as their favourite. */
   biteMultiplier: number;
 }
 

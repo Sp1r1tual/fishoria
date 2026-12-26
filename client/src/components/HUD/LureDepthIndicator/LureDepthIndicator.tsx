@@ -7,15 +7,11 @@ import { GameEvents } from '@/game/engine/GameEvents';
 
 import styles from './LureDepthIndicator.module.css';
 
-/** The scale goes to the other side when the lure comes this close to it... */
 const CLEARANCE = 145;
-/** ...and returns a bit later, so that it does not jump to and fro. */
 const HYSTERESIS = 50;
 
-/** Part of the way to the real depth that the line covers in a frame. */
 const SMOOTHING = 0.25;
 
-/** How deep the lure is: a line on a scale from the surface to the bottom. */
 export function LureDepthIndicator() {
   const { t } = useTranslation();
   const phase = useAppSelector((s) => s.game.phase);

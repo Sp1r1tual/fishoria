@@ -36,12 +36,10 @@ import {
 
 type StackedItemType = IGearItemBase & { count?: number };
 
-/** Same new things are one row with a number. */
 class Stacks {
   private readonly counts: Record<string, number> = {};
   private readonly uids: Record<string, string> = {};
 
-  /** The row stands for the one in use, else for the first one. */
   add({ id, uid }: IGearItemBase, isEquipped: boolean): void {
     this.counts[id] = (this.counts[id] ?? 0) + 1;
     if (uid && (isEquipped || !this.uids[id])) this.uids[id] = uid;
@@ -88,7 +86,6 @@ export function useGear() {
       if (bufferArr.length > 0) {
         InventoryService.equip({ equips: bufferArr }).catch((error) => {
           console.error('Failed to save the gear', error);
-          // Show what the server really has.
           queryClient.invalidateQueries({ queryKey: PLAYER_KEYS.profile() });
         });
         flushedRef.current = true;
@@ -108,7 +105,6 @@ export function useGear() {
   const repairMutation = useRepairMutation();
   const deleteMutation = useDeleteMutation();
 
-  /** Waits for the player to confirm. */
   const [itemToDelete, setItemToDelete] = useState<IGearItemBase | null>(null);
 
   const [repairModal, setRepairModal] = useState<IRepairModal>({
@@ -116,10 +112,6 @@ export function useGear() {
     kitUid: null,
   });
 
-  /**
-   * Seen at once. At the lake it goes to the queue of the game, at home the
-   * changes are gathered here and sent together when the player leaves.
-   */
   const equip = useCallback(
     (equips: IGearAction[]) => {
       if (currentLakeId) {
@@ -242,8 +234,6 @@ export function useGear() {
             const firstClassic = Object.keys(BAITS).find(
               (id) => (baitCounts[id] ?? 0) > 0,
             );
-            // Out of bait: worms with a zero count, as for a player who has
-            // used the last one. A lure would not fit this rod.
             equips.push({
               targetType: 'bait',
               targetId: firstClassic ?? 'worm',
@@ -316,11 +306,6 @@ export function useGear() {
     [navigate, bufferedEquips, equipMutation],
   );
 
-  /**
-   * Main block for building inventory lists, optimized for performance (O(N)).
-   * It iterates over `player.gearItems` exactly ONCE, sorting items into their respective categories,
-   * and immediately stacks (combines) new/undamaged items.
-   */
   const lists = useMemo(() => {
     const defaultRes = {
       rods: [] as IGearItemBase[],
@@ -335,8 +320,6 @@ export function useGear() {
     };
     if (!player) return defaultRes;
 
-    // We fetch the currently equipped rod to know its configuration (e.g., if it's a spinning rod).
-    // This dictates whether we should display floats, lures, or standard hooks.
     const equippedRod = player.gearItems.find(
       (g: IOwnedGearItem) => g.uid === player.equippedRodUid,
     );
@@ -355,7 +338,6 @@ export function useGear() {
     const reels: IGearItemBase[] = [];
     const repairable: IGearItemBase[] = [];
 
-    // These arrays will store the final consolidated items
     const linesGrouped: StackedItemType[] = [];
     const hooksGrouped: StackedItemType[] = [];
 
@@ -366,7 +348,6 @@ export function useGear() {
     let repairKitUid = '';
     const brokenRepairKits: IGearItemBase[] = [];
 
-    // === SINGLE MASTER LOOP OVER ENTIRE INVENTORY ===
     for (const inst of player.gearItems) {
       if (inst.itemType === 'rod' || inst.itemType === 'reel') {
         const { itemType } = inst;
@@ -390,9 +371,6 @@ export function useGear() {
           const currentMeters = item.meters ?? 0;
           const totalLength = item.totalLength ?? 300;
 
-          // If the fishing line is completely unused (equals the initial length),
-          // increment its counter for stacked display (x1, x2, x3, etc.).
-          // Otherwise, we store it as a separate distinct slot in the backpack.
           if (item.meters === null || currentMeters >= totalLength) {
             lineStacks.add(item, isEquipped);
           } else {
@@ -447,7 +425,6 @@ export function useGear() {
     linesGrouped.push(...lineStacks.toList(SHOP_LINES));
     hooksGrouped.push(...hookStacks.toList(SHOP_HOOKS));
 
-    // Merge damaged repair kits and the stack of perfect repair kits into the gadgets list
     const gadgets = [...brokenRepairKits] as StackedItemType[];
     if (repairKitCount > 0) {
       const base = SHOP_GADGETS.find((i) => i.id === 'repair_kit');

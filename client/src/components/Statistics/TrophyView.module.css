@@ -53,7 +53,6 @@
     drop-shadow(0 18px 14px rgba(15, 5, 0, 0.5));
 }
 
-/* The fish lies almost on the board: only a little of it stands out. */
 .mount img {
   position: relative;
   width: 124%;
@@ -138,7 +137,6 @@
   --bar-height: 12px;
 }
 
-/* From here on the medal is a better one. */
 .bar i {
   position: absolute;
   top: -3px;
@@ -223,7 +221,6 @@
   }
 }
 
-/* A phone on its side: the trophy on the left, the numbers on the right. */
 @media (max-height: 480px) {
   .view {
     display: grid;

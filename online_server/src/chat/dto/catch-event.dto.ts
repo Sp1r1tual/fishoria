@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { createZodDto } from 'nestjs-zod';
 
-// Everything here is stored in Redis history and sent to the whole lake.
 export const CatchEventSchema = z.object({
   fishId: z.string().max(64).optional(),
   speciesName: z.string().min(1).max(64),

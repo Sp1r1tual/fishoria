@@ -22,7 +22,6 @@
   color: var(--clr-text);
 }
 
-/* A little wave. */
 .title::after {
   content: '';
   display: block;

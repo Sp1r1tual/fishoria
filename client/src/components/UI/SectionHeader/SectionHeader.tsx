@@ -4,13 +4,10 @@ import styles from './SectionHeader.module.css';
 
 interface ISectionHeaderProps {
   title: string;
-  /** What stands opposite the title: filters, buttons. */
   children?: ReactNode;
-  /** Below it is something that cannot be undone. */
   isDanger?: boolean;
 }
 
-/** The title of a panel, the same on every page. */
 export const SectionHeader = ({
   title,
   children,

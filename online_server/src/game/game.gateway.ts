@@ -37,7 +37,6 @@ export class GameGateway implements OnGatewayInit, OnGatewayConnection {
   ) {}
 
   afterInit(namespace: Namespace) {
-    // Time and weather sync is public; only admin events need a user.
     namespace.use(
       createWsAuthMiddleware(this.authService, { required: false }),
     );

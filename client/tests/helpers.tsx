@@ -22,7 +22,6 @@ import uk from '../public/locales/uk/translation.json';
 
 let root: Root;
 
-/** An empty page in Ukrainian for every test of the file. */
 export const setUpPage = () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 
@@ -55,12 +54,10 @@ export const setUpPage = () => {
 export const render = (node: ReactNode) => act(() => root.render(node));
 
 interface IAppOptions {
-  /** What the server knows about the player. */
   player?: Partial<IPlayerProfile>;
   url?: string;
 }
 
-/** With everything that a component finds around it in the game. */
 export const renderApp = (
   node: ReactNode,
   { player, url = '/' }: IAppOptions = {},
@@ -77,7 +74,6 @@ export const renderApp = (
   );
 };
 
-/** Throws when there is nothing: the test must not go on without it. */
 export const must = <T,>(value: T | null | undefined): T => {
   if (value == null) throw new Error('Not on the page');
   return value;
@@ -86,7 +82,6 @@ export const must = <T,>(value: T | null | undefined): T => {
 export const find = <T extends HTMLElement>(selector: string) =>
   must(document.querySelector<T>(selector));
 
-/** The button with this text or this name for a screen reader. */
 export const button = (text: string) =>
   must(
     [...document.querySelectorAll('button')].find((b) =>
@@ -94,7 +89,6 @@ export const button = (text: string) =>
     ),
   );
 
-/** The field with this label. */
 export const field = (label: string) =>
   must(
     [...document.querySelectorAll('label')].find(
@@ -112,7 +106,6 @@ export const typeInto = (input: HTMLInputElement, text: string) =>
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
-/** Presses a key where the focus is. */
 export const pressKey = (key: string) => {
   const event = new KeyboardEvent('keydown', {
     key,
@@ -126,7 +119,6 @@ export const pressKey = (key: string) => {
   return event;
 };
 
-/** Lets the checks of a form and the answer of a fake server come. */
 export const settle = () =>
   act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 5));

@@ -44,7 +44,6 @@
   font-size: 0.85rem;
 }
 
-/* Fingers need a bigger target than a mouse. */
 @media (pointer: coarse) {
   .circle_btn--xs,
   .circle_btn--sm {

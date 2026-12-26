@@ -43,7 +43,6 @@ export function ConfirmChoiceModal({
   return (
     <Modal
       isOpen={isOpen}
-      // The answer is on its way: too late to change it.
       onClose={isLoading ? undefined : onCancel}
       title={title}
       maxWidth="460px"

@@ -11,13 +11,10 @@ interface AuthFormProps {
   isPending: boolean;
   onSubmit: SubmitEventHandler<HTMLFormElement>;
   onBack?: () => void;
-  /** The fields. */
   children: ReactNode;
-  /** What stands under the button. */
   footer?: ReactNode;
 }
 
-/** The frame of every sign-in form: title, way back, fields, button. */
 export const AuthForm = ({
   title,
   submitText,

@@ -15,9 +15,6 @@ import {
 } from '@/common/media/audio-engine';
 import { TrackPlayer } from '@/common/media/audio-track-player';
 
-// ---------------------------------------------------------------------------
-// SFX source URLs (resolved at build time by Vite)
-// ---------------------------------------------------------------------------
 const SFX_URLS = {
   casting: new URL('../../assets/music/casting.mp3', import.meta.url).href,
   fishingBell: new URL('../../assets/music/fishing-bell.mp3', import.meta.url)
@@ -35,22 +32,14 @@ const SFX_URLS = {
 
 type SfxKey = keyof typeof SFX_URLS;
 
-/**
- * Two recordings are much louder than the rest: the lure cue drowned the
- * bite bell and clipped, the coins were the loudest sound in the game.
- */
 const SFX_LEVELS: Partial<Record<SfxKey, number>> = {
   spinningDing: 0.5,
   purchase: 0.6,
 };
 
-/** The reel gives line only after the fish has pulled for this long. */
 const UNWINDING_DELAY_MS = 80;
 type LoopKey = 'winding' | 'unwinding';
 
-// ---------------------------------------------------------------------------
-// Ambient tracks, decoded only while they play (minutes of PCM each)
-// ---------------------------------------------------------------------------
 const SCENES_URL =
   'https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/public/Game/sounds/scenes';
 
@@ -77,13 +66,8 @@ const ambientPlayer = new TrackPlayer({
   fadeOutSec: 1.5,
 });
 
-// Active reel loops (so we can stop them)
 const activeLoops: Partial<Record<LoopKey, IAudioLoop>> = {};
 
-/**
- * Call from the first user gesture (the preloader's start button): starts
- * the audio context and decodes every short sound for instant playback.
- */
 export function unlockAudio() {
   unlockAudioContext();
   preloadAudioBuffers([
@@ -93,9 +77,6 @@ export function unlockAudio() {
   ]);
 }
 
-// ---------------------------------------------------------------------------
-// Hook
-// ---------------------------------------------------------------------------
 export function useGameAudio(manageAmbient = true) {
   const ambientEnabled = useAppSelector((s) => s.settings.ambientEnabled);
   const weather = useAppSelector((s) => s.game.weather);
@@ -107,7 +88,6 @@ export function useGameAudio(manageAmbient = true) {
   const currentPhaseRef = useRef<GamePhaseType>('idle');
   const unwindingTimeoutRef = useRef<number | null>(null);
 
-  // One ambient track at a time: rain replaces the lake's own sound.
   const syncAmbient = useCallback(() => {
     if (!manageAmbient) return;
     if (!ambientEnabledRef.current) {
@@ -125,22 +105,16 @@ export function useGameAudio(manageAmbient = true) {
     syncAmbient();
   }, [ambientEnabled, weather, syncAmbient]);
 
-  // -------------------------------------------------------------------------
-  // Web Audio playback helpers
-  // -------------------------------------------------------------------------
-
   const playOnce = useCallback((key: SfxKey) => {
     playOneShot(SFX_URLS[key], SFX_LEVELS[key]);
   }, []);
 
-  /** Start a looping SFX (winding/unwinding) */
   const startLoop = useCallback((key: LoopKey) => {
-    if (activeLoops[key]) return; // already playing
+    if (activeLoops[key]) return;
     const loop = startAudioLoop(SFX_URLS[key]);
     if (loop) activeLoops[key] = loop;
   }, []);
 
-  /** Stop a looping SFX */
   const stopLoop = useCallback((key: LoopKey) => {
     activeLoops[key]?.stop();
     delete activeLoops[key];
@@ -154,7 +128,6 @@ export function useGameAudio(manageAmbient = true) {
     stopLoop('unwinding');
   }, [stopLoop]);
 
-  /** The fish takes line: the reel buzzes until the run is over. */
   const scheduleUnwinding = useCallback(() => {
     if (activeLoops.unwinding || unwindingTimeoutRef.current !== null) return;
     unwindingTimeoutRef.current = window.setTimeout(() => {
@@ -168,9 +141,6 @@ export function useGameAudio(manageAmbient = true) {
     stopUnwinding();
   }, [stopLoop, stopUnwinding]);
 
-  // -------------------------------------------------------------------------
-  // Public callbacks
-  // -------------------------------------------------------------------------
   const onCast = useCallback(() => {
     stopAllLoops();
     playOnce('casting');
@@ -230,7 +200,6 @@ export function useGameAudio(manageAmbient = true) {
   const onPhaseChange = useCallback(
     (phase: GamePhaseType) => {
       currentPhaseRef.current = phase;
-      // The unwinding sound of a new fight starts from onTensionChange.
       if (phase !== 'reeling') stopAllLoops();
     },
     [stopAllLoops],
@@ -249,7 +218,6 @@ export function useGameAudio(manageAmbient = true) {
       } else if (currentPhaseRef.current === 'reeling') {
         scheduleUnwinding();
       }
-      // The reel labours under a heavy fish and spins freely with a light one.
       if (currentPhaseRef.current === 'reeling') {
         activeLoops.winding?.setRate(1.12 - tension * 0.42);
         activeLoops.unwinding?.setRate(1 + tension * 0.3);

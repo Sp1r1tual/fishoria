@@ -22,7 +22,6 @@ const WATER_Y = 0.5;
 const STEP = 1 / 30;
 const TACKLE_KG = 10;
 
-/** The same numbers every run, so nothing here depends on luck. */
 beforeEach(() => {
   let state = 7;
   vi.spyOn(Math, 'random').mockImplementation(() => {
@@ -39,7 +38,6 @@ interface IPlayerView {
   move: IFightState['move'];
 }
 
-/** Fights to the end; `play` says whether the player reels right now. */
 const fight = (
   weight: number,
   play: (view: IPlayerView) => boolean,
@@ -126,7 +124,6 @@ const fight = (
 
 const holdTheButton = () => true;
 const neverReel = () => false;
-/** Gives line to a dashing fish and takes it in when the fish turns back. */
 const createCarefulPlayer = () => {
   let isReeling = true;
   return ({ tension, move }: IPlayerView) => {
@@ -137,7 +134,6 @@ const createCarefulPlayer = () => {
   };
 };
 
-/** Watches only the bar and sees it with a delay. */
 const createSlowPlayer = (reactionSec: number) => {
   const seen: number[] = [];
   let isReeling = true;
@@ -150,7 +146,6 @@ const createSlowPlayer = (reactionSec: number) => {
   };
 };
 
-/** The same fight many times: what usually happens. */
 const repeat = (times: number, play: () => ReturnType<typeof fight>) => {
   const fights = Array.from({ length: times }, play);
   return {
@@ -219,7 +214,6 @@ describe('fight', () => {
         fight(kg, createCarefulPlayer()),
       );
       expect(share('broken')).toBeGreaterThan(0.9);
-      // It is a fight, not a snap at the first touch.
       expect(Math.min(...fights.map(({ time }) => time))).toBeGreaterThan(2);
     });
 
@@ -235,7 +229,6 @@ describe('fight', () => {
       (kg) => {
         const { fights } = repeat(20, () => fight(kg, neverReel));
         const stillSec = fights.map(({ maxStillSec }) => maxStillSec);
-        // It takes a moment to turn around, but no more.
         expect(Math.max(...stillSec)).toBeLessThan(3);
         const usual = stillSec.reduce((a, b) => a + b, 0) / stillSec.length;
         expect(usual).toBeLessThan(1.2);
@@ -284,7 +277,6 @@ describe('float depth on a new lake', () => {
 });
 
 describe('lures', () => {
-  /** Stop-and-go after the lure has sunk for `sinkSec`. */
   const retrieve = (
     lureId: string,
     groundM: number,

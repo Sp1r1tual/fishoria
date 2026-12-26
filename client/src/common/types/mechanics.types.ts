@@ -2,14 +2,11 @@ import type { IFishSpeciesConfig, RigTypeType } from './index';
 
 export type GearPartType = 'rod' | 'reel' | 'line' | 'hook';
 
-/** Why a hooked fish got off: a slack line or too much pulling. */
 export type EscapeReasonType = 'slack' | 'strain';
 
 export interface ITensionState {
   value: number;
-  /** 0–1: at 1 the hook tears out, or the tackle breaks. */
   strain: number;
-  /** 0–1: strain from a too heavy fish that never goes away. */
   damage: number;
   isBroken: boolean;
   brokenGearType?: GearPartType;
@@ -22,15 +19,10 @@ export interface ITensionState {
 export interface ITensionUpdateParams {
   current: ITensionState;
   fishAggression: number;
-  /** How hard the fish is on the line; above 1 it is too heavy, see `getLoad`. */
   load: number;
-  /** What gives way first. */
   weakestGear: GearPartType;
-  /** 0–1: how hard the fish pulls the line right now. */
   runPower: number;
-  /** 0–1: how fast it swims to the angler, the line hangs. */
   slackPower: number;
-  /** 0–1: how much strength the fish has left. */
   stamina: number;
   timeHooked: number;
   playerReeling: boolean;
@@ -45,7 +37,6 @@ export interface ICastTarget {
   normalizedY: number;
 }
 
-/** What came out of the water, and what it has cost the tackle. */
 interface ICatchBase {
   weight: number;
   length: number;

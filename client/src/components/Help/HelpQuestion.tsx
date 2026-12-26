@@ -7,7 +7,6 @@ interface IHelpQuestionProps {
   question: string;
   answer: string;
   picture?: string;
-  /** Where it was found, when the list is of different topics. */
   topic?: string;
   isOpen: boolean;
   onToggle: () => void;

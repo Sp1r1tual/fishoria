@@ -13,13 +13,10 @@ interface IProfileHeroProps {
   avatar: string;
   username: string;
   role: UserRole;
-  /** Opens the picture in its full size. */
   isAvatarLink?: boolean;
-  /** Under the name. */
   children?: ReactNode;
 }
 
-/** The player at the lake: the same in the profile and while it is edited. */
 export function ProfileHero({
   avatar,
   username,

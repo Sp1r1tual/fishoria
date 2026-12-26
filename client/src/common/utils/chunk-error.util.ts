@@ -1,15 +1,13 @@
 const RELOADED_AT_KEY = 'chunkReloadedAt';
 const RELOAD_INTERVAL_MS = 60_000;
 
-/** Every browser words it differently. */
 const CHUNK_ERROR_PATTERNS = [
-  'failed to fetch dynamically imported module', // Chrome
-  'error loading dynamically imported module', // Firefox
-  'importing a module script failed', // Safari
+  'failed to fetch dynamically imported module',
+  'error loading dynamically imported module',
+  'importing a module script failed',
   'is not a valid javascript mime type',
 ];
 
-/** A part of the app is gone from the server, usually after a new deploy. */
 export const isChunkLoadError = (message: string): boolean => {
   const text = message.toLowerCase();
   return (

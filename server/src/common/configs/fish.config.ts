@@ -47,7 +47,6 @@ export const FISH_SPECIES_LIMITS: Record<string, IFishSpeciesLimits> = {
   hake: { minWeight: 1.0, maxWeight: 8.5 },
 };
 
-/** Which species live in which lake. */
 export const LAKE_SPECIES: Record<string, readonly string[]> = {
   forest_lake: [
     'perch',
@@ -133,7 +132,6 @@ export const LAKE_UNLOCK_LEVELS: Record<string, number> = {
   black_sea: 13,
 };
 
-/** A catch at or above this share of the species max weight is a trophy. */
 export const TROPHY_WEIGHT_RATIO = 0.75;
 
 /** Mirrors client CATCH_RESULT length formula: weight * lengthPerKg + jitter. */
@@ -143,10 +141,6 @@ export const CATCH_LENGTH = {
   lengthJitter: 10,
 } as const;
 
-/**
- * Gear wear the server applies at least once per landed fish, whatever the
- * client reports. Roughly a few seconds of the lightest possible fight.
- */
 export const MIN_WEAR_PER_CATCH = {
   rod: 0.05,
   reel: 0.05,

@@ -7,7 +7,6 @@ interface IStatCellsProps {
   className?: string;
 }
 
-/** Big numbers in a row, each with what it means. */
 export const StatCells = ({ cells, className = '' }: IStatCellsProps) => (
   <ul className={`${styles.cells} ${className}`}>
     {cells.map(({ label, value }) => (

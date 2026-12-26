@@ -36,7 +36,6 @@ export class RedisService extends Redis implements OnModuleInit {
     }
   }
 
-  /** Stores a value for `getCached`. A failed write is only logged. */
   async setCached(
     key: string,
     value: unknown,

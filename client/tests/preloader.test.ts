@@ -5,7 +5,6 @@ import { discoverAssets, runPool } from '@/common/preloader/preloader.utils';
 
 const wait = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-/** A file that comes in two halves. */
 const respond = () =>
   new Response(
     new ReadableStream({

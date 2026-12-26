@@ -5,7 +5,6 @@ import { ProfileTrophies } from './ProfileTrophies';
 import hero from './ProfileHero.module.css';
 import styles from './ProfileModal.module.css';
 
-/** As high as the profile of another player: the window does not jump. */
 export const ProfileSkeleton = () => (
   <div className={styles.view}>
     <div className={hero.hero}>

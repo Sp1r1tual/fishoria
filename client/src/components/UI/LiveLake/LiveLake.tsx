@@ -9,12 +9,9 @@ import { TimeManager } from '@/game/managers/TimeManager';
 
 import styles from './LiveLake.module.css';
 
-/** Of the pictures of the lakes. */
 const ASPECT = 1.5;
-/** Pixels are drawn up to this density and this width, more is not seen. */
 const MAX_DENSITY = 1.5;
 const MAX_WIDTH = 1700;
-/** A small view is drawn bigger than it is shown, with a bolder rain. */
 const SMALL_LOOK: ILakeViewLook = {
   width: 720,
   height: 480,
@@ -22,7 +19,6 @@ const SMALL_LOOK: ILakeViewLook = {
   rain: { width: 1.9, alpha: 0.62, dropletScale: 1.8 },
 };
 
-/** A weak phone and those who asked for no motion see the picture. */
 const canBeAlive = (): boolean => {
   const { deviceMemory = 8 } = navigator as { deviceMemory?: number };
   return (
@@ -32,7 +28,6 @@ const canBeAlive = (): boolean => {
   );
 };
 
-/** The view covers its place, so a part of it may stay outside. */
 const getLook = (place: HTMLElement): ILakeViewLook => {
   const shown = Math.max(place.clientWidth, place.clientHeight * ASPECT, 1);
   const density = Math.min(window.devicePixelRatio || 1, MAX_DENSITY);
@@ -52,10 +47,6 @@ interface ILiveLakeProps {
   className?: string;
 }
 
-/**
- * A lake to look at, alive as in the game: the same hour, weather, water and
- * birds. Until it is ready there is its still picture.
- */
 export function LiveLake({
   lake,
   isSmall = false,
@@ -82,7 +73,6 @@ export function LiveLake({
     );
 
     const open = async () => {
-      // The engine is big, and the page does not wait for it.
       const engine = await import('@/game/engine/LakeView');
       if (isGone) return;
       view = new engine.LakeView(

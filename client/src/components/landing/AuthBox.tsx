@@ -25,9 +25,7 @@ interface AuthBoxProps {
   onModeChange: (mode: AuthModeType) => void;
 }
 
-/** Where the player goes on after another form has opened. */
 const focusForm = (box: HTMLElement | null) => {
-  // A touch screen would open its keyboard over the form.
   const canType = window.matchMedia('(pointer: fine)').matches;
   const target =
     (canType && box?.querySelector('input')) ||
@@ -44,11 +42,9 @@ export const AuthBox = ({ mode, onModeChange }: AuthBoxProps) => {
 
   const boxRef = useRef<HTMLElement>(null);
   const shownModeRef = useRef(mode);
-  // One address for all forms: nobody wants to type it twice.
   const [email, setEmail] = useState('');
   const [letter, setLetter] = useState<'activation' | 'reset'>('activation');
 
-  // The server brings the player back from Google with it.
   const [googleError] = useState(() => searchParams.get('error'));
   useEffect(() => {
     if (!searchParams.has('error')) return;

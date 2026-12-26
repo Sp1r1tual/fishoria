@@ -8,18 +8,12 @@ interface ITwoColumnsProps {
   children: ReactNode;
 }
 
-/**
- * Cards that unfold, two in a row where there is room. The columns do not
- * depend on each other: a card unfolds where it stands and moves only what is
- * below it.
- */
 export function TwoColumns({ children }: ITwoColumnsProps) {
   const isWide = useMediaQuery('(min-width: 700px)');
   const cards = Children.toArray(children);
 
   if (!isWide) return <div className={styles.column}>{cards}</div>;
 
-  // The last one without a pair goes under both columns.
   const pairedCount = cards.length - (cards.length % 2);
   const paired = cards.slice(0, pairedCount);
 

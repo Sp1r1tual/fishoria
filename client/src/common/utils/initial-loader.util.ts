@@ -1,7 +1,5 @@
-/** The glint on the name, from the styles of index.html. */
 const SHIMMER = 'loader-shimmer';
 
-/** Removes the screen that index.html shows before React is here. */
 export function hideInitialLoader(): void {
   const loader = document.getElementById('initial-loader');
   if (!loader) return;

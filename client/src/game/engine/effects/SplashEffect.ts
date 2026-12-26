@@ -8,39 +8,31 @@ interface IDrop {
   vx: number;
   vy: number;
   size: number;
-  /** Things far away are smaller and fall slower on the screen. */
   scale: number;
-  /** Where the drop meets the water again. */
   waterY: number;
   active: boolean;
 }
 
-/** The sheet of water that a heavy body throws up, and the foam after it. */
 interface ICrown {
   x: number;
   y: number;
   age: number;
   power: number;
   scale: number;
-  /** Heights of its tongues, 0–1. */
   tongues: number[];
 }
 
-/** A drop falls back into the water; `strength` as in BackgroundRenderer. */
 type DropHandlerType = (x: number, y: number, strength: number) => void;
 
 const GRAVITY = 420;
 const DROP_COLOR = 0xf4fafc;
-/** Only some drops are big enough to leave a ring of their own. */
 const RING_CHANCE = 0.3;
 
-/** Weaker splashes are only drops. */
 const CROWN_MIN_POWER = 0.45;
 const CROWN_TONGUES = 9;
 const CROWN_SEC = 0.42;
 const FOAM_SEC = 1.3;
 
-/** Drops of water: the fish thrashes at the surface or comes out of it. */
 export class SplashEffect {
   private static readonly POOL_SIZE = 96;
   private gfx: Graphics;
@@ -66,7 +58,6 @@ export class SplashEffect {
     parent.addChild(this.gfx);
   }
 
-  /** `power` 0–1: from a few drops to a big splash. */
   spawn(x: number, y: number, power: number, scale: number): void {
     let left = Math.round(4 + power * 22);
     for (const drop of this.pool) {
@@ -115,7 +106,6 @@ export class SplashEffect {
         }
         continue;
       }
-      // A flying drop is seen as a short streak.
       this.gfx
         .moveTo(drop.x, drop.y)
         .lineTo(drop.x - drop.vx * 0.022, drop.y - drop.vy * 0.022)
@@ -143,7 +133,6 @@ export class SplashEffect {
     const t = age / CROWN_SEC;
     if (t >= 1) return;
 
-    // It shoots up, opens and falls apart.
     const height = 34 * power * scale * Math.sin(Math.PI * Math.sqrt(t));
     const foot = (5 + 6 * t) * power * scale;
     const top = foot * (1.2 + 1.3 * t);

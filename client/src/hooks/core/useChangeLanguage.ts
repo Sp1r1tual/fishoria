@@ -7,7 +7,6 @@ import { useUpdateLanguageMutation } from '@/queries/player.queries';
 import { updateSettings } from '@/store/slices/settingsSlice';
 import { isIOS } from '@/common/utils/device.util';
 
-/** The language of the interface, and of the account when somebody is in. */
 export const useChangeLanguage = () => {
   const { i18n } = useTranslation();
   const dispatch = useAppDispatch();

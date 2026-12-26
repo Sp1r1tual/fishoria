@@ -6,7 +6,6 @@ import pike from '@/assets/landing/shadow_pike.webp';
 
 import styles from './DeepWater.module.css';
 
-/** The light of the surface, far fish and bubbles behind the page. */
 export const DeepWater = () => (
   <>
     <div className={styles.water} aria-hidden="true">

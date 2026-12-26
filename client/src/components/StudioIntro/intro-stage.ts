@@ -1,17 +1,8 @@
-/**
- * The scene of the studio intro: layers of misty hills on WebGL2, drawn as
- * a function of time. The camera glides sideways and stops, the fog closes
- * in, the name of the studio comes out of it.
- */
-
-/** Seconds from the first frame to the last one. */
 export const INTRO_LENGTH = 12.1;
 
 type Rect = readonly [x: number, y: number, width: number, height: number];
 type Vec3 = readonly [number, number, number];
 
-// The stage is 1280x720, or 785x1396 on a tall screen. All the numbers below
-// are in its units.
 const HILLS: readonly Rect[] = [
   [-390, 63, 2012.667, 409.333],
   [-460, 165, 2086, 397.333],
@@ -19,7 +10,6 @@ const HILLS: readonly Rect[] = [
   [-730, 331, 2369.333, 390.667],
   [-960, 372, 2610.667, 430],
 ];
-/** The pieces of the sign that stand on the hills, one on each. */
 const PARTS: readonly Rect[] = [
   [225.209, 100.5, 185.5, 149],
   [190.845, 183.3, 254, 156],
@@ -27,12 +17,10 @@ const PARTS: readonly Rect[] = [
   [125.173, 358.9, 385.5, 152.5],
   [101.5, 408.1, 433, 173.5],
 ];
-/** Two groups with a clearing in between. */
 const PINES: readonly (readonly [name: string, rect: Rect])[] = [
   ['pines_left', [-1212, 58, 1340, 714]],
   ['pines_right', [1032.667, 58, 636.667, 714]],
 ];
-/** How far each hill moves with the camera: the near ones move more. */
 const HILL_DEPTHS = [50, 120, 230, 390, 620];
 const PINES_DEPTH = 1150;
 
@@ -66,7 +54,6 @@ const FOGS = [
   },
 ] as const;
 
-/** In letters.webp: x, y, width, height; then x, y on the stage. */
 type Letter = readonly [number, number, number, number, number, number];
 
 const NAME: readonly Letter[] = [
@@ -92,20 +79,13 @@ const SUBTITLE: readonly Letter[] = [
   [89, 194, 60, 76, 1077.37, 422.33],
   [157, 194, 51, 76, 1154.97, 422.33],
 ];
-/** The letters are drawn three times larger than they are shown. */
 const LETTER_SCALE = 1 / 3;
 const NAME_INK: Vec3 = [14 / 255, 45 / 255, 42 / 255];
 const SUBTITLE_INK: Vec3 = [36 / 255, 80 / 255, 73 / 255];
 
-/**
- * The hills end beyond this width. A wider screen gets a closer view: it loses
- * a bit of the sky and the snow, but never sees the edge of a picture.
- */
 const MAX_VISIBLE_WIDTH = 1940;
 
-/** The camera stands still from this second on. */
 const CAMERA_STOP = 4.4;
-/** The point that the camera zooms around. */
 const ZOOM_CENTER = [318, 400] as const;
 
 const PICTURES = import.meta.glob<string>('/src/assets/intro/*.webp', {
@@ -116,13 +96,11 @@ const PICTURES = import.meta.glob<string>('/src/assets/intro/*.webp', {
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
-/** 0 before `from`, 1 after `to`, smooth in between. */
 export const smoothstep = (from: number, to: number, value: number) => {
   const u = clamp01((value - from) / (to - from));
   return u * u * (3 - 2 * u);
 };
 
-/** The same with a softer start and end. */
 const smootherstep = (from: number, to: number, value: number) => {
   const u = clamp01((value - from) / (to - from));
   return u * u * u * (u * (u * 6 - 15) + 10);
@@ -139,7 +117,6 @@ void main() {
   gl_Position = vec4(at.x * 2. - 1., 1. - at.y * 2., 0., 1.);
 }`;
 
-// veil: how much of the sky shows through, smear: motion blur sideways.
 const FRAGMENT_SHADER = `#version 300 es
 precision highp float;
 in vec2 uv, at;
@@ -162,7 +139,6 @@ void main() {
 }`;
 
 interface IQuadOptions {
-  /** The part of the picture, 0..1. */
   cut?: Rect;
   opacity?: number;
   veil?: number;
@@ -171,7 +147,6 @@ interface IQuadOptions {
 }
 
 export interface IIntroStage {
-  /** @param isCalm the camera does not move (reduced motion) */
   draw(time: number, isCalm: boolean): void;
   dispose(): void;
 }
@@ -326,7 +301,6 @@ function createStage(
   const draw = (time: number, isCalm: boolean) => {
     resize();
 
-    // The stage fits into the screen, the sky and the hills fill the rest.
     const isTall = screenHeight > screenWidth;
     const stageWidth = isTall ? 785.4545 : 1280;
     const stageHeight = isTall ? 1396.3636 : 720;
@@ -362,7 +336,6 @@ function createStage(
       camera = (1 - time / CAMERA_STOP) ** 2.25;
       cameraSpeed = (2.25 / CAMERA_STOP) * (1 - time / CAMERA_STOP) ** 1.25;
     } else if (!isCalm) {
-      // It breathes a little instead of freezing.
       camera =
         0.011 *
         Math.sin((time - CAMERA_STOP) * 0.95) *
@@ -403,7 +376,6 @@ function createStage(
       });
     });
 
-    // The pines right in front of the camera.
     const pinesOpacity = 1 - smootherstep(3.6, 6.4, time);
     const pinesMoveX = camera * PINES_DEPTH;
     const pinesMoveY = camera * 40;
@@ -419,7 +391,6 @@ function createStage(
     if (isTall) {
       const near = 1.45018 * zoom;
       const far = near * 0.88;
-      // Mirrored: the same pictures are the other side of the clearing.
       drawPines(
         ([x, y, width, height]) => [
           left + 665.4545 * scale + (-x - width + pinesMoveX) * far,
@@ -488,11 +459,6 @@ function createStage(
   };
 }
 
-/**
- * Loads the pictures and puts the stage into the host.
- *
- * @returns null when there is no WebGL2, or it was aborted meanwhile
- */
 export async function loadIntroStage(
   host: HTMLElement,
   signal: AbortSignal,
@@ -501,7 +467,6 @@ export async function loadIntroStage(
   if (signal.aborted) return null;
 
   const stage = createStage(host, pictures);
-  // Everything is in the video memory before the first visible frame.
   stage?.draw(0, false);
   return stage;
 }

@@ -29,10 +29,6 @@ const getServerMessage = (error: unknown): string | undefined => {
   return Array.isArray(message) ? message[0] : message;
 };
 
-/**
- * Runs a line of the terminal. On the common lake the weather and the time are
- * changed by the server, which checks the role itself.
- */
 export function useDebugCommands({
   log,
   onClear,

@@ -1,4 +1,3 @@
-/* Four days in a row; the main prize takes the rest of the second one. */
 .week {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -49,7 +48,6 @@
   filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
 }
 
-/* A handful of things: they lie one on another. */
 .icon:not(:only-child) {
   width: 34px;
   height: 34px;
@@ -144,7 +142,6 @@
   }
 }
 
-/* Phones on their side. */
 @media (max-height: 480px) {
   .week {
     gap: 6px 8px;

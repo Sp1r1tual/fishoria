@@ -8,11 +8,9 @@ import styles from './LandingLayout.module.css';
 
 interface ILandingLayoutProps {
   children: ReactNode;
-  /** The language switch above the content. */
   hasTopBar?: boolean;
 }
 
-/** The pages open to guests: the landing, the new password, the documents. */
 export const LandingLayout = ({
   children,
   hasTopBar = true,

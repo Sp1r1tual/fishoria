@@ -64,10 +64,6 @@ export const updateProfilePreservingGear = (
 const findOwned = (player: IPlayerProfile, uid: string | null) =>
   uid ? player.gearItems.find((g: IOwnedGearItem) => g.uid === uid) : undefined;
 
-/**
- * The player's equipped tackle: each piece is its shop config merged with
- * the owned instance (condition, line meters), or null when not equipped.
- */
 export const resolveEquippedGear = (player: IPlayerProfile) => {
   const rodInst = findOwned(player, player.equippedRodUid);
   const reelInst = findOwned(player, player.equippedReelUid);
@@ -91,7 +87,6 @@ export const resolveEquippedGear = (player: IPlayerProfile) => {
     hook,
     hookItemId: hookInst?.itemId ?? null,
     lineMeters: lineInst?.meters ?? lineCfg?.totalLength ?? 0,
-    /** The heaviest fish the weakest piece can hold. */
     maxWeight: Math.min(
       rod?.maxWeight ?? Infinity,
       reel?.maxWeight ?? Infinity,
@@ -101,7 +96,6 @@ export const resolveEquippedGear = (player: IPlayerProfile) => {
   };
 };
 
-/** The active bait (or lure) and whether the player still has any. */
 export const resolveActiveBait = (player: IPlayerProfile) => {
   const id = player.activeBait || 'worm';
   const isLure = id.startsWith('lure_');

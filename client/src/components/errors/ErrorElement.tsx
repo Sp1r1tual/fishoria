@@ -6,7 +6,6 @@ import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 
 import { ErrorScreen } from './ErrorScreen';
 
-/** A page that broke while it was opening or being shown. */
 export function ErrorElement() {
   const error = useRouteError() as { statusText?: string; message?: string };
   const navigate = useNavigate();

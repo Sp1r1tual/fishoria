@@ -2,10 +2,6 @@ import type { ILakeConfig } from '../types';
 
 const STEP_CM = 10;
 
-/**
- * Where to set the float on a new lake: the depth that suits most of its
- * fish. At one depth for all lakes nobody would bite in the deep ones.
- */
 export function getDefaultFloatDepthCm(
   lake: Pick<ILakeConfig, 'fishSpawns' | 'depthMap'>,
 ): number {

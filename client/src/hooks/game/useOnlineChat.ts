@@ -97,7 +97,6 @@ export function useOnlineChat(lakeId: string | null) {
     dispatch,
   ]);
 
-  /** Whether the server has taken the message: it refuses those too soon. */
   const sendMessage = useCallback(async (text: string): Promise<boolean> => {
     const socket = getChatSocket();
     if (!socket.connected) return false;

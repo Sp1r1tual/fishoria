@@ -58,7 +58,6 @@ vi.mock(import('@/hooks/audio/useSoundEffect'), async (original) => ({
   useClickSound: () => () => {},
 }));
 
-// The real one asks a server for the texts.
 vi.mock('@/i18n', async () => ({ default: (await import('i18next')).default }));
 
 setUpPage();
@@ -72,7 +71,6 @@ const pressOutside = () =>
     );
   });
 
-/** Escape at the lake means the way home. */
 const watchGameKeys = () => {
   const onKey = vi.fn();
   window.addEventListener('keydown', onKey);
@@ -267,7 +265,6 @@ describe('the lake', () => {
 
     send('pointerdown');
     expect(capture).toHaveBeenCalledExactlyOnceWith(7);
-    // The pointer slips off the button for a moment.
     send('pointerout');
     expect(setPlayerReeling.mock.calls).toEqual([[true]]);
 
@@ -321,7 +318,6 @@ describe('the lake', () => {
 });
 
 describe('big numbers', () => {
-  // Between the groups Ukrainian has a space that does not break the line.
   it.each([
     ['uk', '20\u00a0000'],
     ['en', '20,000'],

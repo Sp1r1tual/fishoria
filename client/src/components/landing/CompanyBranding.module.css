@@ -11,7 +11,6 @@
   font-weight: 600;
 }
 
-/* The part of the square picture above the letters. */
 .emblem {
   width: 168px;
   aspect-ratio: 845 / 768;
@@ -49,7 +48,6 @@
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.34em;
-  /* The spacing after the last letter must not push the word to the left. */
   margin-right: -0.34em;
 }
 

@@ -8,33 +8,22 @@ import {
 import { createStripIndices } from '../rendering/strip';
 
 interface IFishShadowState {
-  /** The mouth: where the line ends. */
   x: number;
   y: number;
   weight: number;
-  /** 1 – the far edge of the water, 0 – the shore. */
   shoreDistance: number;
   runPower: number;
-  /** Where the fish looks, radians. */
   heading: number;
   scale: number;
 }
 
-/** How well it is seen at the shore and at the far edge of the water. */
 const ALPHA = { near: 0.44, far: 0.38 };
-/** A tired fish goes deeper, a running one is right under the surface. */
 const DEEP_ALPHA = 0.8;
 const FADE_PER_SEC = 0.7;
-/** Water is seen at an angle: everything lying in it is flattened. */
 const FLATTEN = 0.55;
 
-/** The body bends in this many pieces. */
 const ROWS = 14;
 
-/**
- * The hooked fish under the surface: a soft shadow that the waves bend. It
- * shows how big the fish is and where it goes, the clearer the closer it is.
- */
 export class FishShadow {
   private readonly container = new Container();
   private readonly texture: Texture;
@@ -61,7 +50,6 @@ export class FishShadow {
     parent.addChild(this.container);
   }
 
-  /** Without a state the fish is gone: landed, or off the hook and away. */
   update(
     state: IFishShadowState | null,
     gotAway: boolean,
@@ -93,7 +81,6 @@ export class FishShadow {
       return;
     }
 
-    // It turns fast in a run and lazily between them.
     const turn = Math.atan2(
       Math.sin(fish.heading - this.angle),
       Math.cos(fish.heading - this.angle),
@@ -117,7 +104,6 @@ export class FishShadow {
     this.container.visible = false;
   }
 
-  /** The body bends in a wave that grows to the tail. */
   private bend(length: number, runPower: number): void {
     const swing = 0.07 + 0.06 * runPower;
     const half = SHADOW_HALF_WIDTH * length;

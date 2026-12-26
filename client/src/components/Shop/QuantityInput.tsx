@@ -10,7 +10,6 @@ const MAX_QUANTITY = 99;
 
 interface IQuantityInputProps {
   id: string;
-  /** What is being counted, for screen readers. */
   itemName: string;
   value: number;
   onChange: (value: number) => void;
@@ -23,8 +22,6 @@ export function QuantityInput({
   onChange,
 }: IQuantityInputProps) {
   const { t } = useTranslation();
-  // The text while it is being typed: it can be empty for a moment, and the
-  // number that will be bought stays the last good one.
   const [draft, setDraft] = useState<string | null>(null);
 
   const handleType = (text: string) => {

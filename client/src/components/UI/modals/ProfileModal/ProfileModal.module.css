@@ -91,7 +91,6 @@
   min-width: 220px;
 }
 
-/* A low window of a laptop. */
 @media (max-height: 820px) and (min-height: 481px) {
   .view {
     gap: 10px;
@@ -103,7 +102,6 @@
   }
 }
 
-/* A phone on its side: the player on the left, the numbers on the right. */
 @media (max-height: 480px) {
   .view {
     gap: 8px;
@@ -121,7 +119,6 @@
     grid-column: 1;
   }
 
-  /* At the lake there is no button under the player. */
   .own > :first-child:not(:has(~ .edit)) {
     grid-row: 1 / 5;
   }
@@ -190,7 +187,6 @@
     border-radius: 10px;
   }
 
-  /* The names are on the page of the achievements. */
   .title {
     position: absolute;
     width: 1px;

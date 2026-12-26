@@ -20,7 +20,6 @@ interface ITrophyRoomProps {
   isLocked: boolean;
 }
 
-/** The wall of one lake. */
 export function TrophyRoom({ lake, stats, isLocked }: ITrophyRoomProps) {
   const { t } = useTranslation();
   const formatNumber = useFormatNumber();

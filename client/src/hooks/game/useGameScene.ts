@@ -40,7 +40,6 @@ import {
   resolveEquippedGear,
 } from '@/common/utils/gear.util';
 
-/** Gear, line and bait from the profile. */
 function applyPlayerToScene(scene: LakeScene, player: IPlayerProfile): void {
   const gear = resolveEquippedGear(player);
   scene.setGear(gear.rod, gear.reel, gear.line, gear.hook);
@@ -114,7 +113,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
     if (w > 0 && h > 0) {
       gameRef.current.resize(w, h);
     }
-    // Rotating the phone moves the notch from one side to the other.
     sceneRef.current?.setSafeAreaLeft(getSafeAreaInsets().left);
   }, []);
 
@@ -123,7 +121,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
     let isMounted = true;
 
-    // Names of the tackle that a break or an escape takes with it.
     const describeTackle = () => {
       const p = playerRef.current;
       const activeBait = p?.activeBait || 'worm';
@@ -185,7 +182,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               isFishPulling,
               strain,
             });
-            // The phone shivers while the hook is tearing out.
             if (strain > 0 && Date.now() - lastStrainPulse > 200) {
               lastStrainPulse = Date.now();
               navigator.vibrate?.(35);
@@ -216,7 +212,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           },
           onBite: () => {
             audioRef.current.onBite();
-            // The hidden game is silent: the browser tells the player.
             if (store.getState().settings.biteNotifications) {
               showBiteNotification(
                 tRef.current('notifications.bite.title'),
@@ -257,7 +252,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             dispatch(setCatch(result));
           },
           onLineBroke: (meters, type = 'line') => {
-            // A broken hook leaves the line whole.
             const lostMeters = type === 'line' ? Math.round(meters) : undefined;
             audioRef.current.onLineBroke();
             const { activeBait, isLure, hookName, baitName } = describeTackle();
@@ -325,7 +319,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               } else {
                 shouldLoseBait = wasHooked ? true : Math.random() < 0.5;
 
-                // Overpulled, the hook tears out and stays on the line.
                 if (
                   wasHooked &&
                   escapeReason !== 'strain' &&
@@ -439,7 +432,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           onHint: (hint) => {
             if (hint === 'run') {
               navigator.vibrate?.(60);
-              // Later the player knows what to do.
               if ((playerRef.current?.level ?? 1) > 5) return;
             }
             const msgId = `hints.${hint}`;
@@ -540,8 +532,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
     start().catch((error) => {
       if (!isMounted) return;
-      // E.g. the background failed to load: back to the menu instead of an
-      // endless loader.
       console.error('Failed to load the lake', error);
       dispatch(
         addToast({ type: 'error', message: tRef.current('game.loadFailed') }),
@@ -549,12 +539,10 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       exitLakeRef.current();
     });
 
-    // ── Keyboard ──────────────────────────────────────────────────────────
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (store.getState().ui.screen !== 'game') return;
 
-      // In the chat or the terminal Escape only ends the typing.
       if (e.target instanceof HTMLInputElement) {
         e.target.blur();
         return;
@@ -564,7 +552,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
     window.addEventListener('keydown', handleKeyDown);
 
-    // ── Resize ────────────────────────────────────────────────────────────
     let resizeTimer: ReturnType<typeof setTimeout>;
     const debouncedResize = () => {
       clearTimeout(resizeTimer);
@@ -591,7 +578,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
     };
   }, [currentLakeId, dispatch, handleResize, isPlayerLoading]);
 
-  // ── Gear & Bait Dynamic Synchronization ──────────────────────────────────
   useEffect(() => {
     if (player && sceneRef.current)
       applyPlayerToScene(sceneRef.current, player);

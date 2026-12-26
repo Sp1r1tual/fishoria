@@ -4,7 +4,6 @@
   gap: 14px;
   width: min(100%, 420px);
   min-height: 0;
-  /* On the left, in the middle of the height: the lake is seen beside it. */
   margin-block: auto;
   padding: 20px 22px 22px;
   overflow-y: auto;
@@ -125,7 +124,6 @@
   filter: drop-shadow(0 2px 2px rgba(3, 10, 24, 0.6));
 }
 
-/* Not caught here yet: a pale shadow. */
 .fish .missing {
   opacity: 0.35;
   filter: brightness(0) invert(0.75);
@@ -169,7 +167,6 @@
   }
 }
 
-/* A small phone: no room to spare. */
 @media (max-width: 599px) and (max-height: 720px) {
   .info {
     gap: 10px;
@@ -200,7 +197,6 @@
   }
 }
 
-/* A phone on its side: the bars of the browser leave less than 300 pixels. */
 @media (max-height: 480px) {
   .info {
     gap: 7px;
@@ -249,7 +245,6 @@
   }
 }
 
-/* The lowest phones: all the fish in one row. */
 @media (max-height: 350px) {
   .fish ul {
     display: flex;

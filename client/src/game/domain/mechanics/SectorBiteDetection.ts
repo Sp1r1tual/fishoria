@@ -19,9 +19,7 @@ interface ISectorBiteParams extends IBiteConditions {
   deltaTime: number;
   isMoving: boolean;
   getPreferredDepthRange: (speciesId: string) => { min: number; max: number };
-  /** Seconds the bait has been lying in the water. */
   waitingSec?: number;
-  /** The fish that has already touched the bait. */
   potentialBiterSpeciesId?: string | null;
 }
 
@@ -30,13 +28,11 @@ interface ISectorBiteResult {
   newFollower: LureFollower | null;
   progress: number;
   progressSpeciesId: string | null;
-  /** Nobody here takes this bait at this depth: waiting is useless. */
   isSilent?: boolean;
 }
 
 interface ISpeciesChance {
   id: string;
-  /** Chance per second. */
   chance: number;
 }
 
@@ -50,7 +46,6 @@ function getPatienceMultiplier(waitingSec: number): number {
   );
 }
 
-/** Everyone who can take this bait here, with the chance to do it. */
 function getCandidates(
   params: ISectorBiteParams,
   availabilityList: [string, number][],
@@ -117,7 +112,6 @@ export function detectSectorBite(params: ISectorBiteParams): ISectorBiteResult {
   }
 
   if (params.potentialBiterSpeciesId) {
-    // The fish at the bait tries it again soon; others keep away from it.
     return Math.random() < BITE_DETECTION.followUpNibbleChance
       ? nibble(params.potentialBiterSpeciesId)
       : nothing();

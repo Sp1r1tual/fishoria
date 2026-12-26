@@ -13,7 +13,6 @@ interface IMedalProps {
   className?: string;
 }
 
-/** What the weight of the fish is worth. */
 export function Medal({ medal, className }: IMedalProps) {
   const { t } = useTranslation();
 

@@ -16,7 +16,6 @@ import {
 import en from '../public/locales/en/translation.json';
 import uk from '../public/locales/uk/translation.json';
 
-/** Flat `a.b.c` -> text. List items get their index as the key. */
 const flatten = (tree: object, prefix = ''): Map<string, string> =>
   new Map(
     Object.entries(tree).flatMap(([key, value]: [string, unknown]) =>
@@ -29,7 +28,6 @@ const flatten = (tree: object, prefix = ''): Map<string, string> =>
 const placeholders = (text: string) =>
   [...text.matchAll(/{{\s*(\w+)\s*}}/g)].map((m) => m[1]).sort();
 
-/** `items_few` and `items_many` are forms of `items`: they differ by language. */
 const withoutPlural = (key: string) =>
   key.replace(/_(zero|one|two|few|many|other)$/, '');
 

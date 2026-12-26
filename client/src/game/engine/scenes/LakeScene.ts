@@ -83,19 +83,13 @@ import {
   BITE_DETECTION,
 } from '@/common/configs/game';
 
-/** Speed of the rod's move to a new cast: most of the way in 0.2 s. */
 const ROD_GLIDE_PER_SEC = 12;
 
-/**
- * After the splash of a cast the water closes over the hole and sends a second
- * wave: seconds and shares of the first one.
- */
 const CAST_WAVES = [
   [0, 1],
   [0.42, 0.5],
 ];
 
-/** Seconds between the rings a running fish leaves on the water. */
 const RUN_RIPPLE_SEC = 0.16;
 
 interface ISyncStateData {
@@ -114,7 +108,6 @@ interface ISyncStateData {
   equippedHookUid?: string | null;
 }
 
-/** Side of a sector. */
 const SECTOR_PX = 50;
 
 export class LakeScene implements IScene {
@@ -154,7 +147,6 @@ export class LakeScene implements IScene {
   private baitAvailable = true;
   private smoothedTension = 0;
   private smoothedSlack = 0.8;
-  /** Null: the rod takes its place at once (first frame, resize). */
   private rodBaseX: number | null = null;
   private smoothedInterest = 0;
   private snagMechanic = new SnagMechanic();
@@ -186,7 +178,6 @@ export class LakeScene implements IScene {
   private accumRodWear = 0;
   private accumReelWear = 0;
   private debugActive = false;
-  /** 0–1: how near the bite is. */
   private interest = 0;
   private echoSounderActive = false;
   private isGearReady = false;
@@ -197,7 +188,6 @@ export class LakeScene implements IScene {
   private currentRetrieveSpeed: RetrieveSpeedType = 'normal';
   private activeFollower: LureFollower | null = null;
   private targetInterest = 0;
-  /** Seconds the bait has been lying where nobody takes it. */
   private silentSec = 0;
   private wasRunning = false;
   private runRippleTimer = 0;
@@ -225,7 +215,6 @@ export class LakeScene implements IScene {
     this.timeMode = timeMode;
   }
 
-  // ─── Init ──────────────────────────────────────────────────────────────────
   async init(stage: Container, app: Application): Promise<void> {
     this.stage = stage;
     this.app = app;
@@ -248,12 +237,8 @@ export class LakeScene implements IScene {
     }
     this.backgroundUrls = bgUrls;
 
-    // The other picture is needed only when the day ends. If it does not
-    // load now, BackgroundRenderer tries again then.
     Assets.load(bgUrls.filter((url) => url !== bgUrl)).catch(() => {});
 
-    // The catch popup shows the fish: its picture should be there by then.
-    // Only the browser's cache is filled, the scene itself draws no fish.
     for (const { speciesId } of this.config.fishSpawns.species || []) {
       const imageUrl = FISH_SPECIES[speciesId]?.imageUrl;
       if (imageUrl) new Image().src = imageUrl;
@@ -304,7 +289,6 @@ export class LakeScene implements IScene {
     if (this.rodConfig) this.rod.setModel(this.rodConfig.id);
 
     this.bubbleEffect = new BubbleEffect(this.fishLayer, (x, y, size) => {
-      // Under the rain nobody would see one more ring.
       if (this.weather === 'rain') return;
       this.bgRenderer.addWave(x, y, 0.04 + size * 0.08);
     });
@@ -371,7 +355,6 @@ export class LakeScene implements IScene {
     this.callbacks.onTimeOfDayChange?.(this.timeOfDay);
   }
 
-  // ─── Gear ──────────────────────────────────────────────────────────────────
   setGear(
     rod: IRodConfig | null,
     reel: IReelConfig | null,
@@ -410,7 +393,6 @@ export class LakeScene implements IScene {
     }
   }
 
-  // ─── Time of Day ───────────────────────────────────────────────────────────
   private updateTimeOfDay(): boolean {
     const newTimeOfDay = TimeManager.getTimeOfDay(this.timeMode);
 
@@ -422,8 +404,6 @@ export class LakeScene implements IScene {
     return false;
   }
 
-  // ─── Debug ─────────────────────────────────────────────────────────────────
-  /** The button, the key and the terminal all come here. */
   toggleDebug(): void {
     if (!this.debugActive && !this.callbacks.canDebug?.()) return;
 
@@ -470,7 +450,6 @@ export class LakeScene implements IScene {
     };
   }
 
-  /** Who may bite under the pointer; marks this square on the map. */
   getDebugPlace(): IDebugPlace | null {
     const rigType = this.hookConfig?.rigType;
 
@@ -483,7 +462,6 @@ export class LakeScene implements IScene {
       getBaitDepth: (groundM) => {
         if (rigType === 'feeder') return groundM;
         if (rigType !== 'spinning') return Math.min(this.hookDepthM, groundM);
-        // Before the cast: a lure led through the middle of the water.
         return this.phase === 'idle'
           ? groundM / 2
           : Math.min(this.currentLureDepthM, groundM);
@@ -495,7 +473,6 @@ export class LakeScene implements IScene {
     return this.phase;
   }
 
-  // ─── Echo Sounder ─────────────────────────────────────────────────────────
   toggleEchoSounder(): void {
     this.echoSounderActive = !this.echoSounderActive;
     this.updateLayerVisibility();
@@ -513,7 +490,6 @@ export class LakeScene implements IScene {
     this.bgRenderer.setDebugVisible(this.debugActive);
   }
 
-  /** Left screen inset in CSS px (the notch in landscape). */
   setSafeAreaLeft(px: number): void {
     this.safeLeft = px;
   }
@@ -599,7 +575,6 @@ export class LakeScene implements IScene {
     this.targetInterest = 0;
     this.currentLureDepthM = 0.0;
 
-    // A float lands softer than a feeder or a lure.
     const power = this.hookConfig?.rigType === 'float' ? 0.7 : 1;
     for (const [delay, share] of CAST_WAVES) {
       this.bgRenderer.addWave(this.hookX, this.hookY, power * share, delay);
@@ -654,12 +629,10 @@ export class LakeScene implements IScene {
     );
   }
 
-  /** The mix in the water; one left on another lake does nothing here. */
   setThrownGroundbait(thrown: IThrownGroundbait | null): void {
     this.thrownGroundbait = thrown?.lakeId === this.config.id ? thrown : null;
   }
 
-  /** Only the splash: what it does is set by setThrownGroundbait. */
   public playGroundbaitThrow(): void {
     const W = this.app.screen.width;
     const H = this.app.screen.height;
@@ -717,7 +690,6 @@ export class LakeScene implements IScene {
     }
   }
 
-  /** Only the player holds the reel and lets it go, never the game. */
   setPlayerReeling(v: boolean): void {
     this.playerReeling = v;
     this.callbacks.onPlayerReeling?.(v);
@@ -784,7 +756,6 @@ export class LakeScene implements IScene {
     }
   }
 
-  /** Hands wear accumulated below the flush threshold to the callbacks. */
   private flushGearWear(): void {
     if (this.accumRodWear > 0 || this.accumReelWear > 0) {
       this.callbacks.onGearDamaged?.(this.accumRodWear, this.accumReelWear);
@@ -890,7 +861,6 @@ export class LakeScene implements IScene {
     }, delayMs);
   }
 
-  /** The water cut into squares, each with the fish that live there. */
   private createSectorSystem(W: number, H: number): SectorSystem {
     return new SectorSystem(
       this.config.fishSpawns,
@@ -902,7 +872,6 @@ export class LakeScene implements IScene {
     );
   }
 
-  // ─── Update ────────────────────────────────────────────────────────────────
   update(deltaTime: number): void {
     const isCast = this.phase !== 'idle';
     const W = this.app.screen.width;
@@ -990,7 +959,6 @@ export class LakeScene implements IScene {
       }
     }
 
-    // The rings of the rain are in the shader, here are only its bubbles.
     const isRaining = this.weather === 'rain';
     const ambientRate = isRaining ? 12.0 : 0.7;
 
@@ -1100,7 +1068,6 @@ export class LakeScene implements IScene {
     const lerpT = 1 - Math.pow(0.001, deltaTime);
     this.smoothedTension +=
       (rodVisuals.rodTension - this.smoothedTension) * Math.min(1, lerpT * 4.0);
-    // It sinks slowly after a cast, and at once when a hooked fish turns back.
     const sinkSpeed = fish ? 1.2 : 0.2;
     const slackSpeed =
       rodVisuals.lineSlack > this.smoothedSlack ? sinkSpeed : 2.5;
@@ -1108,7 +1075,6 @@ export class LakeScene implements IScene {
       (rodVisuals.lineSlack - this.smoothedSlack) *
       Math.min(1, lerpT * slackSpeed);
 
-    // On a cast and after it the rod glides to its new place.
     const rodShift = rodVisuals.baseX - (this.rodBaseX ?? rodVisuals.baseX);
     this.rodBaseX =
       Math.abs(rodShift) < 0.5
@@ -1120,7 +1086,6 @@ export class LakeScene implements IScene {
     this.rod.update(
       this.rodBaseX,
       rodVisuals.baseY,
-      // An idle rod stands straight: it aims at its own base.
       isCast ? rodVisuals.aimX : this.rodBaseX,
       rodVisuals.aimY,
       rodVisuals.lineTargetX,
@@ -1132,7 +1097,6 @@ export class LakeScene implements IScene {
     );
   }
 
-  /** Birds and the dragonfly: they live their life next to the angler. */
   private updateWildlife(
     deltaTime: number,
     W: number,
@@ -1161,7 +1125,6 @@ export class LakeScene implements IScene {
         tipY: this.rod.tipY || this.hookY - 100,
         scale: getRenderScale(W),
         canFly,
-        // A spinning rod never stays still.
         isCalm: isRodCalm && this.hookConfig?.rigType !== 'spinning',
       },
       rodTint,
@@ -1186,7 +1149,6 @@ export class LakeScene implements IScene {
     );
   }
 
-  // ─── Resize ────────────────────────────────────────────────────────────────
   resize(newW: number, newH: number): void {
     const oldW = this.lastW || newW;
     const oldH = this.lastH || newH;
@@ -1232,7 +1194,6 @@ export class LakeScene implements IScene {
     this.rodBaseX = null;
   }
 
-  // ─── Destroy ───────────────────────────────────────────────────────────────
   destroy(): void {
     this.clearResetTimer();
     this.inputHandler.destroy();
@@ -1638,7 +1599,6 @@ export class LakeScene implements IScene {
     }
   }
 
-  /** Rings and splashes over the dashing fish: the heavier, the bigger. */
   private showRun(fish: Fish, W: number, deltaTime: number): void {
     const { drive } = fish.fight;
     const strength = getStrength(fish.weight);
@@ -1666,7 +1626,6 @@ export class LakeScene implements IScene {
     }
   }
 
-  /** Nobody can bite here: after a while says what to change. */
   private hintAtSilence(elapsedSec: number): void {
     const wasSilentSec = this.silentSec;
     this.silentSec += elapsedSec;
@@ -1692,7 +1651,6 @@ export class LakeScene implements IScene {
     this.callbacks.onHint?.(hint);
   }
 
-  /** Depth of the water at a point of the canvas. */
   private getGroundDepthAt(x: number, y: number): number {
     const { width, height } = this.app.screen;
     return getDepthInArea(
@@ -1754,7 +1712,6 @@ export class LakeScene implements IScene {
   private updateStrikeHint(): void {
     const isSpinning = this.hookConfig?.rigType === 'spinning';
 
-    // At full tension the frame turns red, brighter as the hook gives way.
     const strain = this.phase === 'reeling' ? this.tension.strain : 0;
     this.strikeHintGfx.tint = strain > 0 ? 0xff3b30 : 0xffffff;
 
@@ -1781,9 +1738,7 @@ export class LakeScene implements IScene {
     const freq = (2 * Math.PI) / pulseSpeed;
     this.strikePulsePhase += freq * dt;
 
-    // Smooth sine wave
     let syncPulse = (Math.sin(this.strikePulsePhase) + 1) / 2;
-    // Apply smoothstep for better easing (matches ease-in-out better)
     syncPulse = syncPulse * syncPulse * (3 - 2 * syncPulse);
 
     const targetAlpha =

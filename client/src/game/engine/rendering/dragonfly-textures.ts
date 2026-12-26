@@ -9,40 +9,33 @@ export interface IDragonflyColors {
 }
 
 export const DRAGONFLY_KINDS: readonly IDragonflyColors[] = [
-  { thorax: 0x6d9c3a, tail: 0x2f8bd6, eyes: 0x2b6f8f }, // Emperor
-  { thorax: 0x8a4a2a, tail: 0xc7331d, eyes: 0x6e2016 }, // Ruddy darter
-  { thorax: 0x176a72, tail: 0x149089, eyes: 0x0f3a44 }, // Demoiselle
-  { thorax: 0x5d4c24, tail: 0xd8a21c, eyes: 0x4b7d52 }, // Golden-ringed
-  { thorax: 0x54452f, tail: 0x86a9d0, eyes: 0x3a4a5e }, // Skimmer
+  { thorax: 0x6d9c3a, tail: 0x2f8bd6, eyes: 0x2b6f8f },
+  { thorax: 0x8a4a2a, tail: 0xc7331d, eyes: 0x6e2016 },
+  { thorax: 0x176a72, tail: 0x149089, eyes: 0x0f3a44 },
+  { thorax: 0x5d4c24, tail: 0xd8a21c, eyes: 0x4b7d52 },
+  { thorax: 0x54452f, tail: 0x86a9d0, eyes: 0x3a4a5e },
 ];
 
-/** Beating wings are a blur that shimmers, then come the ones at rest. */
 export const BEAT_FRAMES = 4;
-/** Resting wings, from spread to drooping forward. */
 export const REST_FRAMES = 4;
 
 const CELL = 256;
 const COLUMNS = 4;
-/** Length of the dragonfly in the pictures, px. */
 export const DRAGONFLY_LENGTH = 150;
-/** Its feet are here in the picture, in shares of the cell. */
 export const DRAGONFLY_FEET = { x: 0.6, y: 0.6 };
 
-/** We look at it from the side and a little from above. */
 const YAW = 0.34;
 const PITCH = -0.5;
 const DEG = Math.PI / 180;
 const BLUR_STEPS = 11;
 const BEAT_SWING = 38 * DEG;
 
-/** Lengths are in lengths of the dragonfly, `x` forward, `z` to us. */
 const WINGS = {
   fore: { x: 0.2, length: 0.56, depth: 0.098, sweep: 0.1 },
   hind: { x: 0.12, length: 0.53, depth: 0.138, sweep: -0.12 },
 };
 type WingType = (typeof WINGS)[keyof typeof WINGS];
 
-/** Depth of a wing from its root to its tip, against the widest place. */
 const WING_SHAPE = [0.22, 0.52, 0.78, 0.95, 1, 0.96, 0.78, 0.2];
 const WING_STEPS = 18;
 
@@ -65,13 +58,11 @@ const trace = (ctx: CanvasRenderingContext2D, points: PointType[]): void => {
   points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
 };
 
-/** A point of the wing: `place` along it and `depth` across, both 0–1. */
 const createWingPoint =
   (wing: WingType, side: 1 | -1, angle: number, droop: number) =>
   (place: number, depth: number): PointType => {
     const along = place * wing.length;
     const chord = wing.depth * sample(WING_SHAPE, place);
-    // The front edge is straight, the back one is round.
     return project(
       wing.x + along * (wing.sweep + droop) + wing.depth * 0.3 - chord * depth,
       0.05 + along * Math.sin(angle),
@@ -94,7 +85,6 @@ const drawWing = (
   const [rootX, rootY] = at(0, 0.5);
   const [tipX, tipY] = at(1, 0.5);
 
-  // Thin film: the colour of the light on it runs along the wing.
   const film = ctx.createLinearGradient(rootX, rootY, tipX, tipY);
   film.addColorStop(0, `rgba(235, 240, 225, ${alpha * 0.8})`);
   film.addColorStop(0.35, `rgba(205, 240, 250, ${alpha})`);
@@ -122,7 +112,6 @@ const drawWing = (
     ctx.stroke();
   }
 
-  // The strong front edge and the dark cell near the tip.
   ctx.strokeStyle = 'rgba(28, 30, 36, 0.75)';
   ctx.lineWidth = 1.5;
   trace(ctx, front);
@@ -154,7 +143,6 @@ const drawWings = (
       continue;
     }
 
-    // The two pairs beat one after the other.
     const beat = frame / BEAT_FRAMES + (wing === WINGS.fore ? 0 : 0.4);
     const middle = 8 * DEG;
     for (let i = 0; i < BLUR_STEPS; i++) {
@@ -194,7 +182,6 @@ const drawBall = (
 };
 
 const TAIL = { from: 0.08, to: -0.55, segments: 9 };
-/** Thickness of the tail from the body to its end. */
 const TAIL_SHAPE = [0.034, 0.028, 0.021, 0.021, 0.024, 0.028, 0.029, 0.02];
 
 const drawTail = (ctx: CanvasRenderingContext2D, color: number): void => {
@@ -210,7 +197,6 @@ const drawTail = (ctx: CanvasRenderingContext2D, color: number): void => {
     const [x, y] = at(t);
     const [nextX, nextY] = at(t + 1.1 / steps);
     const half = sample(TAIL_SHAPE, t) * DRAGONFLY_LENGTH;
-    // Dark rings where the segments meet.
     const inSegment = (t * TAIL.segments) % 1;
     const light = inSegment > 0.78 ? 0.3 : 1;
 
@@ -228,7 +214,6 @@ const drawTail = (ctx: CanvasRenderingContext2D, color: number): void => {
     ctx.fill();
   }
 
-  // Two small claspers at the end.
   const [endX, endY] = at(1);
   ctx.strokeStyle = paint(color, 0.35);
   ctx.lineWidth = 2;
@@ -261,8 +246,7 @@ const drawLegs = (ctx: CanvasRenderingContext2D, isResting: boolean): void => {
             [feetX + knee, (hipY + feetY) / 2 + 1],
             [feetX + foot, feetY + 2],
           ]
-        : // In the air the legs are folded under the body.
-          [
+        : [
             [hipX, hipY],
             [hipX + 4, hipY + 7],
             [hipX - 6, hipY + 9],
@@ -280,7 +264,6 @@ const drawBody = (
 
   const chest = project(0.17, 0.035, 0);
   drawBall(ctx, chest, [17, 11.5], thorax, -0.18);
-  // Pale stripes on the side.
   ctx.strokeStyle = paint(thorax, 1.62, 0.75);
   ctx.lineWidth = 2.2;
   for (const shift of [-5, 3]) {
@@ -301,7 +284,6 @@ const drawBody = (
   ctx.fill();
 };
 
-/** A dragonfly looking to the right, frame by frame. */
 export const createDragonflyTextures = (colors: IDragonflyColors): Texture[] =>
   createSpriteSheet(
     { cell: CELL, columns: COLUMNS, frames: BEAT_FRAMES + REST_FRAMES },

@@ -8,12 +8,10 @@ import { Spinner } from '../Spinner/Spinner';
 import styles from './TitleScreen.module.css';
 
 interface ITitleScreenProps {
-  /** The button is pressed: the game is about to open. */
   isEntering: boolean;
   onStart: () => void;
 }
 
-/** What the loader turns into: the name in the sky, the way in on the water. */
 export function TitleScreen({ isEntering, onStart }: ITitleScreenProps) {
   const { t } = useTranslation();
 

@@ -4,7 +4,6 @@ import { SlidingTextTabs } from '../SlidingTextTabs/SlidingTextTabs';
 
 export type GearFilterType = 'all' | 'float' | 'feeder' | 'spinning';
 
-/** What the tackle is divided by, with the names from the translations. */
 const FILTERS: Record<
   'rod' | 'hook',
   readonly { id: GearFilterType; name: string }[]
@@ -26,7 +25,6 @@ interface IGearFilterProps {
   type: keyof typeof FILTERS;
   value: GearFilterType;
   onChange: (value: GearFilterType) => void;
-  /** Lures have a list of their own among the player's things. */
   hasSpinning?: boolean;
 }
 

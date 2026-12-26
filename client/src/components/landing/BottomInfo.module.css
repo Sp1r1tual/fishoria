@@ -2,7 +2,6 @@
   position: relative;
   overflow: hidden;
   padding: 24px 0;
-  /* A finger leads the fish to the sides and scrolls the page up and down. */
   touch-action: pan-y;
 }
 

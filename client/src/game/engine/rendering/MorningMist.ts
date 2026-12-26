@@ -5,33 +5,26 @@ import type { WeatherType } from '@/common/types';
 const TEXTURE_WIDTH = 512;
 const TEXTURE_HEIGHT = 128;
 
-/** Hours of the game: the mist rises before dawn and melts in the sun. */
 const MIST_HOURS = { rises: 4, thick: 5.5, thins: 7.5, gone: 10 };
 const WEATHER_MIST: Record<WeatherType, number> = {
   clear: 1,
   cloudy: 1.2,
   rain: 0.45,
 };
-/** Share of the way to a new thickness covered in a second. */
 const CHANGE_PER_SEC = 0.3;
 
-/** Bluish before the sun is up, warm after. */
 const COLD_COLOR = [0x9a, 0xa8, 0xc4];
 const WARM_COLOR = [0xff, 0xf6, 0xea];
 const SUNRISE = { from: 4.5, to: 5.5 };
 
 interface ILayer {
-  /** Top and height, in shares of the screen, counted from the far shore. */
   top: number;
   height: number;
   alpha: number;
-  /** Width of the drawn piece of mist, in heights of the screen. */
   stretch: number;
-  /** Drift in heights of the screen per second. */
   drift: number;
 }
 
-/** Far mist hides the foot of the shore, near wisps are hardly there. */
 const LAYERS: readonly ILayer[] = [
   { top: -0.1, height: 0.17, alpha: 0.55, stretch: 1.9, drift: 0.006 },
   { top: -0.045, height: 0.2, alpha: 0.4, stretch: 2.7, drift: -0.009 },
@@ -43,7 +36,6 @@ const smoothstep = (from: number, to: number, x: number): number => {
   return t * t * (3 - 2 * t);
 };
 
-/** 0–1 (a little more under clouds): how thick the mist is at this hour. */
 export const getMistStrength = (hour: number, weather: WeatherType): number =>
   smoothstep(MIST_HOURS.rises, MIST_HOURS.thick, hour) *
   (1 - smoothstep(MIST_HOURS.thins, MIST_HOURS.gone, hour)) *
@@ -58,7 +50,6 @@ const getMistColor = (hour: number): number => {
   );
 };
 
-/** Soft noise whose left and right edges meet. */
 const createNoise = (cellsX: number, cellsY: number) => {
   const grid = Array.from({ length: cellsX * (cellsY + 1) }, Math.random);
   const at = (x: number, y: number) => grid[y * cellsX + (x % cellsX)];
@@ -93,7 +84,6 @@ function createMistTexture(): Texture {
 
   for (let y = 0; y < TEXTURE_HEIGHT; y++) {
     const v = (y + 0.5) / TEXTURE_HEIGHT;
-    // Thickest low over the water, fading to nothing at both edges.
     const body = smoothstep(0, 0.6, v) * (1 - smoothstep(0.62, 1, v));
     for (let x = 0; x < TEXTURE_WIDTH; x++) {
       const u = x / TEXTURE_WIDTH;
@@ -110,7 +100,6 @@ function createMistTexture(): Texture {
   return Texture.from(canvas);
 }
 
-/** A light mist over the water at dawn, drifting along the far shore. */
 export class MorningMist {
   private readonly container = new Container();
   private readonly texture = createMistTexture();
@@ -129,7 +118,6 @@ export class MorningMist {
     parent.addChild(this.container);
   }
 
-  /** `shoreY`: where the water meets the far shore, px. */
   resize(width: number, height: number, shoreY: number): void {
     this.screenHeight = height;
     LAYERS.forEach((layer, i) => {
@@ -144,7 +132,6 @@ export class MorningMist {
     });
   }
 
-  /** `hour`: of the game, with its fraction. */
   update(dt: number, hour: number, weather: WeatherType): void {
     const target = getMistStrength(hour, weather);
     this.strength ??= target;

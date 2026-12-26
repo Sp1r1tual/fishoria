@@ -11,17 +11,13 @@ import brokenTackle from '@/assets/ui/gear_fail.webp';
 import styles from './ErrorScreen.module.css';
 
 interface ErrorScreenProps {
-  /** Shown big. Without it there is a picture of broken tackle. */
   code?: string;
   title: string;
   text: string;
-  /** For developers only. */
   details?: string;
-  /** Buttons that lead away from here. */
   children: ReactNode;
 }
 
-/** A sign hung over the lake: what went wrong and what to do about it. */
 export function ErrorScreen({
   code,
   title,
@@ -29,7 +25,6 @@ export function ErrorScreen({
   details,
   children,
 }: ErrorScreenProps) {
-  // The game may break before it takes the first loading screen away.
   useEffect(() => {
     hideInitialLoader();
   }, []);

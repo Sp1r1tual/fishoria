@@ -115,7 +115,6 @@ export interface IPlayerProfile {
   createdAt: string;
 }
 
-/** What the server returns for someone else's profile. */
 export interface IPublicPlayerProfile {
   id: string;
   level: number;

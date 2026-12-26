@@ -8,7 +8,6 @@ interface CollapseProps {
   className?: string;
 }
 
-/** Opens to the real height of its content, however long it is. */
 export function Collapse({ isOpen, children, className }: CollapseProps) {
   return (
     <div className={`${styles.collapse} ${isOpen ? styles.open : ''}`}>
