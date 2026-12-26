@@ -1,4 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{ "path": "/newsletter/send", "schedule": "0 15 * * *" }]
+  "crons": [
+    {
+      "path": "/newsletter/send",
+      "schedule": "0 15 * * *"
+    },
+    {
+      "path": "/maintenance/activation-reminders",
+      "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/maintenance/old-avatars",
+      "schedule": "0 4 * * *"
+    },
+    {
+      "path": "/maintenance/weekly-report",
+      "schedule": "0 6 * * 1"
+    }
+  ]
 }

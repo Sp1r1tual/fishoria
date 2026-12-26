@@ -1,7 +1,8 @@
 import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { createHmac, timingSafeEqual } from 'crypto';
+import { createHmac } from 'crypto';
 
+import { isSameSecret } from '../common/utils/secret.util';
 import { MailService } from '../mail/mail.service';
 import { NewsletterEntity } from './entities/newsletter.entity';
 
@@ -26,11 +27,6 @@ interface IDueLetter {
   send: (unsubscribeUrl: string) => Promise<boolean>;
 }
 
-const isSame = (a: string, b: string): boolean => {
-  const [first, second] = [Buffer.from(a), Buffer.from(b)];
-  return first.length === second.length && timingSafeEqual(first, second);
-};
-
 @Injectable()
 export class NewsletterService {
   private readonly logger = new Logger(NewsletterService.name);
@@ -53,7 +49,7 @@ export class NewsletterService {
 
   /** Checks the link of a letter. Returns the language of the player. */
   async checkUnsubscribeLink(userId: string, token: string): Promise<string> {
-    if (!isSame(token, this.sign(userId))) {
+    if (!isSameSecret(token, this.sign(userId))) {
       throw new ForbiddenException('Invalid unsubscribe link');
     }
     return (await this.newsletterEntity.findUserLanguage(userId)) ?? 'en';
@@ -61,11 +57,6 @@ export class NewsletterService {
 
   async unsubscribe(userId: string) {
     await this.newsletterEntity.unsubscribe(userId);
-  }
-
-  isCronRequest(authorization = ''): boolean {
-    const secret = this.configService.get<string>('CRON_SECRET');
-    return !!secret && isSame(authorization, `Bearer ${secret}`);
   }
 
   /** Sends what is due today, at most one letter to a player. */

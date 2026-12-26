@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
 const AVATARS_BUCKET = 'avatars';
+const LIST_PAGE = 1000;
 
 @Injectable()
 export class SupabaseStorageService {
@@ -16,6 +17,27 @@ export class SupabaseStorageService {
     )!;
 
     this.supabase = createClient(url, serviceKey);
+  }
+
+  async listAvatars(): Promise<string[]> {
+    const names: string[] = [];
+    for (;;) {
+      const { data, error } = await this.supabase.storage
+        .from(AVATARS_BUCKET)
+        .list('', { limit: LIST_PAGE, offset: names.length });
+      if (error) throw error;
+
+      names.push(...data.map(({ name }) => name));
+      if (data.length < LIST_PAGE) return names;
+    }
+  }
+
+  async removeAvatars(names: string[]): Promise<number> {
+    const { data, error } = await this.supabase.storage
+      .from(AVATARS_BUCKET)
+      .remove(names);
+    if (error) throw error;
+    return data.length;
   }
 
   async uploadAvatarFromBuffer(

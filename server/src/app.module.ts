@@ -13,6 +13,7 @@ import { NewsModule } from './news/news.module';
 import { NewsletterModule } from './newsletter/newsletter.module';
 import { QuestModule } from './quest/quest.module';
 import { MailModule } from './mail/mail.module';
+import { MaintenanceModule } from './maintenance/maintenance.module';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { RedisModule } from './common/redis/redis.module';
 import { AchievementsModule } from './achievements/achievements.module';
@@ -49,6 +50,7 @@ import { validateEnv } from './common/configs/env.validation';
     GameModule,
     NewsModule,
     NewsletterModule,
+    MaintenanceModule,
     QuestModule,
     AchievementsModule,
   ],

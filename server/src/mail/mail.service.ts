@@ -9,13 +9,16 @@ import nodemailer, { Transporter } from 'nodemailer';
 import type { ILetter } from './templates/layout';
 import {
   getActivationLetter,
+  getActivationReminderLetter,
   getBanLetter,
   getComebackLetter,
   getNewsLetter,
   getPasswordChangedLetter,
   getPasswordResetLetter,
+  getReportLetter,
   getUnbanLetter,
   type ILetterContext,
+  type IReportRow,
 } from './templates/letters';
 
 export interface IRecipient {
@@ -77,6 +80,24 @@ export class MailService {
       player,
       getPasswordChangedLetter(this.getContext(player), new Date()),
     );
+  }
+
+  /** Returns whether the letter has left. */
+  sendActivationReminder(
+    player: IRecipient,
+    link: string,
+    timeLeftMs: number,
+  ): Promise<boolean> {
+    return this.send(
+      player,
+      getActivationReminderLetter(this.getContext(player), link, timeLeftMs),
+    );
+  }
+
+  /** Returns whether the letter has left. */
+  sendReport(email: string, rows: IReportRow[]): Promise<boolean> {
+    const owner = { email, language: 'uk' };
+    return this.send(owner, getReportLetter(this.getContext(owner), rows));
   }
 
   /** Letters by consent. They return whether the letter has left. */

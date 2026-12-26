@@ -5,7 +5,6 @@ type Deps = ConstructorParameters<typeof NewsletterService>;
 const DAY = 24 * 60 * 60 * 1000;
 const ago = (days: number) => new Date(Date.now() - days * DAY);
 
-const SECRET = 'cron-secret-cron-secret';
 const NEWS = {
   createdAt: ago(1),
   translations: [
@@ -40,7 +39,6 @@ const setup = (
   const env: Record<string, string> = {
     API_URL: 'https://api.test',
     JWT_SECRET: 'jwt-secret',
-    CRON_SECRET: SECRET,
   };
   const service = new NewsletterService(
     entity as unknown as Deps[0],
@@ -108,7 +106,7 @@ describe('NewsletterService.sendDue', () => {
   });
 });
 
-describe('NewsletterService: who may do what', () => {
+describe('NewsletterService: the link to unsubscribe', () => {
   it('accepts only the link made for this player', async () => {
     const { service, mail } = setup([player()]);
     await service.sendDue();
@@ -122,22 +120,5 @@ describe('NewsletterService: who may do what', () => {
       service.checkUnsubscribeLink('someone-else', token),
     ).rejects.toThrow('Invalid unsubscribe link');
     await expect(service.checkUnsubscribeLink('player', '')).rejects.toThrow();
-  });
-
-  it('starts the mailing only for the host', () => {
-    const { service } = setup([]);
-    expect(service.isCronRequest(`Bearer ${SECRET}`)).toBe(true);
-    expect(service.isCronRequest('Bearer wrong')).toBe(false);
-    expect(service.isCronRequest()).toBe(false);
-  });
-
-  it('starts it for nobody when the secret is not set', () => {
-    const service = new NewsletterService(
-      {} as Deps[0],
-      {} as Deps[1],
-      { get: () => undefined } as unknown as Deps[2],
-    );
-    expect(service.isCronRequest('Bearer undefined')).toBe(false);
-    expect(service.isCronRequest('Bearer ')).toBe(false);
   });
 });

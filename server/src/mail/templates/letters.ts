@@ -82,6 +82,48 @@ export const getActivationLetter = (
     context,
   );
 
+export const getActivationReminderLetter = (
+  context: ILetterContext,
+  link: string,
+  timeLeftMs: number,
+): ILetter => {
+  const hours = Math.max(1, Math.floor(timeLeftMs / HOUR));
+  const timeLeft = formatDuration(hours * HOUR, context.language);
+
+  return renderLetter(
+    isUkrainian(context.language)
+      ? {
+          subject: 'Ваш акаунт у Fishoria ще не активовано',
+          preview: `Він видалиться приблизно через ${timeLeft}.`,
+          title: 'Вудка ще чекає на вас',
+          paragraphs: [
+            greet(context),
+            `Ви зареєструвалися у Fishoria, але не підтвердили пошту. Приблизно через ${timeLeft} акаунт видалиться.`,
+          ],
+          button: { label: 'Активувати акаунт', link },
+          showsLink: true,
+          notes: [
+            'Якщо ви не реєструвалися або передумали, нічого робити не треба: акаунт зникне сам.',
+          ],
+        }
+      : {
+          subject: 'Your Fishoria account is not activated yet',
+          preview: `It will be deleted in about ${timeLeft}.`,
+          title: 'Your rod is still waiting',
+          paragraphs: [
+            greet(context),
+            `You signed up for Fishoria but did not confirm your email. In about ${timeLeft} the account will be deleted.`,
+          ],
+          button: { label: 'Activate account', link },
+          showsLink: true,
+          notes: [
+            'If you did not sign up or changed your mind, there is nothing to do: the account will be gone by itself.',
+          ],
+        },
+    context,
+  );
+};
+
 export const getPasswordResetLetter = (
   context: ILetterContext,
   link: string,
@@ -302,5 +344,30 @@ export const getUnbanLetter = (context: ILetterContext): ILetter =>
           ],
           button: { label: 'Play', link: context.siteUrl },
         },
+    context,
+  );
+
+export interface IReportRow {
+  label: string;
+  value: string;
+}
+
+/** Only the owner of the game reads it: there is no English version. */
+export const getReportLetter = (
+  context: ILetterContext,
+  rows: IReportRow[],
+): ILetter =>
+  renderLetter(
+    {
+      subject: 'Fishoria: підсумки тижня',
+      preview: rows
+        .slice(0, 2)
+        .map(({ label, value }) => `${label}: ${value}`)
+        .join(' · '),
+      title: 'Підсумки тижня',
+      paragraphs: ['Що було на озерах за останні 7 днів.'],
+      details: rows,
+      button: { label: 'Відкрити гру', link: context.siteUrl },
+    },
     context,
   );

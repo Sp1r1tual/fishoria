@@ -3,9 +3,7 @@ import {
   Controller,
   Get,
   Header,
-  Headers,
   HttpCode,
-  NotFoundException,
   Post,
   Query,
   UseGuards,
@@ -15,6 +13,7 @@ import { ZodValidationPipe } from 'nestjs-zod';
 
 import { GetUserId } from '../auth/decorators/get-user-id.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CronGuard } from '../common/guards/cron.guard';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
 import { NewsletterService } from './newsletter.service';
 import { getUnsubscribePage } from './unsubscribe-page';
@@ -68,11 +67,9 @@ export class NewsletterController {
   }
 
   /** The host calls it once a day: see `crons` in vercel.json. */
+  @UseGuards(CronGuard)
   @Get('send')
-  sendDue(@Headers('authorization') authorization?: string) {
-    if (!this.newsletterService.isCronRequest(authorization)) {
-      throw new NotFoundException();
-    }
+  sendDue() {
     return this.newsletterService.sendDue();
   }
 

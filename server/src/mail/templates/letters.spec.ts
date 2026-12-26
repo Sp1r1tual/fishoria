@@ -1,6 +1,7 @@
 import type { ILetter } from './layout';
 import {
   getActivationLetter,
+  getActivationReminderLetter,
   getBanLetter,
   getComebackLetter,
   getNewsLetter,
@@ -20,6 +21,8 @@ const context = (language: string, username: string | null = 'Рибалка') =
 
 const LETTERS: Record<string, (language: string) => ILetter> = {
   activation: (language) => getActivationLetter(context(language, null), LINK),
+  'activation reminder': (language) =>
+    getActivationReminderLetter(context(language, null), LINK, 60 * MINUTE),
   'password reset': (language) =>
     getPasswordResetLetter(context(language, null), LINK, 15 * MINUTE),
   'password changed': (language) =>
@@ -70,6 +73,16 @@ describe('links', () => {
       expect(plain(text)).toContain(phrase);
     },
   );
+});
+
+it('the reminder says how much time is left', () => {
+  const { text } = getActivationReminderLetter(
+    context('uk'),
+    LINK,
+    12.7 * 60 * MINUTE,
+  );
+  expect(text.replace(/\u00a0/g, ' ')).toContain('через 12 годин');
+  expect(text).toContain(LINK);
 });
 
 describe('the name of the player', () => {
