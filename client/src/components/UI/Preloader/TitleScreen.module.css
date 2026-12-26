@@ -69,7 +69,7 @@
   width: 100%;
   min-height: 96px;
   margin-top: auto;
-  margin-bottom: 12vh;
+  margin-bottom: 21vh;
 }
 
 .start.start {
@@ -145,7 +145,7 @@
   }
 
   .action {
-    margin-bottom: 11vh;
+    margin-bottom: 20vh;
   }
 
   .start.start {
@@ -171,7 +171,7 @@
 
   .action {
     min-height: 68px;
-    margin-bottom: 4vh;
+    margin-bottom: 12vh;
   }
 
   .start.start {
