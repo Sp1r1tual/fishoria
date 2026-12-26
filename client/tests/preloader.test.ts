@@ -28,12 +28,21 @@ describe('preloader', () => {
     vi.restoreAllMocks();
   });
 
-  it('does not hold the player for the lake pictures', () => {
+  it('holds the player only for the first screens', () => {
     const { required, later } = discoverAssets();
-    expect(required.length).toBeGreaterThan(50);
-    expect(required.some((url) => url.includes('/locations/'))).toBe(false);
-    expect(required.every((url) => !url.startsWith('http'))).toBe(true);
-    expect(later.filter((url) => url.includes('/locations/'))).toHaveLength(12);
+    expect(required.length).toBeGreaterThan(20);
+    expect(required.every((url) => /\/(ui|music)\//.test(url))).toBe(true);
+    expect(later.some((url) => url.includes('/gear/'))).toBe(true);
+    expect(later.some((url) => url.endsWith('.mp3'))).toBe(true);
+  });
+
+  it('loads only the first lake ahead', () => {
+    const { required, later } = discoverAssets();
+    const lakes = [...required, ...later].filter((url) =>
+      url.includes('/locations/'),
+    );
+    expect(lakes).toHaveLength(1);
+    expect(lakes[0]).toContain('forest_lake');
   });
 
   it('only moves forward and ends at 100', async () => {

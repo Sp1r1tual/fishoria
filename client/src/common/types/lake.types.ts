@@ -38,6 +38,7 @@ export interface IObstacle {
 export interface ITimeOfDayLakeConfig {
   waterColor: number;
   bgImageUrl: string;
+  thumbnailUrl: string;
 }
 
 export type BirdType = 'gull' | 'duck' | 'pigeon' | 'swallow';

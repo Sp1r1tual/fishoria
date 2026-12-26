@@ -5,7 +5,7 @@
   height: 100%;
   overflow: hidden;
   /* Under the light too: alone, without the picture, it is plain white. */
-  background: #16202e;
+  background: #16202e center / cover;
 }
 
 .still img {

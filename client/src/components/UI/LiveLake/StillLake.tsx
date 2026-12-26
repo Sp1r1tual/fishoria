@@ -16,6 +16,7 @@ interface IStillLakeProps {
 export function StillLake({ lake, className = '' }: IStillLakeProps) {
   const weather = useAppSelector((s) => s.game.weather);
   const timeOfDay = TimeManager.getTimeOfDay();
+  const { bgImageUrl, thumbnailUrl } = lake.timeOfDayConfig[timeOfDay];
   const light = getSceneLight(timeOfDay, weather).map(Math.round);
 
   return (
@@ -23,8 +24,9 @@ export function StillLake({ lake, className = '' }: IStillLakeProps) {
       className={`${styles.still} ${
         weather === 'clear' ? '' : styles.grey
       } ${className}`}
+      style={{ backgroundImage: `url(${thumbnailUrl})` }}
     >
-      <img src={lake.timeOfDayConfig[timeOfDay].bgImageUrl} alt="" />
+      <img src={bgImageUrl} alt="" />
       <span style={{ background: `rgb(${light.join(' ')})` }} />
     </div>
   );

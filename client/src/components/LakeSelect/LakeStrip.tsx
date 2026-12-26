@@ -42,7 +42,7 @@ export function LakeStrip({ lakes, chosenId, onChoose }: ILakeStripProps) {
             onChoose(lake.id);
           }}
         >
-          <img src={lake.timeOfDayConfig.day.bgImageUrl} alt="" />
+          <img src={lake.timeOfDayConfig.day.thumbnailUrl} alt="" />
           {isLocked && (
             <span className={styles.lock}>
               <LockIcon />

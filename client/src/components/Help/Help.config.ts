@@ -15,7 +15,7 @@ import wobblerIcon from '@/assets/ui/wobbler_lure.webp';
 
 const fish = (id: string) => FISH_SPECIES[id]?.imageUrl;
 const lake = (id: string) =>
-  LAKES.find((l) => l.id === id)?.timeOfDayConfig.day.bgImageUrl;
+  LAKES.find((l) => l.id === id)?.timeOfDayConfig.day.thumbnailUrl;
 
 /**
  * The pictures of the topics and of their questions, in the order of

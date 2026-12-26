@@ -12,6 +12,18 @@ import mountainDayImg from '@/assets/locations/05_mountain_river_day.webp';
 import mountainNightImg from '@/assets/locations/05_mountain_river_night.webp';
 import seaDayImg from '@/assets/locations/06_black_sea_day.webp';
 import seaNightImg from '@/assets/locations/06_black_sea_night.webp';
+import forestDayThumb from '@/assets/thumbnails/01_forest_lake_day.webp';
+import forestNightThumb from '@/assets/thumbnails/01_forest_lake_night.webp';
+import canalDayThumb from '@/assets/thumbnails/02_pasture_canal_day.webp';
+import canalNightThumb from '@/assets/thumbnails/02_pasture_canal_night.webp';
+import farmDayThumb from '@/assets/thumbnails/03_reservoir_day.webp';
+import farmNightThumb from '@/assets/thumbnails/03_reservoir_night.webp';
+import cityDayThumb from '@/assets/thumbnails/04_city_lake_day.webp';
+import cityNightThumb from '@/assets/thumbnails/04_city_lake_night.webp';
+import mountainDayThumb from '@/assets/thumbnails/05_mountain_river_day.webp';
+import mountainNightThumb from '@/assets/thumbnails/05_mountain_river_night.webp';
+import seaDayThumb from '@/assets/thumbnails/06_black_sea_day.webp';
+import seaNightThumb from '@/assets/thumbnails/06_black_sea_night.webp';
 
 export const LAKES: ILakeConfig[] = [
   {
@@ -90,21 +102,25 @@ export const LAKES: ILakeConfig[] = [
         waterColor: 0x1e5c42,
 
         bgImageUrl: forestDayImg,
+        thumbnailUrl: forestDayThumb,
       },
       day: {
         waterColor: 0x1e6b8a,
 
         bgImageUrl: forestDayImg,
+        thumbnailUrl: forestDayThumb,
       },
       evening: {
         waterColor: 0x1a3a4a,
 
         bgImageUrl: forestDayImg,
+        thumbnailUrl: forestDayThumb,
       },
       night: {
         waterColor: 0x0a1a12,
 
         bgImageUrl: forestNightImg,
+        thumbnailUrl: forestNightThumb,
       },
     },
     environment: {
@@ -212,18 +228,22 @@ export const LAKES: ILakeConfig[] = [
       morning: {
         waterColor: 0x2a5a5a,
         bgImageUrl: canalDayImg,
+        thumbnailUrl: canalDayThumb,
       },
       day: {
         waterColor: 0x2e6b6b,
         bgImageUrl: canalDayImg,
+        thumbnailUrl: canalDayThumb,
       },
       evening: {
         waterColor: 0x1a3a3a,
         bgImageUrl: canalDayImg,
+        thumbnailUrl: canalDayThumb,
       },
       night: {
         waterColor: 0x0a1a1a,
         bgImageUrl: canalNightImg,
+        thumbnailUrl: canalNightThumb,
       },
     },
     environment: {
@@ -332,18 +352,22 @@ export const LAKES: ILakeConfig[] = [
       morning: {
         waterColor: 0x1f5c6a,
         bgImageUrl: cityDayImg,
+        thumbnailUrl: cityDayThumb,
       },
       day: {
         waterColor: 0x226b80,
         bgImageUrl: cityDayImg,
+        thumbnailUrl: cityDayThumb,
       },
       evening: {
         waterColor: 0x184252,
         bgImageUrl: cityDayImg,
+        thumbnailUrl: cityDayThumb,
       },
       night: {
         waterColor: 0x081520,
         bgImageUrl: cityNightImg,
+        thumbnailUrl: cityNightThumb,
       },
     },
     environment: {
@@ -446,21 +470,25 @@ export const LAKES: ILakeConfig[] = [
         waterColor: 0x1a5a7a,
 
         bgImageUrl: farmDayImg,
+        thumbnailUrl: farmDayThumb,
       },
       day: {
         waterColor: 0x1e7fb0,
 
         bgImageUrl: farmDayImg,
+        thumbnailUrl: farmDayThumb,
       },
       evening: {
         waterColor: 0x124560,
 
         bgImageUrl: farmDayImg,
+        thumbnailUrl: farmDayThumb,
       },
       night: {
         waterColor: 0x071828,
 
         bgImageUrl: farmNightImg,
+        thumbnailUrl: farmNightThumb,
       },
     },
     environment: {
@@ -572,18 +600,22 @@ export const LAKES: ILakeConfig[] = [
       morning: {
         waterColor: 0x1c4d6b,
         bgImageUrl: mountainDayImg,
+        thumbnailUrl: mountainDayThumb,
       },
       day: {
         waterColor: 0x225c80,
         bgImageUrl: mountainDayImg,
+        thumbnailUrl: mountainDayThumb,
       },
       evening: {
         waterColor: 0x143c57,
         bgImageUrl: mountainDayImg,
+        thumbnailUrl: mountainDayThumb,
       },
       night: {
         waterColor: 0x051a2e,
         bgImageUrl: mountainNightImg,
+        thumbnailUrl: mountainNightThumb,
       },
     },
     environment: {
@@ -704,18 +736,22 @@ export const LAKES: ILakeConfig[] = [
       morning: {
         waterColor: 0x0f3652,
         bgImageUrl: seaDayImg,
+        thumbnailUrl: seaDayThumb,
       },
       day: {
         waterColor: 0x124263,
         bgImageUrl: seaDayImg,
+        thumbnailUrl: seaDayThumb,
       },
       evening: {
         waterColor: 0x0a2d45,
         bgImageUrl: seaDayImg,
+        thumbnailUrl: seaDayThumb,
       },
       night: {
         waterColor: 0x031524,
         bgImageUrl: seaNightImg,
+        thumbnailUrl: seaNightThumb,
       },
     },
     environment: {

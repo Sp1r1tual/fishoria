@@ -19,11 +19,24 @@ import { updateSettings } from '@/store/slices/settingsSlice';
 import { selectGlobalConnectionStatus } from '@/store/slices/onlineSlice';
 
 import { LAKES } from '@/common/configs/game';
+import { TimeManager } from '@/game/managers/TimeManager';
 import { isLakeUnlocked } from '@/common/utils/lake.util';
 
 import boatIcon from '@/assets/ui/boat.webp';
 
 import styles from './LakeSelect.module.css';
+
+/** One swipe away: loaded ahead, after everything the player already sees. */
+const preloadNeighbours = (lake: (typeof LAKES)[number]) => {
+  const index = LAKES.indexOf(lake);
+  const timeOfDay = TimeManager.getTimeOfDay();
+  for (const neighbour of [LAKES[index + 1], LAKES[index - 1]]) {
+    if (!neighbour) continue;
+    const picture = new Image();
+    picture.fetchPriority = 'low';
+    picture.src = neighbour.timeOfDayConfig[timeOfDay].bgImageUrl;
+  }
+};
 
 export function LakeSelect() {
   const dispatch = useAppDispatch();
@@ -43,6 +56,8 @@ export function LakeSelect() {
   const lake =
     LAKES.find(({ id }) => id === (chosen?.id ?? lastLakeId)) ?? LAKES[0];
   const previousLake = LAKES.find(({ id }) => id === chosen?.previousId);
+
+  useEffect(() => preloadNeighbours(lake), [lake]);
 
   useEffect(() => {
     if (pendingLakeId && (connectionStatus === 'online' || !onlineMode)) {

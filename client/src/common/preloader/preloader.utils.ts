@@ -1,10 +1,18 @@
 import type { IPreloadPlan } from '@/common/types';
 
+import { TimeManager } from '@/game/managers/TimeManager';
+
+import { LAKES } from '@/common/configs/game';
+
 const WOOD_PATTERN_URL =
   'https://www.transparenttextures.com/patterns/wood-pattern.png';
 
-const SKIPPED_FOLDERS = /\/assets\/(global|landing|fish|intro)\//;
-const LAKES_FOLDER = '/assets/locations/';
+/** The lakes are heavy: each one loads when the player looks at it. */
+const SKIPPED_FOLDERS = /\/assets\/(global|landing|fish|intro|locations)\//;
+const FIRST_SCREENS = /\/assets\/(ui\/|music\/click\.)/;
+
+const getFirstLakeUrl = () =>
+  LAKES[0].timeOfDayConfig[TimeManager.getTimeOfDay()].bgImageUrl;
 
 export function discoverAssets(): IPreloadPlan {
   const pictures = import.meta.glob<string>(
@@ -18,22 +26,17 @@ export function discoverAssets(): IPreloadPlan {
   });
 
   const required = new Set<string>();
-  const lakesByDay = new Set<string>();
-  const lakesOther = new Set<string>();
+  const later = new Set([WOOD_PATTERN_URL, getFirstLakeUrl()]);
 
-  for (const [path, url] of Object.entries({ ...pictures, ...sounds })) {
+  for (const [path, url] of Object.entries({ ...sounds, ...pictures })) {
     const p = path.toLowerCase();
     if (SKIPPED_FOLDERS.test(p)) continue;
 
-    if (!p.includes(LAKES_FOLDER)) required.add(url);
-    else if (p.includes('_day.')) lakesByDay.add(url);
-    else lakesOther.add(url);
+    if (FIRST_SCREENS.test(p)) required.add(url);
+    else later.add(url);
   }
 
-  return {
-    required: [...required],
-    later: [WOOD_PATTERN_URL, ...lakesByDay, ...lakesOther],
-  };
+  return { required: [...required], later: [...later] };
 }
 
 export async function runPool<T>(
