@@ -13,11 +13,7 @@ describe('RedisService cache helpers', () => {
   const realFetch = global.fetch;
 
   const answer = (result: string | null) =>
-    fetchMock.mockResolvedValue(
-      Response.json([
-        { result: result && Buffer.from(result).toString('base64') },
-      ]),
-    );
+    fetchMock.mockResolvedValue(Response.json([{ result }]));
   const fail = () =>
     fetchMock.mockResolvedValue(
       Response.json({ error: 'down' }, { status: 400 }),

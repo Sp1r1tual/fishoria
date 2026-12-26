@@ -7,12 +7,7 @@ import { isBaitId, isGroundbaitId } from '../common/configs/prices.config';
 const NO_GROUNDBAIT = 'none';
 
 type InventoryTargetType =
-  | 'rod'
-  | 'reel'
-  | 'line'
-  | 'hook'
-  | 'bait'
-  | 'groundbait';
+  'rod' | 'reel' | 'line' | 'hook' | 'bait' | 'groundbait';
 
 @Injectable()
 export class InventoryService {

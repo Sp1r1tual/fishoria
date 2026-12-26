@@ -24,7 +24,7 @@ Real-time WebSocket server for **Fishoria**. Handles live chat, game events, and
 | **Database**   | [PostgreSQL (Supabase)](https://supabase.com/)                                 |
 | **Caching**    | [Redis (Upstash)](https://upstash.com/)                                        |
 | **Validation** | [Zod 4](https://zod.dev/) & [nestjs-zod](https://github.com/risen7/nestjs-zod) |
-| **Auth**       | [Passport.js](https://www.passportjs.org/) – JWT                               |
+| **Auth**       | [@nestjs/jwt](https://github.com/nestjs/jwt) – JWT                               |
 | **Language**   | TypeScript 5                                                                   |
 
 ---

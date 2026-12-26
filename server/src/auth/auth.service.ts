@@ -7,7 +7,6 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { randomBytes } from 'crypto';
-import { add } from 'date-fns';
 import ms from 'ms';
 import * as bcrypt from 'bcrypt';
 
@@ -242,9 +241,7 @@ export class AuthService {
     const expiresIn = this.configService.get<string>(
       'JWT_REFRESH_TOKEN_EXPIRATION',
     )!;
-    const expiresAt = add(new Date(), {
-      seconds: ms(expiresIn as ms.StringValue) / 1000,
-    });
+    const expiresAt = new Date(Date.now() + ms(expiresIn as ms.StringValue));
 
     return await this.authEntity.createRefreshToken({
       token,
@@ -304,9 +301,7 @@ export class AuthService {
     const expiresIn = this.configService.get<string>(
       'JWT_RESET_TOKEN_EXPIRATION',
     )!;
-    const expiresAt = add(new Date(), {
-      seconds: ms(expiresIn as ms.StringValue) / 1000,
-    });
+    const expiresAt = new Date(Date.now() + ms(expiresIn as ms.StringValue));
 
     await this.authEntity.createPasswordResetToken({
       token,

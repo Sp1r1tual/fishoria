@@ -121,4 +121,3 @@ See [ADMIN_MODULE.md](ADMIN_MODULE.md) for `/admin/*` endpoints (ban/unban/check
 - `passport-local`: Local email/password strategy.
 - `bcrypt`: Password hashing (salt rounds: 10).
 - `ms`: Human-readable duration parsing.
-- `date-fns`: Token expiration calculation.
