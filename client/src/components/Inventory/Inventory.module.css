@@ -1,7 +1,35 @@
+/* The page and the window at the lake: everything is sewn of the same cloth. */
+:global(body):has(.camp) {
+  background-color: #1a2410;
+  --cloth: url('@/assets/keepnet/cloth.webp') 50% 0 / 640px;
+  --stitch: rgba(222, 218, 178, 0.45);
+  --soft-text: #dcdabd;
+  --panel-bg:
+    linear-gradient(rgba(14, 15, 8, 0.36), rgba(14, 15, 8, 0.36)), var(--cloth);
+  --panel-border: rgba(12, 13, 7, 0.75);
+  --footer-bg:
+    linear-gradient(rgba(14, 15, 8, 0.5), rgba(14, 15, 8, 0.62)), var(--cloth);
+  --footer-border: #14150c;
+  --window-bg:
+    linear-gradient(rgba(14, 15, 8, 0.68), rgba(14, 15, 8, 0.74)), var(--cloth);
+  --window-border: rgba(222, 218, 178, 0.28);
+}
+
+:global(body):has(.camp) :global(.panel),
+.inventory__stat {
+  border-radius: 10px;
+  outline: 1px dashed var(--stitch);
+  outline-offset: -6px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 230, 0.12),
+    0 5px 12px rgba(4, 8, 16, 0.45);
+}
+
+/* As high as the window may be from the start; the basis shrinks to it. */
 .inventory__modal_wrap {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 1 90dvh;
   min-height: 0;
 }
 
@@ -32,7 +60,6 @@
 .inventory__stat {
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
-  border-radius: var(--radius-lg);
   padding: 10px 4px;
   display: flex;
   flex-direction: column;
@@ -72,26 +99,98 @@
 .inventory__stat-label {
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--clr-muted);
+  color: var(--soft-text);
   text-transform: uppercase;
   letter-spacing: 0.01em;
   text-align: center;
   line-height: 1.2;
 }
 
-.inventory__table-container {
-  background: var(--panel-bg);
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  margin-bottom: 12px;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+.lawn {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100lvh;
+  pointer-events: none;
+  background: url('@/assets/keepnet/grass.webp') center / cover #1f2a13;
 }
 
-.inventory__modal_wrap .inventory__table-container {
+/* The bars it stands on: they stick out from under the short sides. */
+.cradle {
+  --bar: 9px;
+  --out: 17px;
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+.inventory__modal_wrap .cradle {
+  --bar: 6px;
+  --out: 9px;
   flex: 1;
+  min-height: 0;
+}
+
+.cradle::before {
+  content: '';
+  position: absolute;
+  inset: 44px calc(var(--out) * -1) 56px;
+  z-index: -1;
+  border: var(--bar) solid #55605b;
+  border-block-color: #3d4642;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
+    inset 2px 2px 0 1px rgba(214, 226, 218, 0.28),
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    5px 10px 9px rgba(3, 7, 1, 0.7);
+}
+
+@media (max-width: 599px), (max-height: 480px) {
+  .cradle {
+    --bar: 5px;
+    --out: 9px;
+  }
+}
+
+/* The cradle: rolls of cloth on a metal frame, and the net sagging in it. */
+.inventory__table-container,
+.inventory__empty-container {
+  --roll: 34px;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-height: 240px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  /* The sun comes from the upper left, as on the grass. */
+  background:
+    radial-gradient(
+      ellipse 75% 90% at 24% 12%,
+      rgba(255, 246, 180, 0.2),
+      transparent 70%
+    ),
+    var(--cloth);
+  background-clip: padding-box;
+  border: var(--roll) solid transparent;
+  border-image: url('@/assets/keepnet/frame.webp') 120 / var(--roll) round;
+  box-shadow:
+    inset 0 14px 26px -4px rgba(8, 9, 3, 0.75),
+    inset 0 -8px 20px -4px rgba(8, 9, 3, 0.55),
+    inset 14px 0 22px -10px rgba(8, 9, 3, 0.6),
+    inset -14px 0 22px -10px rgba(8, 9, 3, 0.6);
+  /* Not a box-shadow: the corners of the frame are cut out. */
+  filter: drop-shadow(0 9px 9px rgba(5, 10, 2, 0.7));
+}
+
+.inventory__modal_wrap .inventory__table-container,
+.inventory__modal_wrap .inventory__empty-container {
+  flex: 1;
+  margin-bottom: 0;
+  filter: none;
 }
 
 .with_fade {
@@ -140,23 +239,23 @@
   padding: 12px 16px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: var(--clr-muted);
+  color: var(--soft-text);
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.05);
-  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px dashed var(--stitch);
+  background: rgba(12, 13, 6, 0.42);
 }
 
 .inventory__table td {
   padding: 12px 14px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px dashed rgba(222, 218, 178, 0.24);
   font-size: 0.9rem;
   vertical-align: middle;
 }
 
 @media (hover: hover) {
   .inventory__table tr:hover {
-    background: rgba(255, 255, 255, 0.02);
+    background: rgba(255, 255, 230, 0.06);
   }
 }
 
@@ -168,14 +267,19 @@
     display: none;
   }
 
+  .inventory__table-container,
+  .inventory__empty-container {
+    --roll: 16px;
+  }
+
   .inventory__table th,
   .inventory__table td {
-    padding: 10px 8px;
+    padding: 10px 6px;
   }
 
   .inventory__table th:first-child,
   .inventory__table td:first-child {
-    padding-left: 12px;
+    padding-left: 8px;
   }
 }
 
@@ -190,7 +294,7 @@
   width: 84px;
   height: 42px;
   object-fit: contain;
-  filter: drop-shadow(0 3px 4px rgba(3, 10, 24, 0.5));
+  filter: drop-shadow(0 4px 4px rgba(6, 7, 2, 0.75));
 }
 
 @media (max-width: 480px) {
@@ -230,7 +334,7 @@
 
 .inventory__bait-cell,
 .inventory__lake-cell {
-  color: var(--clr-muted);
+  color: var(--soft-text);
   font-size: 0.8rem;
 }
 
@@ -250,19 +354,15 @@
 }
 
 .inventory__empty-container {
-  background: var(--panel-bg);
-  border: 1px solid var(--panel-border);
-  border-radius: var(--radius-lg);
-  padding: 24px 12px;
   flex: 1;
-  display: flex;
   align-items: center;
   justify-content: center;
+  padding: 24px 12px;
 }
 
 .inventory__empty {
   text-align: center;
-  color: var(--clr-muted);
+  color: var(--soft-text);
 }
 
 .inventory__empty-icon {
@@ -277,4 +377,58 @@
   width: 72px;
   height: 72px;
   object-fit: contain;
+}
+
+@media (max-height: 480px) {
+  .inventory__table-container,
+  .inventory__empty-container {
+    --roll: 15px;
+    min-height: 0;
+  }
+
+  .inventory__inner {
+    gap: 8px;
+  }
+
+  .inventory__stat {
+    flex-direction: row-reverse;
+    gap: 8px;
+    min-height: 36px;
+    padding: 6px 8px;
+    outline-offset: -4px;
+  }
+
+  .inventory__stat-value {
+    font-size: 0.95rem;
+  }
+
+  .inventory__stat-label {
+    font-size: 0.62rem;
+  }
+
+  .inventory__table th {
+    padding: 7px 9px;
+  }
+
+  .inventory__table td {
+    padding: 6px 9px;
+  }
+
+  .inventory__fish {
+    gap: 9px;
+  }
+
+  .inventory__fish-image {
+    width: 58px;
+    height: 30px;
+  }
+
+  .inventory__empty-icon {
+    margin-bottom: 6px;
+  }
+
+  .inventory__empty-icon img {
+    width: 48px;
+    height: 48px;
+  }
 }
