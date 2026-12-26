@@ -1,0 +1,273 @@
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(100%, 420px);
+  min-height: 0;
+  /* On the left, in the middle of the height: the lake is seen beside it. */
+  margin-block: auto;
+  padding: 20px 22px 22px;
+  overflow-y: auto;
+  color: #dbe4ee;
+  background: linear-gradient(
+      180deg,
+      rgba(26, 39, 64, 0.88) 0%,
+      rgba(12, 20, 38, 0.9) 100%
+    )
+    border-box;
+  border: 1px solid var(--window-border);
+  border-radius: 20px;
+  box-shadow: 0 16px 44px rgba(3, 10, 24, 0.5);
+  animation: arrive 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 46px));
+  }
+}
+
+.from_left {
+  --from: -46px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.head h1 {
+  color: #fff;
+  font-size: 1.75rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.description {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 12px;
+  color: #cbd5e1;
+  font-family: var(--font-sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--inset-bg);
+  border: 1px solid var(--inset-border);
+  border-radius: 10px;
+}
+
+.fact b {
+  color: var(--clr-accent);
+  font-weight: 900;
+}
+
+.weather {
+  color: #bae6fd;
+  border-color: rgba(160, 215, 255, 0.28);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .weather:hover {
+    border-color: var(--clr-accent);
+  }
+}
+
+.clock {
+  width: 20px;
+  height: 20px;
+}
+
+.fish p {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.fish p span {
+  color: #a9b7ca;
+  font-weight: 700;
+}
+
+.fish ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 8px 10px;
+  list-style: none;
+}
+
+.fish img {
+  display: block;
+  width: 100%;
+  height: 32px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 2px rgba(3, 10, 24, 0.6));
+}
+
+/* Not caught here yet: a pale shadow. */
+.fish .missing {
+  opacity: 0.35;
+  filter: brightness(0) invert(0.75);
+}
+
+.go {
+  flex-shrink: 0;
+  width: 100%;
+}
+
+@media (max-width: 599px) {
+  .info {
+    gap: 14px;
+    width: 100%;
+    padding: 18px 18px 20px;
+  }
+
+  .head h1 {
+    font-size: 1.6rem;
+  }
+
+  .facts {
+    gap: 6px;
+  }
+
+  .fact {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 7px;
+    font-size: 0.82rem;
+  }
+
+  .fish ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+
+  .fish img {
+    height: 32px;
+  }
+}
+
+/* A small phone: no room to spare. */
+@media (max-width: 599px) and (max-height: 720px) {
+  .info {
+    gap: 10px;
+    padding: 14px 16px 16px;
+  }
+
+  .head h1 {
+    font-size: 1.4rem;
+  }
+
+  .description {
+    font-size: 0.88rem;
+    line-height: 1.4;
+  }
+
+  .fact {
+    min-height: 34px;
+    padding: 0 9px;
+    font-size: 0.8rem;
+  }
+
+  .fish ul {
+    gap: 7px 12px;
+  }
+
+  .fish img {
+    height: 27px;
+  }
+}
+
+/* A phone on its side: the bars of the browser leave less than 300 pixels. */
+@media (max-height: 480px) {
+  .info {
+    gap: 7px;
+    width: min(100%, 372px);
+    padding: 9px 12px 10px;
+    border-radius: 14px;
+  }
+
+  .head h1 {
+    font-size: 1.1rem;
+  }
+
+  .description,
+  .fish p {
+    display: none;
+  }
+
+  .facts {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .fact {
+    min-height: 28px;
+    padding: 0 7px;
+    font-size: 0.74rem;
+  }
+
+  .clock {
+    width: 16px;
+    height: 16px;
+  }
+
+  .fish ul {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px 8px;
+  }
+
+  .fish img {
+    height: 24px;
+  }
+
+  .go {
+    min-height: 36px;
+    padding-block: 4px;
+  }
+}
+
+/* The lowest phones: all the fish in one row. */
+@media (max-height: 350px) {
+  .fish ul {
+    display: flex;
+    gap: 5px;
+  }
+
+  .fish li {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .fish img {
+    height: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info {
+    animation: none;
+  }
+}

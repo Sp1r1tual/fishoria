@@ -1,163 +1,79 @@
-.lake-select__grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
-  padding-bottom: 40px;
-}
-
-@media (min-width: 480px) and (orientation: landscape) {
-  .lake-select__grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-  }
-}
-
-@media (min-width: 680px) {
-  .lake-select__grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-  }
-}
-
-.lake-card {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
+.page {
   position: relative;
-  display: flex;
-  flex-direction: column;
-}
-
-.lake-card__preview {
-  height: 130px;
-  background-size: cover;
-  background-position: center;
-  position: relative;
+  width: 100%;
+  height: 100dvh;
   overflow: hidden;
-  transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  /* A move to the side is a swipe between the lakes. */
+  touch-action: pan-y;
+  background: #0d1b2a;
 }
 
-@media (max-width: 1024px) {
-  .lake-card__preview {
-    height: 80px;
-  }
-}
-
-@media (max-width: 680px) and (orientation: landscape) {
-  .lake-card__preview {
-    height: 60px;
-  }
-}
-
-@media (max-width: 680px) and (orientation: portrait) {
-  .lake-card__preview {
-    height: 140px;
-  }
-}
-
-.lake-card--locked .lake-card__preview {
-  filter: grayscale(0.85) brightness(0.7);
-}
-
-.lake-card__overlay {
+.scene,
+.previous,
+.shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to bottom,
-    transparent 40%,
-    rgba(15, 23, 42, 0.8) 100%
-  );
+  width: 100%;
+  height: 100%;
 }
 
-.lake-card__badges {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: flex-start;
-  z-index: 5;
+.previous {
+  object-fit: cover;
+}
+
+.scene {
+  animation: arrive 0.55s ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Only the edges: the lake itself is seen as it is. */
+.shade {
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  background:
+    linear-gradient(180deg, rgba(5, 12, 28, 0.5), transparent 130px),
+    linear-gradient(0deg, rgba(5, 12, 28, 0.72), transparent 250px);
 }
 
-.lake-card__level-badge {
-  margin-left: auto;
-}
-
-.is-expanded .lake-card__badges {
-  opacity: 0;
-}
-
-.lake-card__body {
-  padding: 10px;
-  flex: 1;
+.content {
+  position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 4px;
+  gap: 10px;
+  width: 100%;
+  max-width: 1360px;
+  height: 100%;
+  margin: 0 auto;
+  padding: calc(24px + var(--safe-top)) calc(24px + var(--safe-right))
+    calc(20px + var(--safe-bottom)) calc(24px + var(--safe-left));
 }
 
-.lake-card__content {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+@media (max-width: 599px) {
+  .content {
+    gap: 8px;
+    padding: calc(16px + var(--safe-top)) 14px calc(14px + var(--safe-bottom));
+  }
 }
 
-.lake-card__name {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: #fff;
-  margin: 0 0 2px;
+/* A phone on its side. */
+@media (max-height: 480px) {
+  .shade {
+    background: linear-gradient(0deg, rgba(5, 12, 28, 0.6), transparent 130px);
+  }
+
+  .content {
+    gap: 6px;
+    padding: calc(8px + var(--safe-top)) calc(12px + var(--safe-right))
+      calc(8px + var(--safe-bottom)) calc(12px + var(--safe-left));
+  }
 }
 
-.lake-card__desc {
-  font-size: 0.75rem;
-  color: var(--clr-muted);
-  line-height: 1.4;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  cursor: pointer;
-  transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-
-.lake-card__desc::-webkit-scrollbar {
-  display: none;
-}
-
-.lake-card__stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.lake-card__stat {
-  font-size: 0.72rem;
-  color: var(--clr-muted);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.lake-card__stat span {
-  color: var(--clr-accent);
-  font-weight: 700;
-}
-
-.lake-card__action {
-  margin: 4px 8px 8px;
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    animation: none;
+  }
 }

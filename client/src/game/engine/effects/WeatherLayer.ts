@@ -35,12 +35,23 @@ interface IMeteor {
   active: boolean;
 }
 
+/** How the rain is drawn: a scene shown smaller than it is needs it bolder. */
+export interface IRainLook {
+  width: number;
+  alpha: number;
+  /** Size of the drops on the glass. */
+  dropletScale: number;
+}
+
+const DEFAULT_RAIN: IRainLook = { width: 1, alpha: 0.4, dropletScale: 1 };
+
 export class WeatherLayer {
   private container: Container;
   private rainGfx: Graphics;
   private dropletsGfx: Graphics;
   private overlayGfx: Graphics;
   private app: Application;
+  private readonly rainLook: IRainLook;
 
   private rainDrops: IRainDrop[] = [];
   private screenDroplets: IScreenDroplet[] = [];
@@ -52,8 +63,9 @@ export class WeatherLayer {
   private readonly MAX_RAIN_DROPS = 180;
   private readonly MAX_SCREEN_DROPLETS = 12;
 
-  constructor(parent: Container, app: Application) {
+  constructor(parent: Container, app: Application, rainLook = DEFAULT_RAIN) {
     this.app = app;
+    this.rainLook = rainLook;
     this.container = new Container();
     this.container.zIndex = 1000;
 
@@ -127,7 +139,7 @@ export class WeatherLayer {
     const maxLife = 80 + Math.random() * 80;
     d.x = Math.random() * W;
     d.y = Math.random() * H;
-    d.r = 1.5 + Math.random() * 2.5;
+    d.r = (1.5 + Math.random() * 2.5) * this.rainLook.dropletScale;
     d.alpha = 0;
     d.targetAlpha = 0.1 + Math.random() * 0.2;
     d.life = maxLife;
@@ -176,7 +188,11 @@ export class WeatherLayer {
 
     if (this.weatherType === 'rain' || hasVisibleDrops) {
       this.rainGfx.clear();
-      this.rainGfx.setStrokeStyle({ color: 0x94a3b8, width: 1, alpha: 0.4 });
+      this.rainGfx.setStrokeStyle({
+        color: 0x94a3b8,
+        width: this.rainLook.width,
+        alpha: this.rainLook.alpha,
+      });
 
       const maxVisibleDrops = isMobile(W) ? 70 : this.MAX_RAIN_DROPS;
 

@@ -1,0 +1,132 @@
+.strip {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  /* Room for the ring of the chosen one. */
+  margin: 0 -6px;
+  padding: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.card {
+  position: relative;
+  flex: 1 0 150px;
+  height: 104px;
+  padding: 0;
+  overflow: hidden;
+  font-family: var(--font-sans);
+  background: #16202e;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(3, 10, 24, 0.45);
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.card[aria-pressed='true'] {
+  border-color: var(--clr-accent);
+  box-shadow:
+    0 0 0 2px var(--clr-accent),
+    0 8px 24px rgba(251, 191, 36, 0.3);
+}
+
+.name {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 20px 8px 7px;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: 0 1px 3px rgba(3, 10, 24, 0.9);
+  background: linear-gradient(0deg, rgba(5, 12, 28, 0.88), transparent);
+}
+
+.locked img {
+  filter: grayscale(1) brightness(0.5);
+}
+
+.lock {
+  position: absolute;
+  inset: 0 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-shadow: 0 1px 3px rgba(3, 10, 24, 0.9);
+}
+
+.lock svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 599px) {
+  .strip {
+    gap: 6px;
+  }
+
+  .card {
+    flex-basis: 116px;
+    height: 78px;
+    border-radius: 12px;
+  }
+
+  .name {
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-height: 480px) {
+  .strip {
+    gap: 6px;
+    padding: 3px 6px;
+  }
+
+  .card {
+    flex-basis: 104px;
+    height: 54px;
+    border-radius: 10px;
+  }
+
+  .name {
+    padding: 12px 4px 4px;
+    font-size: 0.72rem;
+  }
+
+  .lock {
+    inset: 0 0 14px;
+    font-size: 0.7rem;
+  }
+
+  .lock svg {
+    width: 13px;
+    height: 13px;
+  }
+}

@@ -1,12 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useLakeCardAnimations } from '@/hooks/ui/useLakeCardAnimations';
+import { useClickSound } from '@/hooks/audio/useSoundEffect';
+import { useSwipe } from '@/hooks/ui/useSwipe';
 
-import { StatBadge } from '../UI/StatBadge/StatBadge';
-import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
-import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ConnectingModal } from '../UI/modals/ConnectingModal/ConnectingModal';
+import { LiveLake } from '../UI/LiveLake/LiveLake';
+import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
+import { LakeInfo } from './LakeInfo';
+import { LakeStrip } from './LakeStrip';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { usePlayerQuery } from '@/queries/player.queries';
@@ -16,27 +18,32 @@ import { updateSettings } from '@/store/slices/settingsSlice';
 import { selectGlobalConnectionStatus } from '@/store/slices/onlineSlice';
 
 import { LAKES } from '@/common/configs/game';
-import { activateOnKey } from '@/common/utils/a11y.util';
 import { isLakeUnlocked } from '@/common/utils/lake.util';
 
 import boatIcon from '@/assets/ui/boat.webp';
 
 import styles from './LakeSelect.module.css';
 
+/** The chosen lake on the whole screen, and the others in a strip under it. */
 export function LakeSelect() {
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
   const { data: player } = usePlayerQuery();
-  const { descRefs, previewRefs, cardRefs, handleDescClick } =
-    useLakeCardAnimations();
+  const playClick = useClickSound();
 
+  const [chosen, setChosen] = useState<{ id: string; previousId: string }>();
   const [pendingLakeId, setPendingLakeId] = useState<string | null>(null);
+  const lastLakeId = useAppSelector((s) => s.game.currentLakeId);
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
   const connectionStatus = useAppSelector(selectGlobalConnectionStatus);
-  const chatConnectionStatus = useAppSelector(
-    (s) => s.online.chatConnectionStatus,
-  );
-  const lakesOnlineStats = useAppSelector((s) => s.online.lakesOnlineStats);
+
+  const isLocked = (lake: (typeof LAKES)[number]) =>
+    !!player && !isLakeUnlocked(player, lake);
+
+  // Where the player fished the last time, else the first one.
+  const lake =
+    LAKES.find(({ id }) => id === (chosen?.id ?? lastLakeId)) ?? LAKES[0];
+  const previousLake = LAKES.find(({ id }) => id === chosen?.previousId);
 
   useEffect(() => {
     if (pendingLakeId && (connectionStatus === 'online' || !onlineMode)) {
@@ -49,11 +56,25 @@ export function LakeSelect() {
     }
   }, [pendingLakeId, connectionStatus, onlineMode, dispatch]);
 
-  const handleSelect = (lakeId: string) => {
+  const choose = (id: string) => {
+    if (id !== lake.id) setChosen({ id, previousId: lake.id });
+  };
+
+  const swipe = useSwipe((direction) => {
+    const next = LAKES[LAKES.indexOf(lake) + (direction === 'left' ? 1 : -1)];
+    if (!next) return;
+    playClick();
+    choose(next.id);
+  });
+  // The card comes from the side of its picture in the strip.
+  const isFromLeft =
+    !!previousLake && LAKES.indexOf(previousLake) > LAKES.indexOf(lake);
+
+  const handleGo = () => {
     if (onlineMode && connectionStatus !== 'online') {
-      setPendingLakeId(lakeId);
+      setPendingLakeId(lake.id);
     } else {
-      dispatch(setCurrentLake(lakeId));
+      dispatch(setCurrentLake(lake.id));
       dispatch(navigateTo('game'));
     }
   };
@@ -67,131 +88,48 @@ export function LakeSelect() {
     }
   };
 
-  const handleHideWait = () => {
-    setPendingLakeId(null);
-  };
-
   return (
-    <ScreenContainer
-      title={t('lakeSelect.title')}
-      titleIcon={boatIcon}
-      onBack={() => dispatch(navigateTo('mainMenu'))}
-    >
-      <div className={styles['lake-select__grid']}>
-        {LAKES.map((lake) => {
-          const isLocked = !!player && !isLakeUnlocked(player, lake);
+    <main className={styles.page} {...swipe}>
+      {/* The next lake comes up over the one that was here. */}
+      {previousLake && (
+        <img
+          src={previousLake.timeOfDayConfig.day.bgImageUrl}
+          alt=""
+          className={styles.previous}
+        />
+      )}
+      <LiveLake key={lake.id} lake={lake} className={styles.scene} />
+      <div className={styles.shade} />
 
-          return (
-            <article
-              key={lake.id}
-              id={`lake-card-${lake.id}`}
-              ref={(el) => {
-                cardRefs.current[lake.id] = el;
-              }}
-              className={`${styles['lake-card']} ${
-                isLocked ? styles['lake-card--locked'] : ''
-              }`}
-            >
-              <div
-                ref={(el) => {
-                  previewRefs.current[lake.id] = el;
-                }}
-                className={styles['lake-card__preview']}
-                style={{
-                  backgroundImage: `url(${lake.timeOfDayConfig.day.bgImageUrl})`,
-                }}
-              >
-                <div className={styles['lake-card__overlay']} />
-              </div>
-
-              <div className={styles['lake-card__badges']}>
-                {onlineMode && (
-                  <StatBadge
-                    variant="online"
-                    title={t('hud.online')}
-                    label={
-                      chatConnectionStatus === 'error'
-                        ? 'x'
-                        : lakesOnlineStats[lake.id] || 0
-                    }
-                    isLoading={
-                      chatConnectionStatus === 'connecting' ||
-                      chatConnectionStatus === 'offline'
-                    }
-                    icon={
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="12"
-                        height="12"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                        <circle cx="12" cy="7" r="4" />
-                      </svg>
-                    }
-                  />
-                )}
-                <StatBadge
-                  label={t('mainMenu.level', { level: lake.unlockLevel })}
-                  className={styles['lake-card__level-badge']}
-                />
-              </div>
-
-              <div className={styles['lake-card__body']}>
-                <div className={styles['lake-card__content']}>
-                  <h2 className={styles['lake-card__name']}>
-                    {t(`lakes.${lake.id}.name`)}
-                  </h2>
-                  <p
-                    ref={(el) => {
-                      descRefs.current[lake.id] = el;
-                    }}
-                    className={styles['lake-card__desc']}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={activateOnKey}
-                    onClick={() => handleDescClick(lake.id)}
-                  >
-                    {t(`lakes.${lake.id}.description`)}
-                  </p>
-                </div>
-                <div className={styles['lake-card__stats']}>
-                  <div className={styles['lake-card__stat']}>
-                    {t('hud.depth')}:{' '}
-                    <span>
-                      {lake.depthMap.minDepth}–{lake.depthMap.maxDepth}{' '}
-                      {t('units.m')}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <WoodyButton
-                variant={isLocked ? 'red' : 'green'}
-                size="sm"
-                className={styles['lake-card__action']}
-                disabled={isLocked}
-                label={
-                  isLocked
-                    ? t('lakeSelect.opensAt', { level: lake.unlockLevel })
-                    : t('lakeSelect.go')
-                }
-                onClick={() => handleSelect(lake.id)}
-              />
-            </article>
-          );
-        })}
+      <div className={styles.content}>
+        <ScreenHeader
+          title={t('lakeSelect.title')}
+          titleIcon={boatIcon}
+          onBack={() => dispatch(navigateTo('mainMenu'))}
+        />
+        <LakeInfo
+          key={lake.id}
+          lake={lake}
+          stats={player?.lakeStats?.find(({ lakeId }) => lakeId === lake.id)}
+          isLocked={isLocked(lake)}
+          isFromLeft={isFromLeft}
+          onGo={handleGo}
+        />
+        <LakeStrip
+          lakes={LAKES.map((item) => ({
+            lake: item,
+            isLocked: isLocked(item),
+          }))}
+          chosenId={lake.id}
+          onChoose={choose}
+        />
       </div>
 
       <ConnectingModal
         isOpen={!!pendingLakeId}
         onCancel={handleCancelWait}
-        onHide={handleHideWait}
+        onHide={() => setPendingLakeId(null)}
       />
-    </ScreenContainer>
+    </main>
   );
 }
