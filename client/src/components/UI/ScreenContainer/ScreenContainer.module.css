@@ -1,3 +1,9 @@
+/* The page must not move aside when a short list needs no scrollbar. The lake
+   and the main menu fill the whole screen and have no such place. */
+:global(html):has(.container) {
+  scrollbar-gutter: stable;
+}
+
 .container {
   position: relative;
   display: flex;

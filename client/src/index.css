@@ -217,16 +217,16 @@ button img,
   background-clip: content-box;
 }
 
+/* `fade-in` and `dialog-in` move nothing. On a screen with a scale of 125 % or
+   150 % the text of a moving block is blurred, and gets sharp with a jerk when
+   it stops. */
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: scale(0.98);
   }
 }
 .fade-in {
-  /* backwards, not both: a transform kept after the end would catch fixed
-     children and keep a layer for every page. */
-  animation: fade-in 0.4s ease backwards;
+  animation: fade-in 0.3s ease-out backwards;
 }
 
 .skeleton-fill {
@@ -238,12 +238,11 @@ button img,
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
   }
 }
 
 .dialog-in {
-  animation: dialog-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation: dialog-in 0.22s ease-out backwards;
 }
 
 @media (max-width: 640px) {
