@@ -51,32 +51,28 @@ export const getActivationLetter = (
     isUkrainian(context.language)
       ? {
           subject: 'Активуйте акаунт у Fishoria',
-          preview: 'Залишився один крок, і можна закидати вудку.',
-          title: 'Ласкаво просимо на берег!',
+          preview: 'Залишився один крок: підтвердьте пошту.',
+          title: 'Підтвердьте свою пошту',
           paragraphs: [
             greet(context),
-            'Дякуємо за реєстрацію. Підтвердьте свою пошту, і можна закидати вудку.',
+            'Ви зареєструвалися у Fishoria. Натисніть кнопку, щоб активувати акаунт і почати гру.',
           ],
           button: { label: 'Активувати акаунт', link },
-          showsLink: true,
           notes: [
-            'Неактивований акаунт видаляється через добу після реєстрації.',
-            'Якщо ви не реєструвалися у Fishoria, просто не зважайте на цей лист.',
+            'Зробіть це протягом доби, інакше акаунт видалиться. Якщо ви не реєструвалися, просто видаліть цей лист.',
           ],
         }
       : {
           subject: 'Activate your Fishoria account',
-          preview: 'One step left before your first cast.',
-          title: 'Welcome to the shore!',
+          preview: 'One step left: confirm your email.',
+          title: 'Confirm your email',
           paragraphs: [
             greet(context),
-            'Thank you for signing up. Confirm your email and you are ready to cast.',
+            'You signed up for Fishoria. Press the button to activate your account and start playing.',
           ],
           button: { label: 'Activate account', link },
-          showsLink: true,
           notes: [
-            'An account that is not activated is deleted a day after registration.',
-            'If you did not sign up for Fishoria, you can ignore this email.',
+            'Do it within a day, or the account will be deleted. If you did not sign up, just delete this email.',
           ],
         },
     context,
@@ -95,29 +91,25 @@ export const getActivationReminderLetter = (
       ? {
           subject: 'Ваш акаунт у Fishoria ще не активовано',
           preview: `Він видалиться приблизно через ${timeLeft}.`,
-          title: 'Вудка ще чекає на вас',
+          title: 'Акаунт ще не активовано',
           paragraphs: [
             greet(context),
-            `Ви зареєструвалися у Fishoria, але не підтвердили пошту. Приблизно через ${timeLeft} акаунт видалиться.`,
+            `Ви зареєструвалися у Fishoria, але не підтвердили пошту. Якщо цього не зробити, приблизно через ${timeLeft} акаунт видалиться.`,
           ],
           button: { label: 'Активувати акаунт', link },
-          showsLink: true,
-          notes: [
-            'Якщо ви не реєструвалися або передумали, нічого робити не треба: акаунт зникне сам.',
-          ],
+          notes: ['Передумали або не реєструвалися? Нічого робити не треба.'],
         }
       : {
           subject: 'Your Fishoria account is not activated yet',
           preview: `It will be deleted in about ${timeLeft}.`,
-          title: 'Your rod is still waiting',
+          title: 'Your account is not activated yet',
           paragraphs: [
             greet(context),
-            `You signed up for Fishoria but did not confirm your email. In about ${timeLeft} the account will be deleted.`,
+            `You signed up for Fishoria but did not confirm your email. Unless you do, the account will be deleted in about ${timeLeft}.`,
           ],
           button: { label: 'Activate account', link },
-          showsLink: true,
           notes: [
-            'If you did not sign up or changed your mind, there is nothing to do: the account will be gone by itself.',
+            'Changed your mind or did not sign up? There is nothing to do.',
           ],
         },
     context,
@@ -139,13 +131,11 @@ export const getPasswordResetLetter = (
           title: 'Створіть новий пароль',
           paragraphs: [
             greet(context),
-            'Ми отримали запит на зміну пароля до вашого акаунта.',
+            'Ви попросили змінити пароль до акаунта у Fishoria. Натисніть кнопку, щоб створити новий.',
           ],
           button: { label: 'Створити пароль', link },
-          showsLink: true,
           notes: [
-            `Посилання діє ${duration} і спрацює лише один раз.`,
-            'Якщо ви цього не просили, не зважайте на лист: пароль лишиться старим.',
+            `Посилання діє ${duration}. Якщо ви цього не просили, просто видаліть лист: пароль не зміниться.`,
           ],
         }
       : {
@@ -154,13 +144,11 @@ export const getPasswordResetLetter = (
           title: 'Choose a new password',
           paragraphs: [
             greet(context),
-            'We received a request to change the password of your account.',
+            'You asked to change the password of your Fishoria account. Press the button to set a new one.',
           ],
           button: { label: 'Choose a password', link },
-          showsLink: true,
           notes: [
-            `The link works for ${duration} and only once.`,
-            'If you did not ask for this, ignore this email: your password stays the same.',
+            `The link works for ${duration}. If you did not ask for this, just delete this email: your password will not change.`,
           ],
         },
     context,
@@ -181,13 +169,12 @@ export const getPasswordChangedLetter = (
           title: 'Пароль змінено',
           paragraphs: [
             greet(context),
-            'Пароль до вашого акаунта змінено, а на всіх пристроях виконано вихід.',
+            'Пароль до вашого акаунта у Fishoria змінено. Якщо це були ви, нічого робити не треба.',
           ],
           details: [{ label: 'Коли', value: date }],
-          button: { label: 'Відкрити Fishoria', link: context.siteUrl },
+          button: { label: 'Це не я', link: context.siteUrl },
           notes: [
-            'Якщо це були ви, нічого робити не треба.',
-            'Якщо не ви, відкрийте гру й натисніть «Забули пароль?», щоб створити новий. Також змініть пароль до своєї пошти: посилання приходило саме на неї.',
+            'Якщо це не ви: на сторінці входу натисніть «Забули пароль?» і створіть новий. Змініть також пароль до своєї пошти.',
           ],
         }
       : {
@@ -196,13 +183,12 @@ export const getPasswordChangedLetter = (
           title: 'Password changed',
           paragraphs: [
             greet(context),
-            'The password of your account was changed and every device was logged out.',
+            'The password of your Fishoria account was changed. If this was you, there is nothing to do.',
           ],
           details: [{ label: 'When', value: date }],
-          button: { label: 'Open Fishoria', link: context.siteUrl },
+          button: { label: 'This was not me', link: context.siteUrl },
           notes: [
-            'If this was you, there is nothing to do.',
-            'If not, open the game and choose "Forgot password?" to set a new one. Change the password of your mailbox too: the link was sent there.',
+            'If it was not you: choose "Forgot password?" on the login page and set a new one. Change the password of your mailbox too.',
           ],
         },
     context,
@@ -257,7 +243,7 @@ export const getComebackLetter = (context: ILetterContext): ILetter =>
           title: 'Давно не бачилися!',
           paragraphs: [
             greet(context),
-            'На озерах тихо, а клює добре. Заходьте закинути вудку: спорядження й улов на місці, а щоденні нагороди знову чекають.',
+            'Ви давно не заходили у Fishoria. Спорядження й улов на місці, а щоденні нагороди знову чекають.',
           ],
           button: { label: 'На риболовлю', link: context.siteUrl },
         }
@@ -267,7 +253,7 @@ export const getComebackLetter = (context: ILetterContext): ILetter =>
           title: 'Long time no see!',
           paragraphs: [
             greet(context),
-            'The lakes are quiet and the fish are biting. Come back for a cast: your gear and your catch are in place, and the daily rewards are waiting again.',
+            'You have not been in Fishoria for a while. Your gear and your catch are in place, and the daily rewards are waiting again.',
           ],
           button: { label: 'Go fishing', link: context.siteUrl },
         },
@@ -296,7 +282,7 @@ export const getBanLetter = (
             { label: 'Діє до', value: until || 'Безстроково' },
           ],
           notes: [
-            'Вважаєте, що це помилка? Просто дайте відповідь на цей лист, і ми переглянемо рішення.',
+            'Вважаєте, що це помилка? Просто дайте відповідь на цей лист.',
           ],
         }
       : {
@@ -313,9 +299,7 @@ export const getBanLetter = (
             { label: 'Reason', value: reason || 'Not given' },
             { label: 'Until', value: until || 'Permanent' },
           ],
-          notes: [
-            'Think this is a mistake? Just reply to this email and we will look at it again.',
-          ],
+          notes: ['Think this is a mistake? Just reply to this email.'],
         },
     context,
   );
@@ -327,20 +311,20 @@ export const getUnbanLetter = (context: ILetterContext): ILetter =>
       ? {
           subject: 'Ваш акаунт у Fishoria розблоковано',
           preview: 'Можна знову на риболовлю.',
-          title: 'З поверненням на берег!',
+          title: 'Акаунт розблоковано',
           paragraphs: [
             greet(context),
-            'Ваш акаунт розблоковано. Вудка чекає там, де ви її лишили.',
+            'Ви знову можете грати у Fishoria. Увесь ваш прогрес на місці.',
           ],
           button: { label: 'Грати', link: context.siteUrl },
         }
       : {
           subject: 'Your Fishoria account is active again',
           preview: 'You can go fishing again.',
-          title: 'Welcome back to the shore!',
+          title: 'Your account is active again',
           paragraphs: [
             greet(context),
-            'Your account is active again. Your rod is where you left it.',
+            'You can play Fishoria again. All your progress is in place.',
           ],
           button: { label: 'Play', link: context.siteUrl },
         },

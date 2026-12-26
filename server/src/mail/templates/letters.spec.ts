@@ -37,18 +37,18 @@ describe.each(Object.entries(LETTERS))('the %s letter', (_name, getLetter) => {
     for (const part of Object.values(getLetter('uk'))) {
       expect(part).toMatch(/[а-яіїєґ]/i);
     }
-    expect(getLetter('uk').html).toContain('Усі права захищено');
-    expect(getLetter('uk').html).not.toContain('All rights reserved');
+    expect(getLetter('uk').html).toContain('симулятор риболовлі');
+    expect(getLetter('uk').html).not.toContain('fishing simulator');
   });
 
   it('is in English for the others', () => {
-    expect(getLetter('en').html).toContain('All rights reserved');
+    expect(getLetter('en').html).toContain('fishing simulator');
     expect(Object.values(getLetter('en')).join()).not.toMatch(/[а-яіїєґ]/i);
   });
 
   it('has the picture of the site and a text without tags', () => {
     const { html, text } = getLetter('en');
-    expect(html).toContain('src="https://site.test/images/mail_header.jpg"');
+    expect(html).toContain('src="https://site.test/images/mail_banner.jpg"');
     expect(text).not.toMatch(/<[a-z]/i);
   });
 });
