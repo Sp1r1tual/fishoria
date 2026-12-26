@@ -6,17 +6,28 @@ import {
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { Transporter } from 'nodemailer';
 
-import { isUkrainian } from '../common/utils/language.util';
-import { getActivationTemplate } from './templates/activation.template';
-import { getPasswordResetTemplate } from './templates/password-reset.template';
-import { getBanTemplate } from './templates/ban.template';
-import { getUnbanTemplate } from './templates/unban.template';
+import type { ILetter } from './templates/layout';
+import {
+  getActivationLetter,
+  getBanLetter,
+  getComebackLetter,
+  getNewsLetter,
+  getPasswordChangedLetter,
+  getPasswordResetLetter,
+  getUnbanLetter,
+  type ILetterContext,
+} from './templates/letters';
+
+export interface IRecipient {
+  email: string;
+  language: string;
+  username?: string | null;
+}
 
 @Injectable()
 export class MailService {
   private transporter: Transporter;
   private readonly logger = new Logger(MailService.name);
-  private readonly projectName = 'Fishoria';
 
   constructor(private readonly configService: ConfigService) {
     this.transporter = nodemailer.createTransport({
@@ -28,79 +39,98 @@ export class MailService {
     });
   }
 
-  async sendActivationMail(to: string, link: string, lang: string = 'en') {
-    const subject = isUkrainian(lang)
-      ? `Активація акаунта - ${this.projectName}`
-      : `Activate your account - ${this.projectName}`;
+  async sendActivationMail(player: IRecipient, link: string) {
+    await this.sendRequired(
+      player,
+      getActivationLetter(this.getContext(player), link),
+    );
+  }
 
+  async sendPasswordResetMail(
+    player: IRecipient,
+    link: string,
+    validForMs: number,
+  ) {
+    await this.sendRequired(
+      player,
+      getPasswordResetLetter(this.getContext(player), link, validForMs),
+    );
+  }
+
+  async sendBanMail(
+    player: IRecipient,
+    reason: string,
+    expiresAt?: Date | null,
+  ) {
+    await this.send(
+      player,
+      getBanLetter(this.getContext(player), reason, expiresAt),
+    );
+  }
+
+  async sendUnbanMail(player: IRecipient) {
+    await this.send(player, getUnbanLetter(this.getContext(player)));
+  }
+
+  async sendPasswordChangedMail(player: IRecipient) {
+    await this.send(
+      player,
+      getPasswordChangedLetter(this.getContext(player), new Date()),
+    );
+  }
+
+  /** Letters by consent. They return whether the letter has left. */
+  sendNews(
+    player: IRecipient,
+    unsubscribeUrl: string,
+    news: { title: string; content: string },
+  ): Promise<boolean> {
+    return this.send(
+      player,
+      getNewsLetter({ ...this.getContext(player), unsubscribeUrl }, news),
+    );
+  }
+
+  sendComeback(player: IRecipient, unsubscribeUrl: string): Promise<boolean> {
+    return this.send(
+      player,
+      getComebackLetter({ ...this.getContext(player), unsubscribeUrl }),
+    );
+  }
+
+  private getContext({ username, language }: IRecipient): ILetterContext {
+    return {
+      username,
+      language,
+      siteUrl: this.configService.get<string>('CLIENT_URL')!,
+    };
+  }
+
+  /** Returns whether the letter has left: a failure is only logged. */
+  private async send({ email }: IRecipient, letter: ILetter): Promise<boolean> {
     try {
       await this.transporter.sendMail({
-        from: this.configService.get<string>('SMTP_USER'),
-        to,
-        subject,
-        html: getActivationTemplate(link, this.projectName, lang),
+        from: {
+          name: 'Fishoria',
+          address: this.configService.get<string>('SMTP_USER')!,
+        },
+        to: email,
+        ...letter,
       });
+      return true;
     } catch (error) {
       this.logger.error(
-        `Failed to send activation email to ${to}`,
+        `Failed to send "${letter.subject}" to ${email}`,
         error.stack,
       );
+      return false;
+    }
+  }
+
+  /** For letters the player cannot go on without. */
+  private async sendRequired(player: IRecipient, letter: ILetter) {
+    if (!(await this.send(player, letter))) {
       throw new InternalServerErrorException('Failed to send email');
-    }
-  }
-
-  async sendPasswordResetMail(to: string, link: string, lang: string = 'en') {
-    const subject = isUkrainian(lang)
-      ? `Відновлення пароля - ${this.projectName}`
-      : `Password Reset - ${this.projectName}`;
-
-    try {
-      await this.transporter.sendMail({
-        from: this.configService.get<string>('SMTP_USER'),
-        to,
-        subject,
-        html: getPasswordResetTemplate(link, this.projectName, lang),
-      });
-    } catch (error) {
-      this.logger.error(
-        `Failed to send password reset email to ${to}`,
-        error.stack,
-      );
-      throw new InternalServerErrorException('Failed to send email');
-    }
-  }
-
-  async sendBanMail(to: string, reason: string, lang: string = 'en') {
-    const subject = isUkrainian(lang)
-      ? `Блокування акаунта - ${this.projectName}`
-      : `Account Suspended - ${this.projectName}`;
-
-    try {
-      await this.transporter.sendMail({
-        from: this.configService.get<string>('SMTP_USER'),
-        to,
-        subject,
-        html: getBanTemplate(reason, this.projectName, lang),
-      });
-    } catch (error) {
-      this.logger.error(`Failed to send ban email to ${to}`, error.stack);
-    }
-  }
-
-  async sendUnbanMail(to: string, lang: string = 'en') {
-    const subject = isUkrainian(lang)
-      ? `Акаунт розблоковано - ${this.projectName}`
-      : `Account Unbanned - ${this.projectName}`;
-
-    try {
-      await this.transporter.sendMail({
-        from: this.configService.get<string>('SMTP_USER'),
-        to,
-        subject,
-        html: getUnbanTemplate(this.projectName, lang),
-      });
-    } catch (error) {
-      this.logger.error(`Failed to send unban email to ${to}`, error.stack);
     }
   }
 }

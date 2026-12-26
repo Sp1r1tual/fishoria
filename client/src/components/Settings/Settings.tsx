@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { LocalizationSection } from './LocalizationSection';
 import { AudioSection } from './AudioSection';
+import { NewsletterSection } from './NewsletterSection';
 import { NotificationsSection } from './NotificationsSection';
 import { AccountSection } from './AccountSection';
 import { DangerZoneSection } from './DangerZoneSection';
@@ -33,6 +34,7 @@ export function Settings() {
         <div className={styles.column}>
           <AudioSection />
           <NotificationsSection />
+          <NewsletterSection />
         </div>
         <div className={styles.column}>
           <NetworkSection />

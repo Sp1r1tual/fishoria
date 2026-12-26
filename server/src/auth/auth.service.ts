@@ -11,7 +11,7 @@ import ms from 'ms';
 import * as bcrypt from 'bcrypt';
 
 import { RedisService } from '../common/redis/redis.service';
-import { MailService } from '../mail/mail.service';
+import { MailService, type IRecipient } from '../mail/mail.service';
 import { AuthEntity } from './entities/auth.entity';
 import { GoogleAuthPayloadDto } from './dto/google-payload.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -142,7 +142,7 @@ export class AuthService {
     });
 
     try {
-      await this.sendActivationMail(user.email, activationLink, user.language);
+      await this.sendActivationMail(user, activationLink);
     } catch (error) {
       // Do not leave behind an account nobody can activate: it would block
       // this email from registering again.
@@ -165,21 +165,15 @@ export class AuthService {
     await this.authEntity.updateUser(user.id, { activationLink });
 
     await this.sendActivationMail(
-      user.email,
+      { ...user, language: language || user.language },
       activationLink,
-      language || user.language,
     );
   }
 
-  private async sendActivationMail(
-    email: string,
-    activationLink: string,
-    language: string,
-  ) {
+  private async sendActivationMail(player: IRecipient, activationLink: string) {
     await this.mailService.sendActivationMail(
-      email,
+      player,
       `${this.configService.get('API_URL')}/auth/activate/${activationLink}`,
-      language,
     );
   }
 
@@ -301,7 +295,8 @@ export class AuthService {
     const expiresIn = this.configService.get<string>(
       'JWT_RESET_TOKEN_EXPIRATION',
     )!;
-    const expiresAt = new Date(Date.now() + ms(expiresIn as ms.StringValue));
+    const validForMs = ms(expiresIn as ms.StringValue);
+    const expiresAt = new Date(Date.now() + validForMs);
 
     await this.authEntity.createPasswordResetToken({
       token,
@@ -313,26 +308,33 @@ export class AuthService {
 
     const resetLink = `${this.configService.get<string>('CLIENT_URL')}/reset-password?token=${token}`;
     await this.mailService.sendPasswordResetMail(
-      user.email,
+      { ...user, language: language || user.language },
       resetLink,
-      language || user.language,
+      validForMs,
     );
   }
 
+  /** Goes to the browser as it is: never add the user record here. */
   async verifyPasswordResetToken(token: string) {
+    const { userId, user } = await this.findValidResetToken(token);
+    return { sub: userId, email: user.email };
+  }
+
+  private async findValidResetToken(token: string) {
     const resetToken = await this.authEntity.findPasswordResetToken(token);
 
     if (!resetToken || resetToken.expiresAt < new Date()) {
       throw new UnauthorizedException('landing.auth.errors.invalidResetToken');
     }
 
-    return { sub: resetToken.userId, email: resetToken.user.email };
+    return resetToken;
   }
 
   async resetPassword(token: string, newPass: string) {
-    const payload = await this.verifyPasswordResetToken(token);
+    const { userId, user } = await this.findValidResetToken(token);
     const hashPassword = await bcrypt.hash(newPass, 10);
 
-    await this.authEntity.executePasswordResetTx(payload.sub, hashPassword);
+    await this.authEntity.executePasswordResetTx(userId, hashPassword);
+    await this.mailService.sendPasswordChangedMail(user);
   }
 }

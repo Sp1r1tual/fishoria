@@ -12,27 +12,40 @@ enum UserRole {
 }
 
 model User {
-  id                  String               @id @default(uuid())
-  googleId            String?              @unique
-  email               String               @unique
+  id                  String                  @id @default(uuid())
+  googleId            String?                 @unique
+  email               String                  @unique
   password            String?
   username            String?
   avatar              String?
-  isActivated         Boolean              @default(false)
-  activationLink      String?              @unique
-  role                UserRole             @default(PLAYER)
-  language            String               @default("en")
+  isActivated         Boolean                 @default(false)
+  activationLink      String?                 @unique
+  role                UserRole                @default(PLAYER)
+  language            String                  @default("en")
   refreshTokens       RefreshToken[]
   passwordResetTokens PasswordResetToken[]
-  bans                UserBan[]            @relation("BannedUser")
-  bansIssued          UserBan[]            @relation("BannedByModerator")
+  bans                UserBan[]               @relation("BannedUser")
+  bansIssued          UserBan[]               @relation("BannedByModerator")
   profile             PlayerProfile?
-  createdAt           DateTime             @default(now())
-  updatedAt           DateTime             @updatedAt
+  newsletter          NewsletterSubscription?
+  createdAt           DateTime                @default(now())
+  updatedAt           DateTime                @updatedAt
 
   @@index([createdAt])
   @@index([role])
   @@map("users")
+}
+
+/// The player has agreed to get news by email. No row means no consent.
+model NewsletterSubscription {
+  userId         String    @id
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// When the last news mailed to the player was published.
+  lastNewsAt     DateTime?
+  lastComebackAt DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@map("newsletter_subscriptions")
 }
 
 model PasswordResetToken {

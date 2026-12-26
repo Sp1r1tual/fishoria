@@ -19,6 +19,8 @@ export class CsrfGuard implements CanActivate {
     '/auth/verify-reset-token',
     '/auth/reset-password',
     '/auth/refresh',
+    // Mail programs call it without cookies. The link carries its own proof.
+    '/newsletter/unsubscribe',
   ]);
 
   canActivate(context: ExecutionContext): boolean {

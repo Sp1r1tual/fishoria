@@ -10,6 +10,7 @@ import { PlayerModule } from './player/player.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { GameModule } from './game/game.module';
 import { NewsModule } from './news/news.module';
+import { NewsletterModule } from './newsletter/newsletter.module';
 import { QuestModule } from './quest/quest.module';
 import { MailModule } from './mail/mail.module';
 import { PrismaModule } from './common/prisma/prisma.module';
@@ -47,6 +48,7 @@ import { validateEnv } from './common/configs/env.validation';
     InventoryModule,
     GameModule,
     NewsModule,
+    NewsletterModule,
     QuestModule,
     AchievementsModule,
   ],

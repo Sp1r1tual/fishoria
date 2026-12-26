@@ -52,9 +52,8 @@ export class AdminService {
 
     const user = await this.adminEntity.findUserById(userId);
     if (user) {
-      this.mailService
-        .sendBanMail(user.email, reason, user.language)
-        .catch((e) => console.error(e));
+      // Waited for: the host may stop the server right after the answer.
+      await this.mailService.sendBanMail(user, reason, expiresAt);
     }
 
     return ban;
@@ -69,9 +68,7 @@ export class AdminService {
 
     const user = await this.adminEntity.findUserById(userId);
     if (user) {
-      this.mailService
-        .sendUnbanMail(user.email, user.language)
-        .catch((e) => console.error(e));
+      await this.mailService.sendUnbanMail(user);
     }
   }
 

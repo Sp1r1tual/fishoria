@@ -13,7 +13,10 @@ describe('AuthService', () => {
       get: jest.fn().mockResolvedValue(null),
       set: jest.fn().mockResolvedValue('OK'),
     };
-    const mail = { sendActivationMail: jest.fn().mockResolvedValue(undefined) };
+    const mail = {
+      sendActivationMail: jest.fn().mockResolvedValue(undefined),
+      sendPasswordChangedMail: jest.fn().mockResolvedValue(undefined),
+    };
     const authEntity = {
       cleanUpRefreshTokens: jest.fn().mockResolvedValue(undefined),
       createRefreshToken: jest.fn().mockResolvedValue({ token: 'new-refresh' }),
@@ -142,6 +145,46 @@ describe('AuthService', () => {
       'user-id',
       expect.objectContaining({ avatar: expected }),
     );
+  });
+});
+
+describe('AuthService: a new password', () => {
+  const user = { id: 'user-id', email: 'a@b.c', password: 'hash' };
+  const setup = () => {
+    const executePasswordResetTx = jest.fn().mockResolvedValue(undefined);
+    const sendPasswordChangedMail = jest.fn().mockResolvedValue(undefined);
+    const service = new AuthService(
+      {} as AuthServiceDeps[0],
+      {} as AuthServiceDeps[1],
+      {} as AuthServiceDeps[2],
+      { sendPasswordChangedMail } as unknown as AuthServiceDeps[3],
+      {
+        findPasswordResetToken: jest.fn().mockResolvedValue({
+          userId: user.id,
+          user,
+          expiresAt: new Date(Date.now() + 60_000),
+        }),
+        executePasswordResetTx,
+      } as unknown as AuthServiceDeps[4],
+    );
+    return { service, executePasswordResetTx, sendPasswordChangedMail };
+  };
+
+  it('tells the owner of the account about the change', async () => {
+    const { service, executePasswordResetTx, sendPasswordChangedMail } =
+      setup();
+    await service.resetPassword('token', 'new-password');
+    expect(executePasswordResetTx).toHaveBeenCalledWith(
+      'user-id',
+      expect.any(String),
+    );
+    expect(sendPasswordChangedMail).toHaveBeenCalledWith(user);
+  });
+
+  it('checks a link without giving away the user record', async () => {
+    await expect(
+      setup().service.verifyPasswordResetToken('token'),
+    ).resolves.toEqual({ sub: 'user-id', email: 'a@b.c' });
   });
 });
 

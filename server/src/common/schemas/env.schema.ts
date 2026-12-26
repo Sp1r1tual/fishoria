@@ -44,4 +44,9 @@ export const envSchema = z.object({
 
   SMTP_USER: z.email('SMTP_USER must be a valid email'),
   SMTP_PASSWORD: z.string().min(1, 'SMTP_PASSWORD is required'),
+
+  CRON_SECRET: z
+    .string()
+    .min(16, 'CRON_SECRET must be at least 16 characters')
+    .optional(),
 });

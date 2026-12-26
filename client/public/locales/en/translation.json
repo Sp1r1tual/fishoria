@@ -67,6 +67,9 @@
     "biteNotificationsTestBody": "This is how a bite notification looks.",
     "biteNotificationsTestHint": "Don’t see it? Check that the system allows notifications from the browser and that Do not disturb is off.",
     "biteNotificationsTestFailed": "The browser could not show the notification.",
+    "newsletter": "News by email",
+    "newsletterToggle": "Get emails with news of the game",
+    "newsletterHint": "New lakes, fish and big updates, and a reminder when you have been away for long. One email a day at most, unsubscribe at any time.",
     "onlineHint": "Chat at the lakes and news of what other players catch.",
     "sections": {
       "network": "Network"
@@ -1214,7 +1217,7 @@
       },
       {
         "title": "Why we need it",
-        "text": "The data is used exclusively to run and improve the game: so that you can log in and continue on any device, get emails about your account (activation, password change, ban), and so that the game and the chat stay in order."
+        "text": "The data is used exclusively to run and improve the game: so that you can log in and continue on any device, get emails about your account (activation, password change, ban), and so that the game and the chat stay in order. Emails with news go only to those who turned them on in the settings, and each has a link to unsubscribe."
       },
       {
         "title": "Cookies and browser storage",
