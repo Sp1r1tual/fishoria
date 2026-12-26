@@ -38,9 +38,9 @@ export function DangerZoneSection() {
 
   return (
     <>
-      <section className={`panel ${styles.section} ${styles.danger}`}>
+      <section className={`panel ${styles.section} ${styles.stretched}`}>
         <SectionHeader title={t('settings.dangerZone')} isDanger />
-        <div className={styles.dangerBody}>
+        <div className={styles.centered}>
           <p className={styles.warning}>{t('settings.resetWarning')}</p>
           <WoodyButton
             variant="red"

@@ -201,12 +201,12 @@
 }
 
 /* The last panel of the column is stretched to its end. */
-.danger {
+.stretched {
   display: flex;
   flex-direction: column;
 }
 
-.dangerBody {
+.centered {
   display: flex;
   flex: 1;
   flex-direction: column;

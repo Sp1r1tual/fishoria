@@ -31,13 +31,15 @@ export function AccountSection() {
 
   return (
     <>
-      <section className={`panel ${styles.section}`}>
+      <section className={`panel ${styles.section} ${styles.stretched}`}>
         <SectionHeader title={t('settings.account')} />
-        <WoodyButton
-          variant="brown"
-          onClick={handleLogout}
-          label={t('settings.logoutButton')}
-        />
+        <div className={styles.centered}>
+          <WoodyButton
+            variant="brown"
+            onClick={handleLogout}
+            label={t('settings.logoutButton')}
+          />
+        </div>
       </section>
 
       <ConfirmChoiceModal
