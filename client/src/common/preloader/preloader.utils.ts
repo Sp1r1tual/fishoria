@@ -3,7 +3,8 @@ import type { IPreloadPlan } from '@/common/types';
 const WOOD_PATTERN_URL =
   'https://www.transparenttextures.com/patterns/wood-pattern.png';
 
-const SKIPPED_FOLDERS = /\/assets\/(global|landing|fish)\//;
+/** The intro loads its files itself, and only when it is going to play. */
+const SKIPPED_FOLDERS = /\/assets\/(global|landing|fish|intro)\//;
 const LAKES_FOLDER = '/assets/locations/';
 
 /**

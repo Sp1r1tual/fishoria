@@ -12,15 +12,11 @@
 .modal {
   width: 100%;
   max-width: 480px;
-  background: rgba(15, 23, 42, 0.95);
-  backdrop-filter: blur(25px);
-  -webkit-backdrop-filter: blur(25px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 24px;
+  background: var(--window-bg);
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-xl);
   padding: 24px;
-  box-shadow:
-    0 25px 60px rgba(0, 0, 0, 0.7),
-    inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  box-shadow: var(--window-shadow);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -32,10 +28,7 @@
 .title {
   font-size: 1.6rem;
   font-weight: 900;
-  background: linear-gradient(135deg, #fff 0%, #cbd5e1 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #fff;
   margin-bottom: 0;
   letter-spacing: -0.02em;
   font-family: var(--font-display);

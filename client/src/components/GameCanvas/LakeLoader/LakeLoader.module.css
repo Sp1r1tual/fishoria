@@ -25,46 +25,29 @@
   animation: view-in 0.35s ease-out;
 }
 
-.details {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0 24px;
-  color: #fff;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
-  /* A quick loading goes without them: nothing blinks. */
-  animation: details-in 0.4s ease-out 0.45s backwards;
-}
-
 .ring {
+  position: relative;
   width: 104px;
   height: 104px;
   object-fit: contain;
   filter: drop-shadow(0 0 16px rgba(0, 207, 255, 0.5));
-  animation: ring-spin 6s linear infinite;
+  /* A quick loading goes without it: nothing blinks. */
+  animation:
+    ring-spin 6s linear infinite,
+    ring-in 0.4s ease-out 1s backwards;
   user-select: none;
   pointer-events: none;
 }
 
-.name {
-  margin: 14px 0 0;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 800;
-  line-height: 1.25;
-  text-align: center;
+/* Too late for the ring to appear when the loader is already fading out. */
+.leaving .ring {
+  animation-play-state: running, paused;
 }
 
 @media (max-height: 500px) {
   .ring {
     width: 76px;
     height: 76px;
-  }
-
-  .name {
-    margin: 8px 0 0;
-    font-size: 1.3rem;
   }
 }
 
@@ -74,10 +57,9 @@
   }
 }
 
-@keyframes details-in {
+@keyframes ring-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
   }
 }
 

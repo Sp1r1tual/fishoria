@@ -4,8 +4,18 @@
   overflow: hidden;
 }
 
+/* Nothing is loading any more: the loader gives way to the title screen and
+   the view behind it clears up. */
 .screen :global(.loader-content) {
-  position: relative;
+  transition:
+    opacity 0.4s ease-out,
+    visibility 0.4s;
+}
+
+.loaded :global(.loader-content) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .leaving {
@@ -13,18 +23,31 @@
   transition: opacity 0.7s ease-in-out;
 }
 
+.gone {
+  display: none;
+}
+
 .view {
   position: absolute;
-  /* The blur must not show its soft edges. */
-  inset: -30px;
-  width: calc(100% + 60px);
-  height: calc(100% + 60px);
-  max-width: none;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  filter: blur(8px) brightness(0.55);
-  transition: opacity 1.2s ease-out;
+  filter: blur(8px) brightness(0.72);
+  /* The blur must not show its soft edges. */
+  transform: scale(1.12);
+  transition:
+    opacity 1.2s ease-out,
+    filter 1.2s ease-out,
+    transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
   user-select: none;
   pointer-events: none;
+}
+
+/* The same view as in the menu, so that one can turn into the other. */
+.loaded .view {
+  filter: blur(0) brightness(1);
+  transform: none;
 }
 
 .fill {
@@ -35,15 +58,16 @@
 .status {
   display: flex;
   justify-content: space-between;
-  width: 280px;
-  max-width: 100%;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 0.85rem;
+  width: 100%;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  text-shadow: 0 1px 4px rgba(3, 14, 34, 0.9);
 }
 
 .percent {
-  color: var(--accent-color);
-  font-weight: 700;
+  color: #7fe3ff;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -57,33 +81,10 @@
   height: 100px;
 }
 
-/* The menu usually opens at once: then no spinner blinks. */
-.entering {
-  animation: entering-in 0.3s ease-out 0.6s backwards;
-}
-
 .errorText {
   margin: 0;
   color: #fecaca;
   font-weight: 700;
-}
-
-.startButton {
-  letter-spacing: 2px;
-  animation: start-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-@keyframes start-in {
-  from {
-    opacity: 0;
-    transform: translateY(20px) scale(0.94);
-  }
-}
-
-@keyframes entering-in {
-  from {
-    opacity: 0;
-  }
 }
 
 @media (max-height: 500px) {

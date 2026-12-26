@@ -7,7 +7,7 @@ import { preloadGameAssets } from '@/common/preloader/preloadGameAssets';
 import { alignLoaderAnimations } from '@/common/utils/initial-loader.util';
 
 import { WoodyButton } from '../buttons/WoodyButton/WoodyButton';
-import { Spinner } from '../Spinner/Spinner';
+import { TitleScreen } from './TitleScreen';
 
 import mainBg from '@/assets/ui/main_menu_background.webp';
 
@@ -18,6 +18,8 @@ interface IPreloaderScreenProps {
   error?: boolean;
   onRetry?: () => void;
   isLeaving?: boolean;
+  /** Something else is on top, so it leaves at once, without the fading. */
+  isCovered?: boolean;
 }
 
 /**
@@ -29,6 +31,7 @@ export function PreloaderScreen({
   error = false,
   onRetry,
   isLeaving = false,
+  isCovered = false,
 }: IPreloaderScreenProps) {
   const { t } = useTranslation();
 
@@ -38,7 +41,8 @@ export function PreloaderScreen({
   const [isEntering, setIsEntering] = useState(false);
   const [isViewReady, setIsViewReady] = useState(false);
 
-  const isComplete = percent === 100;
+  const isLoaded = percent === 100 && !error;
+  const viewOpacity = isLoaded ? 1 : 0.25 + (percent / 100) * 0.6;
 
   useLayoutEffect(() => {
     if (screenRef.current) alignLoaderAnimations(screenRef.current);
@@ -84,28 +88,6 @@ export function PreloaderScreen({
       );
     }
 
-    if (isEntering) {
-      return (
-        <div className={`${styles.message} ${styles.entering}`}>
-          <Spinner size="md" />
-        </div>
-      );
-    }
-
-    if (isComplete) {
-      return (
-        <div className={styles.message}>
-          <WoodyButton
-            variant="green"
-            size="lg"
-            className={styles.startButton}
-            onClick={handleStart}
-            label={t('preloader.clickToStart')}
-          />
-        </div>
-      );
-    }
-
     return (
       <div className={styles.status}>
         <span>{t('preloader.loading')}</span>
@@ -119,6 +101,8 @@ export function PreloaderScreen({
       ref={screenRef}
       className={`loader-screen ${styles.screen} ${
         isLeaving ? styles.leaving : ''
+      } ${isLeaving && isCovered ? styles.gone : ''} ${
+        isLoaded ? styles.loaded : ''
       }`}
       inert={isLeaving}
     >
@@ -127,14 +111,11 @@ export function PreloaderScreen({
         src={mainBg}
         alt=""
         className={styles.view}
-        style={{ opacity: isViewReady ? 0.25 + (percent / 100) * 0.6 : 0 }}
+        style={{ opacity: isViewReady ? viewOpacity : 0 }}
         onLoad={() => setIsViewReady(true)}
       />
 
-      <div className="loader-content">
-        <div className="loader-fish-icon">
-          <img src="/images/main_loading.webp" alt="" />
-        </div>
+      <div className="loader-content" aria-hidden={isLoaded}>
         <h1 className="loader-text">Fishoria</h1>
         <p className="loader-author">by Atmosphoria Software</p>
 
@@ -154,6 +135,10 @@ export function PreloaderScreen({
 
         <div className="loader-foot">{renderFoot()}</div>
       </div>
+
+      {isLoaded && (
+        <TitleScreen isEntering={isEntering} onStart={handleStart} />
+      )}
     </div>
   );
 }

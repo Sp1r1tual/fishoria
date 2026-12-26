@@ -18,7 +18,7 @@ interface ILakeLoaderProps {
 
 /**
  * The way to the lake: its own view, blurred, that clears up into the scene.
- * The name comes only if the loading takes a while.
+ * The ring comes only if the loading takes a while.
  */
 export function LakeLoader({ lakeId, isVisible }: ILakeLoaderProps) {
   const { t } = useTranslation();
@@ -41,10 +41,7 @@ export function LakeLoader({ lakeId, isVisible }: ILakeLoaderProps) {
         style={picture ? { backgroundImage: `url(${picture})` } : undefined}
       />
 
-      <div className={styles.details}>
-        <img src="/images/main_loading.webp" alt="" className={styles.ring} />
-        {lake && <h2 className={styles.name}>{t(`lakes.${lake.id}.name`)}</h2>}
-      </div>
+      <img src="/images/main_loading.webp" alt="" className={styles.ring} />
     </div>
   );
 }
