@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
+import { usePageTurn } from '@/hooks/ui/usePageTurn';
 import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
 
 import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
@@ -39,7 +40,13 @@ export function Help() {
         itemIndex,
       }));
 
+  const { zoneRef, leave } = usePageTurn(
+    `${topicIndex}${isSearching ? '-search' : ''}`,
+    'Y',
+  );
+
   const chooseTopic = (index: number) => {
+    if (isWide && index !== topicIndex) leave(index > topicIndex ? 1 : -1);
     setTopicIndex(index);
     setSearch('');
     setOpenId(null);
@@ -115,20 +122,23 @@ export function Help() {
               currentIndex={isSearching ? -1 : topicIndex}
               onChoose={chooseTopic}
             />
-            {questions}
+            <div ref={zoneRef} className={styles.zone}>
+              <div key={topicIndex} data-page>
+                {questions}
+              </div>
+            </div>
           </div>
         ) : (
-          <>
-            <CategoryTabs
-              tabs={topics.map(({ title }, index) => ({
-                id: String(index),
-                label: title,
-              }))}
-              activeTab={isSearching ? '' : String(topicIndex)}
-              onChange={(id) => chooseTopic(Number(id))}
-            />
+          <CategoryTabs
+            tabs={topics.map(({ title }, index) => ({
+              id: String(index),
+              label: title,
+            }))}
+            activeTab={isSearching ? '' : String(topicIndex)}
+            onChange={(id) => chooseTopic(Number(id))}
+          >
             {questions}
-          </>
+          </CategoryTabs>
         )}
       </div>
     </ScreenContainer>

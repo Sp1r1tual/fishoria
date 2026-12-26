@@ -12,6 +12,7 @@ import { formatDate } from '@/common/utils/date.util';
 import { getFishPrice, getMedal } from '@/common/utils/fish.utils';
 import { RepairModal } from '@/components/Gear/RepairModal';
 import { LakeSelect } from '@/components/LakeSelect/LakeSelect';
+import { CategoryTabs } from '@/components/UI/CategoryTabs/CategoryTabs';
 import { SettingToggle } from '@/components/Settings/SettingToggle';
 import { QuantityInput } from '@/components/Shop/QuantityInput';
 import { ErrorView } from '@/components/UI/ErrorView/ErrorView';
@@ -194,6 +195,50 @@ describe('RepairModal', () => {
 
   it('does not spend a second kit while the first is on its way', () => {
     expect(show(true)).not.toHaveBeenCalled();
+  });
+});
+
+describe('CategoryTabs', () => {
+  const tabs = ['a', 'b', 'c'].map((id) => ({ id, label: id }));
+
+  const show = (activeTab: string) => {
+    const onChange = vi.fn();
+    render(
+      <CategoryTabs tabs={tabs} activeTab={activeTab} onChange={onChange}>
+        <p>list</p>
+        <div data-no-swipe>row</div>
+      </CategoryTabs>,
+    );
+    const swipe = (selector: string, dx: number, dy = 0) => {
+      const target = find(selector);
+      const send = (type: string, clientX: number, clientY: number) => {
+        const touch = { clientX, clientY };
+        const event = new Event(type, { bubbles: true });
+        Object.assign(event, { touches: [touch], changedTouches: [touch] });
+        act(() => {
+          target.dispatchEvent(event);
+        });
+      };
+      send('touchstart', 200, 200);
+      send('touchend', 200 + dx, 200 + dy);
+      return onChange.mock.calls.splice(0).flat();
+    };
+    return swipe;
+  };
+
+  it('are turned by a swipe over the list', () => {
+    const swipe = show('b');
+    expect(swipe('p', -100)).toEqual(['c']);
+    expect(swipe('p', 100)).toEqual(['a']);
+    expect(swipe('p', -10)).toEqual([]);
+    expect(swipe('p', -100, 100)).toEqual([]);
+    expect(swipe('[data-no-swipe]', -100)).toEqual([]);
+  });
+
+  it('do not go round, and wait while none is chosen', () => {
+    expect(show('a')('p', 100)).toEqual([]);
+    expect(show('c')('p', -100)).toEqual([]);
+    expect(show('')('p', -100)).toEqual([]);
   });
 });
 

@@ -59,14 +59,13 @@ export function Statistics() {
           tabs={LAKES.map(({ id }) => ({ id, label: t(`lakes.${id}.name`) }))}
           activeTab={lake.id}
           onChange={setLakeId}
-        />
-
-        <TrophyRoom
-          key={lake.id}
-          lake={lake}
-          stats={lakeStats.find((stats) => stats.lakeId === lake.id)}
-          isLocked={!!player && player.level < lake.unlockLevel}
-        />
+        >
+          <TrophyRoom
+            lake={lake}
+            stats={lakeStats.find((stats) => stats.lakeId === lake.id)}
+            isLocked={!!player && player.level < lake.unlockLevel}
+          />
+        </CategoryTabs>
       </div>
     </ScreenContainer>
   );

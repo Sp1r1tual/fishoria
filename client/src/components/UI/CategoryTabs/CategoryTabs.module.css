@@ -3,6 +3,26 @@
   margin-bottom: calc(var(--bar-gap, 0px) * -1);
 }
 
+.zone {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  gap: inherit;
+  min-width: 0;
+  min-height: 0;
+  /* Otherwise the browser takes a move to the side for scrolling, and the
+     swipe never ends. */
+  touch-action: pan-y pinch-zoom;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-width: 0;
+}
+
 .bar {
   --bar-top: var(--safe-top);
   position: relative;
@@ -51,7 +71,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #283b5e 0%, #1a2843 100%);
+  background: var(--bar-bg, linear-gradient(180deg, #283b5e 0%, #1a2843 100%));
   opacity: 0;
   transition: opacity 0.35s ease;
 }

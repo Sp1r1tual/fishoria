@@ -1,7 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 
+import { useClickSound } from '@/hooks/audio/useSoundEffect';
 import { useCenteredItem } from '@/hooks/ui/useCenteredItem';
+import { usePageTurn } from '@/hooks/ui/usePageTurn';
 import { useSlidingBar } from '@/hooks/ui/useSlidingBar';
+import { useSwipe } from '@/hooks/ui/useSwipe';
 
 import { WoodyButton } from '../buttons/WoodyButton/WoodyButton';
 import { Panel } from '../Panel/Panel';
@@ -13,6 +22,7 @@ interface ICategoryTabsProps<T extends string> {
   activeTab: T;
   onChange: (tab: T) => void;
   isCompact?: boolean;
+  children: ReactNode;
 }
 
 export function CategoryTabs<T extends string>({
@@ -20,9 +30,11 @@ export function CategoryTabs<T extends string>({
   activeTab,
   onChange,
   isCompact = false,
+  children,
 }: ICategoryTabsProps<T>) {
   const rowRef = useRef<HTMLDivElement>(null);
-  const { startRef, barRef, state, goToStart } = useSlidingBar();
+  const { startRef, barRef, state, goToStart, getRoom } = useSlidingBar();
+  const { zoneRef, leave, release } = usePageTurn(activeTab);
   const [hasMore, setHasMore] = useState({ left: false, right: false });
 
   const updateEdges = useCallback(() => {
@@ -44,6 +56,31 @@ export function CategoryTabs<T extends string>({
   }, [updateEdges]);
 
   useCenteredItem(rowRef, activeTab);
+
+  const playClick = useClickSound();
+  const isResting = state === 'resting';
+
+  const choose = (id: T) => {
+    if (id !== activeTab) {
+      const place = (tab: T) => tabs.findIndex((item) => item.id === tab);
+      // The bar is at the edge: a short list must not pull it down.
+      leave(place(id) > place(activeTab) ? 1 : -1, isResting ? 0 : getRoom());
+    }
+    onChange(id);
+    goToStart();
+  };
+
+  useEffect(() => {
+    if (isResting) release();
+  });
+
+  const swipe = useSwipe((direction) => {
+    const index = tabs.findIndex(({ id }) => id === activeTab);
+    const next = tabs[index + (direction === 'left' ? 1 : -1)];
+    if (index < 0 || !next) return;
+    playClick();
+    choose(next.id);
+  });
 
   return (
     <>
@@ -69,15 +106,17 @@ export function CategoryTabs<T extends string>({
                 size="sm"
                 className={`${styles.tab} ${isCompact ? styles.compact : ''}`}
                 aria-pressed={activeTab === id}
-                onClick={() => {
-                  onChange(id);
-                  goToStart();
-                }}
+                onClick={() => choose(id)}
                 label={label}
               />
             ))}
           </div>
         </Panel>
+      </div>
+      <div ref={zoneRef} className={styles.zone} {...swipe}>
+        <div key={activeTab} data-page className={styles.page}>
+          {children}
+        </div>
       </div>
     </>
   );

@@ -100,9 +100,7 @@ export function Shop() {
             tabs={TABS.map((id) => ({ id, label: t(`shop.tabs.${id}`) }))}
             activeTab={activeTab}
             onChange={setActiveTab}
-          />
-
-          <div className={styles['shop__tabs-container']}>
+          >
             {activeTab === 'bait' && (
               <ConsumableSection
                 title={t('shop.tabs.bait')}
@@ -145,7 +143,7 @@ export function Shop() {
                 t={t}
               />
             )}
-          </div>
+          </CategoryTabs>
         </div>
       </ScreenContainer>
 

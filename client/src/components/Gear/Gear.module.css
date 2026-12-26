@@ -37,7 +37,7 @@
   --bar-gap: 12px;
   margin-top: -16px;
   padding-top: 8px;
-  overflow-y: auto;
+  overflow: hidden auto;
   flex: 1;
   min-height: 0;
   mask-image: linear-gradient(
