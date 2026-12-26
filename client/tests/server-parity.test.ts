@@ -87,9 +87,7 @@ describe('client and server configs match', () => {
     expect(SERVER_DAILY_REWARDS).toEqual(DAILY_REWARDS);
     expect(serverGame.EXPERIENCE).toEqual(EXPERIENCE);
     expect(serverGame.TRASH_ITEMS).toEqual(CATCH_RESULT.trashItems);
-    expect(serverFish.TROPHY_WEIGHT_RATIO).toBe(
-      CATCH_RESULT.qualityThresholds.trophy,
-    );
+    expect(serverFish.TROPHY_WEIGHT_RATIO).toBe(CATCH_RESULT.medals.gold);
     expect(serverFish.CATCH_LENGTH).toMatchObject({
       minLength: CATCH_RESULT.minLength,
       lengthPerKg: CATCH_RESULT.lengthPerKg,

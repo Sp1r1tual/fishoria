@@ -37,8 +37,11 @@ export const TimeManager = {
   },
 
   getTimeOfDay(mode: 'real' | 'game' = 'game'): TimeOfDayType {
-    const h = this.getTime(mode).getUTCHours();
+    return this.getTimeOfDayAt(this.getTime(mode).getUTCHours());
+  },
 
+  /** The part of the day for an hour of the game, 0-23. */
+  getTimeOfDayAt(h: number): TimeOfDayType {
     if (h >= TIME_SYSTEM.nightStart || h < TIME_SYSTEM.morningStart)
       return 'night';
     if (h >= TIME_SYSTEM.eveningStart) return 'evening';

@@ -24,6 +24,7 @@ export const queryClient = new QueryClient({
       if (
         isServerDownError(error) &&
         !isShownByCaller(error) &&
+        !query.meta?.isPrefetch &&
         query.state.data === undefined
       ) {
         openServerUnavailablePage();

@@ -45,9 +45,8 @@ export interface ICastTarget {
   normalizedY: number;
 }
 
-export interface IFishCatch {
-  type: 'fish';
-  species: IFishSpeciesConfig;
+/** What came out of the water, and what it has cost the tackle. */
+interface ICatchBase {
   weight: number;
   length: number;
   baitUsed: string;
@@ -56,21 +55,18 @@ export interface IFishCatch {
   lakeName: string;
   rodDamage?: number;
   reelDamage?: number;
+}
+
+export interface IFishCatch extends ICatchBase {
+  type: 'fish';
+  species: IFishSpeciesConfig;
   tackleStrengthExceeded?: boolean;
 }
 
-export interface ITrashCatch {
+export interface ITrashCatch extends ICatchBase {
   type: 'trash';
   name: string;
   description: string;
-  weight: number;
-  length: number;
-  baitUsed: string;
-  method: RigTypeType;
-  lakeId: string;
-  lakeName: string;
-  rodDamage?: number;
-  reelDamage?: number;
 }
 
 export type CatchResultType = IFishCatch | ITrashCatch;

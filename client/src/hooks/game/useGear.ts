@@ -20,6 +20,7 @@ import {
   useRepairMutation,
   useDeleteMutation,
 } from '@/queries/inventory.queries';
+import { countBaits } from '@/common/utils/bait.util';
 import { addToast } from '@/store/slices/uiSlice';
 
 import { InventoryService } from '@/services/inventory.service';
@@ -32,6 +33,29 @@ import {
   BAITS,
   SHOP_GADGETS,
 } from '@/common/configs/game';
+
+type StackedItemType = IGearItemBase & { count?: number };
+
+/** Same new things are one row with a number. */
+class Stacks {
+  private readonly counts: Record<string, number> = {};
+  private readonly uids: Record<string, string> = {};
+
+  /** The row stands for the one in use, else for the first one. */
+  add({ id, uid }: IGearItemBase, isEquipped: boolean): void {
+    this.counts[id] = (this.counts[id] ?? 0) + 1;
+    if (uid && (isEquipped || !this.uids[id])) this.uids[id] = uid;
+  }
+
+  toList(shop: readonly { id: string }[]): StackedItemType[] {
+    return Object.entries(this.counts).flatMap(([id, count]) => {
+      const base = shop.find((item) => item.id === id);
+      return base
+        ? [{ ...base, id, uid: this.uids[id], count } as StackedItemType]
+        : [];
+    });
+  }
+}
 
 interface IRepairModal {
   isOpen: boolean;
@@ -75,18 +99,10 @@ export function useGear() {
   const activeGroundbait = player?.activeGroundbait || 'none';
   const { t } = useTranslation();
 
-  const { baitCounts, gbCounts } = useMemo(() => {
-    const b: Record<string, number> = {};
-    const g: Record<string, number> = {};
-
-    if (player?.consumables) {
-      for (const c of player.consumables) {
-        if (c.itemType === 'bait') b[c.itemId] = c.quantity;
-        if (c.itemType === 'groundbait') g[c.itemId] = c.quantity;
-      }
-    }
-    return { baitCounts: b, gbCounts: g };
-  }, [player]);
+  const { baitCounts, groundbaitCounts } = useMemo(
+    () => countBaits(player?.consumables),
+    [player?.consumables],
+  );
 
   const equipMutation = useEquipMutation();
   const repairMutation = useRepairMutation();
@@ -99,6 +115,25 @@ export function useGear() {
     isOpen: false,
     kitUid: null,
   });
+
+  /**
+   * Seen at once. At the lake it goes to the queue of the game, at home the
+   * changes are gathered here and sent together when the player leaves.
+   */
+  const equip = useCallback(
+    (equips: IGearAction[]) => {
+      if (currentLakeId) {
+        equipMutation.mutate({ equips });
+        return;
+      }
+      equipMutation.mutate({ equips, buffer: true });
+      setBufferedEquips((prev) => ({
+        ...prev,
+        ...Object.fromEntries(equips.map((e) => [e.targetType, e])),
+      }));
+    },
+    [currentLakeId, equipMutation],
+  );
 
   const handleEquip = useCallback(
     (type: GearTypeType, _item: IGearItemBase, uid: string | null = null) => {
@@ -125,34 +160,12 @@ export function useGear() {
           equips = [{ targetType: 'bait', targetId: baitId }];
         }
 
-        if (equips.length > 0) {
-          if (!currentLakeId) {
-            equipMutation.mutate({ equips, buffer: true });
-            setBufferedEquips((prev) => {
-              const next = { ...prev };
-              equips.forEach((eq) => {
-                next[eq.targetType] = eq;
-              });
-              return next;
-            });
-          } else {
-            equipMutation.mutate({ equips });
-          }
-        }
+        if (equips.length > 0) equip(equips);
         return;
       }
 
       if (type === 'groundbait') {
-        const payload = {
-          targetType: 'groundbait' as const,
-          targetId: _item.id,
-        };
-        if (!currentLakeId) {
-          equipMutation.mutate({ ...payload, buffer: true });
-          setBufferedEquips((prev) => ({ ...prev, groundbait: payload }));
-        } else {
-          equipMutation.mutate(payload);
-        }
+        equip([{ targetType: 'groundbait', targetId: _item.id }]);
         return;
       }
 
@@ -238,31 +251,12 @@ export function useGear() {
           }
         }
 
-        if (!currentLakeId) {
-          equipMutation.mutate({ equips, buffer: true });
-          setBufferedEquips((prev) => {
-            const next = { ...prev };
-            equips.forEach((eq) => {
-              next[eq.targetType] = eq;
-            });
-            return next;
-          });
-        } else {
-          equipMutation.mutate({ equips });
-        }
+        equip(equips);
       } catch (error) {
         console.error('Failed to equip', error);
       }
     },
-    [
-      player,
-      phase,
-      activeBait,
-      currentLakeId,
-      equipMutation,
-      playClick,
-      baitCounts,
-    ],
+    [player, phase, activeBait, equip, playClick, baitCounts],
   );
 
   const confirmDelete = useCallback(async () => {
@@ -331,12 +325,12 @@ export function useGear() {
     const defaultRes = {
       rods: [] as IGearItemBase[],
       reels: [] as IGearItemBase[],
-      lines: [] as (IGearItemBase & { count?: number })[],
-      hooks: [] as (IGearItemBase & { count?: number })[],
-      gadgets: [] as (IGearItemBase & { count?: number })[],
+      lines: [] as StackedItemType[],
+      hooks: [] as StackedItemType[],
+      gadgets: [] as StackedItemType[],
       repairable: [] as IGearItemBase[],
-      baits: [] as (IGearItemBase & { count?: number })[],
-      groundbaits: [] as (IGearItemBase & { count?: number })[],
+      baits: [] as StackedItemType[],
+      groundbaits: [] as StackedItemType[],
       isSpinningRod: false,
     };
     if (!player) return defaultRes;
@@ -362,22 +356,11 @@ export function useGear() {
     const repairable: IGearItemBase[] = [];
 
     // These arrays will store the final consolidated items
-    const linesGrouped: (IGearItemBase & { count?: number })[] = [];
-    const hooksGrouped: (IGearItemBase & { count?: number })[] = [];
+    const linesGrouped: StackedItemType[] = [];
+    const hooksGrouped: StackedItemType[] = [];
 
-    // Helper object for counting and stacking identical "new" items.
-    // firstUids is needed to store the UID of the item that is currently equipped
-    // (so the UI can correctly mark it with a checkmark even when stacked).
-    const groupTracking = {
-      lines: {
-        counts: {} as Record<string, number>,
-        firstUids: {} as Record<string, string>,
-      },
-      hooks: {
-        counts: {} as Record<string, number>,
-        firstUids: {} as Record<string, string>,
-      },
-    };
+    const lineStacks = new Stacks();
+    const hookStacks = new Stacks();
 
     let repairKitCount = 0;
     let repairKitUid = '';
@@ -385,27 +368,18 @@ export function useGear() {
 
     // === SINGLE MASTER LOOP OVER ENTIRE INVENTORY ===
     for (const inst of player.gearItems) {
-      if (inst.itemType === 'rod') {
-        const base = SHOP_RODS.find((r) => r.id === inst.itemId);
+      if (inst.itemType === 'rod' || inst.itemType === 'reel') {
+        const { itemType } = inst;
+        const [shop, list] =
+          itemType === 'rod' ? [SHOP_RODS, rods] : [SHOP_REELS, reels];
+        const base = shop.find((item) => item.id === inst.itemId);
 
         if (base) {
           const item = { ...base, ...inst, id: inst.itemId } as IGearItemBase;
-
-          rods.push(item);
-
-          if (item.condition !== undefined && item.condition < 100)
-            repairable.push({ ...item, itemType: 'rod' as const });
-        }
-      } else if (inst.itemType === 'reel') {
-        const base = SHOP_REELS.find((r) => r.id === inst.itemId);
-
-        if (base) {
-          const item = { ...base, ...inst, id: inst.itemId } as IGearItemBase;
-
-          reels.push(item);
+          list.push(item);
 
           if (item.condition !== undefined && item.condition < 100)
-            repairable.push({ ...item, itemType: 'reel' as const });
+            repairable.push({ ...item, itemType });
         }
       } else if (inst.itemType === 'line') {
         const base = SHOP_LINES.find((r) => r.id === inst.itemId);
@@ -420,13 +394,7 @@ export function useGear() {
           // increment its counter for stacked display (x1, x2, x3, etc.).
           // Otherwise, we store it as a separate distinct slot in the backpack.
           if (item.meters === null || currentMeters >= totalLength) {
-            groupTracking.lines.counts[item.id] =
-              (groupTracking.lines.counts[item.id] || 0) + 1;
-
-            if (isEquipped && item.uid)
-              groupTracking.lines.firstUids[item.id] = item.uid;
-            else if (!groupTracking.lines.firstUids[item.id] && item.uid)
-              groupTracking.lines.firstUids[item.id] = item.uid;
+            lineStacks.add(item, isEquipped);
           } else {
             linesGrouped.push(item);
           }
@@ -450,13 +418,7 @@ export function useGear() {
             const currentCondition = item.condition ?? 100;
 
             if (item.condition === null || currentCondition >= 100) {
-              groupTracking.hooks.counts[item.id] =
-                (groupTracking.hooks.counts[item.id] || 0) + 1;
-
-              if (isEquipped && item.uid)
-                groupTracking.hooks.firstUids[item.id] = item.uid;
-              else if (!groupTracking.hooks.firstUids[item.id] && item.uid)
-                groupTracking.hooks.firstUids[item.id] = item.uid;
+              hookStacks.add(item, isEquipped);
             } else {
               hooksGrouped.push(item);
             }
@@ -482,37 +444,11 @@ export function useGear() {
       }
     }
 
-    // === CONVERT DICTIONARY STACKS BACK TO ARRAYS ===
-
-    // Take the calculated groupTracking.lines dictionary and convert it into objects with a `count` property
-    Object.keys(groupTracking.lines.counts).forEach((itemId) => {
-      const base = SHOP_LINES.find((r) => r.id === itemId);
-      if (base) {
-        linesGrouped.push({
-          ...base,
-          id: itemId,
-          uid: groupTracking.lines.firstUids[itemId],
-          count: groupTracking.lines.counts[itemId],
-        } as IGearItemBase);
-      }
-    });
-
-    Object.keys(groupTracking.hooks.counts).forEach((itemId) => {
-      const base = SHOP_HOOKS.find((h) => h.id === itemId);
-      if (base) {
-        hooksGrouped.push({
-          ...base,
-          id: itemId,
-          uid: groupTracking.hooks.firstUids[itemId],
-          count: groupTracking.hooks.counts[itemId],
-        } as IGearItemBase);
-      }
-    });
+    linesGrouped.push(...lineStacks.toList(SHOP_LINES));
+    hooksGrouped.push(...hookStacks.toList(SHOP_HOOKS));
 
     // Merge damaged repair kits and the stack of perfect repair kits into the gadgets list
-    const gadgets = [...brokenRepairKits] as (IGearItemBase & {
-      count?: number;
-    })[];
+    const gadgets = [...brokenRepairKits] as StackedItemType[];
     if (repairKitCount > 0) {
       const base = SHOP_GADGETS.find((i) => i.id === 'repair_kit');
 
@@ -554,11 +490,11 @@ export function useGear() {
       .map((id) => ({ ...BAITS[id], id, count: baitCounts[id] ?? 0 }));
 
     const groundbaits = Object.keys(GROUNDBAITS)
-      .filter((id) => (gbCounts[id] ?? 0) > 0 || id === 'none')
+      .filter((id) => (groundbaitCounts[id] ?? 0) > 0 || id === 'none')
       .map((id) => ({
         ...GROUNDBAITS[id as keyof typeof GROUNDBAITS],
         id,
-        count: gbCounts[id] ?? 0,
+        count: groundbaitCounts[id] ?? 0,
       }));
 
     return {
@@ -572,7 +508,7 @@ export function useGear() {
       groundbaits,
       isSpinningRod,
     };
-  }, [player, baitCounts, gbCounts]);
+  }, [player, baitCounts, groundbaitCounts]);
 
   return {
     t,

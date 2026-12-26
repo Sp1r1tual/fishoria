@@ -3,95 +3,66 @@ import { io, type Socket } from 'socket.io-client';
 const ONLINE_SERVER_URL =
   import.meta.env.VITE_ONLINE_SERVER_URL ?? 'http://localhost:5001';
 
-let statusSocket: Socket | null = null;
-let chatSocket: Socket | null = null;
+const OPTIONS = {
+  autoConnect: false,
+  withCredentials: true,
+  transports: ['polling', 'websocket'],
+  reconnection: true,
+  reconnectionAttempts: Infinity,
+  reconnectionDelay: 2000,
+  reconnectionDelayMax: 10000,
+  timeout: 60000,
+};
 
-export function getStatusSocket(): Socket {
-  if (!statusSocket) {
-    statusSocket = io(`${ONLINE_SERVER_URL}/status`, {
-      autoConnect: false,
-      withCredentials: true,
-      transports: ['polling', 'websocket'],
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-      reconnectionDelay: 2000,
-      reconnectionDelayMax: 10000,
-      timeout: 60000,
-    });
+/** One namespace of the online server. Its socket is made when first needed. */
+class Channel {
+  private readonly name: string;
+  private socket: Socket | null = null;
+
+  constructor(name: string) {
+    this.name = name;
   }
-  return statusSocket;
-}
 
-export function getChatSocket(): Socket {
-  if (!chatSocket) {
-    chatSocket = io(`${ONLINE_SERVER_URL}/chat`, {
-      autoConnect: false,
-      withCredentials: true,
-      transports: ['polling', 'websocket'],
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-      reconnectionDelay: 2000,
-      reconnectionDelayMax: 10000,
-      timeout: 60000,
-    });
+  get(): Socket {
+    this.socket ??= io(`${ONLINE_SERVER_URL}/${this.name}`, OPTIONS);
+    return this.socket;
   }
-  return chatSocket;
-}
 
-export function connectStatus(): void {
-  const s = getStatusSocket();
-  if (!s.connected) s.connect();
-}
-
-export function disconnectStatus(): void {
-  statusSocket?.disconnect();
-}
-
-export function connectChat(token?: string): void {
-  const s = getChatSocket();
-  if (token) {
-    s.auth = { token };
-  } else {
-    s.auth = {};
+  connect(token?: string): void {
+    const socket = this.get();
+    socket.auth = token ? { token } : {};
+    if (!socket.connected) socket.connect();
   }
-  if (!s.connected) s.connect();
-}
 
-export function disconnectChat(): void {
-  chatSocket?.disconnect();
-}
-
-let gameSocket: Socket | null = null;
-
-export function getGameSocket(): Socket {
-  if (!gameSocket) {
-    gameSocket = io(`${ONLINE_SERVER_URL}/game`, {
-      autoConnect: false,
-      withCredentials: true,
-      transports: ['polling', 'websocket'],
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-      reconnectionDelay: 2000,
-      reconnectionDelayMax: 10000,
-      timeout: 60000,
-    });
+  /** Nothing to do when the socket was never needed. */
+  disconnect(): void {
+    this.socket?.disconnect();
   }
-  return gameSocket;
-}
 
-export function connectGame(token?: string): void {
-  const s = getGameSocket();
-  if (token) {
-    s.auth = { token };
-  } else {
-    s.auth = {};
+  reconnect(): void {
+    this.socket?.connect();
   }
-  if (!s.connected) s.connect();
 }
 
-export function disconnectGame(): void {
-  gameSocket?.disconnect();
-}
+const status = new Channel('status');
+const chat = new Channel('chat');
+const game = new Channel('game');
+const channels = [status, chat, game];
+
+export const getStatusSocket = (): Socket => status.get();
+export const getChatSocket = (): Socket => chat.get();
+export const getGameSocket = (): Socket => game.get();
+
+export const connectStatus = (): void => status.connect();
+export const connectChat = (token?: string): void => chat.connect(token);
+export const connectGame = (token?: string): void => game.connect(token);
+
+export const disconnectStatus = (): void => status.disconnect();
+export const disconnectChat = (): void => chat.disconnect();
+export const disconnectGame = (): void => game.disconnect();
+
+export const disconnectAll = (): void =>
+  channels.forEach((channel) => channel.disconnect());
 
 /**
  * Connects the sockets again so the online server sees the current auth
@@ -104,16 +75,6 @@ export function disconnectGame(): void {
  * (which closes the shared connection) and connect them again.
  */
 export function reconnectSocketsWithFreshAuth(): void {
-  const sockets = [statusSocket, chatSocket, gameSocket].filter(
-    (s): s is Socket => !!s,
-  );
-
-  sockets.forEach((s) => s.disconnect());
-  sockets.forEach((s) => s.connect());
-}
-
-export function disconnectAll(): void {
-  disconnectStatus();
-  disconnectChat();
-  disconnectGame();
+  disconnectAll();
+  channels.forEach((channel) => channel.reconnect());
 }

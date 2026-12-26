@@ -11,23 +11,26 @@ import type { IPlayerQuest, IPlayerProfile } from '@/common/types/player.types';
 import { useGameAudio } from '@/hooks/audio/useGameAudio';
 import { useAppDispatch } from '@/hooks/core/useAppStore';
 
-import { PLAYER_KEYS } from './player.queries';
 import { addToast } from '@/store/slices/uiSlice';
 
-import { updateProfilePreservingGear } from '@/common/utils/gear.util';
+import { mergeServerProfile } from './profile.mutation';
 import { QuestService } from '@/services/quest.service';
 
 export const QUEST_KEYS = {
   all: ['quests'] as const,
 };
 
+export const getQuestsQuery = (language: string) => ({
+  queryKey: QUEST_KEYS.all,
+  queryFn: () => QuestService.getQuests(language),
+});
+
 export const useQuests = () => {
   const { i18n } = useTranslation();
   const language = i18n.language;
 
   return useQuery<IPlayerQuest[]>({
-    queryKey: QUEST_KEYS.all,
-    queryFn: () => QuestService.getQuests(language),
+    ...getQuestsQuery(language),
     placeholderData: keepPreviousData,
   });
 };
@@ -78,11 +81,7 @@ export const useClaimQuestReward = () => {
         }),
       );
 
-      queryClient.setQueryData(
-        PLAYER_KEYS.profile(),
-        (old: IPlayerProfile | undefined) =>
-          updateProfilePreservingGear(old, updatedProfile),
-      );
+      mergeServerProfile(queryClient, updatedProfile);
 
       if (updatedProfile.playerQuests) {
         queryClient.setQueryData(QUEST_KEYS.all, updatedProfile.playerQuests);

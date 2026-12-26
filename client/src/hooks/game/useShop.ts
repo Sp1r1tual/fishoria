@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type {
+  IBuyItemPayload,
   IGadgetConfig,
   GearItemType,
   GearTypeType,
@@ -18,6 +19,7 @@ import {
   GROUNDBAIT_IDS,
 } from '@/common/configs/game';
 
+import { countBaits } from '@/common/utils/bait.util';
 import { addToast } from '@/store/slices/uiSlice';
 import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { usePlayerQuery } from '@/queries/player.queries';
@@ -26,6 +28,15 @@ import { useBuyMutation } from '@/queries/shop.queries';
 const UNIQUE_GADGET_IDS = ['echo_sounder'] as const;
 const isUniqueGadget = (id: string) =>
   UNIQUE_GADGET_IDS.includes(id as (typeof UNIQUE_GADGET_IDS)[number]);
+
+interface IOffer extends IBuyItemPayload {
+  title: string;
+  name: string;
+  icon?: string;
+  /** Of one piece. */
+  price: number;
+  quantity: number;
+}
 
 export function useShop() {
   const dispatch = useAppDispatch();
@@ -36,18 +47,10 @@ export function useShop() {
 
   const money = player?.money ?? 0;
 
-  const { baitCounts, groundbaitCounts } = useMemo(() => {
-    const b: Record<string, number> = {};
-    const gb: Record<string, number> = {};
-    const consumables = player?.consumables ?? [];
-
-    for (const c of consumables) {
-      if (c.itemType === 'bait') b[c.itemId] = c.quantity;
-      else if (c.itemType === 'groundbait') gb[c.itemId] = c.quantity;
-    }
-
-    return { baitCounts: b, groundbaitCounts: gb };
-  }, [player?.consumables]);
+  const { baitCounts, groundbaitCounts } = useMemo(
+    () => countBaits(player?.consumables),
+    [player?.consumables],
+  );
 
   const gearCounts = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -83,11 +86,6 @@ export function useShop() {
 
   const closeModal = () => setModal((p) => ({ ...p, isOpen: false }));
 
-  const openModal = (
-    config: Omit<IModalConfig, 'isOpen' | 'onConfirm'>,
-    onConfirm: () => void,
-  ) => setModal({ ...config, isOpen: true, onConfirm });
-
   // ─── Qty ──────────────────────────────────────────────────────────────────
 
   const setQty = (id: string, qty: number) =>
@@ -115,150 +113,79 @@ export function useShop() {
     [player, baitCounts, groundbaitCounts, gearCounts],
   );
 
-  // ─── Buy consumable (bait / groundbait) ───────────────────────────────────
+  // ─── Buying ───────────────────────────────────────────────────────────────
 
-  const handleBuyConsumable = (
-    id: string,
-    config: { price: number; icon?: string; name: string },
-    translationNs: 'baits' | 'groundbaits',
-    itemType: string,
-  ) => {
-    const qty = qtys[id] ?? 1;
-    const total = config.price * qty;
+  /** Asks the player first. The answer of the server comes as a toast. */
+  const offer = ({ title, name, icon, price, ...payload }: IOffer) => {
+    const { quantity } = payload;
+    const total = price * quantity;
 
     if (money < total) {
       notifyError(t('shop.notEnoughMoney'));
       return;
     }
 
-    openModal(
-      {
-        title: t('shop.confirmTitle'),
-        message: t('shop.confirmMessage', {
-          qty,
-          name: t(`${translationNs}.${id}.name`),
-        }),
-        icon: config.icon,
-        price: total,
-      },
-      async () => {
+    setModal({
+      isOpen: true,
+      title,
+      message: t('shop.confirmMessage', { qty: quantity, name }),
+      icon,
+      price: total,
+      onConfirm: async () => {
         closeModal();
         try {
-          await buyMutation.mutateAsync({
-            itemId: id,
-            itemType: itemType as GearTypeType,
-            quantity: qty,
-          });
-          notifySuccess(
-            t('shop.boughtSuccess', {
-              qty,
-              name: t(`${translationNs}.${id}.name`),
-            }),
-          );
+          await buyMutation.mutateAsync(payload);
+          notifySuccess(t('shop.boughtSuccess', { qty: quantity, name }));
           onPurchase();
         } catch (error) {
           // The toast with the reason comes from the request itself.
           console.error('Failed to buy', error);
         }
       },
-    );
+    });
   };
 
-  const handleBuyBait = (baitId: string) => {
-    const bait = BAITS[baitId as keyof typeof BAITS];
-    handleBuyConsumable(baitId, bait, 'baits', 'bait');
-  };
+  /** What is sold by the piece: as many as the player has chosen. */
+  const offerBaits = (
+    itemType: 'bait' | 'groundbait',
+    id: string,
+    { icon, price }: { icon?: string; price: number },
+  ) =>
+    offer({
+      title: t('shop.confirmTitle'),
+      name: t(`${itemType}s.${id}.name`),
+      icon,
+      price,
+      itemId: id,
+      itemType,
+      quantity: qtys[id] ?? 1,
+    });
 
-  const handleBuyGroundbait = (id: string) => {
-    const gb = GROUNDBAITS[id as keyof typeof GROUNDBAITS];
-    handleBuyConsumable(id, gb, 'groundbaits', 'groundbait');
-  };
+  const handleBuyBait = (id: string) => offerBaits('bait', id, BAITS[id]);
 
-  // ─── Buy gear ─────────────────────────────────────────────────────────────
+  const handleBuyGroundbait = (id: string) =>
+    offerBaits('groundbait', id, GROUNDBAITS[id as keyof typeof GROUNDBAITS]);
 
-  const handleBuyGear = (type: GearTypeType, item: GearItemType) => {
-    if (money < item.price) {
-      notifyError(t('shop.notEnoughMoney'));
-      return;
-    }
-
-    openModal(
-      {
-        title: t('shop.purchaseGear'),
-        message: t('shop.confirmMessage', {
-          qty: 1,
-          name: t(`gear_items.${item.id}.name`),
-        }),
-        icon: item.icon,
-        price: item.price,
-      },
-      async () => {
-        closeModal();
-        try {
-          await buyMutation.mutateAsync({
-            itemId: item.id,
-            itemType: type,
-            quantity: 1,
-          });
-          notifySuccess(
-            t('shop.boughtSuccess', {
-              qty: 1,
-              name: t(`gear_items.${item.id}.name`),
-            }),
-          );
-          onPurchase();
-        } catch (error) {
-          // The toast with the reason comes from the request itself.
-          console.error('Failed to buy', error);
-        }
-      },
-    );
-  };
+  const handleBuyGear = (
+    itemType: IBuyItemPayload['itemType'],
+    { id, icon, price }: GearItemType | IGadgetConfig,
+  ) =>
+    offer({
+      title: t('shop.purchaseGear'),
+      name: t(`gear_items.${id}.name`),
+      icon,
+      price,
+      itemId: id,
+      itemType,
+      quantity: 1,
+    });
 
   const handleBuyGadget = (item: IGadgetConfig) => {
-    const ownedCount = getOwnedCount('gadget', item.id);
-
-    if (isUniqueGadget(item.id) && ownedCount > 0) {
+    if (isUniqueGadget(item.id) && getOwnedCount('gadget', item.id) > 0) {
       notifyError(t('shop.alreadyOwned'));
       return;
     }
-
-    if (money < item.price) {
-      notifyError(t('shop.notEnoughMoney'));
-      return;
-    }
-
-    openModal(
-      {
-        title: t('shop.purchaseGear'),
-        message: t('shop.confirmMessage', {
-          qty: 1,
-          name: t(`gear_items.${item.id}.name`),
-        }),
-        icon: item.icon,
-        price: item.price,
-      },
-      async () => {
-        closeModal();
-        try {
-          await buyMutation.mutateAsync({
-            itemId: item.id,
-            itemType: item.id === 'repair_kit' ? 'repair_kit' : 'gadget',
-            quantity: 1,
-          });
-          notifySuccess(
-            t('shop.boughtSuccess', {
-              qty: 1,
-              name: t(`gear_items.${item.id}.name`),
-            }),
-          );
-          onPurchase();
-        } catch (error) {
-          // The toast with the reason comes from the request itself.
-          console.error('Failed to buy', error);
-        }
-      },
-    );
+    handleBuyGear(item.id === 'repair_kit' ? 'repair_kit' : 'gadget', item);
   };
 
   return {

@@ -1,24 +1,33 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { AxiosError } from 'axios';
+import { useQueryClient } from '@tanstack/react-query';
 
 import type {
-  IPlayerProfile,
-  IOwnedGearItem,
+  IConsumeConsumablePayload,
+  IDeleteGearPayload,
+  IEquipPayload,
   IGearAction,
+  IPlayerProfile,
+  IRepairPayload,
 } from '@/common/types';
 
 import { store } from '@/store/store';
-
 import {
   addPendingEquips,
   clearPendingEquips,
   requeuePendingEquips,
 } from '@/store/slices/gameSlice';
-import { PLAYER_KEYS } from './player.queries';
-import { QUEST_KEYS } from './quest.queries';
-import { updateProfilePreservingGear } from '@/common/utils/gear.util';
 
 import { InventoryService } from '../services/inventory.service';
+
+import { PLAYER_KEYS } from './player.queries';
+import { useProfileMutation } from './profile.mutation';
+
+/** Where the profile keeps what is in use. */
+const EQUIPPED_FIELDS = {
+  rod: 'equippedRodUid',
+  reel: 'equippedReelUid',
+  line: 'equippedLineUid',
+  hook: 'equippedHookUid',
+} as const;
 
 export const INVENTORY_KEYS = {
   all: ['inventory'] as const,
@@ -55,261 +64,81 @@ type EquipPayload = (IGearAction | { equips: IGearAction[] }) & {
 
 export const useEquipMutation = () => {
   const queryClient = useQueryClient();
-  return useMutation<
-    unknown,
-    AxiosError<{ message?: string }>,
-    EquipPayload,
-    { previousProfile: IPlayerProfile | undefined }
-  >({
-    mutationFn: async (payload) => {
-      const { buffer, ...data } = payload;
+
+  return useProfileMutation<EquipPayload>({
+    isAboutGear: true,
+    mutationFn: async ({ buffer, ...data }) => {
       if (buffer) {
-        return queryClient.getQueryData<IPlayerProfile>(PLAYER_KEYS.profile());
+        return (
+          queryClient.getQueryData<IPlayerProfile>(PLAYER_KEYS.profile()) ??
+          null
+        );
       }
 
-      const state = store.getState();
-      if (state.game.currentLakeId) {
+      if (store.getState().game.currentLakeId) {
         const equips = 'equips' in data ? data.equips : [data];
-
         store.dispatch(addPendingEquips(equips));
         return null;
       }
-      return InventoryService.equip(
-        data as Parameters<typeof InventoryService.equip>[0],
-      );
+      return InventoryService.equip(data as IEquipPayload);
     },
-    onMutate: async (payload) => {
-      // Cancel first: a profile fetch still in flight would otherwise land
-      // after the optimistic update and undo it.
-      await queryClient.cancelQueries({ queryKey: PLAYER_KEYS.profile() });
+    predict: (profile, payload) => {
+      const equips = 'equips' in payload ? payload.equips : [payload];
 
-      const previousProfile = queryClient.getQueryData<IPlayerProfile>(
-        PLAYER_KEYS.profile(),
-      );
-
-      if (previousProfile) {
-        const updatedProfile = structuredClone(previousProfile);
-        const equips = 'equips' in payload ? payload.equips : [payload];
-
-        for (const action of equips) {
-          if (action.targetType === 'rod')
-            updatedProfile.equippedRodUid = action.uid || null;
-          if (action.targetType === 'reel')
-            updatedProfile.equippedReelUid = action.uid || null;
-          if (action.targetType === 'line')
-            updatedProfile.equippedLineUid = action.uid || null;
-          if (action.targetType === 'hook')
-            updatedProfile.equippedHookUid = action.uid || null;
-          if (action.targetType === 'bait' && action.targetId) {
-            updatedProfile.activeBait = action.targetId;
-          }
-          if (action.targetType === 'groundbait' && action.targetId) {
-            updatedProfile.activeGroundbait = action.targetId;
-          }
-        }
-
-        queryClient.setQueryData(PLAYER_KEYS.profile(), updatedProfile);
-      }
-
-      return { previousProfile };
-    },
-    onError: (_err: AxiosError<{ message?: string }>, _variables, context) => {
-      if (context?.previousProfile) {
-        queryClient.setQueryData(
-          PLAYER_KEYS.profile(),
-          context.previousProfile,
-        );
-      }
-      // The previous profile may hold choices the server never got (they are
-      // sent together on leaving the page): ask what it really has.
-      queryClient.invalidateQueries({ queryKey: PLAYER_KEYS.profile() });
-    },
-    onSuccess: (updatedProfile) => {
-      if (updatedProfile != null) {
-        const profile = updatedProfile as IPlayerProfile;
-        queryClient.setQueryData(PLAYER_KEYS.profile(), profile);
-
-        if (profile.playerQuests) {
-          queryClient.setQueryData(QUEST_KEYS.all, profile.playerQuests);
+      for (const { targetType, targetId, uid } of equips) {
+        if (targetType === 'bait') {
+          if (targetId) profile.activeBait = targetId;
+        } else if (targetType === 'groundbait') {
+          if (targetId) profile.activeGroundbait = targetId;
+        } else {
+          profile[EQUIPPED_FIELDS[targetType]] = uid || null;
         }
       }
     },
   });
 };
 
-export const useRepairMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation<
-    unknown,
-    AxiosError<{ message?: string }>,
-    { kitUid: string; targetUid: string; targetType: 'rod' | 'reel' },
-    { previousProfile: IPlayerProfile | undefined }
-  >({
+export const useRepairMutation = () =>
+  useProfileMutation<IRepairPayload>({
     mutationFn: InventoryService.repair,
-    onMutate: async (payload) => {
-      await queryClient.cancelQueries({ queryKey: PLAYER_KEYS.profile() });
+    predict: ({ gearItems }, { kitUid, targetUid }) => {
+      const kit = gearItems.find(({ uid }) => uid === kitUid);
+      const target = gearItems.find(({ uid }) => uid === targetUid);
+      if (!kit || !target) return;
 
-      const previousProfile = queryClient.getQueryData<IPlayerProfile>(
-        PLAYER_KEYS.profile(),
-      );
+      const kitCondition = kit.condition ?? 100;
+      const targetCondition = target.condition ?? 100;
+      const repaired = Math.min(kitCondition, 100 - targetCondition);
 
-      if (previousProfile) {
-        const updatedProfile = structuredClone(previousProfile);
-
-        const kit = updatedProfile.gearItems.find(
-          (g: IOwnedGearItem) => g.uid === payload.kitUid,
-        );
-        const target = updatedProfile.gearItems.find(
-          (g: IOwnedGearItem) => g.uid === payload.targetUid,
-        );
-
-        if (kit && target) {
-          const kitCond = kit.condition ?? 100;
-          const targetCond = target.condition ?? 100;
-          const needed = 100 - targetCond;
-          const repairAmount = Math.min(kitCond, needed);
-
-          target.condition = targetCond + repairAmount;
-          target.isBroken = false;
-          kit.condition = kitCond - repairAmount;
-        }
-
-        queryClient.setQueryData(PLAYER_KEYS.profile(), updatedProfile);
-      }
-      return { previousProfile };
-    },
-    onError: (_err: AxiosError<{ message?: string }>, _variables, context) => {
-      if (context?.previousProfile) {
-        queryClient.setQueryData(
-          PLAYER_KEYS.profile(),
-          context.previousProfile,
-        );
-      }
-    },
-    onSuccess: (data) => {
-      const profile = data as IPlayerProfile;
-      queryClient.setQueryData(
-        PLAYER_KEYS.profile(),
-        (old: IPlayerProfile | undefined) =>
-          updateProfilePreservingGear(old, profile),
-      );
-
-      if (profile.playerQuests) {
-        queryClient.setQueryData(QUEST_KEYS.all, profile.playerQuests);
-      }
+      target.condition = targetCondition + repaired;
+      target.isBroken = false;
+      kit.condition = kitCondition - repaired;
     },
   });
-};
 
-export const useConsumeMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation<
-    unknown,
-    AxiosError<{ message?: string }>,
-    { itemId: string; itemType: string; quantity?: number },
-    { previousProfile: IPlayerProfile | undefined }
-  >({
+export const useConsumeMutation = () =>
+  useProfileMutation<IConsumeConsumablePayload>({
     mutationFn: InventoryService.consumeConsumable,
-    onMutate: async (newItem) => {
-      await queryClient.cancelQueries({ queryKey: PLAYER_KEYS.profile() });
-
-      const previousProfile = queryClient.getQueryData<IPlayerProfile>(
-        PLAYER_KEYS.profile(),
+    predict: (profile, { itemId, itemType, quantity }) => {
+      const item = profile.consumables.find(
+        (c) => c.itemId === itemId && c.itemType === itemType,
       );
+      if (!item) return;
 
-      if (previousProfile) {
-        const updatedProfile = structuredClone(previousProfile);
-        const index = updatedProfile.consumables.findIndex(
-          (c: { itemId: string; itemType: string }) =>
-            c.itemId === newItem.itemId && c.itemType === newItem.itemType,
-        );
-
-        if (index !== -1) {
-          updatedProfile.consumables[index].quantity -= newItem.quantity || 1;
-
-          if (updatedProfile.consumables[index].quantity <= 0) {
-            updatedProfile.consumables.splice(index, 1);
-          }
-        }
-        queryClient.setQueryData(PLAYER_KEYS.profile(), updatedProfile);
-      }
-
-      return { previousProfile };
-    },
-    onError: (_err: AxiosError<{ message?: string }>, _newItem, context) => {
-      if (context?.previousProfile) {
-        queryClient.setQueryData(
-          PLAYER_KEYS.profile(),
-          context.previousProfile,
-        );
-      }
-    },
-    onSuccess: (data) => {
-      const profile = data as IPlayerProfile;
-      queryClient.setQueryData(
-        PLAYER_KEYS.profile(),
-        (old: IPlayerProfile | undefined) =>
-          updateProfilePreservingGear(old, profile),
-      );
-
-      if (profile.playerQuests) {
-        queryClient.setQueryData(QUEST_KEYS.all, profile.playerQuests);
+      item.quantity -= quantity || 1;
+      if (item.quantity <= 0) {
+        profile.consumables = profile.consumables.filter((c) => c !== item);
       }
     },
   });
-};
 
-export const useDeleteMutation = () => {
-  const queryClient = useQueryClient();
-  return useMutation<
-    unknown,
-    AxiosError<{ message?: string }>,
-    { uid: string },
-    { previousProfile: IPlayerProfile | undefined }
-  >({
+export const useDeleteMutation = () =>
+  useProfileMutation<IDeleteGearPayload>({
     mutationFn: InventoryService.deleteGear,
-    onMutate: async (payload) => {
-      await queryClient.cancelQueries({ queryKey: PLAYER_KEYS.profile() });
-      const previousProfile = queryClient.getQueryData<IPlayerProfile>(
-        PLAYER_KEYS.profile(),
-      );
-
-      if (previousProfile) {
-        const updatedProfile = structuredClone(previousProfile);
-        updatedProfile.gearItems = updatedProfile.gearItems.filter(
-          (g: IOwnedGearItem) => g.uid !== payload.uid,
-        );
-        if (updatedProfile.equippedRodUid === payload.uid)
-          updatedProfile.equippedRodUid = null;
-        if (updatedProfile.equippedReelUid === payload.uid)
-          updatedProfile.equippedReelUid = null;
-        if (updatedProfile.equippedLineUid === payload.uid)
-          updatedProfile.equippedLineUid = null;
-        if (updatedProfile.equippedHookUid === payload.uid)
-          updatedProfile.equippedHookUid = null;
-        queryClient.setQueryData(PLAYER_KEYS.profile(), updatedProfile);
-      }
-      return { previousProfile };
-    },
-    onError: (_err: AxiosError<{ message?: string }>, _variables, context) => {
-      if (context?.previousProfile) {
-        queryClient.setQueryData(
-          PLAYER_KEYS.profile(),
-          context.previousProfile,
-        );
-      }
-    },
-    onSuccess: (data) => {
-      const profile = data as IPlayerProfile;
-      queryClient.setQueryData(
-        PLAYER_KEYS.profile(),
-        (old: IPlayerProfile | undefined) =>
-          updateProfilePreservingGear(old, profile),
-      );
-
-      if (profile.playerQuests) {
-        queryClient.setQueryData(QUEST_KEYS.all, profile.playerQuests);
+    predict: (profile, { uid }) => {
+      profile.gearItems = profile.gearItems.filter((g) => g.uid !== uid);
+      for (const field of Object.values(EQUIPPED_FIELDS)) {
+        if (profile[field] === uid) profile[field] = null;
       }
     },
   });
-};

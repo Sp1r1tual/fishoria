@@ -6,14 +6,19 @@ import { useAppSelector } from '@/hooks/core/useAppStore';
 
 import { setBusVolume } from '@/common/media/audio-engine';
 
-export function AudioController() {
+interface IAudioControllerProps {
+  /** The menu is open: before that the volumes are set, but no music. */
+  isMenuReady: boolean;
+}
+
+export function AudioController({ isMenuReady }: IAudioControllerProps) {
   const location = useLocation();
   const screen = useAppSelector((s) => s.ui.screen);
   const isInGame =
     location.pathname === '/' &&
     (screen === 'game' || screen === 'inventory' || screen === 'gear');
 
-  useMenuAudio(!isInGame);
+  useMenuAudio(isMenuReady && !isInGame);
 
   // The settings are the volumes of the three buses: the single source of
   // truth for every sound in the game.

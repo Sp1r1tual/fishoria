@@ -16,7 +16,7 @@ import { NEWS_KEYS } from './news.queries';
 import { PlayerService } from '../services/player.service';
 import { refreshToken } from '../http/interceptors/auth.interceptor';
 import { useAppSelector } from '../hooks/core/useAppStore';
-import { updateProfilePreservingGear } from '@/common/utils/gear.util';
+import { mergeServerProfile } from './profile.mutation';
 
 export const PLAYER_KEYS = {
   all: ['player'] as const,
@@ -58,11 +58,7 @@ export const useAddMoneyMutation = () => {
         return;
       }
 
-      queryClient.setQueryData(
-        PLAYER_KEYS.profile(),
-        (old: IPlayerProfile | undefined) =>
-          updateProfilePreservingGear(old, data),
-      );
+      mergeServerProfile(queryClient, data);
     },
   });
 };
@@ -102,11 +98,7 @@ export const useUpdateProfileMutation = () => {
     mutationFn: (payload: { username?: string; avatar?: string }) =>
       PlayerService.updateProfile(payload),
     onSuccess: (data) => {
-      queryClient.setQueryData(
-        PLAYER_KEYS.profile(),
-        (old: IPlayerProfile | undefined) =>
-          updateProfilePreservingGear(old, data),
-      );
+      mergeServerProfile(queryClient, data);
     },
   });
 };

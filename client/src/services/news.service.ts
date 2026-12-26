@@ -9,25 +9,10 @@ export interface INews {
   updatedAt: string;
 }
 
-interface IPaginatedNews {
-  data: INews[];
-  hasMore: boolean;
-}
-
 export class NewsService {
-  static async getAll(lang?: string): Promise<INews[]>;
-  static async getAll(
-    lang: string,
-    page: number,
-    limit: number,
-  ): Promise<IPaginatedNews>;
-  static async getAll(
-    lang: string = 'en',
-    page?: number,
-    limit?: number,
-  ): Promise<INews[] | IPaginatedNews> {
-    const { data } = await $mainApi.get<INews[] | IPaginatedNews>('/news', {
-      params: { lang, page, limit },
+  static async getAll(lang: string = 'en'): Promise<INews[]> {
+    const { data } = await $mainApi.get<INews[]>('/news', {
+      params: { lang },
     });
     return data;
   }

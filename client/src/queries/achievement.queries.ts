@@ -16,13 +16,17 @@ const AchievementService = {
   },
 };
 
+export const getAchievementsQuery = (language: string) => ({
+  queryKey: ACHIEVEMENT_KEYS.all,
+  queryFn: () => AchievementService.getAchievements(language),
+});
+
 export const useAchievements = () => {
   const { i18n } = useTranslation();
   const language = i18n.language;
 
   return useQuery({
-    queryKey: ACHIEVEMENT_KEYS.all,
-    queryFn: () => AchievementService.getAchievements(language),
+    ...getAchievementsQuery(language),
     placeholderData: keepPreviousData,
   });
 };

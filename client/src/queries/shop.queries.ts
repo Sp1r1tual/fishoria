@@ -1,13 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-
-import type {
-  IPlayerProfile,
-  IBuyItemPayload,
-  GearTypeType,
-} from '@/common/types';
-
-import { PLAYER_KEYS } from './player.queries';
-import { QUEST_KEYS } from './quest.queries';
+import type { IBuyItemPayload, GearTypeType } from '@/common/types';
 
 import { ShopService } from '../services/shop.service';
 import {
@@ -20,7 +11,8 @@ import {
   SHOP_GADGETS,
 } from '@/common/configs/game';
 import { getFishPrice } from '@/common/utils/fish.utils';
-import { updateProfilePreservingGear } from '@/common/utils/gear.util';
+
+import { useProfileMutation } from './profile.mutation';
 
 const getItemPrice = (itemId: string, itemType: string): number => {
   switch (itemType) {
@@ -46,144 +38,53 @@ const getItemPrice = (itemId: string, itemType: string): number => {
   }
 };
 
-export const useBuyMutation = () => {
-  const queryClient = useQueryClient();
+const ITEMS_WITH_CONDITION = ['rod', 'reel', 'repair_kit'];
+const NEW_LINE_METERS = 300;
 
-  return useMutation<
-    IPlayerProfile,
-    unknown,
-    IBuyItemPayload,
-    { previousProfile: IPlayerProfile | undefined }
-  >({
+export const useBuyMutation = () =>
+  useProfileMutation<IBuyItemPayload>({
     mutationFn: ShopService.buy,
-    onMutate: async (newItem) => {
-      await queryClient.cancelQueries({ queryKey: PLAYER_KEYS.profile() });
-      const previousProfile = queryClient.getQueryData<IPlayerProfile>(
-        PLAYER_KEYS.profile(),
-      );
+    predict: (profile, { itemId, itemType, quantity }) => {
+      const count = quantity || 1;
+      profile.money -= getItemPrice(itemId, itemType) * count;
 
-      if (previousProfile) {
-        const updatedProfile = structuredClone(previousProfile);
-
-        const price = getItemPrice(newItem.itemId, newItem.itemType);
-        const qty = newItem.quantity || 1;
-
-        const totalPrice = price * qty;
-        updatedProfile.money -= totalPrice;
-
-        if (newItem.itemType === 'bait' || newItem.itemType === 'groundbait') {
-          const existing = updatedProfile.consumables.find(
-            (c: { itemId: string; itemType: string; quantity: number }) =>
-              c.itemId === newItem.itemId && c.itemType === newItem.itemType,
-          );
-          if (existing) {
-            existing.quantity += qty;
-          } else {
-            updatedProfile.consumables.push({
-              itemId: newItem.itemId,
-              itemType: newItem.itemType,
-              quantity: qty,
-            });
-          }
-        } else if (newItem.itemId === 'echo_sounder') {
-          // Not a gear item: the server keeps it as a flag on the profile.
-          updatedProfile.hasEchoSounder = true;
-        } else {
-          for (let i = 0; i < qty; i++) {
-            updatedProfile.gearItems.push({
-              uid: `__optimistic_${Date.now()}_${i}`,
-              id: `__optimistic_${Date.now()}_${i}`,
-              itemId: newItem.itemId,
-              itemType: newItem.itemType as GearTypeType,
-              condition:
-                newItem.itemType === 'rod' ||
-                newItem.itemType === 'reel' ||
-                newItem.itemType === 'repair_kit'
-                  ? 100
-                  : undefined,
-              meters: newItem.itemType === 'line' ? 300 : undefined,
-              isBroken: false,
-            });
-          }
-        }
-
-        queryClient.setQueryData(PLAYER_KEYS.profile(), updatedProfile);
-      }
-
-      return { previousProfile };
-    },
-    onError: (_err, _newItem, context) => {
-      if (context?.previousProfile) {
-        queryClient.setQueryData(
-          PLAYER_KEYS.profile(),
-          context.previousProfile,
+      if (itemType === 'bait' || itemType === 'groundbait') {
+        const owned = profile.consumables.find(
+          (c) => c.itemId === itemId && c.itemType === itemType,
         );
+        if (owned) owned.quantity += count;
+        else profile.consumables.push({ itemId, itemType, quantity: count });
+        return;
       }
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(
-        PLAYER_KEYS.profile(),
-        (old: IPlayerProfile | undefined) =>
-          updateProfilePreservingGear(old, data),
-      );
 
-      if (data.playerQuests) {
-        queryClient.setQueryData(QUEST_KEYS.all, data.playerQuests);
+      // Not a gear item: the server keeps it as a flag on the profile.
+      if (itemId === 'echo_sounder') {
+        profile.hasEchoSounder = true;
+        return;
       }
-    },
-  });
-};
 
-export const useSellMutation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation<
-    IPlayerProfile,
-    unknown,
-    void,
-    { previousProfile: IPlayerProfile | undefined }
-  >({
-    mutationFn: ShopService.sell,
-    onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: PLAYER_KEYS.profile() });
-      const previousProfile = queryClient.getQueryData<IPlayerProfile>(
-        PLAYER_KEYS.profile(),
-      );
-
-      if (previousProfile) {
-        const updatedProfile = structuredClone(previousProfile);
-
-        let total = 0;
-        updatedProfile.fishCatches = updatedProfile.fishCatches.filter((f) => {
-          if (f.isReleased) return true;
-
-          total += getFishPrice(f);
-          return false;
+      for (let i = 0; i < count; i++) {
+        const uid = `__optimistic_${Date.now()}_${i}`;
+        profile.gearItems.push({
+          uid,
+          id: uid,
+          itemId,
+          itemType: itemType as GearTypeType,
+          condition: ITEMS_WITH_CONDITION.includes(itemType) ? 100 : undefined,
+          meters: itemType === 'line' ? NEW_LINE_METERS : undefined,
+          isBroken: false,
         });
-
-        updatedProfile.money += total;
-        queryClient.setQueryData(PLAYER_KEYS.profile(), updatedProfile);
-      }
-      return { previousProfile };
-    },
-    onError: (_err, _newItem, context) => {
-      if (context?.previousProfile) {
-        queryClient.setQueryData(
-          PLAYER_KEYS.profile(),
-          context.previousProfile,
-        );
-      }
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(
-        PLAYER_KEYS.profile(),
-        (old: IPlayerProfile | undefined) =>
-          updateProfilePreservingGear(old, data),
-      );
-
-      if (data.playerQuests) {
-        queryClient.setQueryData(QUEST_KEYS.all, data.playerQuests);
       }
     },
   });
-};
+
+export const useSellMutation = () =>
+  useProfileMutation<void>({
+    mutationFn: ShopService.sell,
+    predict: (profile) => {
+      for (const fish of profile.fishCatches) {
+        if (!fish.isReleased) profile.money += getFishPrice(fish);
+      }
+      profile.fishCatches = profile.fishCatches.filter((f) => f.isReleased);
+    },
+  });

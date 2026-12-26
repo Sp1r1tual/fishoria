@@ -1,8 +1,15 @@
 import { EXPERIENCE } from '@/common/configs/game/system.config';
+import { getPercent } from './percent.util';
 import { FISH_SPECIES } from '@/common/configs/game/fish.config';
 
 export const getXpNeededForLevel = (level: number): number => {
   return Math.floor(100 * Math.pow(level, 1.5));
+};
+
+/** How far it is to the next level. */
+export const getXpProgress = (level: number, xp: number) => {
+  const needed = getXpNeededForLevel(level);
+  return { needed, percent: getPercent(xp, needed) };
 };
 
 export const calculateOptimisticLevel = (

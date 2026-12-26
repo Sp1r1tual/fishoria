@@ -55,7 +55,6 @@ export interface ICatchFishPayload {
   rodDamage?: number;
   reelDamage?: number;
   maxWeight?: number;
-  sizeRank?: 'small' | 'good' | 'trophy';
   isReleased?: boolean;
   tackleStrengthExceeded?: boolean;
 }

@@ -1,197 +1,84 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { AxiosError } from 'axios';
-
 import type {
-  IPlayerProfile,
-  ICatchFishPayload,
   IBreakGearPayload,
+  ICatchFishPayload,
+  IPlayerProfile,
 } from '@/common/types';
-
-import { PLAYER_KEYS } from './player.queries';
-import { QUEST_KEYS } from './quest.queries';
-import { flushPendingEquips } from './inventory.queries';
 
 import { GameService } from '../services/game.service';
 
-import { updateProfilePreservingGear } from '@/common/utils/gear.util';
+import { isLure } from '@/common/utils/bait.util';
 import { calculateOptimisticLevel } from '@/common/utils/experience.util';
 
-export const useCatchFishMutation = () => {
-  const queryClient = useQueryClient();
+import { flushPendingEquips } from './inventory.queries';
+import { useProfileMutation } from './profile.mutation';
 
-  return useMutation<
-    IPlayerProfile,
-    AxiosError<{ message?: string }>,
-    ICatchFishPayload,
-    { previousPlayer: IPlayerProfile | undefined }
-  >({
-    mutationFn: async (payload: ICatchFishPayload) => {
-      // The server judges the catch by the gear it knows: send pending
-      // changes first. A failed flush stays queued for the next try.
-      await flushPendingEquips({ keepOnFailure: true }).catch((error) =>
-        console.error('Failed to flush gears before catch:', error),
-      );
-      return GameService.catchFish(payload);
-    },
-    onMutate: async (newCatch) => {
-      await queryClient.cancelQueries({ queryKey: PLAYER_KEYS.profile() });
-      const previousPlayer = queryClient.getQueryData<IPlayerProfile>(
-        PLAYER_KEYS.profile(),
-      );
+/**
+ * The server judges by the gear it knows: pending changes go to it first. A
+ * failed flush stays queued for the next try.
+ */
+const withFreshGear =
+  <TPayload>(send: (payload: TPayload) => Promise<IPlayerProfile>) =>
+  async (payload: TPayload) => {
+    await flushPendingEquips({ keepOnFailure: true }).catch((error) =>
+      console.error('Failed to flush the gear:', error),
+    );
+    return send(payload);
+  };
 
-      if (previousPlayer) {
-        const { newLevel, newXp } = calculateOptimisticLevel(
-          previousPlayer.level,
-          previousPlayer.xp,
-          newCatch.weight,
-          newCatch.speciesId,
-        );
-
-        const newConsumables = [...previousPlayer.consumables];
-        if (newCatch.baitUsed && !newCatch.baitUsed.startsWith('lure_')) {
-          const idx = newConsumables.findIndex(
-            (c) => c.itemId === newCatch.baitUsed && c.itemType === 'bait',
-          );
-
-          if (idx !== -1) {
-            newConsumables[idx] = {
-              ...newConsumables[idx],
-              quantity: Math.max(0, newConsumables[idx].quantity - 1),
-            };
-          }
-        }
-
-        const optimisticFish = {
-          id: `temp_${Date.now()}`,
-          speciesId: newCatch.speciesId,
-          speciesName: newCatch.speciesName || newCatch.speciesId,
-          lakeId: newCatch.lakeId,
-          lakeName: newCatch.lakeName || newCatch.lakeId,
-          weight: newCatch.weight,
-          length: newCatch.length,
-          baitUsed: newCatch.baitUsed,
-          method: newCatch.method,
-          isReleased: newCatch.isReleased ?? false,
-          caughtAt: new Date().toISOString(),
-        };
-
-        queryClient.setQueryData(PLAYER_KEYS.profile(), {
-          ...previousPlayer,
-          level: newLevel,
-          xp: newXp,
-          consumables: newConsumables,
-          fishCatches: [...previousPlayer.fishCatches, optimisticFish],
-        });
-      }
-
-      return { previousPlayer };
-    },
-    onError: (_err: AxiosError<{ message?: string }>, _newCatch, context) => {
-      if (context?.previousPlayer) {
-        queryClient.setQueryData(PLAYER_KEYS.profile(), context.previousPlayer);
-      }
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(
-        PLAYER_KEYS.profile(),
-        (old: IPlayerProfile | undefined) =>
-          updateProfilePreservingGear(old, data),
-      );
-
-      if (data.playerQuests) {
-        queryClient.setQueryData(QUEST_KEYS.all, data.playerQuests);
-      }
-    },
-  });
+/** The fish has eaten it. A lure stays. */
+const spendBait = (profile: IPlayerProfile, baitId?: string) => {
+  if (!baitId || isLure(baitId)) return;
+  const bait = profile.consumables.find(
+    (c) => c.itemId === baitId && c.itemType === 'bait',
+  );
+  if (bait) bait.quantity = Math.max(0, bait.quantity - 1);
 };
 
-export const useBreakGearMutation = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation<
-    IPlayerProfile,
-    AxiosError<{ message?: string }>,
-    IBreakGearPayload,
-    { previousPlayer: IPlayerProfile | undefined }
-  >({
-    mutationFn: async (payload: IBreakGearPayload) => {
-      // The server judges the break by the gear it knows: send pending
-      // changes first. A failed flush stays queued for the next try.
-      await flushPendingEquips({ keepOnFailure: true }).catch((error) =>
-        console.error('Failed to flush gears before break:', error),
+export const useCatchFishMutation = () =>
+  useProfileMutation<ICatchFishPayload>({
+    mutationFn: withFreshGear(GameService.catchFish),
+    predict: (profile, fish) => {
+      const { newLevel, newXp } = calculateOptimisticLevel(
+        profile.level,
+        profile.xp,
+        fish.weight,
+        fish.speciesId,
       );
-      return GameService.breakGear(payload);
-    },
-    onMutate: async (variables) => {
-      await queryClient.cancelQueries({ queryKey: PLAYER_KEYS.profile() });
-      const previousPlayer = queryClient.getQueryData<IPlayerProfile>(
-        PLAYER_KEYS.profile(),
-      );
+      profile.level = newLevel;
+      profile.xp = newXp;
 
-      if (previousPlayer) {
-        const newPlayer = { ...previousPlayer };
-
-        if (variables.baitId && !variables.baitId.startsWith('lure_')) {
-          const newConsumables = [...previousPlayer.consumables];
-          const idx = newConsumables.findIndex(
-            (c) => c.itemId === variables.baitId && c.itemType === 'bait',
-          );
-
-          if (idx !== -1) {
-            newConsumables[idx] = {
-              ...newConsumables[idx],
-              quantity: Math.max(0, newConsumables[idx].quantity - 1),
-            };
-            newPlayer.consumables = newConsumables;
-          }
-        }
-
-        if (variables.type === 'hook' && previousPlayer.equippedHookUid) {
-          newPlayer.equippedHookUid = null;
-        }
-
-        if (variables.type === 'rod' && previousPlayer.equippedRodUid) {
-          const newGearItems = previousPlayer.gearItems.map((g) =>
-            g.uid === previousPlayer.equippedRodUid
-              ? { ...g, isBroken: true, condition: 0 }
-              : g,
-          );
-          newPlayer.gearItems = newGearItems;
-          newPlayer.equippedRodUid = null;
-        }
-
-        if (variables.type === 'reel' && previousPlayer.equippedReelUid) {
-          const newGearItems = (
-            newPlayer.gearItems || previousPlayer.gearItems
-          ).map((g) =>
-            g.uid === previousPlayer.equippedReelUid
-              ? { ...g, isBroken: true, condition: 0 }
-              : g,
-          );
-          newPlayer.gearItems = newGearItems;
-          newPlayer.equippedReelUid = null;
-        }
-
-        queryClient.setQueryData(PLAYER_KEYS.profile(), newPlayer);
-      }
-
-      return { previousPlayer };
-    },
-    onError: (_err: AxiosError<{ message?: string }>, _vars, context) => {
-      if (context?.previousPlayer) {
-        queryClient.setQueryData(PLAYER_KEYS.profile(), context.previousPlayer);
-      }
-    },
-    onSuccess: (data) => {
-      queryClient.setQueryData(
-        PLAYER_KEYS.profile(),
-        (old: IPlayerProfile | undefined) =>
-          updateProfilePreservingGear(old, data),
-      );
-
-      if (data.playerQuests) {
-        queryClient.setQueryData(QUEST_KEYS.all, data.playerQuests);
-      }
+      spendBait(profile, fish.baitUsed);
+      profile.fishCatches.push({
+        id: `temp_${Date.now()}`,
+        speciesId: fish.speciesId,
+        speciesName: fish.speciesName || fish.speciesId,
+        lakeId: fish.lakeId,
+        lakeName: fish.lakeName || fish.lakeId,
+        weight: fish.weight,
+        length: fish.length,
+        baitUsed: fish.baitUsed,
+        method: fish.method,
+        isReleased: fish.isReleased ?? false,
+        caughtAt: new Date().toISOString(),
+      });
     },
   });
-};
+
+export const useBreakGearMutation = () =>
+  useProfileMutation<IBreakGearPayload>({
+    mutationFn: withFreshGear(GameService.breakGear),
+    predict: (profile, { type, baitId }) => {
+      spendBait(profile, baitId);
+
+      if (type === 'hook') profile.equippedHookUid = null;
+      if (type !== 'rod' && type !== 'reel') return;
+
+      const field = type === 'rod' ? 'equippedRodUid' : 'equippedReelUid';
+      const broken = profile.gearItems.find((g) => g.uid === profile[field]);
+      if (broken) {
+        broken.isBroken = true;
+        broken.condition = 0;
+      }
+      profile[field] = null;
+    },
+  });

@@ -8,14 +8,25 @@ import {
   setWeatherForecast,
   setLastWeatherUpdateHour,
 } from '@/store/slices/gameSlice';
+import type { AppDispatch } from '@/store/store';
 
 import { TimeManager } from '@/game/managers/TimeManager';
+import { getNextForecast } from '@/common/utils/weather-forecast.util';
 
-const generateRandomWeather = (): WeatherType => {
-  const rand = Math.random();
-  if (rand > 0.85) return 'rain';
-  if (rand > 0.6) return 'cloudy';
-  return 'clear';
+/** The session is saved this often, hours of the game. */
+const SAVE_EVERY_HOURS = 0.5;
+
+/** Brings the forecast up to the present hour of the game. */
+const updateForecast = (
+  dispatch: AppDispatch,
+  forecast: WeatherType[] | undefined,
+  lastHour: number | null,
+) => {
+  const currentHour = TimeManager.getTime('game').getUTCHours();
+  const next = getNextForecast(forecast, lastHour, currentHour);
+  if (!next) return;
+  dispatch(setWeatherForecast(next));
+  dispatch(setLastWeatherUpdateHour(currentHour));
 };
 
 export function SessionSync() {
@@ -38,119 +49,45 @@ export function SessionSync() {
     stateRef.current = { weatherForecast, lastWeatherUpdateHour, onlineMode };
   }, [weatherForecast, lastWeatherUpdateHour, onlineMode]);
 
+  // What was saved the last time goes on from where it was.
   useEffect(() => {
     const session = TimeManager.loadSessionData();
-    const loadedForecast = session?.weatherForecast as
-      | WeatherType[]
-      | undefined;
-    const loadedLastHour = session?.lastWeatherUpdateHour as number | undefined;
+    const savedForecast = session?.weatherForecast as WeatherType[] | undefined;
+    const savedHour = session?.lastWeatherUpdateHour;
 
-    if (session) {
-      if (session.weather) {
-        dispatch(setWeather(session.weather as WeatherType));
-      }
-      if (loadedForecast) {
-        dispatch(setWeatherForecast(loadedForecast));
-      }
-      if (loadedLastHour !== undefined && loadedLastHour !== null) {
-        dispatch(setLastWeatherUpdateHour(loadedLastHour));
-      }
-    }
+    if (session?.weather) dispatch(setWeather(session.weather as WeatherType));
+    if (savedForecast) dispatch(setWeatherForecast(savedForecast));
+    if (savedHour != null) dispatch(setLastWeatherUpdateHour(savedHour));
 
-    const gTime = TimeManager.getTime('game');
-    const currentHour = gTime.getUTCHours();
-
-    const curForecast = loadedForecast || stateRef.current.weatherForecast;
-    const lastUpdate =
-      loadedLastHour !== undefined && loadedLastHour !== null
-        ? loadedLastHour
-        : stateRef.current.lastWeatherUpdateHour;
-
-    const isInvalid =
-      lastUpdate === null ||
-      isNaN(lastUpdate) ||
-      !curForecast ||
-      curForecast.length < 24;
-
-    const diffWeather =
-      lastUpdate !== null
-        ? currentHour >= lastUpdate
-          ? currentHour - lastUpdate
-          : 24 - lastUpdate + currentHour
-        : 0;
-
-    if (isInvalid || diffWeather >= 24) {
-      const newForecast: WeatherType[] = [];
-      for (let i = 0; i < 24; i++) newForecast.push(generateRandomWeather());
-      dispatch(setWeatherForecast(newForecast));
-      dispatch(setLastWeatherUpdateHour(currentHour));
-    } else if (diffWeather > 0) {
-      const newForecast = [...curForecast.slice(diffWeather)];
-      for (let i = 0; i < diffWeather; i++) {
-        newForecast.push(generateRandomWeather());
-      }
-      dispatch(setWeatherForecast(newForecast));
-      dispatch(setLastWeatherUpdateHour(currentHour));
-    }
-
-    if (stateRef.current.onlineMode) return;
+    updateForecast(
+      dispatch,
+      savedForecast ?? stateRef.current.weatherForecast,
+      savedHour ?? stateRef.current.lastWeatherUpdateHour,
+    );
   }, [dispatch]);
 
   useEffect(() => {
     lastAutoSaveRef.current = TimeManager.getGameTimeHours();
 
     const interval = setInterval(() => {
-      const gTime = TimeManager.getTime('game');
-      const currentHour = gTime.getUTCHours();
-
-      const diffAutoSave = Math.abs(
-        TimeManager.getGameTimeHours() - lastAutoSaveRef.current,
-      );
-      if (diffAutoSave >= 0.5) {
+      const now = TimeManager.getGameTimeHours();
+      if (Math.abs(now - lastAutoSaveRef.current) >= SAVE_EVERY_HOURS) {
         TimeManager.saveSessionData(
           weather,
           weatherForecast,
           lastWeatherUpdateHour,
         );
-        lastAutoSaveRef.current = TimeManager.getGameTimeHours();
+        lastAutoSaveRef.current = now;
       }
 
-      const {
-        weatherForecast: curForecast,
-        lastWeatherUpdateHour: lastUpdate,
-        onlineMode: isOnline,
-      } = stateRef.current;
-
-      if (isOnline) return;
-
-      const isInvalid =
-        lastUpdate === null ||
-        isNaN(lastUpdate) ||
-        !curForecast ||
-        curForecast.length < 24;
-
-      const diffWeather =
-        lastUpdate !== null
-          ? currentHour >= lastUpdate
-            ? currentHour - lastUpdate
-            : 24 - lastUpdate + currentHour
-          : 0;
-
-      if (isInvalid || diffWeather >= 24) {
-        const newForecast: WeatherType[] = [];
-        for (let i = 0; i < 24; i++) newForecast.push(generateRandomWeather());
-
-        dispatch(setWeatherForecast(newForecast));
-        dispatch(setLastWeatherUpdateHour(currentHour));
-      } else if (diffWeather > 0) {
-        const newForecast = [...curForecast.slice(diffWeather)];
-        for (let i = 0; i < diffWeather; i++) {
-          newForecast.push(generateRandomWeather());
-        }
-
-        dispatch(setWeatherForecast(newForecast));
-        dispatch(setLastWeatherUpdateHour(currentHour));
-      }
+      // Online the weather comes from the server.
+      const known = stateRef.current;
+      if (known.onlineMode) return;
+      updateForecast(
+        dispatch,
+        known.weatherForecast,
+        known.lastWeatherUpdateHour,
+      );
     }, 1000);
 
     return () => clearInterval(interval);

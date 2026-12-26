@@ -149,6 +149,19 @@ export function updateReelingPhase(
     accumReelWear = 0;
   }
 
+  const finish = (
+    newPhase: IReelingResult['newPhase'],
+    catchResult: IReelingResult['catchResult'] = null,
+  ): IReelingResult => ({
+    tension,
+    accumRodWear,
+    accumReelWear,
+    hookX: hookedFish.position.x,
+    hookY: hookedFish.position.y,
+    newPhase,
+    catchResult,
+  });
+
   if (tension.isBroken) {
     if (accumRodWear > 0 || accumReelWear > 0) {
       callbacks.onGearDamaged?.(accumRodWear, accumReelWear);
@@ -168,27 +181,11 @@ export function updateReelingPhase(
         tension.brokenGearType as 'line' | 'hook',
       );
     }
-    return {
-      tension,
-      accumRodWear,
-      accumReelWear,
-      hookX: hookedFish.position.x,
-      hookY: hookedFish.position.y,
-      newPhase: 'broken',
-      catchResult: null,
-    };
+    return finish('broken');
   }
 
   if (tension.isEscaped) {
-    return {
-      tension,
-      accumRodWear,
-      accumReelWear,
-      hookX: hookedFish.position.x,
-      hookY: hookedFish.position.y,
-      newPhase: 'escaped',
-      catchResult: null,
-    };
+    return finish('escaped');
   }
 
   moveFish(hookedFish, {
@@ -230,24 +227,8 @@ export function updateReelingPhase(
       hookedFish.isTrash,
     );
 
-    return {
-      tension,
-      accumRodWear,
-      accumReelWear,
-      hookX,
-      hookY,
-      newPhase: 'caught',
-      catchResult: result,
-    };
+    return finish('caught', result);
   }
 
-  return {
-    tension,
-    accumRodWear,
-    accumReelWear,
-    hookX,
-    hookY,
-    newPhase: null,
-    catchResult: null,
-  };
+  return finish(null);
 }
