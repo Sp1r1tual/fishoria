@@ -120,6 +120,11 @@
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
 
+.picker__slot-icon--empty {
+  opacity: 0.38;
+  filter: grayscale(1);
+}
+
 .picker__step--active {
   color: #fbbf24;
   font-weight: 900;

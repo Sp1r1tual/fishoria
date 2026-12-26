@@ -19,6 +19,8 @@ interface IPickerProps<T> {
   label: string;
   /** Picture or emoji on the button. */
   icon?: string;
+  /** Shown pale while there is no `icon`: what the slot is for. */
+  emptyIcon?: string;
   badge?: React.ReactNode;
   options: readonly IPickerOption<T>[];
   activeId: T;
@@ -33,6 +35,7 @@ interface IPickerProps<T> {
 export function Picker<T extends string | number>({
   label,
   icon,
+  emptyIcon,
   badge,
   options,
   activeId,
@@ -62,7 +65,12 @@ export function Picker<T extends string | number>({
         onClick={() => setIsOpen(!isOpen)}
         badge={badge}
       >
-        <ItemIcon icon={icon} className={styles['picker__slot-icon']} />
+        <ItemIcon
+          icon={icon ?? emptyIcon}
+          className={`${styles['picker__slot-icon']} ${
+            icon ? '' : styles['picker__slot-icon--empty']
+          }`}
+        />
       </HUDSlot>
 
       {isOpen && (

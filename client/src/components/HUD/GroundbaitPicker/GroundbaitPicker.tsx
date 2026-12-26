@@ -9,6 +9,9 @@ import { useEquipMutation } from '@/queries/inventory.queries';
 
 import { GROUNDBAITS, GROUNDBAIT_IDS } from '@/common/configs/game';
 
+/** Any of them: a mix as such. */
+const EMPTY_ICON = GROUNDBAITS.vanillin.icon;
+
 interface IGroundbaitPickerProps {
   phase: GamePhaseType;
 }
@@ -33,6 +36,7 @@ export function GroundbaitPicker({ phase }: IGroundbaitPickerProps) {
       label={t('hud.groundbait')}
       size="items"
       icon={activeCount > 0 ? GROUNDBAITS[activeGroundbait]?.icon : undefined}
+      emptyIcon={EMPTY_ICON}
       badge={activeCount > 0 ? activeCount : undefined}
       disabled={phase !== 'idle'}
       options={GROUNDBAIT_IDS.filter((id) => countOf(id) > 0).map((id) => ({

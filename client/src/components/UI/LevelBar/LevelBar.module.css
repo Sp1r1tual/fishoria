@@ -8,11 +8,7 @@
   pointer-events: none;
   user-select: none;
   padding: 4px 12px;
-  background: color-mix(
-    in srgb,
-    rgba(15, 23, 42, 0.65),
-    rgba(255, 255, 255, 0.12) calc(var(--night-intensity) * 100%)
-  );
+  background: var(--hud-glass);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 20px;

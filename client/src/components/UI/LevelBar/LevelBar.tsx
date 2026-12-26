@@ -5,7 +5,10 @@ import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
 import { usePlayerQuery } from '@/queries/player.queries';
 
-import { getXpNeededForLevel } from '@/common/utils/experience.util';
+import {
+  getXpNeededForLevel,
+  getXpProgress,
+} from '@/common/utils/experience.util';
 
 import styles from './LevelBar.module.css';
 
@@ -50,8 +53,7 @@ export function LevelBar() {
     prevXpRef.current = xp;
   }, [xp, level]);
 
-  const xpNeeded = getXpNeededForLevel(level);
-  const xpPct = Math.min(100, (xp / xpNeeded) * 100);
+  const { needed: xpNeeded, percent: xpPct } = getXpProgress(level, xp);
 
   return (
     <div className={styles.container}>
