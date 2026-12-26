@@ -200,6 +200,22 @@
   margin-top: 14px;
 }
 
+/* The last panel of the column is stretched to its end. */
+.danger {
+  display: flex;
+  flex-direction: column;
+}
+
+.dangerBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .warning {
   margin-bottom: 14px;
   color: #fca5a5;

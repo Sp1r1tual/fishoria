@@ -38,15 +38,19 @@ export function DangerZoneSection() {
 
   return (
     <>
-      <section className={`panel ${styles.section}`}>
+      <section className={`panel ${styles.section} ${styles.danger}`}>
         <SectionHeader title={t('settings.dangerZone')} isDanger />
-        <p className={styles.warning}>{t('settings.resetWarning')}</p>
-        <WoodyButton
-          variant="red"
-          disabled={isPending}
-          onClick={handleResetProgress}
-          label={isPending ? t('common.processing') : t('settings.resetButton')}
-        />
+        <div className={styles.dangerBody}>
+          <p className={styles.warning}>{t('settings.resetWarning')}</p>
+          <WoodyButton
+            variant="red"
+            disabled={isPending}
+            onClick={handleResetProgress}
+            label={
+              isPending ? t('common.processing') : t('settings.resetButton')
+            }
+          />
+        </div>
       </section>
 
       <ConfirmChoiceModal
