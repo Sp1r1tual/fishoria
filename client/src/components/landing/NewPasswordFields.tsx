@@ -21,6 +21,7 @@ export const NewPasswordFields = ({
   return (
     <>
       <PasswordField
+        isHalf
         label={t('landing.login.password')}
         error={errors.password}
         length={PASSWORD_LENGTH}
@@ -31,6 +32,7 @@ export const NewPasswordFields = ({
         {...password}
       />
       <PasswordField
+        isHalf
         label={t('landing.register.confirmPassword')}
         error={errors.confirmPassword}
         autoComplete="new-password"

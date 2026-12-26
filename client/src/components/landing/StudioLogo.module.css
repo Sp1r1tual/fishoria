@@ -1,0 +1,7 @@
+.logo {
+  display: block;
+  align-self: center;
+  width: clamp(190px, 17vw, 260px);
+  height: auto;
+  margin: clamp(150px, 15vw, 330px) 0 clamp(28px, 3vw, 44px);
+}

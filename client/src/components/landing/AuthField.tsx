@@ -9,6 +9,8 @@ export interface AuthFieldProps extends ComponentProps<'input'> {
   error?: FieldError;
   length?: { min: number; max: number };
   hint?: string;
+  /** Two such fields share one row. */
+  isHalf?: boolean;
 }
 
 export const AuthField = ({
@@ -16,6 +18,7 @@ export const AuthField = ({
   error,
   length,
   hint,
+  isHalf = false,
   children,
   ...inputProps
 }: AuthFieldProps) => {
@@ -26,7 +29,7 @@ export const AuthField = ({
   const count = error?.type === 'minLength' ? length?.min : length?.max;
 
   return (
-    <div className={styles.field}>
+    <div className={`${styles.field} ${isHalf ? styles.half : ''}`}>
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>

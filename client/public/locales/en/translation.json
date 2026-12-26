@@ -1228,19 +1228,19 @@
     "title": "About the game",
     "sections": [
       {
-        "text": "Fishoria is a browser fishing game that combines classic gameplay with a deep technical simulation. We've created a world where you can relax, cast your line and explore different waters."
+        "text": "Fishoria is for those who know what a quiet morning is worth, and the moment when the float comes alive at last. Sit with a rod for half an hour, or wait years for your trophy."
       },
       {
-        "title": "Gameplay",
-        "text": "There are several fishing styles to try: float, feeder and spinning. Success depends on your gear, from the size of the hook to the perfect bait for the fish you are after. Master the tension too: keep the pressure in the sweet spot to tire the fish out without snapping your line."
+        "title": "Float, feeder, spinning",
+        "text": "A float for a quiet backwater, a feeder for a distant hole, a spinning rod for predators. Choose the hook, the bait and the groundbait for the fish you came for."
       },
       {
-        "title": "A living environment",
-        "text": "Fish behave differently as the weather and the time of day change. Predators become more active in the rain and at twilight, so your tactics have to change with the conditions."
+        "title": "Working the lure",
+        "text": "The lure swims the way you lead it: steadily, with pauses or just over the bottom. Change the pace to tempt a predator, and keep it clear of the snags."
       },
       {
-        "title": "For beginners and experts",
-        "text": "Explore the waters, upgrade your gear and go fishing online. Whether you are a casual player or a dedicated angler, Fishoria offers you a peaceful escape by the water."
+        "title": "Alone or in company",
+        "text": "Sit by yourself or fish online: see how many anglers are at the water, have a chat and find out who has caught what."
       }
     ]
   },
@@ -1329,16 +1329,48 @@
     "title": "Fishoria – Online Fishing Simulator",
     "hero": {
       "tagline": "A fishing simulator",
-      "subtitle": "Go fishing right in your browser, no downloads needed. Log in or create an account to cast your line.",
+      "subtitle": "Still water, a thin mist and a float about to go under. Set up your tackle, find the hole and wait for your fish.",
       "ariaLabel": "Game introduction"
     },
     "features": {
-      "title": "What awaits you"
+      "title": "Fish never bite for no reason",
+      "lead": "Every one has its own depth, its own hour and its own taste. Learn to read the water, and you will not wait long for a bite.",
+      "bite": {
+        "title": "The bite",
+        "text": "The float trembles, slides aside and dives. Strike before the fish drops the bait.",
+        "alt": "The Forest Lake in the morning: the float twitches as a fish bites"
+      },
+      "fight": {
+        "title": "Playing the fish",
+        "text": "A big fish bends the rod double and runs for the deep. Ease off on the run, reel in the pause, and the line will hold.",
+        "alt": "The Mountain River: a rod bent under the weight of a fish, with the tension on the gauge"
+      },
+      "depth": {
+        "title": "Holes and shallows",
+        "text": "Some fish hold near the bottom, others cruise under the surface. The echo sounder shows the holes, the shallows and where to cast.",
+        "alt": "The Forest Lake through the echo sounder: three holes and a shallow between them"
+      },
+      "weather": {
+        "title": "Dawn, night and rain",
+        "text": "Pike feed at dawn, catfish in the dead of night. And in the rain predators bite by day as well.",
+        "alt": "A rainy evening on the City Lake"
+      },
+      "progress": {
+        "title": "Tackle for your fish",
+        "text": "A light rod for roach, a strong spinning rod for pike. Sell the catch and put the money into a new reel.",
+        "alt": "The gear of a player: four rods and their condition"
+      },
+      "trophy": {
+        "title": "Trophies on the wall",
+        "text": "The biggest fish of every species gets its place in the trophy room: its weight on a brass plate, and a medal for the best.",
+        "alt": "The trophy room: a pike of 9.35 kg with a gold medal on the wall"
+      }
     },
     "auth": {
+      "title": "Start fishing",
+      "free": "Free, right in your browser",
       "login": "Log in",
       "register": "Sign up",
-      "or": "or",
       "noAccount": "No account yet?",
       "haveAccount": "Already have an account?",
       "google": "Continue with Google",
@@ -1396,35 +1428,37 @@
       "ariaLabel": "Game screenshots",
       "open": "Open image: {{caption}}",
       "previous": "Previous image",
-      "next": "Next image",
-      "pictures": [
-        {
-          "caption": "Lake fishing",
-          "alt": "The Fish Farm in the game: a cast rod, with the gear panel below"
-        },
-        {
-          "caption": "Fish guide",
-          "alt": "The guide with descriptions of the perch, the pike and the carp"
-        },
-        {
-          "caption": "Main menu",
-          "alt": "The main menu of the game over a mountain lake"
-        },
-        {
-          "caption": "A catch",
-          "alt": "The window with a pike that has just been caught"
-        },
-        {
-          "caption": "Echo sounder",
-          "alt": "A coloured depth map over a lake"
-        }
-      ]
+      "next": "Next image"
     },
-    "branding": {
-      "ariaLabel": "Developer information",
-      "developedBy": "Developed by"
+    "scrollToTop": "Scroll to top",
+    "nav": {
+      "ariaLabel": "Page sections",
+      "features": "Features",
+      "waters": "Waters",
+      "about": "About",
+      "play": "Play"
     },
-    "scrollToTop": "Scroll to top"
+    "facts": {
+      "waters_one": "water",
+      "waters_other": "waters",
+      "species_one": "species in the water",
+      "species_other": "species in the water",
+      "styles_one": "fishing style",
+      "styles_other": "fishing styles"
+    },
+    "waters": {
+      "title": "From a forest lake to the sea",
+      "lead": "Every water fishes differently: another depth, another fish, another rig. Start on the forest lake and work your way to the sea.",
+      "choose": "Choose a water",
+      "timeOfDay": "Time of day",
+      "day": "Day",
+      "night": "Night"
+    },
+    "lastCast": {
+      "title": "Forest Lake is waiting",
+      "text": "There is a free spot on the bank. All that is left is to cast.",
+      "button": "Start fishing"
+    }
   },
   "validation": {
     "required": "Required field",

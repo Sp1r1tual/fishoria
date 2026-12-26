@@ -1,11 +1,27 @@
-import depthIcon from '@/assets/landing/feature_depth.webp';
-import economyIcon from '@/assets/landing/feature_economy.webp';
-import spinningIcon from '@/assets/landing/feature_spinning.webp';
-import weatherIcon from '@/assets/landing/feature_weather.webp';
+import type { SupportedLanguageType } from '@/i18n';
 
+/** `bite_uk.webp` and `bite_uk_small.webp`: 2560 and 1280 px wide. */
+const FILES = import.meta.glob<string>('@/assets/landing/game/*.webp', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
+/** The texts are in `landing.features`. */
 export const FEATURES = [
-  { id: 'depth', icon: depthIcon },
-  { id: 'weather', icon: weatherIcon },
-  { id: 'spinning', icon: spinningIcon },
-  { id: 'economy', icon: economyIcon },
+  'bite',
+  'fight',
+  'depth',
+  'weather',
+  'progress',
+  'trophy',
 ] as const;
+
+type FeatureType = (typeof FEATURES)[number];
+
+export const PICTURE_SIZE = { width: 2560, height: 1440 };
+
+export const getPicture = (id: FeatureType, lang: SupportedLanguageType) => {
+  const path = `/src/assets/landing/game/${id}_${lang}`;
+  return { small: FILES[`${path}_small.webp`], large: FILES[`${path}.webp`] };
+};

@@ -13,7 +13,7 @@
   justify-items: center;
   padding: calc(20px + var(--safe-top)) var(--safe-right)
     calc(16px + var(--safe-bottom)) var(--safe-left);
-  background: rgba(1, 8, 18, 0.93);
+  background: rgba(1, 8, 18, 0.97);
   animation: lightbox-in 0.25s ease;
 }
 

@@ -85,25 +85,28 @@ export const AuthBox = ({ mode, onModeChange }: AuthBoxProps) => {
               {translateAuthMessage(t, googleError)}
             </AuthNotice>
           )}
+          <div className={styles.welcome}>
+            <h2 className={styles.title}>{t('landing.auth.title')}</h2>
+            <p>{t('landing.auth.free')}</p>
+          </div>
+
           <DefaultButton
-            size="lg"
-            playSound={false}
-            onClick={() => onModeChange('login')}
-          >
-            {t('landing.auth.login')}
-          </DefaultButton>
-          <DefaultButton
-            variant="secondary"
             size="lg"
             playSound={false}
             onClick={() => onModeChange('register')}
           >
             {t('landing.auth.register')}
           </DefaultButton>
-
-          <p className={styles.divider}>{t('landing.auth.or')}</p>
-
           <GoogleButton />
+
+          <DefaultButton
+            variant="secondary"
+            size="lg"
+            playSound={false}
+            onClick={() => onModeChange('login')}
+          >
+            {t('landing.auth.login')}
+          </DefaultButton>
           <LegalNotice />
         </div>
       )}

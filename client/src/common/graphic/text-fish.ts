@@ -1,6 +1,9 @@
 import type { IFishVisualState } from '@/common/types';
 
 const SMALL_WIDTH = 640;
+/** It comes from here and is gone by here, in px from the text. */
+const AWAY = 90;
+const LEAVING_SPEED = 2.6;
 
 export const createTextFish = () => {
   const fish: IFishVisualState = {
@@ -17,10 +20,10 @@ export const createTextFish = () => {
 
   const placeOutside = (x: number, y: number, w: number, h: number) => {
     const nearest = Math.min(x, w - x, y, h - y);
-    if (nearest === x) Object.assign(fish, { x: -40, y });
-    else if (nearest === w - x) Object.assign(fish, { x: w + 40, y });
-    else if (nearest === y) Object.assign(fish, { x, y: -40 });
-    else Object.assign(fish, { x, y: h + 40 });
+    if (nearest === x) Object.assign(fish, { x: -AWAY, y });
+    else if (nearest === w - x) Object.assign(fish, { x: w + AWAY, y });
+    else if (nearest === y) Object.assign(fish, { x, y: -AWAY });
+    else Object.assign(fish, { x, y: h + AWAY });
 
     fish.vx = (x - fish.x) * 0.02;
     fish.vy = (y - fish.y) * 0.02;
@@ -77,10 +80,11 @@ export const createTextFish = () => {
           fish.vy *= friction;
         }
       } else {
-        fish.opacity = Math.max(0, fish.opacity - 0.02 * timeScale);
-        const friction = Math.pow(0.98, timeScale);
-        fish.vx *= friction;
-        fish.vy *= friction;
+        // It swims on the way it looked and melts in the water.
+        fish.opacity = Math.max(0, fish.opacity - 0.018 * timeScale);
+        const steer = Math.min(1, 0.05 * timeScale);
+        fish.vx += (Math.cos(fish.angle) * LEAVING_SPEED - fish.vx) * steer;
+        fish.vy += (Math.sin(fish.angle) * LEAVING_SPEED - fish.vy) * steer;
       }
 
       fish.x += fish.vx * timeScale;

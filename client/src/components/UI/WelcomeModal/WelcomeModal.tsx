@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useDialog } from '@/hooks/ui/useDialog';
 
-import { FEATURES } from '@/components/landing/Features.config';
+import { FEATURES } from './WelcomeModal.config';
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 
 import styles from './WelcomeModal.module.css';

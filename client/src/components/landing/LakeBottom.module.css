@@ -1,0 +1,31 @@
+/* Behind the water: fish swim over it. */
+.bottom {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: clamp(700px, 46vw, 1060px);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 46%);
+  mask-image: linear-gradient(to bottom, transparent, #000 46%);
+}
+
+.bottom img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: bottom;
+}
+
+/* The logo and the footer are written on the stones. */
+.bottom::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(300px, 24vw, 420px);
+  background: linear-gradient(
+    transparent,
+    rgba(2, 16, 29, 0.62) 46%,
+    rgba(2, 14, 26, 0.92) 88%
+  );
+}

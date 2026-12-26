@@ -1,72 +1,69 @@
+:global(html):has(.page) {
+  scroll-behavior: smooth;
+}
+
 .page {
   display: flex;
   flex-direction: column;
-  gap: clamp(72px, 12vh, 128px);
+  gap: clamp(88px, 13vh, 144px);
   width: 100%;
-  max-width: 1376px;
+  max-width: var(--page-width);
   margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 48px) 72px;
+  padding: 0 var(--page-gutter);
 }
 
-/* With the bar above it takes exactly the first screen. `svh`: the height
+/* With the header above it takes exactly the first screen. `svh`: the height
    must not change when a phone hides its toolbar. */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 460px) minmax(0, 660px);
+  grid-template: 'name card' auto 'facts card' auto / minmax(0, 600px) minmax(
+      0,
+      420px
+    );
+  align-content: center;
   align-items: center;
   justify-content: space-between;
-  gap: 56px;
+  gap: 36px 48px;
   min-height: calc(100vh - var(--top-bar));
   min-height: calc(100svh - var(--top-bar) - var(--safe-top));
-  padding-bottom: 40px;
+  padding: 16px 0 calc(var(--top-bar) + 16px);
 }
 
-.intro {
-  position: relative;
+.hero > :nth-child(1) {
+  grid-area: name;
+  align-self: end;
+}
+
+.hero > :nth-child(2) {
+  grid-area: card;
+}
+
+.hero > :nth-child(3) {
+  grid-area: facts;
+  align-self: start;
+}
+
+.end {
   display: flex;
   flex-direction: column;
-  gap: 32px;
-  min-width: 0;
 }
 
-.scrollHint {
-  display: none;
-}
-
-@media (max-width: 900px), (max-height: 550px) and (orientation: landscape) {
+@media (max-width: 960px) {
   .hero {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-    padding-bottom: 0;
-  }
-
-  .intro {
-    align-items: center;
-    justify-content: center;
-    min-height: calc(100vh - var(--top-bar));
-    min-height: calc(100svh - var(--top-bar) - var(--safe-top));
-    padding-bottom: 56px;
-  }
-
-  .scrollHint {
-    display: block;
-  }
-}
-
-@media (max-width: 640px) {
-  .intro {
-    gap: 24px;
+    grid-template: 'name' auto 'card' auto 'facts' auto / minmax(0, 1fr);
+    justify-items: center;
+    gap: clamp(20px, 3.4vh, 32px);
+    padding: 8px 0 24px;
   }
 }
 
 @media (max-height: 550px) and (orientation: landscape) {
-  .intro {
-    flex-direction: row;
-    gap: 40px;
-    padding-bottom: 40px;
-  }
-
-  .intro > * {
-    flex: 0 1 auto;
+  .hero {
+    grid-template:
+      'name card' auto 'facts card' auto / minmax(0, 1fr)
+      minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 20px 32px;
+    padding: 8px 0 24px;
   }
 }

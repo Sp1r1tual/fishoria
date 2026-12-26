@@ -1,0 +1,26 @@
+.cast {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: 24px;
+  text-align: center;
+}
+
+.cast h2 {
+  color: #fff;
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.cast p {
+  max-width: 520px;
+  margin-bottom: 12px;
+  color: #d9e8f2;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  text-wrap: balance;
+}

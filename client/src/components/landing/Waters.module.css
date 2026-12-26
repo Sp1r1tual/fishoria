@@ -1,0 +1,228 @@
+/* The picture goes from one edge of the screen to the other and has no frame:
+   it comes out of the water of the page and goes back into it. */
+.view {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--waters-pad)) calc(50% - 50vw);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 24%,
+    #000 66%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 24%,
+    #000 66%,
+    transparent
+  );
+}
+
+.view::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(4, 30, 52, 0.84) 12%, transparent 42%),
+    linear-gradient(0deg, rgba(3, 22, 40, 0.92) 20%, transparent 60%),
+    linear-gradient(90deg, rgba(3, 22, 40, 0.34), transparent 50%);
+}
+
+.halves {
+  position: absolute;
+  top: 6px;
+  right: 0;
+  display: flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(3, 20, 38, 0.72);
+}
+
+.halves button {
+  min-width: 72px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: none;
+  color: #d3e5f1;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+
+.halves button[aria-pressed='true'] {
+  background: #fff;
+  color: #06233e;
+}
+
+.info {
+  margin-top: auto;
+}
+
+.info h3 {
+  color: #fff;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.description {
+  max-width: 600px;
+  margin-top: 8px;
+  color: #e3eff7;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.depth {
+  margin-top: 12px;
+  color: #d3e5f1;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.depth b {
+  color: #fff;
+  font-weight: 800;
+}
+
+.fish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 20px;
+  list-style: none;
+}
+
+.fish img {
+  display: block;
+  width: 84px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(8px, 1vw, 14px);
+  margin-top: 28px;
+}
+
+.strip button {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #0a2c48;
+}
+
+.strip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.strip span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 26px 12px 9px;
+  background: linear-gradient(transparent, rgba(2, 18, 34, 0.9));
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.strip button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--clr-primary);
+  border-radius: inherit;
+}
+
+@media (hover: hover) {
+  .halves button[aria-pressed='false']:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .strip img {
+    transition: transform 0.4s ease;
+  }
+
+  .strip button:hover img {
+    transform: scale(1.05);
+  }
+}
+
+/* Here the text would cover the picture: it goes under it. */
+@media (max-width: 860px) {
+  .view {
+    position: relative;
+    z-index: auto;
+    inset: auto;
+    width: 100vw;
+    aspect-ratio: 4 / 3;
+    max-height: 70vh;
+    margin-left: calc(50% - 50vw);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 16%,
+      #000 84%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 16%,
+      #000 84%,
+      transparent
+    );
+  }
+
+  .view::after {
+    content: none;
+  }
+
+  .halves {
+    position: static;
+    align-self: center;
+    margin: 4px 0 16px;
+  }
+
+  .info {
+    order: 1;
+    margin-top: 20px;
+  }
+
+  .fish {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 14px;
+  }
+
+  .fish img {
+    width: 100%;
+    height: 38px;
+  }
+
+  /* Goes to the edges of the screen: a cut picture says that there are more. */
+  .strip {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: max(130px, calc((100% - 50px) / 6));
+    gap: 10px;
+    margin: 0 calc(-1 * var(--page-gutter));
+    padding: 0 var(--page-gutter);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+}

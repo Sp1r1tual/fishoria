@@ -15,6 +15,7 @@ import {
 } from '@/common/utils/auth-rules.util';
 import { CookieConsent } from '@/components/CookieConsent/CookieConsent';
 import { AuthBox } from '@/components/landing/AuthBox';
+import { FEATURES, getPicture } from '@/components/landing/Features.config';
 import { Lightbox } from '@/components/landing/Lightbox';
 import { ResetPasswordForm } from '@/components/landing/ResetPasswordForm';
 import { LegalPage } from '@/components/LegalPage/LegalPage';
@@ -313,6 +314,16 @@ describe.each(['privacy', 'terms'] as const)('legal page: %s', (name) => {
     expect(find('article a').getAttribute('href')).toBe(
       `mailto:${SUPPORT_EMAIL}`,
     );
+  });
+});
+
+describe('pictures of the features', () => {
+  it.each(['uk', 'en'] as const)('are all there: %s', (lang) => {
+    for (const id of FEATURES) {
+      const { small, large } = getPicture(id, lang);
+      expect(small, id).toContain(`${id}_${lang}_small`);
+      expect(large, id).toContain(`${id}_${lang}.`);
+    }
   });
 });
 

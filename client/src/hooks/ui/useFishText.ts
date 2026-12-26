@@ -26,6 +26,8 @@ interface IFishTextRefs {
   canvasRef: RefObject<HTMLCanvasElement | null>;
 }
 
+/** Around the text, so that the fish is never cut: `--shore` in the styles. */
+const SHORE = 150;
 const DEMO_SPEED = 170;
 const TOUCH_STAY = 1800;
 
@@ -103,7 +105,7 @@ export const useFishText = (
       const { fish } = swimmer;
       const size = width < 640 ? 26 : 42;
 
-      ctx.clearRect(0, 0, width, height);
+      ctx.clearRect(-SHORE, -SHORE, width + 2 * SHORE, height + 2 * SHORE);
       drawFish(ctx, fish, size);
       ctx.textBaseline = 'alphabetic';
 
@@ -182,9 +184,9 @@ export const useFishText = (
       if (!width || !height) return;
 
       const scale = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * scale);
-      canvas.height = Math.round(height * scale);
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      canvas.width = Math.round((width + 2 * SHORE) * scale);
+      canvas.height = Math.round((height + 2 * SHORE) * scale);
+      ctx.setTransform(scale, 0, 0, scale, SHORE * scale, SHORE * scale);
 
       runs = readLetters(area, text, ctx);
       draw();

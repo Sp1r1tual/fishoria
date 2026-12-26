@@ -1,4 +1,9 @@
 .container {
+  --surface: 0px;
+  --top-bar: 64px;
+  /* On a very wide screen the page grows with it. */
+  --page-width: clamp(1376px, 62vw, 1720px);
+  --page-gutter: clamp(16px, 4vw, 48px);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -12,12 +17,28 @@
   overflow: clip;
   background: linear-gradient(
     180deg,
-    #0d4a6d 0,
-    #0a3857 min(45vh, 420px),
-    #06233e 105vh,
-    #04162a 190vh,
-    var(--clr-bg) 300vh
+    #0d4a6d var(--surface),
+    #0a3857 calc(var(--surface) + min(45vh, 420px)),
+    #06233e calc(var(--surface) + 105vh),
+    #04162a calc(var(--surface) + 190vh),
+    var(--clr-bg) calc(var(--surface) + 300vh)
   );
+}
+
+.withBackdrop {
+  --surface: 100vh;
+  --surface: 100svh;
+  background: linear-gradient(
+    180deg,
+    #0d4a6d var(--surface),
+    #0a3857 calc(var(--surface) + 60vh),
+    #06233e calc(var(--surface) + 140vh),
+    #041c30
+  );
+  --footer-bg: none;
+  --footer-width: calc(var(--page-width) - 2 * var(--page-gutter));
+  --footer-gutter: var(--page-gutter);
+  --footer-border: transparent;
 }
 
 .content {
@@ -29,7 +50,6 @@
 }
 
 .withTopBar {
-  --top-bar: 64px;
   padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
 }
 
@@ -38,14 +58,14 @@
   justify-content: flex-end;
   align-items: center;
   width: 100%;
-  max-width: 1376px;
+  max-width: var(--page-width);
   height: var(--top-bar);
   margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 48px);
+  padding: 0 var(--page-gutter);
 }
 
 @media (max-height: 550px) and (orientation: landscape) {
-  .withTopBar {
+  .container {
     --top-bar: 52px;
   }
 }
