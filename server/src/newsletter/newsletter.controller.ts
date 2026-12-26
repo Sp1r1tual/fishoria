@@ -66,7 +66,7 @@ export class NewsletterController {
     return this.getPage(language, true);
   }
 
-  /** The host calls it once a day: see `crons` in vercel.json. */
+  /** The host calls it once a day: see `schedules` in vercel.json. */
   @UseGuards(CronGuard)
   @Get('send')
   sendDue() {
