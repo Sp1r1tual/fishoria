@@ -55,11 +55,7 @@ export interface IUpdateContext {
 }
 
 export type FishStateType =
-  | 'Idle'
-  | 'Interested'
-  | 'Biting'
-  | 'Hooked'
-  | 'Escaping';
+  'Idle' | 'Interested' | 'Biting' | 'Hooked' | 'Escaping';
 
 export interface IFishVisualState {
   x: number;

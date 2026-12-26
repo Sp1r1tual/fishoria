@@ -50,7 +50,4 @@ export interface IChatHistoryResponse {
 }
 
 export type ConnectionStatusType =
-  | 'online'
-  | 'offline'
-  | 'connecting'
-  | 'error';
+  'online' | 'offline' | 'connecting' | 'error';

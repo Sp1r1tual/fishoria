@@ -18,6 +18,13 @@
     "convert": "node scripts/convert_to_webp.cjs",
     "knip": "knip"
   },
+  "lint-staged": {
+    "*.{js,cjs,jsx,ts,tsx}": [
+      "eslint --fix --no-warn-ignored",
+      "prettier --write"
+    ],
+    "*.{css,json,html,md}": "prettier --write"
+  },
   "dependencies": {
     "@reduxjs/toolkit": "^2.11.2",
     "@tanstack/react-query": "^5.96.0",

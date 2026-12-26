@@ -28,8 +28,4 @@ export interface IRegisterData extends ILoginData {
 }
 
 export type AuthModeType =
-  | 'selection'
-  | 'login'
-  | 'register'
-  | 'forgot'
-  | 'mailSent';
+  'selection' | 'login' | 'register' | 'forgot' | 'mailSent';

@@ -84,11 +84,7 @@ export interface IGadgetConfig {
 }
 
 export type GearItemType =
-  | IRodConfig
-  | IReelConfig
-  | ILineConfig
-  | IHookConfig
-  | IGadgetConfig;
+  IRodConfig | IReelConfig | ILineConfig | IHookConfig | IGadgetConfig;
 export type GearTypeType =
   | 'rod'
   | 'reel'
