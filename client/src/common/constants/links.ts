@@ -1,1 +1,1 @@
-export const SUPPORT_EMAIL = 'support@fishoria.game';
+export const SUPPORT_EMAIL = 'atmosphoria.software@gmail.com';
