@@ -33,8 +33,9 @@ yarn-error.log*
 
 # Prisma
 /generated/
-/prisma/migrations/
-# (Optional: include migrations but ignore local db if any)
+
+# Database snapshots: hold personal data
+/backups/
 
 # OS / Editor
 .DS_Store

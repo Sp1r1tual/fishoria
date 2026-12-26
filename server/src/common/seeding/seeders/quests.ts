@@ -24,7 +24,7 @@ export async function seedQuests(prisma: PrismaClient) {
       moneyReward: 200,
       order: 1,
       imageUrl:
-        'https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/sign/Game/quests_icons/quest_7_scavenger.webp?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zYWEzNmIwMC1mZDM5LTRjNzYtOGY4NC1jOTk0NWE1OGJjYjYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJHYW1lL3F1ZXN0c19pY29ucy9xdWVzdF83X3NjYXZlbmdlci53ZWJwIiwiaWF0IjoxNzc3MDIxNDg4LCJleHAiOjQ4OTkwODU0ODh9.FHWgnS_sUfYsPl9yth57ebdn7EuzVhx6BFaubxHk_LI',
+        'https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/public/Game/quests_icons/quest_10_scavenger.webp',
     },
     {
       title: { uk: 'Майстер поплавка', en: 'Float Master' },

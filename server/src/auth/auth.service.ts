@@ -12,7 +12,6 @@ import ms from 'ms';
 import * as bcrypt from 'bcrypt';
 
 import { RedisService } from '../common/redis/redis.service';
-import { SupabaseStorageService } from '../common/supabase/supabase-storage.service';
 import { MailService } from '../mail/mail.service';
 import { AuthEntity } from './entities/auth.entity';
 import { GoogleAuthPayloadDto } from './dto/google-payload.dto';
@@ -21,13 +20,14 @@ import { DEFAULT_AVATAR } from '../common/configs/starter-kit';
 import { getBanKeyTtl } from '../common/utils/ban.util';
 import { normalizeEmail } from '../common/utils/email.util';
 
+const GOOGLE_AVATAR_URL = /^https:\/\/[^/]+\.googleusercontent\.com\//;
+
 @Injectable()
 export class AuthService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
     private readonly redis: RedisService,
-    private readonly supabaseStorage: SupabaseStorageService,
     private readonly mailService: MailService,
     private readonly authEntity: AuthEntity,
   ) {}
@@ -46,12 +46,9 @@ export class AuthService {
 
     if (internalUser) {
       let avatar = internalUser.avatar;
-      if (!avatar && user.picture) {
-        avatar =
-          (await this.supabaseStorage.uploadAvatarFromUrl(
-            internalUser.id,
-            user.picture,
-          )) || user.picture;
+      // Google links go dead when the photo changes: take the fresh one.
+      if (user.picture && (!avatar || GOOGLE_AVATAR_URL.test(avatar))) {
+        avatar = user.picture;
       }
 
       // Google has just proven ownership of this email. If the account was
@@ -79,18 +76,6 @@ export class AuthService {
         isActivated: true,
         language,
       });
-
-      if (user.picture) {
-        const storedAvatar = await this.supabaseStorage.uploadAvatarFromUrl(
-          internalUser.id,
-          user.picture,
-        );
-        if (storedAvatar) {
-          internalUser = await this.authEntity.updateUser(internalUser.id, {
-            avatar: storedAvatar,
-          });
-        }
-      }
     }
 
     await this.assertNotBanned(internalUser.id);

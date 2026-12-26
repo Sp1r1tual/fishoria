@@ -24,9 +24,8 @@ describe('AuthService', () => {
       { sign: () => 'access' } as unknown as AuthServiceDeps[0],
       { get: () => '7d' } as unknown as AuthServiceDeps[1],
       redis as unknown as AuthServiceDeps[2],
-      {} as AuthServiceDeps[3],
-      mail as unknown as AuthServiceDeps[4],
-      authEntity as unknown as AuthServiceDeps[5],
+      mail as unknown as AuthServiceDeps[3],
+      authEntity as unknown as AuthServiceDeps[4],
     );
     return { service, redis, mail, authEntity };
   };
@@ -114,6 +113,34 @@ describe('AuthService', () => {
     );
     expect(createUser).toHaveBeenCalledWith(
       expect.objectContaining({ language: 'uk' }),
+    );
+  });
+
+  it.each([
+    [
+      'https://lh3.googleusercontent.com/a/old',
+      'https://lh3.googleusercontent.com/a/new',
+    ],
+    [null, 'https://lh3.googleusercontent.com/a/new'],
+    ['profile_01.webp', 'profile_01.webp'],
+    ['https://storage/user-id.webp', 'https://storage/user-id.webp'],
+  ])('on a Google login turns avatar %s into %s', async (avatar, expected) => {
+    const updateUser = jest.fn().mockResolvedValue({ id: 'user-id' });
+    const { service } = setup({
+      findUserByGoogleOrEmail: jest
+        .fn()
+        .mockResolvedValue({ id: 'user-id', isActivated: true, avatar }),
+      updateUser,
+    });
+    await service.validateOAuthUser({
+      googleId: 'google-id',
+      email: 'a@b.c',
+      displayName: 'Fisher',
+      picture: 'https://lh3.googleusercontent.com/a/new',
+    });
+    expect(updateUser).toHaveBeenCalledWith(
+      'user-id',
+      expect.objectContaining({ avatar: expected }),
     );
   });
 });
