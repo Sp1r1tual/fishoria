@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.4.3",
   "author": "Atmosphoria Software",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "translations:check": "node scripts/check_translations.cjs",
     "prepare": "husky",

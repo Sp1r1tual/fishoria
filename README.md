@@ -227,4 +227,8 @@ This will simultaneously start:
 
 ## License
 
-This project is licensed under the License – see the [LICENCE](./LICENCE) file for details.
+Copyright 2026 [Andrii Zub](https://github.com/Sp1r1tual), Atmosphoria Software.
+
+The source code is available under the [PolyForm Noncommercial License 1.0.0](./LICENSE.md): you may read, change and share it for any noncommercial purpose. Commercial use needs a separate license: <atmosphoria.software@gmail.com>.
+
+The art, the sounds and the name "Fishoria" are not covered by this license. See [NOTICE.md](./NOTICE.md) for details and [CONTRIBUTING.md](./CONTRIBUTING.md) before you send a change.

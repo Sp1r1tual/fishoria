@@ -121,4 +121,6 @@ src/
 
 ## License
 
-This project is licensed under the License – see the [LICENCE](../LICENCE) file for details.
+The source code is available under the [PolyForm Noncommercial License 1.0.0](../LICENSE.md): you may read, change and share it for any noncommercial purpose. Commercial use needs a separate license: <atmosphoria.software@gmail.com>.
+
+The art, the sounds and the name "Fishoria" are not covered by this license. See [NOTICE.md](../NOTICE.md) for details.

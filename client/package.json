@@ -4,6 +4,7 @@
   "version": "0.6.0",
   "type": "module",
   "author": "Atmosphoria Software",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "dev": "vite",
     "build": "npm run lint && tsc -b && vite build",

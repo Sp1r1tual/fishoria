@@ -11,6 +11,7 @@ export default defineConfig({
     },
   },
   build: {
+    license: { fileName: 'licenses.md' },
     rollupOptions: {
       output: {
         manualChunks(id) {

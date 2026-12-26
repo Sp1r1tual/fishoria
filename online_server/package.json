@@ -2,6 +2,7 @@
   "name": "fishoria-online-server",
   "version": "0.2.0",
   "author": "Atmosphoria Software",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "private": true,
   "scripts": {
     "build": "yarn install && yarn prisma generate && tsc -b && nest build",
