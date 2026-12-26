@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ZodValidationPipe } from 'nestjs-zod';
 
@@ -12,6 +12,11 @@ import { BreakDto } from './dto/break-gear.dto';
 @Controller('game')
 export class GameController {
   constructor(private readonly gameService: GameService) {}
+
+  @Get('world')
+  getWorld() {
+    return this.gameService.getWorld();
+  }
 
   @UseGuards(JwtAuthGuard)
   @Post('catch')

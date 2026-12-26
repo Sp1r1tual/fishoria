@@ -3,7 +3,6 @@ import {
   WebSocketServer,
   SubscribeMessage,
   MessageBody,
-  ConnectedSocket,
   OnGatewayConnection,
   OnGatewayInit,
 } from '@nestjs/websockets';
@@ -42,44 +41,31 @@ export class GameGateway implements OnGatewayInit, OnGatewayConnection {
     );
 
     this.logger.log('Game gateway initialized on /game namespace');
-
-    setInterval(() => {
-      const changed = this.gameService.updateStateIfNecessary();
-      if (changed) {
-        this.broadcastGameState();
-      }
-    }, 3000);
   }
 
   handleConnection(client: Socket) {
-    client.emit('game:sync', this.gameService.getGameState());
+    client.emit('game:world', this.gameService.getWorld());
   }
 
-  private broadcastGameState() {
-    this.server.emit('game:sync', this.gameService.getGameState());
+  private broadcastWorld() {
+    this.server.emit('game:world', this.gameService.getWorld());
   }
 
   @UseGuards(WsAuthGuard, WsRolesGuard)
   @RequireRoles('MODERATOR')
   @SubscribeMessage('game:admin:set_time')
-  handleSetTime(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() data: SetTimeDto,
-  ) {
-    this.gameService.setGameTime(data.hour);
-    this.broadcastGameState();
-    this.logger.log(`Admin/Moderator set game time to ${data.hour}:00`);
+  async handleSetTime(@MessageBody() data: SetTimeDto) {
+    await this.gameService.setGameTime(data.hour);
+    this.broadcastWorld();
+    this.logger.log(`Moderator set the game hour to ${data.hour ?? 'usual'}`);
   }
 
   @UseGuards(WsAuthGuard, WsRolesGuard)
   @RequireRoles('MODERATOR')
   @SubscribeMessage('game:admin:set_weather')
-  handleSetWeather(
-    @ConnectedSocket() client: Socket,
-    @MessageBody() data: SetWeatherDto,
-  ) {
-    this.gameService.setWeather(data.weather);
-    this.broadcastGameState();
-    this.logger.log(`Admin/Moderator set weather to ${data.weather}`);
+  async handleSetWeather(@MessageBody() data: SetWeatherDto) {
+    await this.gameService.setWeather(data.weather);
+    this.broadcastWorld();
+    this.logger.log(`Moderator set the weather to ${data.weather}`);
   }
 }

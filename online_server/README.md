@@ -24,7 +24,7 @@ Real-time WebSocket server for **Fishoria**. Handles live chat, game events, and
 | **Database**   | [PostgreSQL (Supabase)](https://supabase.com/)                                 |
 | **Caching**    | [Redis (Upstash)](https://upstash.com/)                                        |
 | **Validation** | [Zod 4](https://zod.dev/) & [nestjs-zod](https://github.com/risen7/nestjs-zod) |
-| **Auth**       | [@nestjs/jwt](https://github.com/nestjs/jwt) – JWT                               |
+| **Auth**       | [@nestjs/jwt](https://github.com/nestjs/jwt) – JWT                             |
 | **Language**   | TypeScript 5                                                                   |
 
 ---
@@ -90,11 +90,11 @@ The server will be available at `ws://localhost:5001`.
 
 ### Namespace: `/game`
 
-| Event                    | Type | Payload             | Description                                         |
+| Event | Type | Payload | Description |
 | :----------------------- | :--- | :------------------ | :-------------------------------------------------- | --------- | ------------------------------------------------- |
-| `game:sync`              | Out  | `GameState`         | Broadcasts virtual time and weather globally        |
-| `game:admin:set_time`    | In   | `{ hour: number }`  | Set global game time (requires ADMIN/MODERATOR JWT) |
-| `game:admin:set_weather` | In   | `{ weather: 'clear' | 'cloudy'                                            | 'rain' }` | Set global weather (requires ADMIN/MODERATOR JWT) |
+| `game:world` | Out | `IWorldChange`, now | What moderators have changed in the time and weather |
+| `game:admin:set_time` | In | `{ hour: number }` | Set global game time (requires ADMIN/MODERATOR JWT) |
+| `game:admin:set_weather` | In | `{ weather: 'clear' | 'cloudy'                                            | 'rain' }` | Set global weather (requires ADMIN/MODERATOR JWT) |
 
 ---
 

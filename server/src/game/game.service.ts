@@ -31,6 +31,9 @@ import {
 
 type Angler = PlayerProfile & { gearItems: GearItem[] };
 
+/** Written by the online server when a moderator changes the time or weather. */
+const WORLD_KEY = 'game:world';
+
 const getPaceKey = (userId: string) => `game:busy_until:${userId}`;
 
 @Injectable()
@@ -41,6 +44,11 @@ export class GameService {
     private readonly gameEntity: GameEntity,
     private readonly redis: RedisService,
   ) {}
+
+  async getWorld() {
+    const change = await this.redis.getCached<object>(WORLD_KEY);
+    return { shiftHours: 0, weather: null, ...change, now: Date.now() };
+  }
 
   async catchFish(userId: string, body: CatchDto) {
     const user = await this.gameEntity.findUser(userId);

@@ -75,6 +75,15 @@ describe('GameService.catchFish', () => {
     return { service, executeCatchFishTx, redis };
   };
 
+  it('tells what moderators have changed in the world', async () => {
+    const { service, redis } = setup(1);
+    expect(await service.getWorld()).toMatchObject({ shiftHours: 0 });
+    redis.getCached.mockResolvedValue({ shiftHours: 5, weather: null });
+    const world = await service.getWorld();
+    expect(world.shiftHours).toBe(5);
+    expect(Math.abs(world.now - Date.now())).toBeLessThan(1000);
+  });
+
   const perch: CatchDto = {
     speciesId: 'perch',
     speciesName: 'Perch',

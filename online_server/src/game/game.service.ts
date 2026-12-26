@@ -1,109 +1,53 @@
-import { Injectable, OnModuleInit, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 
-export type WeatherType = 'clear' | 'cloudy' | 'rain';
+import { RedisService } from '../common/redis/redis.service';
+import {
+  getHourIndex,
+  getShiftTo,
+  type IWorldChange,
+  type WeatherType,
+} from './world-clock';
+
+/** The main server reads it too, for the players who are not online. */
+const WORLD_KEY = 'game:world';
 
 @Injectable()
 export class GameService implements OnModuleInit {
   private readonly logger = new Logger(GameService.name);
-  private readonly gameTimeSpeedMultiplier = 20;
+  private change: IWorldChange = { shiftHours: 0, weather: null };
 
-  private virtualStartTime: number;
-  private realStartTime: number;
+  constructor(private readonly redis: RedisService) {}
 
-  private weather: WeatherType = 'clear';
-  private weatherForecast: WeatherType[] = [];
-  private lastWeatherUpdateHour: number = -1;
-
-  constructor() {
-    this.initGameTime();
-    this.generateForecast();
-  }
-
-  onModuleInit() {}
-
-  private initGameTime() {
-    this.realStartTime = Date.now();
-    const date = new Date();
-    date.setUTCHours(5, 0, 0, 0);
-    this.virtualStartTime = date.getTime();
-  }
-
-  private generateRandomWeather(): WeatherType {
-    const rand = Math.random();
-    if (rand > 0.85) return 'rain';
-    if (rand > 0.6) return 'cloudy';
-    return 'clear';
-  }
-
-  private generateForecast() {
-    this.weatherForecast = [];
-    for (let i = 0; i < 24; i++) {
-      this.weatherForecast.push(this.generateRandomWeather());
-    }
-    this.weather = this.weatherForecast[0];
-  }
-
-  public setGameTime(hour: number) {
-    const date = this.getGameTimeAsDate();
-    date.setUTCHours(hour, 0, 0, 0);
-    this.virtualStartTime = date.getTime();
-    this.realStartTime = Date.now();
-  }
-
-  public setWeather(weather: WeatherType) {
-    this.weather = weather;
-    if (this.weatherForecast.length > 0) {
-      this.weatherForecast[0] = weather;
+  async onModuleInit() {
+    try {
+      const saved = await this.redis.get<IWorldChange>(WORLD_KEY);
+      if (saved) this.change = saved;
+    } catch (error) {
+      this.logger.warn('The changes of the world are not loaded', error);
     }
   }
 
-  public getGameTimeAsDate(): Date {
-    const now = Date.now();
-    const elapsedReal = now - this.realStartTime;
-    const elapsedVirtual = elapsedReal * this.gameTimeSpeedMultiplier;
-    return new Date(this.virtualStartTime + elapsedVirtual);
+  getWorld(): IWorldChange & { now: number } {
+    return { now: Date.now(), ...this.change };
   }
 
-  public getGameTimeHours(): number {
-    return this.getGameTimeAsDate().getTime() / (1000 * 60 * 60);
+  /** Without an hour the usual time comes back. */
+  async setGameTime(hour: number | null): Promise<void> {
+    const shiftHours = hour === null ? 0 : getShiftTo(hour, Date.now());
+    await this.save({ ...this.change, shiftHours });
   }
 
-  public getGameState() {
-    return {
-      virtualTime: this.getGameTimeAsDate().getTime(),
-      weather: this.weather,
-      weatherForecast: this.weatherForecast,
-      lastWeatherUpdateHour: this.lastWeatherUpdateHour,
-    };
+  async setWeather(weather: WeatherType): Promise<void> {
+    const hourIndex = getHourIndex(Date.now());
+    await this.save({ ...this.change, weather: { hourIndex, weather } });
   }
 
-  public updateStateIfNecessary() {
-    const currentHour = this.getGameTimeAsDate().getUTCHours();
-    let changed = false;
-
-    if (this.lastWeatherUpdateHour === -1) {
-      this.lastWeatherUpdateHour = currentHour;
-      changed = true;
-    } else if (currentHour !== this.lastWeatherUpdateHour) {
-      const diff =
-        currentHour >= this.lastWeatherUpdateHour
-          ? currentHour - this.lastWeatherUpdateHour
-          : 24 - this.lastWeatherUpdateHour + currentHour;
-
-      if (diff > 0 && diff < 24) {
-        this.weatherForecast = this.weatherForecast.slice(diff);
-        for (let i = 0; i < diff; i++) {
-          this.weatherForecast.push(this.generateRandomWeather());
-        }
-      } else {
-        this.generateForecast();
-      }
-
-      this.weather = this.weatherForecast[0];
-      this.lastWeatherUpdateHour = currentHour;
-      changed = true;
+  private async save(change: IWorldChange): Promise<void> {
+    this.change = change;
+    try {
+      await this.redis.set(WORLD_KEY, change);
+    } catch (error) {
+      this.logger.warn('The change of the world is not saved', error);
     }
-
-    return changed;
   }
 }

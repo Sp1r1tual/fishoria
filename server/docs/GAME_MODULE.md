@@ -110,10 +110,11 @@ Three fishing methods are supported:
 
 ## 📡 Endpoints
 
-| Method | Path          | Description                                    | Access |
-| :----- | :------------ | :--------------------------------------------- | :----- |
-| `POST` | `/game/catch` | Register a successful fish catch               | User   |
-| `POST` | `/game/break` | Register a gear break (when the fish got away) | User   |
+| Method | Path          | Description                                                          | Access |
+| :----- | :------------ | :------------------------------------------------------------------- | :----- |
+| `GET`  | `/game/world` | Server time and what moderators have changed in the time and weather | All    |
+| `POST` | `/game/catch` | Register a successful fish catch                                     | User   |
+| `POST` | `/game/break` | Register a gear break (when the fish got away)                       | User   |
 
 Both endpoints return the updated full player profile.
 
