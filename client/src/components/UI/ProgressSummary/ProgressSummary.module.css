@@ -1,0 +1,41 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px 18px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 32px;
+}
+
+.label {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+/* A phone on its side. */
+@media (max-height: 480px) {
+  .row {
+    min-height: 28px;
+  }
+
+  .summary {
+    gap: 6px;
+    padding: 10px 16px 12px;
+  }
+
+  .label {
+    font-size: 0.95rem;
+  }
+
+  .bar {
+    --bar-height: 7px;
+  }
+}

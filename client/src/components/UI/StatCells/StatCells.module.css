@@ -1,0 +1,42 @@
+.cells {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+  list-style: none;
+}
+
+.cells li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 11px 6px;
+  color: #a9b7ca;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.cells strong {
+  color: var(--clr-accent);
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+/* A phone on its side. */
+@media (max-height: 480px) {
+  .cells {
+    gap: 7px;
+  }
+
+  .cells li {
+    gap: 0;
+    padding: 4px;
+    font-size: 0.7rem;
+  }
+
+  .cells strong {
+    font-size: 0.9rem;
+  }
+}

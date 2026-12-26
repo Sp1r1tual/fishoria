@@ -11,6 +11,27 @@
   --clr-muted: #94a3b8;
   --clr-water: #1e4a6e;
 
+  /* The panels of the pages and the cards inside them. `border-box`: else the
+     far end of a gradient comes out under the near border as a line. */
+  --panel-bg: linear-gradient(165deg, #1a2740 0%, #0f172a 55%) border-box;
+  --panel-border: rgba(255, 255, 255, 0.12);
+  --inset-bg: rgba(4, 9, 20, 0.45);
+  --inset-border: rgba(255, 255, 255, 0.08);
+  /* The windows over them: a little lighter at the top. */
+  --window-bg: linear-gradient(180deg, #20304d 0%, #131f36 45%, #0f172a 100%)
+    border-box;
+  --window-border: rgba(251, 191, 36, 0.28);
+  --window-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  /* Behind the pictures of tackle and baits. */
+  --item-stage-bg: radial-gradient(
+      circle at 50% 45%,
+      rgba(150, 196, 226, 0.5) 0%,
+      rgba(70, 112, 150, 0.32) 45%,
+      rgba(26, 46, 74, 0.45) 100%
+    )
+    border-box;
+
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
@@ -148,6 +169,18 @@ button img,
   border-radius: var(--radius-lg);
 }
 
+.panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+}
+
+.panel-inset {
+  background: var(--inset-bg);
+  border: 1px solid var(--inset-border);
+  border-radius: var(--radius-md);
+}
+
 .mobile-only {
   display: inline-flex;
 }
@@ -201,11 +234,19 @@ button img,
   animation: fade-in 0.4s ease backwards;
 }
 
-/* How every dialog appears. */
+/* `containerClassName` of a skeleton that takes the whole place: without the
+   height of a line of text around it. */
+.skeleton-fill {
+  display: block;
+  height: 100%;
+  line-height: 0;
+}
+
+/* How every dialog appears. It does not grow: texts would tremble. */
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translateY(5px) scale(0.95);
+    transform: translateY(10px);
   }
 }
 

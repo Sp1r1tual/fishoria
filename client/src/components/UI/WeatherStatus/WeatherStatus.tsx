@@ -3,18 +3,23 @@ import { useTranslation } from 'react-i18next';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 
+import { WeatherIcon } from '../WeatherIcon/WeatherIcon';
+
 import { TimeManager } from '@/game/managers/TimeManager';
 import { GameEvents } from '@/game/engine/GameEvents';
-import { getWeatherLabel } from '@/common/utils/weather.util';
+
+import styles from './WeatherStatus.module.css';
 
 interface IWeatherStatusProps {
   className?: string;
+  iconClassName?: string;
   onClick: () => void;
 }
 
 /** The weather now; a press shows the forecast. */
 export function WeatherStatus({
   className = '',
+  iconClassName = '',
   onClick,
 }: IWeatherStatusProps) {
   const { t } = useTranslation();
@@ -39,11 +44,16 @@ export function WeatherStatus({
   return (
     <button
       type="button"
-      className={className}
+      className={`${styles.weather} ${className}`}
       onClick={onClick}
       title={t('weather.viewForecast')}
     >
-      {getWeatherLabel(t, weather, currentHour)}
+      <WeatherIcon
+        weather={weather}
+        isNight={TimeManager.getTimeOfDayAt(currentHour) === 'night'}
+        className={`${styles.icon} ${iconClassName}`}
+      />
+      {t(`weather.${weather}`)}
     </button>
   );
 }

@@ -1,0 +1,197 @@
+/* As many as fit: the same cards stand on a page and in a window. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+  }
+
+  .grid_wide {
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  }
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 14px 14px;
+  overflow: hidden;
+  background: var(--inset-bg);
+  border: 1px solid var(--inset-border);
+  border-radius: var(--radius-md);
+  transition:
+    transform var(--transition),
+    border-color var(--transition);
+}
+
+@media (hover: hover) {
+  .card:not(.active):not(.broken):hover {
+    border-color: rgba(251, 191, 36, 0.45);
+    transform: translateY(-3px);
+  }
+
+  .card:hover .image {
+    transform: scale(1.07);
+  }
+}
+
+/* As wide as the card: the thing itself matters most. */
+.picture {
+  position: relative;
+  height: 150px;
+  margin: 0 -14px 4px;
+  padding: 12px;
+  background: var(--item-stage-bg);
+  border-bottom: 1px solid var(--inset-border);
+}
+
+.image {
+  filter: drop-shadow(0 6px 8px rgba(3, 10, 24, 0.45));
+  transition: transform 0.25s ease;
+}
+
+.active {
+  border-color: var(--clr-accent);
+  box-shadow:
+    0 0 0 1px var(--clr-accent),
+    0 6px 22px rgba(251, 191, 36, 0.18);
+}
+
+.active .picture {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 224, 150, 0.6) 0%,
+    rgba(196, 140, 60, 0.4) 50%,
+    rgba(92, 62, 30, 0.5) 100%
+  );
+}
+
+.broken {
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+.broken .picture {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(190, 120, 120, 0.4) 0%,
+    rgba(110, 40, 48, 0.4) 100%
+  );
+}
+
+.broken .image {
+  filter: grayscale(0.7) drop-shadow(0 6px 8px rgba(3, 10, 24, 0.45));
+}
+
+.badge,
+.corner {
+  position: absolute;
+  top: 8px;
+  z-index: 1;
+}
+
+.badge {
+  left: 8px;
+  padding: 3px 9px;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.4;
+  background: rgba(8, 15, 30, 0.82);
+  border-radius: 20px;
+}
+
+.corner {
+  right: 8px;
+}
+
+.name {
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.description {
+  color: #a9b7ca;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #a9b7ca;
+  font-size: 0.85rem;
+}
+
+.stat span {
+  color: #fff;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+/* Two cards in a row on a phone. */
+@media (max-width: 639px) {
+  .card {
+    padding: 0 10px 10px;
+  }
+
+  .picture {
+    height: 116px;
+    margin: 0 -10px 2px;
+  }
+
+  /* The longest words, like «Задньофрикційна», must fit whole. */
+  .name {
+    font-size: 0.85rem;
+  }
+
+  .description,
+  .stat {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-height: 480px) {
+  .grid.grid {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 8px;
+  }
+
+  .picture {
+    height: 84px;
+    padding: 8px;
+  }
+
+  .description {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+}

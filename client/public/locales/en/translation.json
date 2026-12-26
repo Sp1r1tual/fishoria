@@ -17,7 +17,7 @@
     "startFishing": "Start Fishing",
     "shop": "Shop",
     "keepnet": "Keepnet",
-    "statistics": "Statistics",
+    "statistics": "Trophies",
     "equipment": "Equipment",
     "settings": "Settings",
     "guide": "Guide",
@@ -67,6 +67,7 @@
     "biteNotificationsTestBody": "This is how a bite notification looks.",
     "biteNotificationsTestHint": "Don’t see it? Check that the system allows notifications from the browser and that Do not disturb is off.",
     "biteNotificationsTestFailed": "The browser could not show the notification.",
+    "onlineHint": "Chat at the lakes and news of what other players catch.",
     "sections": {
       "network": "Network"
     },
@@ -77,15 +78,25 @@
     "volume": "{{name}}: volume"
   },
   "statistics": {
-    "title": "Fisher Statistics",
-    "totalCaught": "Total Caught",
-    "totalWeight": "Total Weight",
-    "minWeight": "Min Weight",
-    "maxWeight": "Max Weight",
-    "speciesWeight": "Weight (Combined)",
-    "details": "Details",
-    "recordWeights": "Record Weights",
-    "noRecords": "No records yet."
+    "title": "Trophy room",
+    "totalWeight": "Total weight",
+    "minWeight": "Smallest",
+    "maxWeight": "Record weight",
+    "speciesWeight": "In total",
+    "count": "Caught",
+    "collection": "Species in the collection",
+    "species": "Species",
+    "notCaught": "Not caught yet",
+    "notCaughtHere": "Not caught here yet",
+    "previous": "Previous trophy",
+    "next": "Next trophy",
+    "nextMedal": {
+      "bronze": "Bronze from {{weight}} kg",
+      "silver": "Silver from {{weight}} kg",
+      "gold": "Gold from {{weight}} kg"
+    },
+    "bestMedal": "The highest award",
+    "upTo": "Grows up to {{weight}} kg"
   },
   "inventory": {
     "title": "Keepnet",
@@ -126,7 +137,8 @@
     "comingSoonDesc": "The quest system is currently under development. Soon you will be able to complete tasks, earn rewards, and discover secrets of the reservoirs!",
     "claimed": "Claimed",
     "claim": "Claim Reward",
-    "inProgress": "In Progress",
+    "done": "Completed {{done}} of {{total}}",
+    "ready": "Ready to claim: {{value}}",
     "noAvailable": "No quests available at the moment.",
     "notification": "Quest completed!",
     "rewardClaimed": "Reward claimed!",
@@ -135,7 +147,10 @@
   },
   "help": {
     "title": "Help & FAQ",
-    "learnMoreFish": "Learn more about fish:",
+    "search": "What do you want to know? For example, pike",
+    "fishGuide": "Fish guide",
+    "found": "Found",
+    "nothing": "Nothing found. Try another word.",
     "sections": [
       {
         "title": "General Gameplay",
@@ -168,6 +183,18 @@
           {
             "q": "What should I know about the Pasture Canal?",
             "a": "The canal features a deep central channel and steep grassy banks. It's the best place for Asp and Bream. Focus your casts on the deeper sections for better results."
+          },
+          {
+            "q": "Who lives in the City Lake?",
+            "a": "It is a lake in a city park. Carp, Bream, Tench, Silver Carp and Chub bite here, and sometimes a Pond Turtle takes the hook. There is more trash here than in any other waters."
+          },
+          {
+            "q": "What should I be ready for at the Mountain River?",
+            "a": "It is a fast and clear river with Brown Trout, Grayling, Barbel, Asp, Danube Salmon and even Catfish. The fish here is cautious and energetic, so take tackle with some strength to spare."
+          },
+          {
+            "q": "What is special about the Black Sea?",
+            "a": "It is the deepest water in the game: up to 12 metres. Spiny Dogfish, Turbot, Bonito, Mullet and Horse Mackerel are found only here. So is the Beluga, the heaviest fish in the game: come with the strongest tackle."
           }
         ]
       },
@@ -250,7 +277,7 @@
           },
           {
             "q": "How to catch the legendary Catfish?",
-            "a": "Catfish are nocturnal and are by far the strongest fighters in the game. You'll need the most powerful gear available and should target the deepest holes using live bait or large vibrotails."
+            "a": "Catfish are nocturnal and are the biggest freshwater fish in the game. You'll need the most powerful gear available and should target the deepest holes using live bait or large vibrotails."
           },
           {
             "q": "Why am I catching so many Ruffe?",
@@ -314,25 +341,33 @@
       }
     ]
   },
+  "medals": {
+    "none": "No medal",
+    "bronze": "Bronze trophy",
+    "silver": "Silver trophy",
+    "gold": "Gold trophy"
+  },
   "catch": {
     "caughtAt": "Caught at",
-    "sizeRank": "Size",
-    "trophy": "🏆 Trophy",
-    "good": "⭐ Good",
-    "small": "📏 Small",
     "keep": "Keep",
     "release": "Release",
     "discard": "Discard"
   },
   "weather": {
-    "rain": "Rain 🌧️",
-    "cloudy": "Cloudy ☁️",
-    "clear": "Clear ☀️",
+    "rain": "Rain",
+    "cloudy": "Cloudy",
+    "clear": "Clear",
     "viewForecast": "View Forecast",
     "forecastModalTitle": "Weather Forecast",
     "next24Hours": "Next 24 Hours",
     "now": "Now",
-    "day": "Day"
+    "inRealTime": "in {{minutes}} min",
+    "parts": {
+      "morning": "Morning",
+      "day": "Day",
+      "evening": "Evening",
+      "night": "Night"
+    }
   },
   "hud": {
     "cast": "Cast",
@@ -364,22 +399,24 @@
     "noGear": "No gear available",
     "empty": "Empty",
     "chat": {
+      "title": "Chat",
       "placeholder": "Write something…",
       "unread_messages": "New messages",
       "unread_events": "New events",
       "tabs": {
         "events": "Events",
-        "eventsShort": "Events",
-        "messages": "Messages",
-        "messagesShort": "Msg."
+        "messages": "Chat"
       },
       "actions": {
         "minimize": "Minimize",
         "expand": "Expand",
-        "send": "Send"
+        "send": "Send",
+        "toEnd": "To the latest"
       },
       "no_messages": "No messages",
-      "no_events": "No events"
+      "no_events": "No events",
+      "no_connection": "No connection",
+      "not_sent": "Not sent. Try again in a moment."
     },
     "titles": {
       "goHome": "Exit"
@@ -387,6 +424,8 @@
     "online": "Players online"
   },
   "lakeSelect": {
+    "fish": "Fish",
+    "caught": "caught {{caught}} of {{total}}",
     "title": "Select Location",
     "go": "Go Fishing",
     "playOnline": "Play Online",
@@ -421,7 +460,6 @@
     "boughtSuccess": "Bought {{qty}}× {{name}}",
     "buyItem": "Buy",
     "perEach": "/ ea",
-    "ownedCount": "Owned: {{count}}",
     "totalCost": "Total Cost:",
     "errors": {
       "unknownItem": "This item is not sold in the shop.",
@@ -433,7 +471,7 @@
   },
   "news": {
     "title": "News & Updates",
-    "markRead": "Mark as read",
+    "readMore": "Read more",
     "markAllRead": "All read",
     "noNews": "No news for now.",
     "unread": "Unread",
@@ -458,6 +496,7 @@
     "hook": "Hook",
     "noGear": "None",
     "equip": "Equip",
+    "choose": "Choose",
     "equipped": "Equipped",
     "repair": "Repair",
     "condition": "Condition",
@@ -500,7 +539,11 @@
     },
     "role": "Role",
     "level": "Level",
-    "joinedAt": "Joined",
+    "since": "Playing since {{date}}",
+    "caught": "Fish caught",
+    "record": "Record: {{fish}}",
+    "edit": "Edit profile",
+    "ownAvatar": "Your own picture",
     "online": "Online",
     "offline": "Offline",
     "status": "Status",
@@ -521,8 +564,7 @@
   "footer": {
     "privacy": "Privacy",
     "terms": "Terms",
-    "support": "Support",
-    "github": "GitHub"
+    "support": "Support"
   },
   "fish": {
     "perch": {
@@ -977,14 +1019,64 @@
   },
   "preloader": {
     "loading": "Getting the tackle ready…",
-    "clickToStart": "Start The Game"
+    "clickToStart": "Start The Game",
+    "skipIntro": "Skip the intro"
   },
   "debug": {
-    "title": "Debug Terminal",
-    "show": "[+] Show Console",
-    "hide": "[-] Hide Console",
-    "active": "--- Debug Terminal Activated ---",
-    "helpHint": "Type \"help\" for list of commands"
+    "title": "Debug Mode",
+    "terminal": "Terminal",
+    "command": "Command",
+    "run": "Run",
+    "helpHint": "Type help to see all the commands",
+    "pointAtWater": "Point at the water to see the depth and the fish",
+    "here": "{{depth}} m here",
+    "baitHere": "bait at {{depth}} m",
+    "noFish": "No fish here",
+    "silent": "Do not bite: {{fish}}",
+    "perSecond": "{{chance}} %/s",
+    "bait": "Bait",
+    "baitDepth": "{{depth}} of {{ground}} m",
+    "phases": {
+      "idle": "Idle",
+      "waiting": "Waiting",
+      "bite": "Bite",
+      "reeling": "Reeling",
+      "caught": "Caught",
+      "escaped": "Escaped",
+      "broken": "Broken"
+    },
+    "meters": {
+      "bite": "Bite",
+      "tension": "Tension",
+      "escape": "Escape",
+      "snag": "Snag"
+    },
+    "factors": {
+      "depth": "depth",
+      "bait": "bait",
+      "time": "time",
+      "weather": "weather",
+      "groundbait": "groundbait",
+      "rig": "rig"
+    },
+    "help": {
+      "weather": "weather clear | cloudy | rain – change the weather",
+      "time": "time 0–23 – change the hour, without a number show the time",
+      "addMoney": "add-money [player id] 100 – add coins",
+      "clear": "clear – clean the window",
+      "exit": "exit – leave the debug mode"
+    },
+    "log": {
+      "usage": "Write it so: {{usage}}",
+      "weather": "Weather: {{weather}}",
+      "weatherForAll": "Weather sent for everyone: {{weather}}",
+      "time": "Time: {{time}}",
+      "timeForAll": "Time sent for everyone: {{time}}",
+      "timeNow": "It is {{time}}",
+      "money": "Coins added: {{amount}}",
+      "moneyFailed": "Could not add the coins",
+      "unknown": "No such command: {{name}}"
+    }
   },
   "snag": {
     "title": "Snagged!",
@@ -1063,7 +1155,7 @@
     "description": "An unexpected error occurred while loading this page.",
     "boundaryDescription": "Reload the page or go back to the main menu.",
     "runtimeHint": "If the game behaves strangely, reload the page.",
-    "reload": "Reload Page",
+    "reload": "Reload",
     "goHome": "Go Home",
     "goBack": "Go Back"
   },
@@ -1284,7 +1376,9 @@
   "achievements": {
     "title": "Achievements",
     "completed": "Completed",
-    "locked": "Locked",
+    "locked": "Not earned yet",
+    "earned": "Earned {{done}} of {{total}}",
+    "earnedAt": "Earned on {{date}}",
     "notification": "Achievement unlocked!",
     "empty": "No achievements available",
     "loadError": "Failed to load the achievements"
@@ -1385,6 +1479,7 @@
     }
   },
   "legal": {
+    "contents": "Contents",
     "updated": "Updated {{date}}",
     "contact": "Any questions? Write to us: <mail>{{email}}</mail>"
   }

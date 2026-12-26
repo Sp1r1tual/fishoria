@@ -133,11 +133,7 @@
 }
 
 .variant-glass {
-  background: color-mix(
-    in srgb,
-    rgba(15, 23, 42, 0.65),
-    rgba(255, 255, 255, 0.12) calc(var(--night-intensity) * 100%)
-  );
+  background: var(--hud-glass, rgba(15, 23, 42, 0.65));
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -255,10 +251,10 @@
 .tile-style {
   flex-direction: row;
   justify-content: flex-start;
-  text-align: center;
-  padding-left: 10px;
-  padding-right: 10px;
-  gap: 4px;
+  text-align: left;
+  padding-left: 12px;
+  padding-right: 8px;
+  gap: 10px;
 }
 
 .square-style {
@@ -308,15 +304,37 @@
   letter-spacing: 0.03em;
 }
 
+.size-lg .icon {
+  width: 2.1em;
+  height: 2.1em;
+}
+
 .tile-style .icon {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+}
+
+/* The light glow of the other buttons makes these pictures pale. */
+.tile-style .icon img {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
 }
 
 @media (min-width: 768px) {
   .tile-style .icon {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 700px) {
+  .tile-style {
+    min-height: 68px;
+    font-size: 0.8rem;
+  }
+
+  .tile-style .icon {
+    width: 46px;
+    height: 46px;
   }
 }
 
@@ -324,8 +342,8 @@
 @media (max-width: 480px) {
   .tile-style {
     padding-left: 10px;
-    padding-right: 10px;
-    gap: 4px;
+    padding-right: 6px;
+    gap: 8px;
   }
 
   .tile-style .label {
@@ -344,6 +362,7 @@
     flex-direction: column;
     justify-content: center;
     padding: 6px;
+    text-align: center;
     gap: 2px;
   }
 
@@ -425,7 +444,7 @@
 
   .tile-style {
     padding: 4px 8px;
-    gap: 4px;
+    gap: 8px;
     border-radius: 10px;
   }
 

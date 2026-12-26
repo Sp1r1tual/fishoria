@@ -14,13 +14,14 @@
   align-items: center;
   gap: 6px;
   padding: 10px 4px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--inset-border);
   border-radius: 12px;
   background: radial-gradient(
-    circle at 50% 50%,
-    rgba(148, 163, 184, 0.24),
-    rgba(148, 163, 184, 0.05) 75%
-  );
+      circle at 50% 50%,
+      rgba(148, 163, 184, 0.24),
+      rgba(148, 163, 184, 0.05) 75%
+    )
+    border-box;
 }
 
 .day:last-child {

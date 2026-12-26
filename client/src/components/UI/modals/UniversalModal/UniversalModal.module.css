@@ -13,10 +13,10 @@
 
 .modal {
   position: relative;
-  background: rgba(20, 25, 30, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 20px;
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+  background: var(--window-bg);
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--window-shadow);
   width: 440px;
   max-width: 95vw;
   max-height: 90vh;
@@ -102,9 +102,8 @@
   margin: 0;
   margin-top: 8px;
   font-size: 1.3rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #ffffff;
+  font-weight: 800;
+  color: #fff;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
@@ -121,21 +120,27 @@
 }
 
 .actions {
+  position: relative;
+  z-index: 1;
   padding: 0 18px 20px;
   display: flex;
   gap: 12px;
   justify-content: center;
 }
 
+.actions > button {
+  flex: 1;
+  max-width: 260px;
+  min-height: 48px;
+  font-size: 0.85rem;
+}
+
 @media (max-width: 1024px) {
-  .modal {
-    border-radius: 16px;
-  }
   .title {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
   }
   .description {
-    font-size: 0.8rem;
+    font-size: 0.85rem;
   }
   .header {
     padding: 10px 10px 4px;
@@ -167,6 +172,9 @@
   }
   .actions {
     padding: 0 14px 14px;
+  }
+  .actions > button {
+    min-height: 40px;
   }
   .title {
     font-size: 1.1rem;

@@ -1,14 +1,10 @@
-import { useId } from 'react';
-import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
-import { useDialog } from '@/hooks/ui/useDialog';
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
 import { WoodyButton } from '../../buttons/WoodyButton/WoodyButton';
-import { CircleButton } from '../../buttons/CircleButton/CircleButton';
-import { BluredOverlay } from '../../BluredOverlay/BluredOverlay';
 import { ItemIcon } from '../../ItemIcon/ItemIcon';
+import { Modal } from '../Modal/Modal';
 
 import styles from './ConfirmChoiceModal.module.css';
 
@@ -24,7 +20,6 @@ interface IConfirmChoiceModalProps {
   price?: number;
   coinIcon?: string;
   isLoading?: boolean;
-  closeButtonVariant?: 'red' | 'brown' | 'glass' | 'danger' | 'wooden';
   confirmButtonVariant?: 'green' | 'brown' | 'red';
 }
 
@@ -40,76 +35,51 @@ export function ConfirmChoiceModal({
   price,
   coinIcon,
   isLoading = false,
-  closeButtonVariant = 'wooden',
   confirmButtonVariant = 'green',
 }: IConfirmChoiceModalProps) {
   const { t } = useTranslation();
   const formatNumber = useFormatNumber();
-  // The answer is on its way: too late to change it.
-  const handleClose = isLoading ? undefined : onCancel;
-  const dialogRef = useDialog<HTMLDivElement>(isOpen, handleClose);
-  const titleId = useId();
 
-  if (!isOpen) return null;
+  return (
+    <Modal
+      isOpen={isOpen}
+      // The answer is on its way: too late to change it.
+      onClose={isLoading ? undefined : onCancel}
+      title={title}
+      maxWidth="460px"
+      showCloseButton
+      isOnTop
+    >
+      <div className={styles.content}>
+        {icon && (
+          <div className={styles.picture}>
+            <ItemIcon icon={icon} className={styles.image} />
+          </div>
+        )}
+        <p className={styles.message}>{message}</p>
 
-  const finalConfirmLabel = confirmLabel || t('shop.buy');
-  const finalCancelLabel = cancelLabel || t('nav.back');
+        {price !== undefined && coinIcon && (
+          <div className={styles.price}>
+            {t('shop.totalCost')} <img src={coinIcon} alt="" />
+            <strong>{formatNumber(price)}</strong>
+          </div>
+        )}
 
-  return createPortal(
-    <div className={styles.modal} onClick={handleClose}>
-      <BluredOverlay opacity={0.6} blurSize="8px" />
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-        className={`${styles.modal__inner} dialog-in`}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className={styles.modal__header}>
-          <h2 id={titleId} className={styles.modal__title}>
-            {title}
-          </h2>
-          <CircleButton
-            variant={closeButtonVariant}
-            size="sm"
-            onClick={onCancel}
-            className={styles.modal__close}
+        <div className={styles.actions}>
+          <WoodyButton
+            variant="brown"
             disabled={isLoading}
+            onClick={onCancel}
+            label={cancelLabel || t('nav.back')}
+          />
+          <WoodyButton
+            variant={confirmButtonVariant}
+            disabled={isLoading}
+            onClick={onConfirm}
+            label={confirmLabel || t('shop.buy')}
           />
         </div>
-
-        <div className={styles.modal__content}>
-          <ItemIcon icon={icon} className={styles.modal__icon} />
-          <p className={styles.modal__message}>{message}</p>
-
-          {price !== undefined && coinIcon && (
-            <div className={styles.modal__price}>
-              {t('shop.totalCost')} <img src={coinIcon} alt="" />{' '}
-              {formatNumber(price)}
-            </div>
-          )}
-
-          <div className={styles.modal__actions}>
-            <WoodyButton
-              variant="brown"
-              size="md"
-              disabled={isLoading}
-              onClick={onCancel}
-              label={finalCancelLabel}
-            />
-            <WoodyButton
-              variant={confirmButtonVariant}
-              size="md"
-              disabled={isLoading}
-              onClick={onConfirm}
-              label={finalConfirmLabel}
-            />
-          </div>
-        </div>
       </div>
-    </div>,
-    document.getElementById('portal-root') || document.body,
+    </Modal>
   );
 }

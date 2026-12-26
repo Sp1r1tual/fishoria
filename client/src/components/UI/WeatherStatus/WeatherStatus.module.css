@@ -1,0 +1,13 @@
+/* `:where`: the place that shows it may set its own size and gap. */
+:where(.weather) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+:where(.icon) {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}

@@ -2,11 +2,15 @@ import { useState, useRef, useLayoutEffect } from 'react';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 
+import { LineIcon } from '../../icons/LineIcon';
+
 import styles from './SkeletonImage.module.css';
 
 interface ISkeletonImageProps {
   src: string;
   alt: string;
+  /** One of the game's own pictures, for when `src` cannot be loaded. */
+  fallbackSrc?: string;
   className?: string;
   wrapperClassName?: string;
   skeletonHeight?: string | number;
@@ -22,6 +26,7 @@ interface ISkeletonImageProps {
 export const SkeletonImage = ({
   src,
   alt,
+  fallbackSrc,
   className,
   wrapperClassName,
   skeletonHeight = '100%',
@@ -37,11 +42,15 @@ export const SkeletonImage = ({
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [cachedSrc, setCachedSrc] = useState<string | null>(null);
+  // The skeleton is there until the picture has come up over it.
+  const [shownSrc, setShownSrc] = useState<string | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
 
   const hasError = failedSrc === src;
   const isLoaded = hasError || loadedSrc === src;
   const isCached = cachedSrc === src;
+  const isWaiting = isLoading || !isLoaded;
+  const isLeaving = !isWaiting && !isCached && !hasError && shownSrc !== src;
 
   useLayoutEffect(() => {
     // A broken picture is complete too, but it has no size.
@@ -61,8 +70,13 @@ export const SkeletonImage = ({
       className={`${styles.wrapper} ${wrapperClassName || ''}`}
       style={{ height, width }}
     >
-      {(isLoading || !isLoaded) && (
-        <div className={styles.skeletonWrapper}>
+      {(isWaiting || isLeaving) && (
+        <div
+          className={`${styles.skeletonWrapper} ${isLeaving ? styles.leaving : ''}`}
+          onAnimationEnd={(e) => {
+            if (isLeaving && e.target === e.currentTarget) setShownSrc(src);
+          }}
+        >
           <Skeleton height={skeletonHeight} className={styles.skeleton} />
         </div>
       )}
@@ -88,23 +102,15 @@ export const SkeletonImage = ({
           onClick={onClick}
           {...imgProps}
         />
+      ) : fallbackSrc ? (
+        <img src={fallbackSrc} alt={alt} className={styles.fallback} />
       ) : (
         <div className={styles.errorPlaceholder} role="img" aria-label={alt}>
-          <svg
-            viewBox="0 0 24 24"
-            width="28"
-            height="28"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
+          <LineIcon size={28} strokeWidth={1.8}>
             <rect x="3" y="4" width="18" height="16" rx="2" />
             <circle cx="8.5" cy="9.5" r="1.5" />
             <path d="M21 16l-5-5L5 20" />
-          </svg>
+          </LineIcon>
         </div>
       )}
     </div>

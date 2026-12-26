@@ -9,13 +9,15 @@ import styles from './Modal.module.css';
 
 interface IModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  /** Without it the window stays until the answer. */
+  onClose?: () => void;
   title?: string;
   children: ReactNode;
   width?: string;
   maxWidth?: string;
   showCloseButton?: boolean;
-  closeButtonVariant?: 'red' | 'brown' | 'glass' | 'danger' | 'wooden';
+  /** Above everything else, other windows included. */
+  isOnTop?: boolean;
   disableScroll?: boolean;
 }
 
@@ -27,7 +29,7 @@ export function Modal({
   width,
   maxWidth,
   showCloseButton = false,
-  closeButtonVariant = 'red',
+  isOnTop = false,
   disableScroll = false,
 }: IModalProps) {
   const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
@@ -37,8 +39,8 @@ export function Modal({
 
   return createPortal(
     <div
-      className={styles.overlay}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      className={`${styles.overlay} ${isOnTop ? styles.onTop : ''}`}
+      onClick={(e) => e.target === e.currentTarget && onClose?.()}
     >
       <div
         ref={dialogRef}
@@ -63,9 +65,10 @@ export function Modal({
             )}
             {showCloseButton && (
               <CircleButton
-                variant={closeButtonVariant}
-                size="sm"
-                onClick={onClose}
+                variant="brown"
+                size="md"
+                onClick={() => onClose?.()}
+                disabled={!onClose}
                 className={styles.closeBtn}
               />
             )}

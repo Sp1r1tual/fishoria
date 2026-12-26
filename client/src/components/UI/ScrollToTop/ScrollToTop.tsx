@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { LineIcon } from '../icons/LineIcon';
+
 import styles from './ScrollToTop.module.css';
 
 export const ScrollToTop = () => {
@@ -43,17 +45,9 @@ export const ScrollToTop = () => {
         aria-label={t('landing.scrollToTop')}
         type="button"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className={styles.icon}
-        >
+        <LineIcon strokeWidth={3} className={styles.icon}>
           <path d="M18 15l-6-6-6 6" />
-        </svg>
+        </LineIcon>
       </button>
     </div>
   );

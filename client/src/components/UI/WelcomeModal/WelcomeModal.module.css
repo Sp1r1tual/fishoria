@@ -27,12 +27,10 @@
   max-width: 780px;
   max-height: 100%;
   padding: 32px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 24px;
-  background: linear-gradient(180deg, #16243b 0%, #0f172a 60%);
-  box-shadow:
-    0 25px 60px rgba(0, 0, 0, 0.6),
-    inset 0 1px 1px rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-xl);
+  background: var(--window-bg);
+  box-shadow: var(--window-shadow);
 }
 
 .header {
@@ -69,9 +67,9 @@
   align-items: center;
   gap: 16px;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--inset-border);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--inset-bg);
 }
 
 .icon {

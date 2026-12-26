@@ -1,0 +1,29 @@
+.bar {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--bar-height, 10px);
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: calc(var(--bar-height, 10px) / 2);
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition:
+    width 0.5s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.3s ease;
+}
+
+.gold {
+  background: linear-gradient(90deg, #d99a1c, var(--clr-accent));
+}
+
+.green {
+  background: linear-gradient(90deg, #16a34a, #4ade80);
+}
+
+.blue {
+  background: linear-gradient(90deg, #3182ce, #63b3ed);
+}

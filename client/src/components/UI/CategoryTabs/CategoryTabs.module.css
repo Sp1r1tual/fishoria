@@ -1,0 +1,152 @@
+/* Where the list begins. */
+.start {
+  height: 0;
+  margin-bottom: calc(var(--bar-gap, 0px) * -1);
+}
+
+.bar {
+  --bar-top: var(--safe-top);
+  position: relative;
+  top: var(--bar-top);
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+/* The window has its own padding, and the notch is taken care of. */
+.in_window {
+  --bar-top: 0px;
+}
+
+.resting {
+  top: 0;
+}
+
+.away,
+.shown,
+.leaving {
+  position: sticky;
+}
+
+.away,
+.leaving {
+  transform: translateY(calc(-100% - var(--bar-top) - 40px));
+}
+
+/* Not for `away`: there it only changes its place, out of sight. */
+.shown,
+.leaving {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Tab has come to a category: it must be seen. */
+.bar:has(:focus-visible) {
+  transform: none;
+}
+
+.bar .panel {
+  position: relative;
+  margin: 0;
+  transition:
+    border-color 0.35s ease,
+    border-radius 0.35s ease;
+}
+
+/* At its place it is a panel like the others. Over the list it takes the look
+   of the windows, so as not to be lost among the cards. */
+.bar .panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #283b5e 0%, #1a2843 100%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.shown .panel,
+.leaving .panel {
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.shown .panel::before,
+.leaving .panel::before {
+  opacity: 1;
+}
+
+/* Right at the edge of the screen: no cards peep out above it. */
+.shown:not(.in_window) .panel,
+.leaving:not(.in_window) .panel {
+  border-top-color: transparent;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.row {
+  --fade-left: 0px;
+  --fade-right: 0px;
+  position: relative;
+  display: flex;
+  gap: 12px;
+  margin: -4px -2px -6px;
+  padding: 4px 2px 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-left),
+    #000 calc(100% - var(--fade-right)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade-left),
+    #000 calc(100% - var(--fade-right)),
+    transparent
+  );
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+.more_left {
+  --fade-left: 56px;
+}
+
+.more_right {
+  --fade-right: 56px;
+}
+
+.tab {
+  flex: 1 0 auto;
+  min-width: fit-content;
+}
+
+.row .compact {
+  min-height: 26px;
+  padding: 4px 10px;
+  font-size: 0.65rem;
+  border-bottom-width: 3px;
+  border-radius: 8px;
+}
+
+.row .compact > span {
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  overflow: visible;
+}
+
+@media (max-height: 480px) {
+  .row {
+    gap: 6px;
+  }
+
+  .tab {
+    font-size: 0.65rem;
+  }
+}

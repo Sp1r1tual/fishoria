@@ -30,7 +30,7 @@ export function ScreenHeader({
 
   return (
     <div className={`${styles.wrapper} ${sticky ? styles.sticky : ''}`}>
-      <header className={`glass ${styles.header}`}>
+      <header className={`panel ${styles.header}`}>
         <div className={styles.back_wrapper}>
           {showBack && onBack && (
             <WoodyButton

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import styles from './InfoButton.module.css';
+import { InfoIcon } from '../../icons/InfoIcon';
+import { CircleButton } from '../CircleButton/CircleButton';
 
 interface InfoButtonProps {
   onClick: () => void;
@@ -9,17 +10,14 @@ interface InfoButtonProps {
 /** Opens an explanation of the page it stands on. */
 export const InfoButton = ({ onClick }: InfoButtonProps) => {
   const { t } = useTranslation();
-  const label = t('common.howItWorks');
 
   return (
-    <button
-      type="button"
-      className={styles.info_btn}
+    <CircleButton
+      variant="brown"
+      size="md"
+      icon={<InfoIcon />}
+      title={t('common.howItWorks')}
       onClick={onClick}
-      title={label}
-      aria-label={label}
-    >
-      <span className={styles.info_btn__icon}>i</span>
-    </button>
+    />
   );
 };
