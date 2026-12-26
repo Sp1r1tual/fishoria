@@ -8,6 +8,7 @@ import type {
 } from '@/common/types';
 
 import { useGameAudio } from '@/hooks/audio/useGameAudio';
+import { useIsPortrait } from '@/hooks/ui/useIsPortrait';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { store } from '@/store/store';
@@ -85,6 +86,14 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
   const exitLake = useExitLake(sceneRef);
 
+  // PortraitOverlay hides the lake then.
+  const isCovered = useIsPortrait();
+  const isCoveredRef = useRef(isCovered);
+  useEffect(() => {
+    isCoveredRef.current = isCovered;
+    gameRef.current?.setCovered(isCovered);
+  }, [isCovered]);
+
   const weather = useAppSelector((s) => s.game.weather);
 
   useEffect(() => {
@@ -146,6 +155,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
       const game = new Game();
       gameRef.current = game;
+      game.setCovered(isCoveredRef.current);
       await game.init(containerRef.current);
 
       if (!isMounted) {

@@ -1,16 +1,8 @@
-import React, { useState } from 'react';
+import { useEffect, useRef } from 'react';
+
+import { startFireflies } from './firefly-swarm';
 
 import styles from './Fireflies.module.css';
-
-interface IFirefly {
-  id: number;
-  size: number;
-  left: number;
-  top: number;
-  duration: number;
-  delay: number;
-  opacity: number;
-}
 
 interface IFirefliesProps {
   count?: number;
@@ -19,49 +11,16 @@ interface IFirefliesProps {
 
 export const Fireflies = ({
   count = 15,
-  spawnRangeY = [80, 90],
+  spawnRangeY: [minY, maxY] = [80, 90],
 }: IFirefliesProps) => {
-  const [fireflies] = useState<IFirefly[]>(() => {
-    const [minY, maxY] = spawnRangeY;
-    const range = maxY - minY;
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-    return Array.from({ length: count }).map((_, i) => ({
-      id: i,
-      size: Math.random() * 4 + 2,
-      left: Math.random() * 100,
-      top: Math.random() * range + minY,
-      duration: Math.random() * 10 + 10,
-      delay: Math.random() * 10,
-      opacity: Math.random() * 0.4 + 0.5,
-    }));
-  });
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    return startFireflies(canvasRef.current, count, [minY, maxY]);
+  }, [count, minY, maxY]);
 
   return (
-    <div className={styles['fireflies-container']}>
-      {fireflies.map((f: IFirefly) => (
-        <div
-          key={f.id}
-          className={styles['firefly-wrapper']}
-          style={
-            {
-              '--left': `${f.left}%`,
-              '--top': `${f.top}%`,
-              '--duration': `${f.duration}s`,
-              '--delay': `${f.delay}s`,
-            } as React.CSSProperties
-          }
-        >
-          <div
-            className={styles.firefly}
-            style={
-              {
-                '--size': `${f.size}px`,
-                '--opacity': f.opacity,
-              } as React.CSSProperties
-            }
-          />
-        </div>
-      ))}
-    </div>
+    <canvas ref={canvasRef} className={styles.fireflies} aria-hidden="true" />
   );
 };

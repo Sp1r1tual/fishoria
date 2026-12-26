@@ -1,10 +1,17 @@
-import { Application } from 'pixi.js';
+import { Application, UPDATE_PRIORITY } from 'pixi.js';
 
 import type { IScene } from '@/common/types';
 
 import { isIOS } from '@/common/utils/device.util';
 
 import BackgroundTimerWorker from './workers/backgroundTimer.worker?worker';
+
+/**
+ * Screens faster than 200 Hz get every second or third frame. Pixi's own
+ * `maxFPS` would drop them unevenly, and on 120-165 Hz too.
+ */
+const MIN_FRAME_MS = 5;
+const COVERED_FRAME_MS = 50;
 
 const MAX_BACKGROUND_STEP_SEC = 0.1;
 /**
@@ -18,6 +25,11 @@ export class Game {
   private app!: Application;
   private currentScene: IScene | null = null;
   private isDestroyed = false;
+  private isReady = false;
+  private isCovered = false;
+  private frameId = 0;
+  private frameTimer: ReturnType<typeof setTimeout> | undefined;
+  private lastFrameAt = 0;
   private worker: Worker | null = null;
   private handleVisibilityChange: (() => void) | null = null;
 
@@ -43,6 +55,7 @@ export class Game {
       roundPixels: false,
       powerPreference: 'high-performance',
       preference: 'webgl',
+      autoStart: false,
     });
 
     if (this.isDestroyed) {
@@ -57,6 +70,10 @@ export class Game {
     this.app.canvas.style.outline = 'none';
     this.app.canvas.style.margin = '0';
     container.appendChild(this.app.canvas);
+
+    this.isReady = true;
+    this.applyCover();
+    this.requestFrame();
 
     this.app.ticker.add((ticker) => {
       if (!document.hidden) {
@@ -93,6 +110,35 @@ export class Game {
     };
     document.addEventListener('visibilitychange', this.handleVisibilityChange);
   }
+
+  /** Something opaque lies over the lake: its time goes on, unseen. */
+  setCovered(isCovered: boolean): void {
+    if (this.isCovered === isCovered) return;
+    this.isCovered = isCovered;
+    this.applyCover();
+  }
+
+  private applyCover(): void {
+    if (!this.isReady || this.isDestroyed) return;
+    const { ticker, render } = this.app;
+    ticker.remove(render, this.app);
+    if (!this.isCovered) ticker.add(render, this.app, UPDATE_PRIORITY.LOW);
+  }
+
+  private readonly requestFrame = (): void => {
+    this.frameId = requestAnimationFrame(this.runFrame);
+  };
+
+  private readonly runFrame = (now: number): void => {
+    if (this.isCovered) {
+      this.frameTimer = setTimeout(this.requestFrame, COVERED_FRAME_MS);
+    } else {
+      this.requestFrame();
+    }
+    if (now - this.lastFrameAt < MIN_FRAME_MS) return;
+    this.lastFrameAt = now;
+    this.app.ticker.update(now);
+  };
 
   async loadScene(scene: IScene): Promise<void> {
     if (this.currentScene) {
@@ -134,6 +180,8 @@ export class Game {
 
   destroy(): void {
     this.isDestroyed = true;
+    clearTimeout(this.frameTimer);
+    cancelAnimationFrame(this.frameId);
     if (this.handleVisibilityChange) {
       document.removeEventListener(
         'visibilitychange',
