@@ -47,6 +47,7 @@ const onlineSlice = createSlice({
     },
 
     addChatMessage(state, action: PayloadAction<IChatMessage>) {
+      if (state.messages.some(({ id }) => id === action.payload.id)) return;
       state.messages = [
         ...state.messages.slice(-(MAX_MESSAGES - 1)),
         action.payload,
@@ -58,7 +59,15 @@ const onlineSlice = createSlice({
     },
 
     setChatHistory(state, action: PayloadAction<IChatHistoryResponse>) {
-      state.messages = [...action.payload.messages, ...action.payload.events]
+      const { messages, events } = action.payload;
+      // A message may come before the history and not be in it yet; and the
+      // history of the last lake may come after the player has left it.
+      const byId = new Map(
+        [...state.messages, ...messages, ...events]
+          .filter(({ lakeId }) => !lakeId || lakeId === state.currentChatLakeId)
+          .map((message) => [message.id, message]),
+      );
+      state.messages = [...byId.values()]
         .sort(
           (a, b) =>
             new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime(),

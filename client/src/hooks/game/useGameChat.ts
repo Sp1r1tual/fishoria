@@ -1,298 +1,95 @@
-import {
-  useState,
-  useCallback,
-  useRef,
-  useEffect,
-  useMemo,
-  useReducer,
-} from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { useOnlineChat } from '@/hooks/game/useOnlineChat';
-
-import type {
-  IChatMessage,
-  IPublicPlayerProfile,
-  ChatTabType,
-} from '@/common/types';
+import type { ChatTabType, IChatMessage } from '@/common/types';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
-import { PlayerService } from '@/services/player.service';
+import { useOnlineChat } from '@/hooks/game/useOnlineChat';
 
-function getMessageIndex(messages: IChatMessage[], id: string | null): number {
-  if (!id) return -1;
-  return messages.findIndex((m) => m.id === id);
-}
+const TYPES = {
+  events: 'system',
+  messages: 'chat',
+} as const satisfies Record<ChatTabType, IChatMessage['type']>;
 
-interface IChatState {
-  activeTab: ChatTabType;
-  isMinimized: boolean;
-}
+/** So near the end counts as the end. */
+const END_PX = 24;
 
-type ChatAction =
-  | { type: 'SET_TAB'; tab: ChatTabType }
-  | { type: 'TOGGLE_MINIMIZED' };
+/** From `msg_<time>_<user>`. Works also when the message is deleted. */
+const getTime = (id: string | undefined): number =>
+  Number(id?.split('_')[1]) || 0;
 
-const initialState: IChatState = {
-  activeTab: 'events',
-  isMinimized: true,
-};
-
-function chatReducer(state: IChatState, action: ChatAction): IChatState {
-  switch (action.type) {
-    case 'SET_TAB':
-      return { ...state, activeTab: action.tab, isMinimized: false };
-    case 'TOGGLE_MINIMIZED':
-      return { ...state, isMinimized: !state.isMinimized };
-    default:
-      return state;
-  }
-}
-
-export function useGameChat(
-  initialReadPointers: Record<string, string | null>,
-) {
-  const [state, dispatch] = useReducer(chatReducer, initialState);
-
-  const currentLakeId = useAppSelector((s) => s.game.currentLakeId);
+/** The messages of the lake: the tabs, what is read and the scrolling. */
+export function useGameChat() {
+  const lakeId = useAppSelector((s) => s.game.currentLakeId);
   const messages = useAppSelector((s) => s.online.messages);
-  const roomState = useAppSelector((s) => s.online.roomState);
   const readPointers = useAppSelector((s) => s.online.readPointers);
-  const chatConnectionStatus = useAppSelector(
-    (s) => s.online.chatConnectionStatus,
-  );
+  const { sendMessage, deleteMessage, markAsRead } = useOnlineChat(lakeId);
 
-  const { sendMessage, markAsRead, deleteMessage } =
-    useOnlineChat(currentLakeId);
+  const [tab, setTab] = useState<ChatTabType>('events');
+  const [isOpen, setIsOpen] = useState(false);
+  const [isAtEnd, setIsAtEnd] = useState(true);
+  /** The line "new messages" stands above it until the tab is left. */
+  const [firstUnreadId, setFirstUnreadId] = useState<string>();
+  const listRef = useRef<HTMLDivElement>(null);
 
-  const [selectedPlayer, setSelectedPlayer] =
-    useState<IPublicPlayerProfile | null>(null);
-  const [isProfileOpen, setIsProfileOpen] = useState(false);
-  const [profileError, setProfileError] = useState(false);
+  const type = TYPES[tab];
+  const shown = messages.filter((message) => message.type === type);
+  const lastId = shown.at(-1)?.id;
 
-  const handleOpenProfile = useCallback(async (userId: string) => {
-    setIsProfileOpen(true);
-    setProfileError(false);
-    setSelectedPlayer(null);
-    try {
-      const data = await PlayerService.getOtherProfile(userId);
-      setSelectedPlayer(data);
-    } catch (error) {
-      console.error('[GameChat] Error loading profile:', error);
-      setProfileError(true);
-    }
-  }, []);
-
-  const filteredMessages = useMemo(
-    () =>
-      messages.filter((msg) =>
-        state.activeTab === 'events'
-          ? msg.type === 'system'
-          : msg.type === 'chat',
-      ),
-    [messages, state.activeTab],
-  );
-
-  const unreadCounts = useMemo(() => {
-    const counts = { system: 0, chat: 0 };
-    (['system', 'chat'] as const).forEach((type) => {
-      const pointer = readPointers[type];
-      const idx = getMessageIndex(messages, pointer);
-      counts[type] = messages
-        .slice(idx + 1)
-        .filter((m) => m.type === type).length;
-    });
-    return counts;
-  }, [messages, readPointers]);
-
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const isScrolledUpRef = useRef(false);
-
-  const handleScroll = useCallback(() => {
-    if (!scrollRef.current) return;
-    const { scrollTop, scrollHeight, clientHeight } = scrollRef.current;
-    isScrolledUpRef.current = scrollHeight - scrollTop - clientHeight > 10;
-  }, []);
-
-  const scrollToBottom = useCallback((force = false) => {
-    if (scrollRef.current && (force || !isScrolledUpRef.current)) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, []);
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [scrollToBottom, messages, state.activeTab, state.isMinimized]);
-
-  const observerRef = useRef<IntersectionObserver | null>(null);
-
-  const messagesRef = useRef(messages);
-  const readPointersRef = useRef(readPointers);
-  const isMinimizedRef = useRef(state.isMinimized);
-
-  useEffect(() => {
-    messagesRef.current = messages;
-    readPointersRef.current = readPointers;
-    isMinimizedRef.current = state.isMinimized;
-  }, [messages, readPointers, state.isMinimized]);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (isMinimizedRef.current) return;
-
-        let maxChatIdx = -1;
-        let maxChatId: string | null = null;
-
-        let maxSystemIdx = -1;
-        let maxSystemId: string | null = null;
-
-        const currentMessages = messagesRef.current;
-        const currentPointers = readPointersRef.current;
-
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-
-          const id = entry.target.getAttribute('data-msg-id');
-          const type = entry.target.getAttribute('data-msg-type') as
-            | 'chat'
-            | 'system';
-          if (!id || !type) continue;
-
-          const msgIdx = getMessageIndex(currentMessages, id);
-          const currentPointerIdx = getMessageIndex(
-            currentMessages,
-            currentPointers[type] || null,
-          );
-
-          if (msgIdx > currentPointerIdx) {
-            if (type === 'chat' && msgIdx > maxChatIdx) {
-              maxChatIdx = msgIdx;
-              maxChatId = id;
-            } else if (type === 'system' && msgIdx > maxSystemIdx) {
-              maxSystemIdx = msgIdx;
-              maxSystemId = id;
-            }
-          }
-        }
-
-        if (maxChatId) markAsRead(maxChatId, 'chat');
-        if (maxSystemId) markAsRead(maxSystemId, 'system');
-      },
-      { threshold: 0.1, root: scrollRef.current },
+  const getUnread = (of: ChatTabType) =>
+    messages.filter(
+      ({ id, type }) =>
+        type === TYPES[of] && getTime(id) > getTime(readPointers[type]),
     );
 
-    observerRef.current = observer;
+  const open = (next: ChatTabType) => {
+    if (isOpen && next === tab) return;
+    setFirstUnreadId(getUnread(next)[0]?.id);
+    setTab(next);
+    setIsOpen(true);
+    setIsAtEnd(true);
+  };
 
-    return () => observer.disconnect();
-  }, [markAsRead]);
+  const handleScroll = () => {
+    const list = listRef.current;
+    if (!list) return;
+    setIsAtEnd(list.scrollHeight - list.scrollTop - list.clientHeight < END_PX);
+  };
+
+  const send = async (text: string): Promise<boolean> => {
+    const isSent = await sendMessage(text);
+    if (isSent) open('messages');
+    if (isSent) setIsAtEnd(true);
+    return isSent;
+  };
+
+  // Who reads the end stays at the end.
+  useEffect(() => {
+    if (!isOpen || !isAtEnd) return;
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+  }, [lastId, tab, isOpen, isAtEnd]);
+
+  const isLastUnread = getTime(lastId) > getTime(readPointers[type]);
 
   useEffect(() => {
-    if (state.isMinimized || !scrollRef.current || !observerRef.current) return;
-
-    const observer = observerRef.current;
-    const container = scrollRef.current;
-    const timer = setTimeout(() => {
-      container
-        .querySelectorAll('[data-msg-id]')
-        .forEach((el) => observer.observe(el));
-    }, 100);
-
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
-  }, [messages, state.isMinimized, state.activeTab]);
-
-  useEffect(() => {
-    if (state.isMinimized || isScrolledUpRef.current) return;
-
-    if (filteredMessages.length > 0) {
-      const lastMsg = filteredMessages[filteredMessages.length - 1];
-      const currentPointerIdx = getMessageIndex(
-        messages,
-        readPointers[lastMsg.type] || null,
-      );
-      const lastMsgIdx = getMessageIndex(messages, lastMsg.id);
-
-      if (lastMsgIdx > currentPointerIdx) {
-        markAsRead(lastMsg.id, lastMsg.type);
-      }
-    }
-  }, [messages, filteredMessages, readPointers, state.isMinimized, markAsRead]);
-
-  const [prevReadPointers, setPrevReadPointers] = useState(readPointers);
-  const [sessionPointers, setSessionPointers] = useState<{
-    chat: string | null;
-    system: string | null;
-  }>({
-    chat: initialReadPointers['chat'] || null,
-    system: initialReadPointers['system'] || null,
-  });
-
-  if (readPointers !== prevReadPointers) {
-    setPrevReadPointers(readPointers);
-    let changed = false;
-    const next = { ...sessionPointers };
-    if (!next.chat && readPointers['chat']) {
-      next.chat = readPointers['chat'];
-      changed = true;
-    }
-    if (!next.system && readPointers['system']) {
-      next.system = readPointers['system'];
-      changed = true;
-    }
-    if (changed) {
-      setSessionPointers(next);
-    }
-  }
-
-  const currentChatType = state.activeTab === 'events' ? 'system' : 'chat';
-
-  const firstUnreadIdx = useMemo(() => {
-    const sessionPointer = sessionPointers[currentChatType];
-    if (!sessionPointer) return -1;
-    const sessionIdxInAll = getMessageIndex(messages, sessionPointer);
-    return filteredMessages.findIndex(
-      (m) => getMessageIndex(messages, m.id) > sessionIdxInAll,
-    );
-  }, [filteredMessages, sessionPointers, currentChatType, messages]);
-
-  const handleSendMessage = useCallback(
-    (text: string) => {
-      sendMessage(text);
-      dispatch({ type: 'SET_TAB', tab: 'messages' });
-      scrollToBottom(true);
-    },
-    [sendMessage, scrollToBottom],
-  );
-
-  const setTab = useCallback(
-    (tab: ChatTabType) => dispatch({ type: 'SET_TAB', tab }),
-    [],
-  );
-  const toggleMinimized = useCallback(
-    () => dispatch({ type: 'TOGGLE_MINIMIZED' }),
-    [],
-  );
+    if (isOpen && isAtEnd && lastId && isLastUnread) markAsRead(lastId, type);
+  }, [isOpen, isAtEnd, lastId, isLastUnread, type, markAsRead]);
 
   return {
-    state,
-    filteredMessages,
-    unreadCounts,
-    onlineCount: roomState?.onlineCount ?? 0,
-    connectionStatus: chatConnectionStatus,
-    firstUnreadIdx,
-    selectedPlayer,
-    isProfileOpen,
-    profileError,
-    handleOpenProfile,
-    setIsProfileOpen,
-    scrollRef,
+    tab,
+    isOpen,
+    isAtEnd,
+    shown,
+    firstUnreadId,
+    unread: {
+      events: getUnread('events').length,
+      messages: getUnread('messages').length,
+    },
+    listRef,
+    open,
+    toggle: () => (isOpen ? setIsOpen(false) : open(tab)),
+    goToEnd: () => setIsAtEnd(true),
     handleScroll,
-    scrollToBottom,
-    handleSendMessage,
+    send,
     deleteMessage,
-    setTab,
-    toggleMinimized,
   };
 }

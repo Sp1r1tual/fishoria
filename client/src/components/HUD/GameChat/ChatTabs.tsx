@@ -1,108 +1,72 @@
 import { useTranslation } from 'react-i18next';
 
-import type { ConnectionStatusType, ChatTabType } from '@/common/types';
+import type { ChatTabType, ConnectionStatusType } from '@/common/types';
 
+import { LineIcon } from '@/components/UI/icons/LineIcon';
 import { OnlineDot } from '@/components/UI/OnlineDot/OnlineDot';
 
 import styles from './GameChat.module.css';
 
-interface ChatTabsProps {
-  activeTab: ChatTabType;
-  isMinimized: boolean;
-  unreadCounts: { system: number; chat: number };
-  connectionStatus: string;
+const TABS: ChatTabType[] = ['events', 'messages'];
+
+interface IChatTabsProps {
+  tab: ChatTabType;
+  isOpen: boolean;
+  unread: Record<ChatTabType, number>;
+  status: ConnectionStatusType;
   onlineCount: number;
-  onSetTab: (tab: ChatTabType) => void;
-  onToggleMinimized: () => void;
+  onOpen: (tab: ChatTabType) => void;
+  onToggle: () => void;
 }
 
-export const ChatTabs = ({
-  activeTab,
-  isMinimized,
-  unreadCounts,
-  connectionStatus,
+export function ChatTabs({
+  tab,
+  isOpen,
+  unread,
+  status,
   onlineCount,
-  onSetTab,
-  onToggleMinimized,
-}: ChatTabsProps) => {
+  onOpen,
+  onToggle,
+}: IChatTabsProps) {
   const { t } = useTranslation();
-
-  const tabs: {
-    id: ChatTabType;
-    label: string;
-    short: string;
-    badge: number;
-  }[] = [
-    {
-      id: 'events',
-      label: t('hud.chat.tabs.events'),
-      short: t('hud.chat.tabs.eventsShort'),
-      badge: unreadCounts.system,
-    },
-    {
-      id: 'messages',
-      label: t('hud.chat.tabs.messages'),
-      short: t('hud.chat.tabs.messagesShort'),
-      badge: unreadCounts.chat,
-    },
-  ];
-
-  const minimizeLabel = isMinimized
-    ? t('hud.chat.actions.expand')
-    : t('hud.chat.actions.minimize');
+  const toggleLabel = t(
+    isOpen ? 'hud.chat.actions.minimize' : 'hud.chat.actions.expand',
+  );
 
   return (
-    <div className={styles.chat__tabs}>
-      <div className={styles.chat__tabs_group}>
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            aria-label={tab.label}
-            aria-pressed={!isMinimized && activeTab === tab.id}
-            className={`${styles.chat__tab} ${
-              !isMinimized && activeTab === tab.id
-                ? styles['chat__tab--active']
-                : ''
-            }`}
-            onClick={() => onSetTab(tab.id)}
-          >
-            <span className={styles['chat__tab-text--full']}>{tab.label}</span>
-            <span className={styles['chat__tab-text--short']}>{tab.short}</span>
-            {tab.badge > 0 && (
-              <span className={styles.chat__badge}>
-                {tab.badge > 99 ? '99+' : tab.badge}
-              </span>
-            )}
-          </button>
-        ))}
-        <div
-          className={styles.chat__tab_indicator}
-          style={{
-            transform: `translateX(${activeTab === 'events' ? '0%' : '100%'})`,
-            opacity: isMinimized ? 0 : 1,
-          }}
-        />
-      </div>
-      <div className={styles.chat__online_indicator} title={t('hud.online')}>
-        {connectionStatus === 'online' && (
-          <span className={styles.chat__online_count}>{onlineCount}</span>
-        )}
-        <OnlineDot
-          status={connectionStatus as ConnectionStatusType}
-          size="sm"
-        />
-      </div>
+    <header className={styles.header}>
+      {TABS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={styles.tab}
+          aria-pressed={isOpen && tab === id}
+          onClick={() => onOpen(id)}
+        >
+          {t(`hud.chat.tabs.${id}`)}
+          {unread[id] > 0 && (
+            <span className={styles.badge}>
+              {unread[id] > 99 ? '99+' : unread[id]}
+            </span>
+          )}
+        </button>
+      ))}
+      <span className={styles.online} title={t('hud.online')}>
+        <OnlineDot status={status} size="sm" />
+        {status === 'online' && onlineCount}
+      </span>
       <button
         type="button"
-        className={styles.chat__minimize}
-        onClick={onToggleMinimized}
-        aria-expanded={!isMinimized}
-        aria-label={minimizeLabel}
-        title={minimizeLabel}
+        className={styles.toggle}
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-label={toggleLabel}
+        title={toggleLabel}
       >
-        {isMinimized ? '+' : '−'}
+        <LineIcon size={16} strokeWidth={2.5}>
+          <path d="m6 9 6 6 6-6" />
+        </LineIcon>
       </button>
-    </div>
+    </header>
   );
-};
+}

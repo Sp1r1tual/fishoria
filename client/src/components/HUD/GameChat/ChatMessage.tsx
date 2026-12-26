@@ -2,69 +2,88 @@ import { useTranslation } from 'react-i18next';
 
 import type { IChatMessage } from '@/common/types';
 
+import { LineIcon } from '@/components/UI/icons/LineIcon';
+import { Medal } from '@/components/UI/Medal/Medal';
+
+import { FISH_SPECIES } from '@/common/configs/game';
 import { formatDate } from '@/common/utils/date.util';
+import { formatWeight, getMedal } from '@/common/utils/fish.utils';
 
 import styles from './GameChat.module.css';
 
-interface ChatMessageProps {
-  msg: IChatMessage;
+interface IChatMessageProps {
+  message: IChatMessage;
+  isFirstUnread: boolean;
   onOpenProfile: (userId: string) => void;
+  /** Without it the message is not the player's own. */
   onDelete?: (id: string) => void;
-  currentUserId?: string;
 }
 
-export const ChatMessage = ({
-  msg,
+export function ChatMessage({
+  message,
+  isFirstUnread,
   onOpenProfile,
   onDelete,
-  currentUserId,
-}: ChatMessageProps) => {
+}: IChatMessageProps) {
   const { t } = useTranslation();
+  const isEvent = message.type === 'system';
 
   return (
-    <div
-      className={`${styles.message} ${styles[`message--${msg.type}`]}`}
-      data-msg-id={msg.id}
-      data-msg-type={msg.type}
-    >
-      <span className={styles.message__time}>
-        {formatDate(msg.timestamp, 'time')}
-      </span>
-      <button
-        type="button"
-        className={`${styles.message__user} ${
-          msg.isModerator ? styles['message__user--mod'] : ''
-        }`}
-        onClick={() => onOpenProfile(msg.userId)}
-      >
-        {msg.user}:
-      </button>
-      {msg.type === 'chat' ? (
-        <span className={styles.message__text}>{msg.text}</span>
-      ) : (
-        <span className={styles.message__log}>
-          {`${t('hud.caught')} `}
-          <span className={styles.message__fish}>
-            {msg.fishId ? t(`fish.${msg.fishId}.name`) : msg.fish}
-          </span>{' '}
-          <span className={styles.message__weight}>
-            {/* The server sends the unit too, always in Ukrainian. */}
-            {parseFloat(msg.weight ?? '0').toFixed(3)} {t('units.kg')}
-          </span>
-        </span>
+    <>
+      {isFirstUnread && (
+        <p className={styles.unreadLine}>
+          {t(isEvent ? 'hud.chat.unread_events' : 'hud.chat.unread_messages')}
+        </p>
       )}
-
-      {msg.type === 'chat' && msg.userId === currentUserId && (
-        <button
-          type="button"
-          className={styles.message__delete}
-          onClick={() => onDelete?.(msg.id)}
-          title={t('common.delete')}
-          aria-label={t('common.delete')}
-        >
-          ×
-        </button>
-      )}
-    </div>
+      <div className={styles.message}>
+        <p>
+          <time dateTime={message.timestamp}>
+            {formatDate(message.timestamp, 'time')}
+          </time>{' '}
+          <button
+            type="button"
+            className={message.isModerator ? styles.moderator : undefined}
+            onClick={() => onOpenProfile(message.userId)}
+          >
+            {message.user}
+          </button>{' '}
+          {isEvent ? <Catch message={message} /> : message.text}
+        </p>
+        {onDelete && (
+          <button
+            type="button"
+            className={styles.delete}
+            onClick={() => onDelete(message.id)}
+            title={t('common.delete')}
+            aria-label={t('common.delete')}
+          >
+            <LineIcon size={12} strokeWidth={3}>
+              <path d="M5 5l14 14M19 5L5 19" />
+            </LineIcon>
+          </button>
+        )}
+      </div>
+    </>
   );
-};
+}
+
+/** The picture, the name and the weight; the medal when it is a big one. */
+function Catch({ message }: { message: IChatMessage }) {
+  const { t } = useTranslation();
+  const { fishId, fish = '' } = message;
+  // The server sends the unit too, always in Ukrainian.
+  const weight = parseFloat(message.weight ?? '') || 0;
+  const species = fishId ? FISH_SPECIES[fishId] : undefined;
+  const medal = species && getMedal(species.id, weight);
+
+  return (
+    <span className={styles.catch}>
+      {species && <img src={species.imageUrl} alt="" />}
+      {species ? t(`fish.${species.id}.name`) : fish}
+      <b>
+        {formatWeight(weight)} {t('units.kg')}
+      </b>
+      {medal && <Medal medal={medal} className={styles.medal} />}
+    </span>
+  );
+}

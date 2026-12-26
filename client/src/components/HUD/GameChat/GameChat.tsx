@@ -1,20 +1,124 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import type { IPublicPlayerProfile } from '@/common/types';
+
+import { Collapse } from '@/components/UI/Collapse/Collapse';
+import { LineIcon } from '@/components/UI/icons/LineIcon';
+import { ProfileModal } from '@/components/UI/modals/ProfileModal/ProfileModal';
+import { ChatInput } from './ChatInput';
+import { ChatMessage } from './ChatMessage';
+import { ChatTabs } from './ChatTabs';
+
 import { useAppSelector } from '@/hooks/core/useAppStore';
+import { useGameChat } from '@/hooks/game/useGameChat';
+import { usePlayerQuery } from '@/queries/player.queries';
+import { PlayerService } from '@/services/player.service';
 
-import { GameChatContent } from './GameChatContent';
+import styles from './GameChat.module.css';
 
-interface IGameChatProps {
-  isNight?: boolean;
+/** `player` is null while the profile is loading. */
+interface IOpenProfile {
+  userId: string;
+  player: IPublicPlayerProfile | null;
+  isError?: boolean;
 }
 
-export function GameChat({ isNight = false }: IGameChatProps) {
-  const currentLakeId = useAppSelector((s) => s.game.currentLakeId);
-  const readPointers = useAppSelector((s) => s.online.readPointers);
+export function GameChat() {
+  const { t } = useTranslation();
+  const { listRef, handleScroll, ...chat } = useGameChat();
+  const userId = useAppSelector((s) => s.auth.user?.id);
+  const status = useAppSelector((s) => s.online.chatConnectionStatus);
+  const onlineCount = useAppSelector((s) => s.online.roomState?.onlineCount);
+  const { data: own } = usePlayerQuery();
+  const [profile, setProfile] = useState<IOpenProfile | null>(null);
+
+  const openProfile = async (id: string) => {
+    if (own && id === own.user.id) {
+      setProfile({ userId: id, player: own });
+      return;
+    }
+    setProfile({ userId: id, player: null });
+    // Closed, or another one is open by now: the answer is late.
+    const finish = (result: Partial<IOpenProfile>) =>
+      setProfile((now) => (now?.userId === id ? { ...now, ...result } : now));
+    try {
+      finish({ player: await PlayerService.getOtherProfile(id) });
+    } catch {
+      finish({ isError: true });
+    }
+  };
+
+  const isEvents = chat.tab === 'events';
+  const newCount = chat.unread[chat.tab];
 
   return (
-    <GameChatContent
-      key={currentLakeId}
-      isNight={isNight}
-      initialReadPointers={readPointers}
-    />
+    <section
+      className={`${styles.chat} ${chat.isOpen ? styles.open : ''}`}
+      aria-label={t('hud.chat.title')}
+    >
+      <ChatTabs
+        tab={chat.tab}
+        isOpen={chat.isOpen}
+        unread={chat.unread}
+        status={status}
+        onlineCount={onlineCount ?? 0}
+        onOpen={chat.open}
+        onToggle={chat.toggle}
+      />
+
+      <Collapse isOpen={chat.isOpen}>
+        <div className={styles.window}>
+          <div
+            className={styles.list}
+            ref={listRef}
+            onScroll={handleScroll}
+            role="log"
+          >
+            {chat.shown.length === 0 && (
+              <p className={styles.empty}>
+                {t(isEvents ? 'hud.chat.no_events' : 'hud.chat.no_messages')}
+              </p>
+            )}
+            {chat.shown.map((message) => (
+              <ChatMessage
+                key={message.id}
+                message={message}
+                isFirstUnread={message.id === chat.firstUnreadId}
+                onOpenProfile={openProfile}
+                onDelete={
+                  message.type === 'chat' && message.userId === userId
+                    ? chat.deleteMessage
+                    : undefined
+                }
+              />
+            ))}
+          </div>
+
+          {!chat.isAtEnd && (
+            <button
+              type="button"
+              className={styles.toEnd}
+              onClick={chat.goToEnd}
+              aria-label={t('hud.chat.actions.toEnd')}
+              title={t('hud.chat.actions.toEnd')}
+            >
+              {newCount > 0 && newCount}
+              <LineIcon size={14} strokeWidth={2.5}>
+                <path d="M12 5v14M6 13l6 6 6-6" />
+              </LineIcon>
+            </button>
+          )}
+        </div>
+        <ChatInput isConnected={status === 'online'} onSend={chat.send} />
+      </Collapse>
+
+      <ProfileModal
+        isOpen={!!profile}
+        onClose={() => setProfile(null)}
+        player={profile?.player ?? null}
+        isError={profile?.isError}
+      />
+    </section>
   );
 }

@@ -1,5 +1,7 @@
-import { useState, useCallback } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+
+import { LineIcon } from '@/components/UI/icons/LineIcon';
 
 import { useIOSInputFix } from '@/hooks/ui/useIOSInputFix';
 
@@ -7,70 +9,75 @@ import styles from './GameChat.module.css';
 
 /** The same limit as on the server. */
 const MAX_LENGTH = 100;
+/** From here on the player sees how much is left. */
+const COUNT_FROM = 80;
 
-interface ChatInputProps {
-  onSendMessage: (text: string) => void;
+interface IChatInputProps {
+  isConnected: boolean;
+  /** Whether the message has been taken. */
+  onSend: (text: string) => Promise<boolean>;
 }
 
-export const ChatInput = ({ onSendMessage }: ChatInputProps) => {
+export function ChatInput({ isConnected, onSend }: IChatInputProps) {
   const { t } = useTranslation();
-  const [inputValue, setInputValue] = useState('');
+  const [value, setValue] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [isRefused, setIsRefused] = useState(false);
   const { inputProps } = useIOSInputFix();
 
-  const handleSubmit = useCallback(
-    (e: React.SyntheticEvent) => {
-      e.preventDefault();
-      const val = inputValue.trim();
-      if (!val) return;
+  const handleSubmit = async (e: SubmitEvent) => {
+    e.preventDefault();
+    const text = value.trim();
+    if (!text || isSending) return;
 
-      onSendMessage(val);
-      setInputValue('');
-    },
-    [inputValue, onSendMessage],
-  );
+    setIsSending(true);
+    const isSent = await onSend(text);
+    setIsSending(false);
+    setIsRefused(!isSent);
+    // The text stays when it was not sent, or when the next one is begun.
+    if (isSent) setValue((now) => (now.trim() === text ? '' : now));
+  };
 
   return (
-    <form className={styles.chat__input_wrapper} onSubmit={handleSubmit}>
-      <input
-        type="text"
-        className={styles.chat__input}
-        placeholder={t('hud.chat.placeholder')}
-        aria-label={t('hud.chat.tabs.messages')}
-        maxLength={MAX_LENGTH}
-        value={inputValue}
-        onChange={(e) => setInputValue(e.target.value)}
-        {...inputProps}
-      />
-      <span
-        className={`${styles.chat__counter} ${
-          inputValue.length >= MAX_LENGTH - 10
-            ? styles['chat__counter--warning']
-            : ''
-        }`}
-      >
-        {inputValue.length}/{MAX_LENGTH}
-      </span>
-      <button
-        type="submit"
-        className={styles.chat__send_btn}
-        disabled={!inputValue.trim()}
-        aria-label={t('hud.chat.actions.send')}
-        title={t('hud.chat.actions.send')}
-      >
-        <svg
-          viewBox="0 0 24 24"
-          width="18"
-          height="18"
-          stroke="currentColor"
-          strokeWidth="2.5"
-          fill="none"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+    <>
+      {isRefused && (
+        <p className={styles.refused} role="alert">
+          {t('hud.chat.not_sent')}
+        </p>
+      )}
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <input
+          type="text"
+          name="chat-message"
+          placeholder={t(
+            isConnected ? 'hud.chat.placeholder' : 'hud.chat.no_connection',
+          )}
+          aria-label={t('hud.chat.placeholder')}
+          autoComplete="off"
+          enterKeyHint="send"
+          maxLength={MAX_LENGTH}
+          disabled={!isConnected}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            setIsRefused(false);
+          }}
+          {...inputProps}
+        />
+        {value.length >= COUNT_FROM && (
+          <span className={styles.left}>{MAX_LENGTH - value.length}</span>
+        )}
+        <button
+          type="submit"
+          disabled={!isConnected || isSending || !value.trim()}
+          aria-label={t('hud.chat.actions.send')}
+          title={t('hud.chat.actions.send')}
         >
-          <line x1="22" y1="2" x2="11" y2="13" />
-          <polygon points="22 2 15 22 11 13 2 9 22 2" />
-        </svg>
-      </button>
-    </form>
+          <LineIcon size={18} strokeWidth={2.2}>
+            <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z" />
+          </LineIcon>
+        </button>
+      </form>
+    </>
   );
-};
+}

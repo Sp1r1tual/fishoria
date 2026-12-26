@@ -3,7 +3,6 @@ import { useEffect, useRef, useCallback } from 'react';
 import type {
   IChatMessage,
   IChatRoomState,
-  ICatchEventPayload,
   IChatHistoryResponse,
 } from '@/common/types';
 
@@ -19,6 +18,8 @@ import {
 } from '@/store/slices/onlineSlice';
 
 import { getChatSocket } from '@/services/socket.service';
+
+const ANSWER_TIMEOUT_MS = 5000;
 
 export function useOnlineChat(lakeId: string | null) {
   const dispatch = useAppDispatch();
@@ -71,9 +72,9 @@ export function useOnlineChat(lakeId: string | null) {
     socket.on('chat:message_deleted', onMessageDeleted);
     socket.on('chat:room_state', onRoomState);
 
+    dispatch(setCurrentChatLakeId(lakeId));
     socket.emit('chat:join', { lakeId });
     joinedRef.current = true;
-    dispatch(setCurrentChatLakeId(lakeId));
 
     return () => {
       socket.off('chat:history', onHistory);
@@ -96,11 +97,18 @@ export function useOnlineChat(lakeId: string | null) {
     dispatch,
   ]);
 
-  const sendMessage = useCallback((text: string) => {
+  /** Whether the server has taken the message: it refuses those too soon. */
+  const sendMessage = useCallback(async (text: string): Promise<boolean> => {
     const socket = getChatSocket();
-    if (!socket.connected || !text.trim()) return;
-
-    socket.emit('chat:send_message', { text: text.trim() });
+    if (!socket.connected) return false;
+    try {
+      const { ok } = await socket
+        .timeout(ANSWER_TIMEOUT_MS)
+        .emitWithAck('chat:send_message', { text });
+      return ok;
+    } catch {
+      return false;
+    }
   }, []);
 
   const deleteMessage = useCallback((messageId: string) => {
@@ -108,13 +116,6 @@ export function useOnlineChat(lakeId: string | null) {
     if (!socket.connected) return;
 
     socket.emit('chat:delete_message', { messageId });
-  }, []);
-
-  const sendCatchEvent = useCallback((payload: ICatchEventPayload) => {
-    const socket = getChatSocket();
-    if (!socket.connected) return;
-
-    socket.emit('chat:catch_event', payload);
   }, []);
 
   const markAsRead = useCallback(
@@ -130,5 +131,5 @@ export function useOnlineChat(lakeId: string | null) {
     [lakeId, dispatch],
   );
 
-  return { sendMessage, deleteMessage, sendCatchEvent, markAsRead };
+  return { sendMessage, deleteMessage, markAsRead };
 }

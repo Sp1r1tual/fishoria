@@ -47,6 +47,8 @@ export class ChatGateway
 {
   private readonly logger = new Logger(ChatGateway.name);
   private readonly socketMeta = new Map<string, ISocketMeta>();
+  /** The last join or leave of a socket: an older join must stop. */
+  private readonly lastMove = new Map<string, symbol>();
   private readonly catchCooldown = new Cooldown(CATCH_EVENT_COOLDOWN_MS);
 
   @WebSocketServer()
@@ -70,6 +72,7 @@ export class ChatGateway
   }
 
   async handleDisconnect(client: Socket) {
+    this.lastMove.delete(client.id);
     const meta = this.socketMeta.get(client.id);
     if (!meta) return;
 
@@ -123,7 +126,14 @@ export class ChatGateway
     const { lakeId } = payload;
     const userId = client.user.sub;
 
+    const move = Symbol(lakeId);
+    this.lastMove.set(client.id, move);
+
     const chatUser = await this.chatService.getUser(userId);
+    // The player has left or gone offline in the meantime. Going on would keep
+    // them in the online list of the lake for good.
+    if (this.lastMove.get(client.id) !== move) return;
+
     if (!chatUser) {
       client.emit('chat:error', { message: 'User not found' });
       return;
@@ -172,6 +182,7 @@ export class ChatGateway
   @UseGuards(WsAuthGuard)
   @SubscribeMessage('chat:leave')
   async handleLeave(@ConnectedSocket() client: IAuthenticatedSocket) {
+    this.lastMove.delete(client.id);
     const meta = this.socketMeta.get(client.id);
     if (!meta) return;
 
@@ -196,12 +207,9 @@ export class ChatGateway
   async handleMessage(
     @ConnectedSocket() client: IAuthenticatedSocket,
     @MessageBody() payload: SendMessageDto,
-  ) {
+  ): Promise<{ ok: boolean }> {
     const meta = this.socketMeta.get(client.id);
-    if (!meta) {
-      client.emit('chat:error', { message: 'Not authenticated in chat' });
-      return;
-    }
+    if (!meta) return { ok: false };
 
     const { user, lakeId } = meta;
     const message = await this.chatService.createChatMessage(
@@ -209,9 +217,11 @@ export class ChatGateway
       lakeId,
       payload,
     );
-    if (!message) return;
+    // Empty, or sent too soon after the last one.
+    if (!message) return { ok: false };
 
     this.server.to(lakeId).emit('chat:message', message);
+    return { ok: true };
   }
 
   @UseGuards(WsAuthGuard)
