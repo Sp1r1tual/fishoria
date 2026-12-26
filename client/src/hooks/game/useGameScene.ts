@@ -510,6 +510,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
         'game',
       );
 
+      // Before the first frame: a later change of the weather is a slow one.
+      scene.setWeather(store.getState().game.weather);
       await game.loadScene(scene);
 
       // Left the lake while the scene was loading: the cleanup already

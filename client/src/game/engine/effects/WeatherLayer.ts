@@ -43,6 +43,9 @@ export interface IRainLook {
 
 const DEFAULT_RAIN: IRainLook = { width: 1, alpha: 0.4, dropletScale: 1 };
 
+const getTintAlpha = (weather: WeatherType | null): number =>
+  weather === 'rain' || weather === 'cloudy' ? 0.07 : 0;
+
 export class WeatherLayer {
   private container: Container;
   private rainGfx: Graphics;
@@ -55,7 +58,7 @@ export class WeatherLayer {
   private screenDroplets: IScreenDroplet[] = [];
   private meteors: IMeteor[] = [];
   private ambientGfx: Graphics;
-  private weatherType: WeatherType = 'clear';
+  private weatherType: WeatherType | null = null;
   private currentTintAlpha = 0;
 
   private readonly MAX_RAIN_DROPS = 180;
@@ -146,7 +149,15 @@ export class WeatherLayer {
   }
 
   public setWeather(type: WeatherType) {
+    const isFirst = this.weatherType === null;
     this.weatherType = type;
+    if (!isFirst) return;
+
+    // The scene opens in the middle of the weather, not at its beginning.
+    this.currentTintAlpha = getTintAlpha(type);
+    if (type === 'rain') {
+      this.rainDrops.forEach((drop) => this.resetRainDrop(drop, true));
+    }
   }
 
   private spawnMeteor(W: number) {
@@ -265,10 +276,7 @@ export class WeatherLayer {
       this.dropletsGfx.fill({ color: 0xffffff, alpha: d.alpha * 1.5 });
     }
 
-    let targetTintAlpha = 0;
-    if (this.weatherType === 'rain' || this.weatherType === 'cloudy') {
-      targetTintAlpha = 0.07;
-    }
+    const targetTintAlpha = getTintAlpha(this.weatherType);
 
     const lerpSpeed = 0.02;
     this.currentTintAlpha +=

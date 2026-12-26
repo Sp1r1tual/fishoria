@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useLingering } from '@/hooks/ui/useLingering';
 
+import { StillLake } from '@/components/UI/LiveLake/StillLake';
+
 import { getLakeById } from '@/common/configs/game';
-import { TimeManager } from '@/game/managers/TimeManager';
 
 import styles from './LakeLoader.module.css';
 
@@ -19,12 +19,10 @@ interface ILakeLoaderProps {
 export function LakeLoader({ lakeId, isVisible }: ILakeLoaderProps) {
   const { t } = useTranslation();
   const isShown = useLingering(isVisible, FADE_MS);
-  const [timeOfDay] = useState(() => TimeManager.getTimeOfDay());
 
   if (!isShown) return null;
 
   const lake = lakeId ? getLakeById(lakeId) : undefined;
-  const picture = lake?.timeOfDayConfig[timeOfDay].bgImageUrl;
 
   return (
     <div
@@ -32,10 +30,7 @@ export function LakeLoader({ lakeId, isVisible }: ILakeLoaderProps) {
       role="status"
       aria-label={isVisible ? t('common.loading') : undefined}
     >
-      <div
-        className={styles.view}
-        style={picture ? { backgroundImage: `url(${picture})` } : undefined}
-      />
+      {lake && <StillLake lake={lake} className={styles.view} />}
 
       <img src="/images/main_loading.webp" alt="" className={styles.ring} />
     </div>

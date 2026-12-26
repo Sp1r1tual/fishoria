@@ -300,6 +300,7 @@ export class LakeScene implements IScene {
     );
 
     this.weatherLayer = new WeatherLayer(this.stage, app);
+    this.weatherLayer.setWeather(this.weather);
     this.groundbaitEffect = new GroundbaitEffect(this.stage);
     this.birdsEffect = new BirdsEffect(
       bgLayer,

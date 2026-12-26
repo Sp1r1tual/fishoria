@@ -5,7 +5,7 @@ import type { ILakeViewLook, LakeView } from '@/game/engine/LakeView';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 
-import { TimeManager } from '@/game/managers/TimeManager';
+import { StillLake } from './StillLake';
 
 import styles from './LiveLake.module.css';
 
@@ -105,10 +105,7 @@ export function LiveLake({
       className={`${styles.place} ${className}`}
       aria-hidden="true"
     >
-      <img
-        src={lake.timeOfDayConfig[TimeManager.getTimeOfDay()].bgImageUrl}
-        alt=""
-      />
+      <StillLake lake={lake} />
     </div>
   );
 }

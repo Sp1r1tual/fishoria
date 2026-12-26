@@ -46,6 +46,11 @@ const getLight = (
   ) as RgbType;
 };
 
+export const getSceneLight = (
+  timeOfDay: TimeOfDayType,
+  weather: WeatherType,
+): RgbType => getLight(SCENE_LIGHT[timeOfDay], timeOfDay, weather);
+
 export class SceneLight {
   private scene: RgbType = [255, 255, 255];
   private rod: RgbType = [255, 255, 255];
@@ -54,7 +59,7 @@ export class SceneLight {
 
   set(timeOfDay: TimeOfDayType, weather: WeatherType): void {
     const isFirst = this.sceneTarget === null;
-    this.sceneTarget = getLight(SCENE_LIGHT[timeOfDay], timeOfDay, weather);
+    this.sceneTarget = getSceneLight(timeOfDay, weather);
     this.rodTarget = getLight(ROD_LIGHT[timeOfDay], timeOfDay, weather);
     if (isFirst) {
       this.scene = [...this.sceneTarget];

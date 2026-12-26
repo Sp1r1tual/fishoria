@@ -6,6 +6,7 @@ import { useSwipe } from '@/hooks/ui/useSwipe';
 
 import { ConnectingModal } from '../UI/modals/ConnectingModal/ConnectingModal';
 import { LiveLake } from '../UI/LiveLake/LiveLake';
+import { StillLake } from '../UI/LiveLake/StillLake';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
 import { LakeInfo } from './LakeInfo';
 import { LakeStrip } from './LakeStrip';
@@ -88,11 +89,9 @@ export function LakeSelect() {
   return (
     <main className={styles.page} {...swipe}>
       {previousLake && (
-        <img
-          src={previousLake.timeOfDayConfig.day.bgImageUrl}
-          alt=""
-          className={styles.previous}
-        />
+        <div className={styles.previous}>
+          <StillLake lake={previousLake} />
+        </div>
       )}
       <LiveLake key={lake.id} lake={lake} className={styles.scene} />
       <div className={styles.shade} />
