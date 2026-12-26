@@ -30,8 +30,8 @@
 }
 
 .inventory__stat {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
   border-radius: var(--radius-lg);
   padding: 10px 4px;
   display: flex;
@@ -51,8 +51,8 @@
 }
 
 .inventory__stat-value {
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 1.1rem;
+  font-weight: 800;
   color: #fff;
   display: flex;
   align-items: center;
@@ -64,32 +64,34 @@
 }
 
 .inventory__stat-icon {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
   object-fit: contain;
 }
 
 .inventory__stat-label {
-  font-size: 0.625rem;
-  font-weight: 800;
+  font-size: 0.72rem;
+  font-weight: 700;
   color: var(--clr-muted);
   text-transform: uppercase;
   letter-spacing: 0.01em;
-  opacity: 0.7;
   text-align: center;
   line-height: 1.2;
 }
 
 .inventory__table-container {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
   margin-bottom: 12px;
-  flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+
+.inventory__modal_wrap .inventory__table-container {
+  flex: 1;
 }
 
 .with_fade {
@@ -165,6 +167,41 @@
   .inventory__table td:nth-child(4) {
     display: none;
   }
+
+  .inventory__table th,
+  .inventory__table td {
+    padding: 10px 8px;
+  }
+
+  .inventory__table th:first-child,
+  .inventory__table td:first-child {
+    padding-left: 12px;
+  }
+}
+
+.inventory__fish {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.inventory__fish-image {
+  flex-shrink: 0;
+  width: 84px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(3, 10, 24, 0.5));
+}
+
+@media (max-width: 480px) {
+  .inventory__fish {
+    gap: 8px;
+  }
+
+  .inventory__fish-image {
+    width: 54px;
+    height: 30px;
+  }
 }
 
 .inventory__fish-name {
@@ -177,6 +214,18 @@
   color: var(--clr-accent);
   font-weight: 700;
   font-family: var(--font-sans);
+  white-space: nowrap;
+}
+
+.inventory__weight div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inventory__medal {
+  flex-shrink: 0;
+  width: 20px;
 }
 
 .inventory__bait-cell,
@@ -189,21 +238,20 @@
   color: var(--clr-accent);
   font-weight: 700;
   font-size: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
+  white-space: nowrap;
 }
 
 .inventory__coin-icon-sm {
   width: 22px;
   height: 22px;
+  margin-right: 2px;
+  vertical-align: middle;
   object-fit: contain;
 }
 
 .inventory__empty-container {
-  background: #0f172a;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
   border-radius: var(--radius-lg);
   padding: 24px 12px;
   flex: 1;

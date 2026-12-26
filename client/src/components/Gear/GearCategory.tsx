@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import type { GearTypeType, IGearItemBase } from '@/common/types';
 
 import { GearItem } from './GearItem';
-import { SlidingTextTabs } from '../UI/SlidingTextTabs/SlidingTextTabs';
+import { GearFilter, type GearFilterType } from '../UI/GearFilter/GearFilter';
+import { ItemGrid } from '../UI/ItemCard/ItemCard';
+import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 
 interface IGearCategoryProps {
   type: GearTypeType;
@@ -34,25 +36,16 @@ export function GearCategory({
   isSpinningActive,
 }: IGearCategoryProps) {
   const { t, i18n } = useTranslation();
-  const [rodFilter, setRodFilter] = useState<'all' | 'float' | 'spinning'>(
-    'all',
-  );
-  const [hookFilter, setHookFilter] = useState<'all' | 'float' | 'feeder'>(
-    'all',
-  );
+  const [filter, setFilter] = useState<GearFilterType>('all');
 
   const isConsumable = type === 'bait' || type === 'groundbait';
   // With a spinning rod only lures are listed: there is nothing to filter.
-  const hasHookFilter = type === 'hook' && !isSpinningActive;
+  const filterType =
+    type === 'rod' || (type === 'hook' && !isSpinningActive) ? type : null;
 
   const filteredItems = items.filter((item) => {
-    if (type === 'rod' && rodFilter !== 'all') {
-      return item.rodCategory === rodFilter;
-    }
-    if (hasHookFilter && hookFilter !== 'all') {
-      return item.rigType === hookFilter;
-    }
-    return true;
+    if (!filterType || filter === 'all') return true;
+    return (type === 'rod' ? item.rodCategory : item.rigType) === filter;
   });
 
   const namespace =
@@ -69,43 +62,22 @@ export function GearCategory({
 
   return (
     <div className={styles['gear__section']}>
-      <div className={styles['gear__section-header']}>
-        <h2 className={styles['gear__section-title']}>{title}</h2>
-        {type === 'rod' && (
-          <SlidingTextTabs
-            activeTab={rodFilter}
-            onChange={(val) =>
-              setRodFilter(val as 'all' | 'float' | 'spinning')
-            }
-            tabs={
-              [
-                { id: 'all', label: t('gear.categories.all') },
-                { id: 'float', label: t('gear.categories.float') },
-                { id: 'spinning', label: t('gear.categories.spinning') },
-              ] as const
-            }
+      <SectionHeader title={title}>
+        {filterType && (
+          <GearFilter
+            type={filterType}
+            value={filter}
+            onChange={setFilter}
+            hasSpinning={filterType === 'rod'}
           />
         )}
-        {hasHookFilter && (
-          <SlidingTextTabs
-            activeTab={hookFilter}
-            onChange={(val) => setHookFilter(val as 'all' | 'float' | 'feeder')}
-            tabs={
-              [
-                { id: 'all', label: t('gear.categories.all') },
-                { id: 'float', label: t('gear.categories.float_hook') },
-                { id: 'feeder', label: t('gear.categories.feeder') },
-              ] as const
-            }
-          />
-        )}
-      </div>
+      </SectionHeader>
       {isUnavailable ? (
         <div className={styles['gear__empty']}>{unavailableMessage}</div>
       ) : filteredItems.length === 0 ? (
         <div className={styles['gear__empty']}>{t('gear.empty')}</div>
       ) : (
-        <div className={styles['gear__grid']}>
+        <ItemGrid>
           {filteredItems.map((item) => (
             <GearItem
               key={item.uid || item.id}
@@ -123,11 +95,17 @@ export function GearCategory({
                 isConsumable ? t('hud.active') : t('gear.equipped')
               }
               actionLabel={
-                item.id === 'repair_kit' ? t('gear.repair') : undefined
+                item.id === 'repair_kit'
+                  ? t('gear.repair')
+                  : isConsumable
+                    ? t('gear.choose')
+                    : type === 'gadget'
+                      ? undefined
+                      : t('gear.equip')
               }
             />
           ))}
-        </div>
+        </ItemGrid>
       )}
     </div>
   );

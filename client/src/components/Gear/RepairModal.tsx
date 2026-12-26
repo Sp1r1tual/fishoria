@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 
 import type { IGearItemBase } from '@/common/types';
 
+import { ProgressBar } from '../UI/ProgressBar/ProgressBar';
 import { UniversalModal } from '@/components/UI/modals/UniversalModal/UniversalModal';
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 
@@ -38,7 +39,7 @@ export function RepairModal({
       title={t('gear.repairModal.title')}
       onClose={onClose}
       actions={
-        <WoodyButton onClick={onClose} variant="red" size="sm">
+        <WoodyButton onClick={onClose} variant="brown">
           {t('common.close')}
         </WoodyButton>
       }
@@ -78,15 +79,12 @@ export function RepairModal({
                   <span className={styles['gear__repair-item-cond']}>
                     {t('gear.repairModal.durability', { value: condVal })}
                   </span>
-                  <span className={styles['gear__repair-item-bar']}>
-                    <span
-                      className={styles['gear-item__condition-fill']}
-                      style={{
-                        width: `${Math.max(0, condVal)}%`,
-                        backgroundColor: color,
-                      }}
-                    />
-                  </span>
+                  <ProgressBar
+                    value={condVal}
+                    max={100}
+                    color={color}
+                    className={styles['gear__condition-bar']}
+                  />
                 </span>
               </button>
             );

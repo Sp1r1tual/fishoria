@@ -9,9 +9,10 @@ import type {
 
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
-import { ItemIcon } from '../UI/ItemIcon/ItemIcon';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
-import { SlidingTextTabs } from '../UI/SlidingTextTabs/SlidingTextTabs';
+import { ItemCard, ItemGrid } from '../UI/ItemCard/ItemCard';
+import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
+import { GearFilter, type GearFilterType } from '../UI/GearFilter/GearFilter';
 
 import coinIcon from '@/assets/ui/coin.webp';
 
@@ -39,89 +40,38 @@ export function GearSection({
   t,
 }: IGearSectionProps) {
   const formatNumber = useFormatNumber();
-  const [rodFilter, setRodFilter] = useState<'all' | 'float' | 'spinning'>(
-    'all',
-  );
-  const [hookFilter, setHookFilter] = useState<
-    'all' | 'float' | 'feeder' | 'spinning'
-  >('all');
+  const [filter, setFilter] = useState<GearFilterType>('all');
 
-  const filteredItems =
-    type === 'rod' && rodFilter !== 'all'
-      ? items.filter(
-          (item) =>
-            (item as { rodCategory?: string }).rodCategory === rodFilter,
-        )
-      : type === 'hook' && hookFilter !== 'all'
-        ? items.filter(
-            (item) => (item as { rigType?: string }).rigType === hookFilter,
-          )
-        : items;
+  const filteredItems = items.filter((item) => {
+    const { rodCategory, rigType } = item as IGearItemDisplay;
+    if (filter === 'all') return true;
+    return (type === 'rod' ? rodCategory : rigType) === filter;
+  });
 
   return (
     <div className={styles['shop__section']}>
-      <div className={styles['shop__section-header']}>
-        <h2 className={styles['shop__section-title']}>{title}</h2>
-        {type === 'rod' && (
-          <SlidingTextTabs
-            activeTab={rodFilter}
-            onChange={(val) =>
-              setRodFilter(val as 'all' | 'float' | 'spinning')
-            }
-            tabs={
-              [
-                { id: 'all', label: t('gear.categories.all') },
-                { id: 'float', label: t('gear.categories.float') },
-                { id: 'spinning', label: t('gear.categories.spinning') },
-              ] as const
-            }
-          />
+      <SectionHeader title={title}>
+        {(type === 'rod' || type === 'hook') && (
+          <GearFilter type={type} value={filter} onChange={setFilter} />
         )}
-        {type === 'hook' && (
-          <SlidingTextTabs
-            activeTab={hookFilter}
-            onChange={(val) =>
-              setHookFilter(val as 'all' | 'float' | 'feeder' | 'spinning')
-            }
-            tabs={
-              [
-                { id: 'all', label: t('gear.categories.all') },
-                { id: 'float', label: t('gear.categories.float_hook') },
-                { id: 'feeder', label: t('gear.categories.feeder') },
-                { id: 'spinning', label: t('gear.categories.spinning_hook') },
-              ] as const
-            }
-          />
-        )}
-      </div>
-      <div className={styles['shop__grid']}>
+      </SectionHeader>
+      <ItemGrid>
         {filteredItems.map((item) => {
           const ownedCount = ownedCountFn(type, item.id);
           const isOwned =
             type === 'gadget' && isUniqueGadget(item.id) && ownedCount > 0;
           const canBuy = money >= item.price && !isOwned;
-          const displayItem = item as IGearItemDisplay;
 
           return (
-            <div
+            <ItemCard
               key={item.id}
-              className={[
-                styles['shop-item'],
-                isOwned ? styles['shop-item--owned'] : '',
-              ]
-                .filter(Boolean)
-                .join(' ')}
-            >
-              <div className={styles['shop-item__top']}>
-                {item.icon && (
-                  <div className={styles['shop-item__icon']}>
-                    <ItemIcon icon={item.icon} />
-                  </div>
-                )}
-                <div className={styles['shop-item__info']}>
-                  <div className={styles['shop-item__name']}>
-                    {t(`gear_items.${item.id}.name`)}
-                  </div>
+              icon={item.icon}
+              name={t(`gear_items.${item.id}.name`)}
+              description={t(`gear_items.${item.id}.description`, '')}
+              stats={item as IGearItemDisplay}
+              badge={ownedCount > 0 && `${t('shop.available')}: ${ownedCount}`}
+              footer={
+                <>
                   <div
                     className={`${styles['shop-item__price']} ${
                       money >= item.price
@@ -142,49 +92,8 @@ export function GearSection({
                       </>
                     )}
                   </div>
-                </div>
-              </div>
-
-              {t(`gear_items.${item.id}.description`) !==
-                `gear_items.${item.id}.description` && (
-                <div className={styles['shop-item__desc']}>
-                  {t(`gear_items.${item.id}.description`)}
-                </div>
-              )}
-
-              {(displayItem.maxWeight !== undefined ||
-                displayItem.speed !== undefined ||
-                displayItem.quality !== undefined) && (
-                <div className={styles['shop-item__stats']}>
-                  {displayItem.maxWeight !== undefined && (
-                    <div className={styles['shop-item__stat']}>
-                      {t('gear.stats.maxWeight')}:{' '}
-                      <span>
-                        {displayItem.maxWeight} {t('units.kg')}
-                      </span>
-                    </div>
-                  )}
-                  {displayItem.speed !== undefined && (
-                    <div className={styles['shop-item__stat']}>
-                      {t('gear.stats.speed')}: <span>×{displayItem.speed}</span>
-                    </div>
-                  )}
-                  {displayItem.quality !== undefined && (
-                    <div className={styles['shop-item__stat']}>
-                      {t('gear.stats.quality')}:{' '}
-                      <span>{Math.round(displayItem.quality * 100)}%</span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div className={styles['shop-item__footer']}>
-                <div className={styles['shop-item__owned']}>
-                  {t('shop.ownedCount', { count: ownedCount })}
-                </div>
-                <div className={styles['shop-item__status']}>
                   <WoodyButton
-                    variant="brown"
+                    variant="green"
                     size="sm"
                     className={styles['shop-item__buy-btn']}
                     onClick={() => onBuy(item)}
@@ -200,12 +109,12 @@ export function GearSection({
                           : t('shop.buyItem')
                     }
                   />
-                </div>
-              </div>
-            </div>
+                </>
+              }
+            />
           );
         })}
-      </div>
+      </ItemGrid>
     </div>
   );
 }

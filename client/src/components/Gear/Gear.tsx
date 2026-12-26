@@ -5,8 +5,7 @@ import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ConfirmChoiceModal } from '../UI/modals/ConfirmChoiceModal/ConfirmChoiceModal';
 import { Modal } from '../UI/modals/Modal/Modal';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
-import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
-import { GlassPanel } from '../UI/GlassPanel/GlassPanel';
+import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
 import { Spinner } from '../UI/Spinner/Spinner';
 import { GearCategory } from './GearCategory';
 import { RepairModal } from './RepairModal';
@@ -98,29 +97,18 @@ export function Gear({ onClose }: { onClose?: () => void }) {
         </>
       )}
 
-      <div className={styles['gear__tabs_wrapper']}>
-        <GlassPanel>
-          <div className={styles['gear__tabs']}>
-            {GEAR_TABS.map((tab) => (
-              <WoodyButton
-                key={tab}
-                variant={activeTab === tab ? 'green' : 'brown'}
-                size="sm"
-                className={styles['gear__tab']}
-                aria-pressed={activeTab === tab}
-                onClick={() => setActiveTab(tab)}
-                label={t(`shop.tabs.${tab}`)}
-              />
-            ))}
-          </div>
-        </GlassPanel>
-      </div>
-
       <div
         className={`${styles['gear__container']} ${
           onClose ? styles.with_fade : ''
         }`}
       >
+        <CategoryTabs
+          tabs={GEAR_TABS.map((id) => ({ id, label: t(`shop.tabs.${id}`) }))}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          isCompact={!!onClose}
+        />
+
         {(activeTab === 'all' || activeTab === 'rods') && (
           <GearCategory
             type="rod"
@@ -237,10 +225,12 @@ export function Gear({ onClose }: { onClose?: () => void }) {
         onClose={() => setIsInfoOpen(false)}
         title={t('gear.title')}
         showCloseButton
-        closeButtonVariant="wooden"
         maxWidth="500px"
       >
-        <p className={styles['gear__info-text']}>{t('gear.equipment_guide')}</p>
+        <img src={equipmentIcon} alt="" className={styles['gear__info-icon']} />
+        <p className={`panel-inset ${styles['gear__info-text']}`}>
+          {t('gear.equipment_guide')}
+        </p>
       </Modal>
     </>
   );

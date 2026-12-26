@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
-import { ItemIcon } from '../UI/ItemIcon/ItemIcon';
+import { ItemCard, ItemGrid } from '../UI/ItemCard/ItemCard';
+import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { QuantityInput } from './QuantityInput';
 
@@ -44,67 +45,58 @@ export function ConsumableSection({
 
   return (
     <div className={styles['shop__section']}>
-      <h2 className={styles['shop__section-title']}>{title}</h2>
-      <div className={styles['shop__grid']}>
+      <SectionHeader title={title} />
+      <ItemGrid isWide>
         {items.map((item) => {
           const qty = qtys[item.id] ?? 1;
           const name = t(`${namespace}.${item.id}.name`);
           const descriptionKey = `${namespace}.${item.id}.description`;
+          const ownedCount = ownedCounts[item.id] ?? 0;
           const canBuy = money >= item.price * qty;
 
           return (
-            <div key={item.id} className={styles['shop-item']}>
-              <div className={styles['shop-item__top']}>
-                <div className={styles['shop-item__icon']}>
-                  <ItemIcon icon={item.icon} />
-                </div>
-                <div className={styles['shop-item__info']}>
-                  <div className={styles['shop-item__name']}>{name}</div>
-                  <div
-                    className={`${styles['shop-item__price']} ${
-                      canBuy ? '' : styles['shop-item__price--short']
-                    }`}
-                  >
-                    <img
-                      src={coinIcon}
-                      alt=""
-                      className={styles['shop-item__coin-icon-sm']}
-                    />
-                    {formatNumber(item.price)} {t('shop.perEach')}
-                  </div>
-                </div>
-              </div>
-
-              {i18n.exists(descriptionKey) && (
-                <div className={styles['shop-item__desc']}>
-                  {t(descriptionKey)}
-                </div>
-              )}
-              <div className={styles['shop-item__owned']}>
-                {t('shop.available')}: <span>{ownedCounts[item.id] ?? 0}</span>
-              </div>
-
-              <div className={styles['shop-item__footer']}>
-                <QuantityInput
-                  id={`${namespace}-qty-${item.id}`}
-                  itemName={name}
-                  value={qty}
-                  onChange={(value) => onQtyChange(item.id, value)}
+            <ItemCard
+              key={item.id}
+              icon={item.icon}
+              name={name}
+              description={i18n.exists(descriptionKey) ? t(descriptionKey) : ''}
+              badge={ownedCount > 0 && `${t('shop.available')}: ${ownedCount}`}
+              footer={
+                <>
+                  <QuantityInput
+                    id={`${namespace}-qty-${item.id}`}
+                    itemName={name}
+                    value={qty}
+                    onChange={(value) => onQtyChange(item.id, value)}
+                  />
+                  <WoodyButton
+                    variant="green"
+                    size="sm"
+                    className={styles['shop-item__buy-btn']}
+                    onClick={() => onBuy(item.id)}
+                    disabled={!canBuy}
+                    title={canBuy ? undefined : t('shop.notEnoughMoney')}
+                    label={t('shop.buyButton', { qty })}
+                  />
+                </>
+              }
+            >
+              <div
+                className={`${styles['shop-item__price']} ${
+                  canBuy ? '' : styles['shop-item__price--short']
+                }`}
+              >
+                <img
+                  src={coinIcon}
+                  alt=""
+                  className={styles['shop-item__coin-icon-sm']}
                 />
-                <WoodyButton
-                  variant="brown"
-                  size="sm"
-                  className={styles['shop-item__buy-btn']}
-                  onClick={() => onBuy(item.id)}
-                  disabled={!canBuy}
-                  title={canBuy ? undefined : t('shop.notEnoughMoney')}
-                  label={t('shop.buyButton', { qty })}
-                />
+                {formatNumber(item.price)} {t('shop.perEach')}
               </div>
-            </div>
+            </ItemCard>
           );
         })}
-      </div>
+      </ItemGrid>
     </div>
   );
 }

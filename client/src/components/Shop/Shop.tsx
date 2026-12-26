@@ -2,15 +2,14 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
-import type { IGadgetConfig } from '@/common/types';
+import type { GearItemType, IGadgetConfig } from '@/common/types';
 
 import { useShop } from '@/hooks/game/useShop';
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
 import { ConfirmChoiceModal } from '../UI/modals/ConfirmChoiceModal/ConfirmChoiceModal';
-import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
-import { GlassPanel } from '../UI/GlassPanel/GlassPanel';
+import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
 import { ConsumableSection } from './ConsumableSection';
 import { GearSection } from './GearSection';
 
@@ -42,11 +41,26 @@ const TABS = [
 ] as const;
 type TabType = (typeof TABS)[number];
 
+/** The tabs with tackle. The baits are sold by the piece and look another way. */
+const GEAR_TABS: Partial<
+  Record<
+    TabType,
+    { type: 'rod' | 'reel' | 'line' | 'hook' | 'gadget'; items: GearItemType[] }
+  >
+> = {
+  rods: { type: 'rod', items: SHOP_RODS },
+  reels: { type: 'reel', items: SHOP_REELS },
+  lines: { type: 'line', items: SHOP_LINES },
+  hooks: { type: 'hook', items: SHOP_HOOKS },
+  gadgets: { type: 'gadget', items: SHOP_GADGETS },
+};
+
 export function Shop() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const formatNumber = useFormatNumber();
   const [activeTab, setActiveTab] = useState<TabType>('bait');
+  const gear = GEAR_TABS[activeTab];
 
   const {
     money,
@@ -83,21 +97,11 @@ export function Shop() {
         }
       >
         <div className={styles['shop__content_wrapper']}>
-          <GlassPanel>
-            <div className={styles['shop__tabs']}>
-              {TABS.map((tab) => (
-                <WoodyButton
-                  key={tab}
-                  variant={activeTab === tab ? 'green' : 'brown'}
-                  size="sm"
-                  className={styles['shop__tab']}
-                  aria-pressed={activeTab === tab}
-                  onClick={() => setActiveTab(tab)}
-                  label={t(`shop.tabs.${tab}`)}
-                />
-              ))}
-            </div>
-          </GlassPanel>
+          <CategoryTabs
+            tabs={TABS.map((id) => ({ id, label: t(`shop.tabs.${id}`) }))}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+          />
 
           <div className={styles['shop__tabs-container']}>
             {activeTab === 'bait' && (
@@ -124,64 +128,17 @@ export function Shop() {
                 onBuy={handleBuyGroundbait}
               />
             )}
-            {activeTab === 'rods' && (
+            {gear && (
               <GearSection
-                title={t('shop.tabs.rods')}
-                items={SHOP_RODS}
-                type="rod"
-                onBuy={(item) => handleBuyGear('rod', item)}
-                money={money}
-                ownedCountFn={getOwnedCount}
-                isUniqueGadget={isUniqueGadget}
-                styles={styles}
-                t={t}
-              />
-            )}
-            {activeTab === 'reels' && (
-              <GearSection
-                title={t('shop.tabs.reels')}
-                items={SHOP_REELS}
-                type="reel"
-                onBuy={(item) => handleBuyGear('reel', item)}
-                money={money}
-                ownedCountFn={getOwnedCount}
-                isUniqueGadget={isUniqueGadget}
-                styles={styles}
-                t={t}
-              />
-            )}
-            {activeTab === 'lines' && (
-              <GearSection
-                title={t('shop.tabs.lines')}
-                items={SHOP_LINES}
-                type="line"
-                onBuy={(item) => handleBuyGear('line', item)}
-                money={money}
-                ownedCountFn={getOwnedCount}
-                isUniqueGadget={isUniqueGadget}
-                styles={styles}
-                t={t}
-              />
-            )}
-            {activeTab === 'hooks' && (
-              <GearSection
-                title={t('shop.tabs.hooks')}
-                items={SHOP_HOOKS}
-                type="hook"
-                onBuy={(item) => handleBuyGear('hook', item)}
-                money={money}
-                ownedCountFn={getOwnedCount}
-                isUniqueGadget={isUniqueGadget}
-                styles={styles}
-                t={t}
-              />
-            )}
-            {activeTab === 'gadgets' && (
-              <GearSection
-                title={t('shop.tabs.gadgets')}
-                items={SHOP_GADGETS}
-                type="gadget"
-                onBuy={(item) => handleBuyGadget(item as IGadgetConfig)}
+                key={activeTab}
+                title={t(`shop.tabs.${activeTab}`)}
+                items={gear.items}
+                type={gear.type}
+                onBuy={(item) =>
+                  gear.type === 'gadget'
+                    ? handleBuyGadget(item as IGadgetConfig)
+                    : handleBuyGear(gear.type, item)
+                }
                 money={money}
                 ownedCountFn={getOwnedCount}
                 isUniqueGadget={isUniqueGadget}

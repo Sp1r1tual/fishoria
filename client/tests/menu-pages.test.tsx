@@ -7,10 +7,9 @@ import axios, {
 import i18n from 'i18next';
 import { describe, expect, it, vi } from 'vitest';
 
-import { LAKES } from '@/common/configs/game';
+import { FISH_SPECIES, LAKES } from '@/common/configs/game';
 import { formatDate } from '@/common/utils/date.util';
-import { getFishPrice } from '@/common/utils/fish.utils';
-import { getWeatherLabel } from '@/common/utils/weather.util';
+import { getFishPrice, getMedal } from '@/common/utils/fish.utils';
 import { RepairModal } from '@/components/Gear/RepairModal';
 import { LakeSelect } from '@/components/LakeSelect/LakeSelect';
 import { SettingToggle } from '@/components/Settings/SettingToggle';
@@ -203,19 +202,27 @@ describe('LakeSelect', () => {
   it('does not let the player in too early and says when to come back', () => {
     renderApp(<LakeSelect />, { player: { level: 1 } });
 
-    const actions = [...document.querySelectorAll('article')].map((card) =>
-      must([...card.querySelectorAll('button')].at(-1)),
-    );
-    expect(actions).toHaveLength(LAKES.length);
+    for (const { id, unlockLevel } of LAKES) {
+      const card = must(
+        [...document.querySelectorAll<HTMLElement>('[aria-pressed]')].find(
+          ({ textContent }) =>
+            textContent?.includes(i18n.t(`lakes.${id}.name`)),
+        ),
+      );
+      act(() => card.click());
 
-    LAKES.forEach(({ unlockLevel }, i) => {
-      expect(actions[i].disabled).toBe(unlockLevel > 1);
-      expect(actions[i].textContent).toBe(
+      const info = must(document.querySelector('article'));
+      const action = must([...info.querySelectorAll('button')].at(-1));
+      expect(must(info.querySelector('h1')).textContent).toBe(
+        i18n.t(`lakes.${id}.name`),
+      );
+      expect(action.disabled).toBe(unlockLevel > 1);
+      expect(action.textContent).toBe(
         unlockLevel > 1
           ? i18n.t('lakeSelect.opensAt', { level: unlockLevel })
           : uk.lakeSelect.go,
       );
-    });
+    }
   });
 });
 
@@ -228,10 +235,13 @@ describe('texts', () => {
     expect(formatDate(date, 'time')).toBe('15:05');
   });
 
-  it('shows the moon on a clear night only', () => {
-    expect(getWeatherLabel(i18n.t, 'clear', 23)).toContain('🌙');
-    expect(getWeatherLabel(i18n.t, 'clear', 12)).toBe(uk.weather.clear);
-    expect(getWeatherLabel(i18n.t, 'rain', 23)).toBe(uk.weather.rain);
+  it('gives a medal from a quarter of the biggest weight on', () => {
+    const { max } = FISH_SPECIES.perch.weightRange;
+    expect(getMedal('perch', max * 0.24)).toBeUndefined();
+    expect(getMedal('perch', max * 0.25)).toBe('bronze');
+    expect(getMedal('perch', max * 0.5)).toBe('silver');
+    expect(getMedal('perch', max * 0.75)).toBe('gold');
+    expect(getMedal('unknown_fish', 100)).toBeUndefined();
   });
 
   it('prices a fish by its weight, an unknown one too', () => {

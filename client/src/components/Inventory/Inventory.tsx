@@ -6,6 +6,7 @@ import { useGameAudio } from '@/hooks/audio/useGameAudio';
 import type { IFishCatchMetadata } from '@/common/types/player.types';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
+import { Medal } from '../UI/Medal/Medal';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
 
@@ -15,8 +16,9 @@ import { navigateTo, addToast } from '@/store/slices/uiSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useSellMutation } from '@/queries/shop.queries';
 
+import { FISH_SPECIES } from '@/common/configs/game';
 import { getBaitName } from '@/common/utils/bait.util';
-import { getFishPrice } from '@/common/utils/fish.utils';
+import { getFishPrice, getMedal } from '@/common/utils/fish.utils';
 
 import coinIcon from '@/assets/ui/coin.webp';
 import keepnetIcon from '@/assets/ui/keepnet.webp';
@@ -87,6 +89,21 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
     </WoodyButton>
   );
 
+  const stats = [
+    { label: t('inventory.fish'), value: inventory.length },
+    { label: t('inventory.totalKg'), value: totalWeight.toFixed(3) },
+    {
+      label: t('inventory.sellValue'),
+      value: formatNumber(totalValue),
+      isMoney: true,
+    },
+    {
+      label: t('inventory.balance'),
+      value: formatNumber(money),
+      isMoney: true,
+    },
+  ];
+
   const content = (
     <div className={styles['inventory__inner']}>
       {isModal && (
@@ -102,60 +119,25 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
       )}
 
       <section className={styles['inventory__stats']}>
-        <div className={styles['inventory__stat']}>
-          <div className={styles['inventory__stat-value']}>
-            {inventory.length}
+        {stats.map(({ label, value, isMoney }) => (
+          <div key={label} className={styles['inventory__stat']}>
+            <div
+              className={`${styles['inventory__stat-value']} ${
+                isMoney ? styles['inventory__stat-value--accent'] : ''
+              }`}
+            >
+              {isMoney && (
+                <img
+                  src={coinIcon}
+                  alt=""
+                  className={styles['inventory__stat-icon']}
+                />
+              )}
+              {value}
+            </div>
+            <div className={styles['inventory__stat-label']}>{label}</div>
           </div>
-          <div className={styles['inventory__stat-label']}>
-            {t('inventory.fish')}
-          </div>
-        </div>
-        <div className={styles['inventory__stat']}>
-          <div className={styles['inventory__stat-value']}>
-            {totalWeight.toFixed(3)}
-          </div>
-          <div className={styles['inventory__stat-label']}>
-            {t('inventory.totalKg')}
-          </div>
-        </div>
-        <div className={styles['inventory__stat']}>
-          <div
-            className={
-              styles['inventory__stat-value'] +
-              ' ' +
-              styles['inventory__stat-value--accent']
-            }
-          >
-            <img
-              src={coinIcon}
-              alt=""
-              className={styles['inventory__stat-icon']}
-            />{' '}
-            {formatNumber(totalValue)}
-          </div>
-          <div className={styles['inventory__stat-label']}>
-            {t('inventory.sellValue')}
-          </div>
-        </div>
-        <div className={styles['inventory__stat']}>
-          <div
-            className={
-              styles['inventory__stat-value'] +
-              ' ' +
-              styles['inventory__stat-value--accent']
-            }
-          >
-            <img
-              src={coinIcon}
-              alt=""
-              className={styles['inventory__stat-icon']}
-            />{' '}
-            {formatNumber(money)}
-          </div>
-          <div className={styles['inventory__stat-label']}>
-            {t('inventory.balance')}
-          </div>
-        </div>
+        ))}
       </section>
 
       {inventory.length === 0 ? (
@@ -186,30 +168,52 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
                 </tr>
               </thead>
               <tbody>
-                {inventory.map((f: IFishCatchMetadata) => (
-                  <tr key={f.id}>
-                    <td className={styles['inventory__fish-name']}>
-                      {t(`fish.${f.speciesId}.name`)}
-                    </td>
-                    <td className={styles['inventory__weight']}>
-                      {f.weight.toFixed(3)} {t('units.kg')}
-                    </td>
-                    <td className={styles['inventory__bait-cell']}>
-                      {getBaitName(t, f.baitUsed)}
-                    </td>
-                    <td className={styles['inventory__lake-cell']}>
-                      {t(`lakes.${f.lakeId}.name`)}
-                    </td>
-                    <td className={styles['inventory__value']}>
-                      <img
-                        src={coinIcon}
-                        alt=""
-                        className={styles['inventory__coin-icon-sm']}
-                      />{' '}
-                      {formatNumber(getFishPrice(f))}
-                    </td>
-                  </tr>
-                ))}
+                {inventory.map((f: IFishCatchMetadata) => {
+                  const medal = getMedal(f.speciesId, f.weight);
+
+                  return (
+                    <tr key={f.id}>
+                      <td>
+                        <div className={styles['inventory__fish']}>
+                          <img
+                            src={FISH_SPECIES[f.speciesId]?.imageUrl}
+                            alt=""
+                            loading="lazy"
+                            className={styles['inventory__fish-image']}
+                          />
+                          <span className={styles['inventory__fish-name']}>
+                            {t(`fish.${f.speciesId}.name`)}
+                          </span>
+                        </div>
+                      </td>
+                      <td className={styles['inventory__weight']}>
+                        <div>
+                          {f.weight.toFixed(3)} {t('units.kg')}
+                          {medal && (
+                            <Medal
+                              medal={medal}
+                              className={styles.inventory__medal}
+                            />
+                          )}
+                        </div>
+                      </td>
+                      <td className={styles['inventory__bait-cell']}>
+                        {getBaitName(t, f.baitUsed)}
+                      </td>
+                      <td className={styles['inventory__lake-cell']}>
+                        {t(`lakes.${f.lakeId}.name`)}
+                      </td>
+                      <td className={styles['inventory__value']}>
+                        <img
+                          src={coinIcon}
+                          alt=""
+                          className={styles['inventory__coin-icon-sm']}
+                        />{' '}
+                        {formatNumber(getFishPrice(f))}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -1,3 +1,5 @@
+import { ProgressBar } from '../UI/ProgressBar/ProgressBar';
+
 interface IConditionBarProps {
   value: number;
   max: number;
@@ -18,15 +20,12 @@ export function ConditionBar({
       <span className={styles['gear-item__condition-text']} style={{ color }}>
         {label}
       </span>
-      <div className={styles['gear-item__condition-bar']}>
-        <div
-          className={styles['gear-item__condition-fill']}
-          style={{
-            width: `${Math.max(0, (value / max) * 100)}%`,
-            backgroundColor: color,
-          }}
-        />
-      </div>
+      <ProgressBar
+        value={value}
+        max={max}
+        color={color}
+        className={styles['gear__condition-bar']}
+      />
     </div>
   );
 }

@@ -3,7 +3,8 @@ import type { TFunction } from 'i18next';
 import type { IGearItemBase, IGearItemDisplay } from '@/common/types';
 
 import { CircleButton } from '@/components/UI/buttons/CircleButton/CircleButton';
-import { ItemIcon } from '@/components/UI/ItemIcon/ItemIcon';
+import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
+import { ItemCard } from '@/components/UI/ItemCard/ItemCard';
 import { ConditionBar } from '@/components/Gear/ConditionBar';
 import { activateOnKey } from '@/common/utils/a11y.util';
 
@@ -54,19 +55,65 @@ export function GearItem({
   const conditionColor = (val: number) =>
     val < 20 ? '#ef4444' : val < 50 ? '#fbbf24' : '#4ade80';
 
-  const displayItem = item as IGearItemDisplay;
-
   const canEquip = !isSelected && !isBroken && !!onEquip;
 
   return (
-    <div
-      className={[
-        styles['gear-item'],
-        isSelected ? styles['gear-item--equipped'] : '',
-        isBroken ? styles['gear-item--broken'] : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
+    <ItemCard
+      icon={item.icon}
+      name={
+        <>
+          {name}
+          {item.count !== undefined && item.count > 1 && item.id !== 'none' && (
+            <span className={styles['gear-item__count']}> ×{item.count}</span>
+          )}
+        </>
+      }
+      description={description}
+      stats={item as IGearItemDisplay}
+      isActive={isSelected}
+      isBroken={isBroken}
+      corner={
+        onDelete &&
+        item.uid && (
+          <CircleButton
+            variant="glass"
+            size="sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete(item);
+            }}
+            title={deleteTooltip || t('common.remove')}
+          />
+        )
+      }
+      // In the place of the button: every card ends with the same line.
+      footer={
+        isBroken ? (
+          <div
+            className={`${styles['gear-item__state']} ${styles['gear-item__state--broken']}`}
+          >
+            {t('hud.broken')}
+          </div>
+        ) : isSelected ? (
+          <div
+            className={`${styles['gear-item__state']} ${styles['gear-item__state--equipped']}`}
+          >
+            ✓ {equippedLabel}
+          </div>
+        ) : (
+          actionLabel &&
+          canEquip && (
+            // The whole card is pressed, and Tab stops at the card.
+            <WoodyButton
+              variant="green"
+              size="sm"
+              tabIndex={-1}
+              className={styles['gear-item__action']}
+              label={actionLabel}
+            />
+          )
+        )
+      }
       role="button"
       tabIndex={canEquip ? 0 : -1}
       onKeyDown={activateOnKey}
@@ -77,105 +124,31 @@ export function GearItem({
       }}
       style={{ cursor: canEquip ? 'pointer' : 'default' }}
     >
-      {onDelete && item.uid && (
-        <CircleButton
-          variant={isSelected ? 'brown' : 'glass'}
-          size="sm"
-          className={styles['gear-item__delete-btn']}
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete(item);
-          }}
-          title={deleteTooltip || t('common.remove')}
+      {showConditionBar && conditionVal !== null && (
+        <ConditionBar
+          value={conditionVal}
+          max={100}
+          label={`${t('gear.condition')}: ${conditionVal}%`}
+          styles={styles}
+          color={conditionColor(conditionVal)}
         />
       )}
 
-      {item.icon && (
-        <div className={styles['gear-item__icon']}>
-          <ItemIcon icon={item.icon} />
-        </div>
+      {lineLengthVal !== null && lineTotalVal !== null && (
+        <ConditionBar
+          value={lineLengthVal}
+          max={lineTotalVal}
+          label={`${t('gear.line')}: ${lineLengthVal} / ${lineTotalVal} ${t('units.m')}`}
+          styles={styles}
+          color={
+            lineLengthVal < 20
+              ? '#ef4444'
+              : lineLengthVal < lineTotalVal * 0.3
+                ? '#fbbf24'
+                : '#4ade80'
+          }
+        />
       )}
-
-      <div className={styles['gear-item__info']}>
-        <div className={styles['gear-item__name']}>
-          {name}
-          {item.count !== undefined && item.count > 1 && item.id !== 'none' && (
-            <span className={styles['gear-item__count']}> ×{item.count}</span>
-          )}
-        </div>
-
-        {showConditionBar && conditionVal !== null && (
-          <ConditionBar
-            value={conditionVal}
-            max={100}
-            label={`${t('gear.condition')}: ${conditionVal}%`}
-            styles={styles}
-            color={conditionColor(conditionVal)}
-          />
-        )}
-
-        {lineLengthVal !== null && lineTotalVal !== null && (
-          <ConditionBar
-            value={lineLengthVal}
-            max={lineTotalVal}
-            label={`${t('gear.line')}: ${lineLengthVal} / ${lineTotalVal} ${t('units.m')}`}
-            styles={styles}
-            color={
-              lineLengthVal < 20
-                ? '#ef4444'
-                : lineLengthVal < lineTotalVal * 0.3
-                  ? '#fbbf24'
-                  : '#4ade80'
-            }
-          />
-        )}
-
-        {description && (
-          <div className={styles['gear-item__desc']}>{description}</div>
-        )}
-
-        {(displayItem.maxWeight !== undefined ||
-          displayItem.speed !== undefined ||
-          displayItem.quality !== undefined) && (
-          <div className={styles['gear-item__stats']}>
-            {displayItem.maxWeight !== undefined && (
-              <div className={styles['gear-item__stat']}>
-                {t('gear.stats.maxWeight')}:{' '}
-                <span>
-                  {displayItem.maxWeight} {t('units.kg')}
-                </span>
-              </div>
-            )}
-            {displayItem.speed !== undefined && (
-              <div className={styles['gear-item__stat']}>
-                {t('gear.stats.speed')}: <span>×{displayItem.speed}</span>
-              </div>
-            )}
-            {displayItem.quality !== undefined && (
-              <div className={styles['gear-item__stat']}>
-                {t('gear.stats.quality')}:{' '}
-                <span>{Math.round(displayItem.quality * 100)}%</span>
-              </div>
-            )}
-          </div>
-        )}
-
-        {actionLabel && canEquip && (
-          <div className={styles['gear-item__status--action']}>
-            {actionLabel}
-          </div>
-        )}
-        {isSelected && (
-          <div className={styles['gear-item__status--equipped']}>
-            {equippedLabel}
-          </div>
-        )}
-        {isBroken && (
-          <div className={styles['gear-item__status--broken']}>
-            {t('hud.broken')}
-          </div>
-        )}
-      </div>
-    </div>
+    </ItemCard>
   );
 }
