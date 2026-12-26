@@ -230,6 +230,22 @@ describe('the lake', () => {
     expect(!!debugButton).toBe(isThere);
   });
 
+  it.each([
+    [10000, false],
+    [100, true],
+  ])('offers the echo sounder at the lake: %s coins', (money, isRefused) => {
+    renderApp(<HUD sceneRef={sceneRef} bottomOnly />, {
+      player: { ...player, money, hasEchoSounder: false },
+    });
+    click(button(`${uk.gear_items.echo_sounder.name}: ${uk.shop.buy}`));
+
+    const dialog = find('[role="dialog"]');
+    expect(dialog.textContent).toContain(uk.gear_items.echo_sounder.name);
+    expect(dialog.textContent.includes(uk.shop.notEnoughMoney)).toBe(isRefused);
+    const buy = [...dialog.querySelectorAll('button')].at(-1);
+    expect(buy?.disabled).toBe(isRefused);
+  });
+
   it('runs the commands of the terminal', () => {
     store.dispatch(updateSettings({ onlineMode: false }));
     renderApp(<DebugTerminal onClose={() => {}} />, { player });

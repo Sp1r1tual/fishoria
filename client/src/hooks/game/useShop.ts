@@ -108,17 +108,13 @@ export function useShop() {
     const { quantity } = payload;
     const total = price * quantity;
 
-    if (money < total) {
-      notifyError(t('shop.notEnoughMoney'));
-      return;
-    }
-
     setModal({
       isOpen: true,
       title,
       message: t('shop.confirmMessage', { qty: quantity, name }),
       icon,
       price: total,
+      refusal: money < total ? t('shop.notEnoughMoney') : undefined,
       onConfirm: async () => {
         closeModal();
         try {

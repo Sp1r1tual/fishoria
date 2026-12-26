@@ -155,6 +155,7 @@ export function Shop() {
         message={modal.message}
         icon={modal.icon}
         price={modal.price}
+        refusal={modal.refusal}
         coinIcon={coinIcon}
         onConfirm={modal.onConfirm}
         onCancel={closeModal}

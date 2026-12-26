@@ -18,6 +18,7 @@ interface IConfirmChoiceModalProps {
   onCancel: () => void;
   icon?: string;
   price?: number;
+  refusal?: string;
   coinIcon?: string;
   isLoading?: boolean;
   confirmButtonVariant?: 'green' | 'brown' | 'red';
@@ -33,6 +34,7 @@ export function ConfirmChoiceModal({
   onCancel,
   icon,
   price,
+  refusal,
   coinIcon,
   isLoading = false,
   confirmButtonVariant = 'green',
@@ -63,6 +65,7 @@ export function ConfirmChoiceModal({
             <strong>{formatNumber(price)}</strong>
           </div>
         )}
+        {refusal && <p className={styles.refusal}>{refusal}</p>}
 
         <div className={styles.actions}>
           <WoodyButton
@@ -73,7 +76,7 @@ export function ConfirmChoiceModal({
           />
           <WoodyButton
             variant={confirmButtonVariant}
-            disabled={isLoading}
+            disabled={isLoading || !!refusal}
             onClick={onConfirm}
             label={confirmLabel || t('shop.buy')}
           />

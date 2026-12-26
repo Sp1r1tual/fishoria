@@ -543,8 +543,10 @@ describe('the shop', () => {
     });
     const shop = probe(useShop);
     act(() => buy(shop.current));
-    expect(shop.current.modal.isOpen).toBe(false);
-    expect(toasts()).toEqual([uk.shop.notEnoughMoney]);
+    expect(shop.current.modal).toMatchObject({
+      isOpen: true,
+      refusal: uk.shop.notEnoughMoney,
+    });
   });
 
   it('does not sell a second echo sounder', () => {

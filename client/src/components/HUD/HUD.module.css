@@ -171,6 +171,11 @@
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
 
+.hud__slot-icon--missing {
+  opacity: 0.38;
+  filter: grayscale(1);
+}
+
 .hud__exit-svg {
   width: 24px;
   height: 24px;

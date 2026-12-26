@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { HUDSlot } from '../HUDSlot/HUDSlot';
+import { EchoSounderSlot } from './EchoSounderSlot';
 import { BaitPicker } from '../BaitPicker/BaitPicker';
 import { GroundbaitPicker } from '../GroundbaitPicker/GroundbaitPicker';
 import { GearParameterPicker } from '../GearParameterPicker/GearParameterPicker';
@@ -13,7 +14,6 @@ import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
 import keepnetIcon from '@/assets/ui/keepnet.webp';
 import equipmentIcon from '@/assets/ui/equipment.webp';
-import echoSounderIcon from '@/assets/ui/echo_sounder.webp';
 
 import styles from '@/components/HUD/HUD.module.css';
 
@@ -56,19 +56,11 @@ export const HUDActionButtons = React.memo(function HUDActionButtons({
         <img src={equipmentIcon} className={styles['hud__slot-icon']} alt="" />
       </HUDSlot>
 
-      {hasEchoSounder && (
-        <HUDSlot
-          label={t('gear_items.echo_sounder.name')}
-          onClick={onToggleEchoSounder}
-          isPressed={isEchoSounderActive}
-        >
-          <img
-            src={echoSounderIcon}
-            className={styles['hud__slot-icon']}
-            alt=""
-          />
-        </HUDSlot>
-      )}
+      <EchoSounderSlot
+        isOwned={hasEchoSounder}
+        isActive={isEchoSounderActive}
+        onToggle={onToggleEchoSounder}
+      />
 
       <BaitPicker
         sceneRef={sceneRef}

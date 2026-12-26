@@ -1,10 +1,5 @@
 export type ScreenType =
-  | 'mainMenu'
-  | 'lakeSelect'
-  | 'game'
-  | 'shop'
-  | 'inventory'
-  | 'gear';
+  'mainMenu' | 'lakeSelect' | 'game' | 'shop' | 'inventory' | 'gear';
 
 export interface IToast {
   id: string;
@@ -15,11 +10,7 @@ export interface IToast {
 }
 
 export type UniversalModalType =
-  | 'default'
-  | 'info'
-  | 'success'
-  | 'warning'
-  | 'danger';
+  'default' | 'info' | 'success' | 'warning' | 'danger';
 
 export interface IModalConfig {
   isOpen: boolean;
@@ -31,6 +22,7 @@ export interface IModalConfig {
   cancelLabel?: string;
   icon?: string;
   price?: number;
+  refusal?: string;
   coinIcon?: string;
   isLoading?: boolean;
   closeButtonVariant?: 'red' | 'brown' | 'glass' | 'danger' | 'wooden';
