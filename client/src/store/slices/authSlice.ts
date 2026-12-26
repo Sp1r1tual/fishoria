@@ -53,6 +53,10 @@ const authSlice = createSlice({
   },
 });
 
+/** Only shows the tools: every order of a moderator is checked by the server. */
+export const selectIsModerator = ({ auth }: { auth: AuthState }): boolean =>
+  auth.user?.role === 'MODERATOR';
+
 export const { setUser, clearAuth, setLoading, setInitialized, logout } =
   authSlice.actions;
 export default authSlice.reducer;

@@ -1,0 +1,199 @@
+/* Lies over the lake down to the bar, but lets the pointer through to it. */
+.readings {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 1;
+  gap: 7px;
+  width: 250px;
+  min-height: 0;
+  padding: 10px 12px;
+  overflow: hidden;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  background: rgba(13, 21, 40, 0.86);
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.readings > * {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.fps {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  color: var(--clr-muted);
+}
+
+.phase,
+.place b {
+  color: var(--clr-accent);
+  font-size: 0.85rem;
+}
+
+.meters {
+  display: grid;
+  gap: 5px;
+}
+
+.meter {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+}
+
+.meter dt {
+  color: var(--clr-muted);
+}
+
+.meter dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.bar {
+  --bar-height: 6px;
+  flex: 1;
+}
+
+.value {
+  width: 36px;
+  text-align: right;
+}
+
+.place {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.place,
+.hint {
+  padding-top: 7px;
+  color: var(--clr-muted);
+  border-top: 1px solid var(--inset-border);
+}
+
+.silent {
+  color: var(--clr-muted);
+  font-size: 0.68rem;
+}
+
+/* What does not fit goes to the next column, out of sight: no cut rows. */
+.readings > .fish {
+  display: flex;
+  flex: 0 1 auto;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.fish li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  column-gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding-bottom: 5px;
+}
+
+.fish img {
+  width: 34px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.name {
+  overflow: hidden;
+  color: #fff;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name small {
+  margin-left: 6px;
+  color: var(--clr-muted);
+  font-size: 0.68rem;
+  font-weight: 400;
+}
+
+.factors {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2 / -1;
+  gap: 0 8px;
+  font-size: 0.68rem;
+}
+
+.good {
+  color: #86efac;
+}
+
+.bad {
+  color: #fca5a5;
+}
+
+@media (max-width: 1080px) {
+  .readings {
+    width: 220px;
+    padding: 7px 9px;
+    font-size: 0.68rem;
+  }
+
+  .fps {
+    top: 8px;
+    right: 9px;
+  }
+}
+
+/* A phone on its side: only the numbers, and the likeliest fish. */
+@media (max-height: 480px) {
+  .readings {
+    gap: 4px;
+  }
+
+  .meters {
+    grid-template-columns: 1fr 1fr;
+    gap: 1px 14px;
+  }
+
+  .meter {
+    grid-template-columns: 1fr auto;
+  }
+
+  .meter:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+
+  .place,
+  .hint {
+    padding-top: 4px;
+  }
+
+  .fish li {
+    padding-bottom: 1px;
+  }
+
+  .fish img {
+    height: 17px;
+  }
+
+  .bar,
+  .factors,
+  .silent {
+    display: none;
+  }
+}

@@ -17,13 +17,11 @@ const PULSE_S = 2;
 interface IActionControlProps {
   sceneRef: React.RefObject<LakeScene | null>;
   isSpinningRod: boolean;
-  localDebugActive: boolean;
 }
 
 export const ActionControl = React.memo(function ActionControl({
   sceneRef,
   isSpinningRod,
-  localDebugActive,
 }: IActionControlProps) {
   const { t } = useTranslation();
   const reelBtnRef = useRef<HTMLDivElement>(null);
@@ -55,9 +53,6 @@ export const ActionControl = React.memo(function ActionControl({
       let glow = 'none';
 
       if (phase === 'waiting') {
-        if (localDebugActive)
-          bg = `rgb(${255 - biteValue * 95}, ${255 - biteValue * 90}, 255)`;
-
         if (isSpinningRod) {
           if (biteValue > 0.05) {
             reelBtnRef.current.classList.add(
@@ -128,16 +123,11 @@ export const ActionControl = React.memo(function ActionControl({
       updateReelBtn(currentTension, currentBite);
     });
 
-    const unsubDebug = GameEvents.on('debug', () => {
-      updateReelBtn(currentTension, currentBite);
-    });
-
     return () => {
       if (unsubTension) unsubTension();
       if (unsubBite) unsubBite();
-      if (unsubDebug) unsubDebug();
     };
-  }, [phase, localDebugActive, isSpinningRod]);
+  }, [phase, isSpinningRod]);
 
   const handleHookFish = () => sceneRef.current?.hookFishExternal();
   const handleReel = (on: boolean) => sceneRef.current?.setPlayerReeling(on);

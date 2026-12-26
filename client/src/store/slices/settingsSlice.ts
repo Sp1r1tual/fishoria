@@ -20,7 +20,6 @@ const loadSettings = (): ISettingsState => {
     musicVolume: 50,
     sfxVolume: 80,
     ambientVolume: 60,
-    debugMode: false,
     language: getInitialLanguage(),
     onlineMode: true,
     biteNotifications: false,

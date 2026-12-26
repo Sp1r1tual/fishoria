@@ -23,10 +23,9 @@ import styles from './LakeInfo.module.css';
 
 interface ILakeInfoProps {
   sceneRef: React.RefObject<LakeScene | null>;
-  isDebugActive?: boolean;
 }
 
-export function LakeInfo({ sceneRef, isDebugActive }: ILakeInfoProps) {
+export function LakeInfo({ sceneRef }: ILakeInfoProps) {
   const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
 
   const { t } = useTranslation();
@@ -138,14 +137,7 @@ export function LakeInfo({ sceneRef, isDebugActive }: ILakeInfoProps) {
 
   return (
     <div className={styles['lake-info-wrapper']}>
-      <div
-        className={[
-          styles['lake-info'],
-          isDebugActive ? styles['lake-info--debug'] : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-      >
+      <div className={styles['lake-info']}>
         <div className={styles['lake-info__name']}>
           {currentLakeId ? t(`lakes.${currentLakeId}.name`) : '–'}
         </div>

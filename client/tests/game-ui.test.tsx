@@ -11,12 +11,13 @@ import {
   SHOP_RODS,
 } from '@/common/configs/game';
 import { DAILY_REWARDS } from '@/common/configs/game/daily-rewards.config';
-import type { IPlayerProfile } from '@/common/types';
+import type { IPlayerProfile, IUser, UserRole } from '@/common/types';
 import { getBaitName, isLure } from '@/common/utils/bait.util';
 import { NotFound } from '@/components/errors/NotFound';
 import { LossSync } from '@/components/GameCanvas/LossSync';
 import { Gear } from '@/components/Gear/Gear';
 import { ActionControl } from '@/components/HUD/ActionControl/ActionControl';
+import { DebugTerminal } from '@/components/HUD/DebugTerminal/DebugTerminal';
 import { HUD } from '@/components/HUD/HUD';
 import overload from '@/components/HUD/OverloadOverlay/OverloadOverlay.module.css';
 import { Picker } from '@/components/HUD/Picker/Picker';
@@ -30,6 +31,7 @@ import { DailyRewardModal } from '@/components/UI/modals/DailyRewardModal/DailyR
 import { WoodySelect } from '@/components/UI/WoodySelect/WoodySelect';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { GameEvents } from '@/game/engine/GameEvents';
+import { TimeManager } from '@/game/managers/TimeManager';
 import { store } from '@/store/store';
 import {
   resetGame,
@@ -37,6 +39,7 @@ import {
   setLossEvent,
   setPhase,
 } from '@/store/slices/gameSlice';
+import { clearAuth, setUser } from '@/store/slices/authSlice';
 import { updateSettings } from '@/store/slices/settingsSlice';
 
 import uk from '../public/locales/uk/translation.json';
@@ -214,6 +217,35 @@ describe('the lake', () => {
     expect(count(overload.overlay)).toBe(1);
   });
 
+  it.each<[UserRole, boolean]>([
+    ['PLAYER', false],
+    ['MODERATOR', true],
+  ])('%s: the debug button is there: %s', (role, isThere) => {
+    store.dispatch(setUser({ id: 'u1', role } as IUser));
+    renderApp(<HUD sceneRef={sceneRef} bottomOnly />, { player });
+    const debugButton = document.querySelector(
+      `[aria-label="${uk.debug.title}"]`,
+    );
+    act(() => {
+      store.dispatch(clearAuth());
+    });
+    expect(!!debugButton).toBe(isThere);
+  });
+
+  it('runs the commands of the terminal', () => {
+    store.dispatch(updateSettings({ onlineMode: false }));
+    renderApp(<DebugTerminal onClose={() => {}} />, { player });
+    click(button(uk.debug.terminal));
+    const log = () => find('[role="log"]').textContent;
+
+    click(button(uk.weather.rain));
+    expect(store.getState().game.weather).toBe('rain');
+    expect(log()).toContain('weather rain');
+
+    click(button('12:00'));
+    expect(TimeManager.getTime('game').getUTCHours()).toBe(12);
+  });
+
   it('holds the reel until the button is released', () => {
     const setPlayerReeling = vi.fn();
     const scene = { setPlayerReeling } as unknown as LakeScene;
@@ -221,11 +253,7 @@ describe('the lake', () => {
       store.dispatch(setPhase('reeling'));
     });
     renderApp(
-      <ActionControl
-        sceneRef={{ current: scene }}
-        isSpinningRod={false}
-        localDebugActive={false}
-      />,
+      <ActionControl sceneRef={{ current: scene }} isSpinningRod={false} />,
     );
     const reel = find(`[aria-label="${uk.hud.reel}"]`);
     const capture = vi.fn();

@@ -10,11 +10,13 @@
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
-  --night-intensity: 0;
+  /* Of the plates over the lake: the blue of the menu, lighter at night, when
+     the lake itself is dark. */
+  --hud-glass: rgba(20, 32, 56, 0.7);
 }
 
 .hud--night {
-  --night-intensity: 1;
+  --hud-glass: rgba(92, 122, 168, 0.24);
 }
 
 .hud--loading {
@@ -42,6 +44,8 @@
 
 .hud__top {
   display: flex;
+  flex: 1;
+  min-height: 0;
   justify-content: space-between;
   align-items: flex-start;
   gap: 20px;
@@ -58,11 +62,17 @@
   pointer-events: all;
 }
 
+/* As high as the lake, for the panel of the debug mode. */
 .hud__top-left {
   flex: 1;
   display: flex;
-  justify-content: flex-start;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: stretch;
+  gap: 2px;
   min-width: 0;
+  min-height: 0;
+  pointer-events: none;
 }
 
 .hud__top-center {
@@ -75,6 +85,7 @@
 }
 
 .hud__top-right {
+  z-index: 60;
   flex: 1;
   display: flex;
   justify-content: flex-end;
@@ -88,6 +99,12 @@
   justify-content: flex-end;
   gap: 20px;
   width: 100%;
+}
+
+.hud__exit-wrapper button::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
 }
 
 .hud__exit-wrapper {
@@ -122,7 +139,7 @@
   justify-content: center;
   gap: 25px;
   height: 100%;
-  background: var(--pattern-wood-url), #3d2b1f;
+  background: url('@/assets/trophies/bar.webp') 50% 0 / auto 100%;
   border-top: 4px solid #2b1d12;
   padding: 8px calc(var(--hud-side) + var(--hud-debug-space))
     calc(12px + var(--safe-bottom));
@@ -195,7 +212,7 @@
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 8px;
   color: rgba(255, 255, 255, 0.8);
-  font-family: 'Courier New', Courier, monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 700;
   display: flex;
@@ -230,18 +247,16 @@
 }
 
 .hud__debug-btn--active {
-  background: rgba(239, 68, 68, 0.4);
-  border-color: rgba(239, 68, 68, 0.8);
-  box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
-  color: #fff;
+  background: rgba(20, 32, 56, 0.92);
+  border-color: var(--clr-accent);
+  color: var(--clr-accent);
 }
 
 @media (hover: hover) {
   .hud__debug-btn--active:hover {
-    background: rgba(239, 68, 68, 0.65);
-    border-color: rgba(239, 68, 68, 1);
-    box-shadow: 0 0 20px rgba(239, 68, 68, 0.8);
-    transform: scale(1.05);
+    background: rgb(30, 46, 78);
+    border-color: var(--clr-accent);
+    color: var(--clr-accent);
   }
 }
 

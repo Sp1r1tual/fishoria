@@ -1,11 +1,10 @@
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { useState, useEffect, useCallback } from 'react';
+import { lazy, Suspense, useState, useEffect, useCallback } from 'react';
 
 import type { IOwnedGearItem } from '@/common/types';
 
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
-import { DebugTerminal } from './DebugTerminal/DebugTerminal';
 import { LakeInfo } from './LakeInfo/LakeInfo';
 import { TensionIndicator } from './TensionIndicator/TensionIndicator';
 import { LureDepthIndicator } from './LureDepthIndicator/LureDepthIndicator';
@@ -19,6 +18,7 @@ import { GameChat } from './GameChat/GameChat';
 import { useAppSelector } from '@/hooks/core/useAppStore';
 import { useExitLake } from '@/hooks/game/useExitLake';
 import { usePlayerQuery } from '@/queries/player.queries';
+import { selectIsModerator } from '@/store/slices/authSlice';
 
 import { GameEvents } from '@/game/engine/GameEvents';
 import { TimeManager } from '@/game/managers/TimeManager';
@@ -28,13 +28,29 @@ import { getLakeById } from '@/common/configs/game';
 import { SHOP_HOOKS, SHOP_RODS } from '@/common/configs/game';
 import { TIME_SYSTEM } from '@/common/configs/game/system.config';
 
+import { LineIcon } from '../UI/icons/LineIcon';
+
 import styles from './HUD.module.css';
+
+// Players never load these two.
+const DebugTerminal = lazy(() =>
+  import('./DebugTerminal/DebugTerminal').then((m) => ({
+    default: m.DebugTerminal,
+  })),
+);
+
+const DebugReadings = lazy(() =>
+  import('./DebugReadings/DebugReadings').then((m) => ({
+    default: m.DebugReadings,
+  })),
+);
 
 interface IHUDProps {
   sceneRef: React.RefObject<LakeScene | null>;
   topOnly?: boolean;
   bottomOnly?: boolean;
   debugActive?: boolean;
+  isEchoSounderActive?: boolean;
   isLoading?: boolean;
 }
 
@@ -43,12 +59,14 @@ export function HUD({
   topOnly = false,
   bottomOnly = false,
   debugActive = false,
+  isEchoSounderActive = false,
   isLoading = false,
 }: IHUDProps) {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const { data: player } = usePlayerQuery();
 
+  const isModerator = useAppSelector(selectIsModerator);
   const currentLakeId = useAppSelector((s) => s.game.currentLakeId);
 
   const rodInstance = player?.gearItems.find(
@@ -89,30 +107,6 @@ export function HUD({
 
   const curLake = currentLakeId ? getLakeById(currentLakeId) : null;
 
-  const [localDebugActive, setLocalDebugActive] = useState(debugActive);
-  const [localEchoActive, setLocalEchoActive] = useState(false);
-
-  useEffect(() => {
-    setLocalDebugActive(debugActive);
-  }, [debugActive]);
-
-  useEffect(() => {
-    setLocalDebugActive(sceneRef.current?.isDebugVisible() ?? debugActive);
-    setLocalEchoActive(sceneRef.current?.isEchoSounderVisible() ?? false);
-
-    const unsubDebug = GameEvents.on('debug', (val) =>
-      setLocalDebugActive(val),
-    );
-    const unsubEcho = GameEvents.on('echoSounder', (val) =>
-      setLocalEchoActive(val),
-    );
-
-    return () => {
-      unsubDebug();
-      unsubEcho();
-    };
-  }, [sceneRef, debugActive]);
-
   const exitLake = useExitLake(sceneRef);
 
   const handleExit = () => {
@@ -122,8 +116,7 @@ export function HUD({
 
   const handleToggleEchoSounder = useCallback(() => {
     sceneRef.current?.toggleEchoSounder();
-    setLocalEchoActive(sceneRef.current?.isEchoSounderVisible() ?? false);
-  }, [sceneRef, setLocalEchoActive]);
+  }, [sceneRef]);
 
   const isGearBroken = playerRodIsBroken || playerReelIsBroken;
   const isGearMissing = !hasRod || !hasReel || !hasLine || !hasHook;
@@ -174,25 +167,31 @@ export function HUD({
           {!isLoading && (
             <>
               <div className={styles['hud__top-left']}>
-                <LakeInfo
-                  sceneRef={sceneRef}
-                  isDebugActive={localDebugActive}
-                />
+                <LakeInfo sceneRef={sceneRef} />
+                {isModerator && debugActive && (
+                  <Suspense fallback={null}>
+                    <DebugReadings sceneRef={sceneRef} />
+                  </Suspense>
+                )}
               </div>
 
               <div className={styles['hud__top-center']}>
                 <LevelBar />
-                <DebugTerminal
-                  isVisible={localDebugActive}
-                  onClose={() => sceneRef.current?.toggleDebug()}
-                />
+                {isModerator && (
+                  <Suspense fallback={null}>
+                    <DebugTerminal
+                      isVisible={debugActive}
+                      onClose={() => sceneRef.current?.toggleDebug()}
+                    />
+                  </Suspense>
+                )}
               </div>
             </>
           )}
 
           <div className={styles['hud__top-right']}>
             <div className={styles['hud__top-right-group']}>
-              {onlineMode && !isLoading && <GameChat isNight={isNight} />}
+              {onlineMode && !isLoading && <GameChat key={currentLakeId} />}
 
               <div
                 className={`${styles['hud__exit-wrapper']} ${
@@ -207,22 +206,15 @@ export function HUD({
                   onClick={handleExit}
                   title={t('hud.titles.goHome')}
                   icon={
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                    <LineIcon
+                      size={24}
+                      strokeWidth={2.5}
                       className={styles['hud__exit-svg']}
                     >
                       <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
                       <polyline points="16 17 21 12 16 7" />
                       <line x1="21" x2="9" y1="12" y2="12" />
-                    </svg>
+                    </LineIcon>
                   }
                 />
               </div>
@@ -238,31 +230,26 @@ export function HUD({
             isSpinningRod={isSpinningRod}
             needsAttention={needsAttention}
             hasEchoSounder={hasEchoSounder}
-            localEchoActive={localEchoActive}
+            isEchoSounderActive={isEchoSounderActive}
             onToggleEchoSounder={handleToggleEchoSounder}
           />
 
-          <TensionIndicator
-            debugActive={localDebugActive}
-            isSpinning={isSpinningRod}
-          />
+          <TensionIndicator />
 
-          <ActionControl
-            sceneRef={sceneRef}
-            isSpinningRod={isSpinningRod}
-            localDebugActive={localDebugActive}
-          />
+          <ActionControl sceneRef={sceneRef} isSpinningRod={isSpinningRod} />
 
-          <button
-            type="button"
-            className={`${styles['hud__debug-btn']} ${localDebugActive ? styles['hud__debug-btn--active'] : ''}`}
-            aria-pressed={localDebugActive}
-            onClick={() => sceneRef.current?.toggleDebug()}
-            title={t('debug.title')}
-            aria-label={t('debug.title')}
-          >
-            &lt;/&gt;
-          </button>
+          {isModerator && (
+            <button
+              type="button"
+              className={`${styles['hud__debug-btn']} ${debugActive ? styles['hud__debug-btn--active'] : ''}`}
+              aria-pressed={debugActive}
+              onClick={() => sceneRef.current?.toggleDebug()}
+              title={t('debug.title')}
+              aria-label={t('debug.title')}
+            >
+              &lt;/&gt;
+            </button>
+          )}
         </div>
       )}
 
@@ -274,7 +261,7 @@ export function HUD({
         </>
       )}
 
-      {showBottom && (debugActive || localEchoActive) && curLake && (
+      {showBottom && (debugActive || isEchoSounderActive) && curLake && (
         <div className={styles['hud__legend-container']}>
           <DebugLegend
             minDepth={curLake.depthMap.minDepth}

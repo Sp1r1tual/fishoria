@@ -22,7 +22,7 @@ interface IHUDActionButtonsProps {
   isSpinningRod: boolean;
   needsAttention: boolean;
   hasEchoSounder: boolean;
-  localEchoActive: boolean;
+  isEchoSounderActive: boolean;
   onToggleEchoSounder: () => void;
 }
 
@@ -31,7 +31,7 @@ export const HUDActionButtons = React.memo(function HUDActionButtons({
   isSpinningRod,
   needsAttention,
   hasEchoSounder,
-  localEchoActive,
+  isEchoSounderActive,
   onToggleEchoSounder,
 }: IHUDActionButtonsProps) {
   const { t } = useTranslation();
@@ -60,7 +60,7 @@ export const HUDActionButtons = React.memo(function HUDActionButtons({
         <HUDSlot
           label={t('gear_items.echo_sounder.name')}
           onClick={onToggleEchoSounder}
-          isPressed={localEchoActive}
+          isPressed={isEchoSounderActive}
         >
           <img
             src={echoSounderIcon}

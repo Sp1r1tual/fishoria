@@ -19,6 +19,7 @@ import {
   setThrownGroundbait,
   setLossEvent,
 } from '@/store/slices/gameSlice';
+import { selectIsModerator } from '@/store/slices/authSlice';
 import { addToast } from '@/store/slices/uiSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
 import {
@@ -399,6 +400,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           onTimeOfDayChange: (tod) => {
             audioRef.current.onTimeOfDayChange(currentLakeId, tod);
           },
+          canDebug: () => selectIsModerator(store.getState()),
           onDebugToggle: (visible) => setDebugActive(visible),
           onEchoSounderToggle: (visible) => setIsEchoSounderActive(visible),
           onGearDamaged: (rodDamage, reelDamage) => {

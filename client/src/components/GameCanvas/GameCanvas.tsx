@@ -12,8 +12,14 @@ import styles from './GameCanvas.module.css';
 export function GameCanvas() {
   const currentLakeId = useAppSelector((s) => s.game.currentLakeId);
 
-  const { containerRef, sceneRef, isLoading, debugActive, isSnagActive } =
-    useGameScene({ currentLakeId });
+  const {
+    containerRef,
+    sceneRef,
+    isLoading,
+    debugActive,
+    isEchoSounderActive,
+    isSnagActive,
+  } = useGameScene({ currentLakeId });
 
   return (
     <div className={styles['game-canvas__wrapper']}>
@@ -40,7 +46,12 @@ export function GameCanvas() {
       </div>
 
       <div className={styles['game-canvas__hud-tray']}>
-        <HUD sceneRef={sceneRef} bottomOnly debugActive={debugActive} />
+        <HUD
+          sceneRef={sceneRef}
+          bottomOnly
+          debugActive={debugActive}
+          isEchoSounderActive={isEchoSounderActive}
+        />
       </div>
       {isSnagActive && (
         <SnagMinigame

@@ -5,7 +5,6 @@ export interface ISettingsState {
   musicVolume: number;
   sfxVolume: number;
   ambientVolume?: number;
-  debugMode?: boolean;
   language?: 'en' | 'uk';
   onlineMode?: boolean;
   biteNotifications?: boolean;

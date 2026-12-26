@@ -163,6 +163,43 @@ describe('LakeScene when the tackle is lost', () => {
   });
 });
 
+describe('LakeScene.toggleDebug', () => {
+  const createScene = (canDebug?: () => boolean) => {
+    const onDebugToggle = vi.fn();
+    const scene = new LakeScene(
+      LAKES[0],
+      {
+        ...createCallbacks(),
+        onDebugToggle,
+        canDebug,
+      } as unknown as ILakeSceneCallbacks,
+      'game',
+    );
+    Object.assign(scene, { updateLayerVisibility: vi.fn() });
+    return { scene, onDebugToggle };
+  };
+
+  it.each([undefined, () => false])('does nothing for a player', (canDebug) => {
+    const { scene, onDebugToggle } = createScene(canDebug);
+    scene.toggleDebug();
+    expect(scene.isDebugVisible()).toBe(false);
+    expect(onDebugToggle).not.toHaveBeenCalled();
+  });
+
+  it('can be closed by the one who is a moderator no more', () => {
+    let isModerator = true;
+    const { scene } = createScene(() => isModerator);
+    scene.toggleDebug();
+    expect(scene.isDebugVisible()).toBe(true);
+
+    isModerator = false;
+    scene.toggleDebug();
+    expect(scene.isDebugVisible()).toBe(false);
+    scene.toggleDebug();
+    expect(scene.isDebugVisible()).toBe(false);
+  });
+});
+
 describe('LakeScene when a fish is hooked', () => {
   // The player reels in a lure and holds the button when the fish strikes.
   it.each([1, 9.5, 30])('keeps the reel going with a %s kg fish', (weight) => {

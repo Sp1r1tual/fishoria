@@ -41,6 +41,8 @@ export interface ILakeSceneCallbacks {
   onPlayerReeling?: (isReeling: boolean) => void;
   onTimeOfDayChange?: (tod: TimeOfDayType) => void;
   onGroundbaitExpired?: () => void;
+  /** Whether this player may look under the water; without it nobody may. */
+  canDebug?: () => boolean;
   onDebugToggle?: (visible: boolean) => void;
   onEchoSounderToggle?: (visible: boolean) => void;
   onGearDamaged?: (rodDamage: number, reelDamage: number) => void;
@@ -68,6 +70,41 @@ export interface IScene {
 export interface IVec2 {
   x: number;
   y: number;
+}
+
+/** What makes a bite more or less likely: 1 changes nothing. */
+export interface IBiteFactors {
+  depth: number;
+  bait: number;
+  time: number;
+  weather: number;
+  groundbait: number;
+  rig: number;
+}
+
+/** The place under the pointer, with the likeliest fish first. */
+export interface IDebugPlace {
+  depthM: number;
+  /** Where the bait would be here. */
+  baitDepthM: number;
+  fish: {
+    speciesId: string;
+    /** Per second. */
+    chance: number;
+    depthRange: { min: number; max: number };
+    factors: IBiteFactors;
+  }[];
+}
+
+export interface IDebugReadings {
+  phase: GamePhaseType;
+  /** The four below are percents. */
+  bite: number;
+  tension: number;
+  escape: number;
+  snag: number;
+  /** Of the bait, and of the bottom under it; null before the cast. */
+  bait: { depthM: number; groundDepthM: number } | null;
 }
 
 export type GameUiEventMap = {

@@ -1,9 +1,14 @@
 import { Container } from 'pixi.js';
 import { describe, expect, it, vi } from 'vitest';
 
+import { LAKES } from '@/common/configs/game';
 import { FloatEntity } from '@/game/engine/entities/FloatEntity';
 import { getMistStrength } from '@/game/engine/rendering/MorningMist';
 import { MAX_WAVES, WaterWaves } from '@/game/engine/rendering/WaterWaves';
+import { DepthSystem } from '@/game/engine/systems/DepthSystem';
+import { getDepthInArea, getWaterArea } from '@/game/utils/water-area';
+import { getDepthColor, getDepthLevels } from '@/common/utils/depth-scale.util';
+import { getContour } from '@/game/engine/debug/contour';
 
 /** Rings that are drawn now: x, y, age and power of each. */
 const drawn = ({ data }: WaterWaves) =>
@@ -175,5 +180,54 @@ describe('getMistStrength', () => {
     expect(getMistStrength(6, 'rain')).toBeLessThan(
       getMistStrength(6, 'clear') / 2,
     );
+  });
+});
+
+describe.each(LAKES)('the bottom of $id', (lake) => {
+  const depths = new DepthSystem(lake.depthMap);
+  const area = getWaterArea(lake);
+  const at = (nx: number, ny: number) => getDepthInArea(depths, area, nx, ny);
+
+  it('lies under the water, from shore to shore', () => {
+    expect(area.minY).toBeGreaterThan(0);
+    expect(area.maxY).toBeGreaterThan(area.minY);
+    for (const nx of [0, 0.3, 1]) {
+      expect(at(nx, area.minY)).toBeCloseTo(depths.getDepthAt(nx, 0));
+      expect(at(nx, (area.minY + area.maxY) / 2)).toBeCloseTo(
+        depths.getDepthAt(nx, 0.5),
+      );
+      expect(at(nx, area.maxY)).toBeCloseTo(depths.getDepthAt(nx, 1));
+    }
+  });
+
+  it('goes on past its edges as it was there', () => {
+    expect(at(0.5, 0)).toBe(at(0.5, area.minY));
+    expect(at(-1, area.minY)).toBe(at(0, area.minY));
+    expect(at(2, 2)).toBe(at(1, area.maxY));
+  });
+});
+
+describe('the map of the depths', () => {
+  it('draws a line where the depth is equal to the level', () => {
+    // It gets deeper from the left to the right: 0, 2, 4.
+    const slope = [
+      [0, 2, 4],
+      [0, 2, 4],
+    ];
+    const lines = getContour(slope, 3);
+    expect(lines).toHaveLength(1);
+    const [[x1, y1, x2, y2]] = lines;
+    expect([x1, x2]).toEqual([1.5, 1.5]);
+    expect([y1, y2].sort()).toEqual([0, 1]);
+    expect(getContour(slope, 5)).toEqual([]);
+  });
+
+  it('has its own colour for every level of the lake', () => {
+    const colors = getDepthLevels(0.5, 2.7).map((depth) =>
+      getDepthColor((depth - 0.5) / 2.2).join(),
+    );
+    expect(new Set(colors).size).toBe(6);
+    expect(getDepthColor(-1)).toEqual(getDepthColor(0));
+    expect(getDepthColor(2)).toEqual(getDepthColor(1));
   });
 });

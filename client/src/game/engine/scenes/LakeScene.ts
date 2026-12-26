@@ -18,7 +18,10 @@ import type {
   WeatherType,
   RetrieveSpeedType,
   SceneHintType,
+  IDebugPlace,
+  IDebugReadings,
 } from '@/common/types';
+import { roundTo } from '@/common/utils/round.util';
 
 import { SectorSystem } from '../systems/SectorSystem';
 import { DepthSystem } from '../systems/DepthSystem';
@@ -64,12 +67,19 @@ import {
   getBubbleScale,
   isTablet,
 } from '@/game/utils/ScreenUtils';
+import {
+  getDepthInArea,
+  getWaterArea,
+  type IWaterArea,
+} from '@/game/utils/water-area';
 
 import {
   FISH_SPECIES,
   GROUNDBAITS,
   EARLY_HOOK,
   SCENE_TIMING,
+  SNAG,
+  TENSION,
   BITE_DETECTION,
 } from '@/common/configs/game';
 
@@ -103,6 +113,9 @@ interface ISyncStateData {
   equippedLineUid?: string | null;
   equippedHookUid?: string | null;
 }
+
+/** Side of a sector. */
+const SECTOR_PX = 50;
 
 export class LakeScene implements IScene {
   private stage!: Container;
@@ -157,7 +170,7 @@ export class LakeScene implements IScene {
   private birdsEffect!: BirdsEffect;
   private dragonflyEffect!: DragonflyEffect;
   private strikeHintGfx!: Graphics;
-  private allowedAreaBounds = { minY: 0, maxY: 1 };
+  private readonly waterArea: IWaterArea;
 
   private config: ILakeConfig;
   private callbacks: ILakeSceneCallbacks;
@@ -173,6 +186,8 @@ export class LakeScene implements IScene {
   private accumRodWear = 0;
   private accumReelWear = 0;
   private debugActive = false;
+  /** 0–1: how near the bite is. */
+  private interest = 0;
   private echoSounderActive = false;
   private isGearReady = false;
   private uiUpdateTimer = 0;
@@ -205,6 +220,7 @@ export class LakeScene implements IScene {
     timeMode: 'real' | 'game',
   ) {
     this.config = config;
+    this.waterArea = getWaterArea(config);
     this.callbacks = callbacks;
     this.timeMode = timeMode;
   }
@@ -274,32 +290,7 @@ export class LakeScene implements IScene {
     this.drawStrikeHint(W, H);
 
     this.depthSystem = new DepthSystem(this.config.depthMap);
-    this.sectorSystem = new SectorSystem(
-      this.config.fishSpawns,
-      this.config.allowedCastArea,
-      (nx, ny) => {
-        let minY = this.config.environment.waterBoundaryY;
-        let maxY = 1.0;
-        if (
-          this.config.allowedCastArea.type === 'polygon' &&
-          this.config.allowedCastArea.points
-        ) {
-          const ys = this.config.allowedCastArea.points.map((p) => p.y);
-          minY = Math.min(...ys);
-          maxY = Math.max(...ys);
-        }
-        const localNy = (ny - minY) / (maxY - minY);
-        return this.depthSystem.getDepthAt(
-          nx,
-          Math.max(0, Math.min(1, localNy)),
-        );
-      },
-      W,
-      H,
-      50,
-    );
-
-    this.updateAllowedAreaBounds();
+    this.sectorSystem = this.createSectorSystem(W, H);
 
     this.debugLayer = new DebugLayer(
       this.uiLayer,
@@ -372,11 +363,6 @@ export class LakeScene implements IScene {
         const levels: RetrieveSpeedType[] = ['slow', 'normal', 'fast'];
         this.currentRetrieveSpeed = levels[speedIdx - 1];
         GameEvents.emit('retrieveSpeed', this.currentRetrieveSpeed);
-        if (this.debugActive) {
-          console.log(
-            `[DEBUG] RETRIEVE SPEED: ${this.currentRetrieveSpeed.toUpperCase()}`,
-          );
-        }
       },
       () => this.phase,
       () => this.hookConfig?.rigType === 'spinning',
@@ -437,7 +423,10 @@ export class LakeScene implements IScene {
   }
 
   // ─── Debug ─────────────────────────────────────────────────────────────────
+  /** The button, the key and the terminal all come here. */
   toggleDebug(): void {
+    if (!this.debugActive && !this.callbacks.canDebug?.()) return;
+
     this.debugActive = !this.debugActive;
     this.updateLayerVisibility();
     this.callbacks.onDebugToggle?.(this.debugActive);
@@ -446,6 +435,60 @@ export class LakeScene implements IScene {
 
   isDebugVisible(): boolean {
     return this.debugActive;
+  }
+
+  getFps(): number {
+    return Math.round(this.app.ticker.FPS);
+  }
+
+  /** Rounded as they are shown, so that the same picture is the same data. */
+  getDebugReadings(): IDebugReadings {
+    const { value, escapeProgress } = this.tension;
+    const isWaiting = this.phase === 'waiting';
+    const toPercent = (share: number) => Math.round(share * 100);
+
+    return {
+      phase: this.phase,
+      bite: toPercent(this.phase === 'bite' ? 1 : this.interest),
+      tension: toPercent(value),
+      escape:
+        this.phase === 'reeling'
+          ? toPercent(escapeProgress / TENSION.escapeThreshold)
+          : 0,
+      snag: isWaiting
+        ? toPercent(
+            this.snagMechanic.getSnagProgress() / SNAG.spinningSnagGracePeriod,
+          )
+        : 0,
+      bait:
+        this.phase === 'idle'
+          ? null
+          : {
+              depthM: roundTo(this.getBaitDepth(), 1),
+              groundDepthM: roundTo(this.groundDepthM, 1),
+            },
+    };
+  }
+
+  /** Who may bite under the pointer; marks this square on the map. */
+  getDebugPlace(): IDebugPlace | null {
+    const rigType = this.hookConfig?.rigType;
+
+    return this.debugLayer.readPlace({
+      baitType: this.activeBait,
+      timeOfDay: this.timeOfDay,
+      weather: this.weather,
+      rigType,
+      activeGroundbait: this.getWorkingGroundbait(),
+      getBaitDepth: (groundM) => {
+        if (rigType === 'feeder') return groundM;
+        if (rigType !== 'spinning') return Math.min(this.hookDepthM, groundM);
+        // Before the cast: a lure led through the middle of the water.
+        return this.phase === 'idle'
+          ? groundM / 2
+          : Math.min(this.currentLureDepthM, groundM);
+      },
+    });
   }
 
   getPhase(): GamePhaseType {
@@ -467,7 +510,6 @@ export class LakeScene implements IScene {
   private updateLayerVisibility(): void {
     const isVisible = this.debugActive || this.echoSounderActive;
     this.debugLayer.setVisible(isVisible, this.debugActive);
-    this.debugLayer.setLabelsVisible(this.debugActive);
     this.bgRenderer.setDebugVisible(this.debugActive);
   }
 
@@ -807,6 +849,12 @@ export class LakeScene implements IScene {
     return false;
   }
 
+  private getBaitDepth(): number {
+    return this.hookConfig?.rigType === 'spinning'
+      ? this.currentLureDepthM
+      : Math.min(this.hookDepthM, this.groundDepthM);
+  }
+
   isBaitOnBottom(): boolean {
     const depth =
       this.hookConfig?.rigType === 'spinning'
@@ -842,6 +890,18 @@ export class LakeScene implements IScene {
     }, delayMs);
   }
 
+  /** The water cut into squares, each with the fish that live there. */
+  private createSectorSystem(W: number, H: number): SectorSystem {
+    return new SectorSystem(
+      this.config.fishSpawns,
+      this.config.allowedCastArea,
+      (nx, ny) => getDepthInArea(this.depthSystem, this.waterArea, nx, ny),
+      W,
+      H,
+      SECTOR_PX,
+    );
+  }
+
   // ─── Update ────────────────────────────────────────────────────────────────
   update(deltaTime: number): void {
     const isCast = this.phase !== 'idle';
@@ -860,25 +920,7 @@ export class LakeScene implements IScene {
       this.bgRenderer.drawBackground(W, H, this.timeOfDay, this.weather);
     }
 
-    const isFishHookedOrBiting =
-      this.phase === 'bite' || this.phase === 'reeling';
-
-    if (this.debugLayer.isVisible()) {
-      this.debugLayer.setEnv(
-        this.timeOfDay,
-        this.weather,
-        this.getWorkingGroundbait(),
-        this.hookConfig?.rigType,
-        this.activeBait,
-      );
-      this.debugLayer.update(deltaTime);
-    }
-    this.debugLayer.updateSnag(
-      isFishHookedOrBiting ? 0 : this.snagMechanic.getSnagProgress(),
-      this.hookX,
-      this.hookY,
-      isCast,
-    );
+    this.debugLayer.update(deltaTime);
 
     this.updateStrikeHint();
     this.weatherLayer.update(deltaTime, this.timeOfDay);
@@ -903,6 +945,8 @@ export class LakeScene implements IScene {
     } else if (this.phase === 'reeling' && this.hookedFish) {
       this.updateReelingPhaseVisuals(W, H, deltaTime);
     }
+
+    this.interest = maxInterest;
 
     this.totalTime += deltaTime;
 
@@ -980,16 +1024,8 @@ export class LakeScene implements IScene {
       baitName: this.activeBaitName,
       isCast,
       phase: this.phase,
-      groundDepthM: this.groundDepthM,
       scale: perspectiveScale * renderScale,
       rigType: this.hookConfig?.rigType,
-      currentDepthM:
-        this.hookConfig?.rigType === 'spinning'
-          ? this.currentLureDepthM
-          : Math.min(this.hookDepthM, this.groundDepthM),
-      debugActive: this.debugActive,
-      escapeProgress: this.tension.escapeProgress,
-      isSmall: isTablet(W),
     });
 
     const isFloatOut =
@@ -1182,22 +1218,7 @@ export class LakeScene implements IScene {
     }
 
     this.depthSystem = new DepthSystem(this.config.depthMap);
-    this.sectorSystem = new SectorSystem(
-      this.config.fishSpawns,
-      this.config.allowedCastArea,
-      (nx, ny) => {
-        const { minY, maxY } = this.allowedAreaBounds;
-        const localNy = (ny - minY) / (maxY - minY || 0.001);
-        return this.depthSystem.getDepthAt(
-          nx,
-          Math.max(0, Math.min(1, localNy)),
-        );
-      },
-      newW,
-      newH,
-      50,
-    );
-    this.updateAllowedAreaBounds();
+    this.sectorSystem = this.createSectorSystem(newW, newH);
     this.debugLayer.setSystems(this.depthSystem, this.sectorSystem);
     this.debugLayer.resize();
     this.weatherLayer.resize();
@@ -1231,12 +1252,6 @@ export class LakeScene implements IScene {
     this.bgRenderer.destroy();
     releaseBackgrounds(this.backgroundUrls);
   }
-
-  setDebugVisible(visible: boolean): void {
-    this.debugActive = visible;
-    this.updateLayerVisibility();
-    GameEvents.emit('debug', visible);
-  }
   private updateWaitingPhase(W: number, H: number, deltaTime: number): number {
     if (this.hookConfig?.rigType === 'spinning') {
       const lureState = updateSpinningLure({
@@ -1263,16 +1278,7 @@ export class LakeScene implements IScene {
       this.currentLureDepthM = lureState.currentLureDepthM;
       this.groundDepthM = lureState.groundDepthM;
 
-      this.callbacks.onLureDepthChange?.(
-        this.currentLureDepthM,
-        this.groundDepthM,
-      );
-      GameEvents.emit('lureDepth', {
-        depth: this.currentLureDepthM,
-        groundDepth: this.groundDepthM,
-        x: this.hookX,
-        canvasWidth: W,
-      });
+      this.reportLureDepth();
 
       if (lureState.reachedShore) {
         this.resetCast();
@@ -1299,9 +1305,7 @@ export class LakeScene implements IScene {
         timeOfDay: this.timeOfDay,
         weather: this.weather,
         deltaTime: elapsedSec,
-        hookDepthM: isSpinning
-          ? this.currentLureDepthM
-          : Math.min(this.hookDepthM, this.groundDepthM),
+        hookDepthM: this.getBaitDepth(),
         rigType: this.hookConfig?.rigType,
         isMoving: this.playerReeling && isSpinning,
         isOnBottom: this.isBaitOnBottom(),
@@ -1482,8 +1486,20 @@ export class LakeScene implements IScene {
     return this.smoothedInterest;
   }
 
+  private reportLureDepth(): void {
+    this.callbacks.onLureDepthChange?.(
+      this.currentLureDepthM,
+      this.groundDepthM,
+    );
+    GameEvents.emit('lureDepth', {
+      depth: this.currentLureDepthM,
+      groundDepth: this.groundDepthM,
+      x: this.hookX,
+      canvasWidth: this.app.screen.width,
+    });
+  }
+
   private syncEnvironmentDepth(): void {
-    const W = this.app.screen.width;
     this.groundDepthM = this.getGroundDepthAt(this.hookX, this.hookY);
 
     if (this.hookedFish) {
@@ -1493,16 +1509,7 @@ export class LakeScene implements IScene {
     const depthDiff = Math.abs(this.currentLureDepthM - this.lastEmittedDepth);
 
     if (depthDiff > 0.01 || this.uiUpdateTimer >= 0.033) {
-      this.callbacks.onLureDepthChange?.(
-        this.currentLureDepthM,
-        this.groundDepthM,
-      );
-      GameEvents.emit('lureDepth', {
-        depth: this.currentLureDepthM,
-        groundDepth: this.groundDepthM,
-        x: this.hookX,
-        canvasWidth: W,
-      });
+      this.reportLureDepth();
       this.lastEmittedDepth = this.currentLureDepthM;
     }
   }
@@ -1687,12 +1694,12 @@ export class LakeScene implements IScene {
 
   /** Depth of the water at a point of the canvas. */
   private getGroundDepthAt(x: number, y: number): number {
-    const { minY, maxY } = this.allowedAreaBounds;
-    const normX = x / this.app.screen.width;
-    const normY = (y / this.app.screen.height - minY) / (maxY - minY || 0.001);
-    return this.depthSystem.getDepthAt(
-      Math.max(0, Math.min(1, normX)),
-      Math.max(0, Math.min(1, normY)),
+    const { width, height } = this.app.screen;
+    return getDepthInArea(
+      this.depthSystem,
+      this.waterArea,
+      x / width,
+      y / height,
     );
   }
 
@@ -1792,19 +1799,5 @@ export class LakeScene implements IScene {
     this.strikeHintGfx.visible = true;
     this.strikeHintGfx.alpha +=
       (targetAlpha - this.strikeHintGfx.alpha) * (1 - Math.pow(0.95, dt * 60));
-  }
-
-  private updateAllowedAreaBounds(): void {
-    if (
-      this.config.allowedCastArea.type === 'polygon' &&
-      this.config.allowedCastArea.points
-    ) {
-      const ys = this.config.allowedCastArea.points.map((p) => p.y);
-      this.allowedAreaBounds.minY = Math.min(...ys);
-      this.allowedAreaBounds.maxY = Math.max(...ys);
-    } else {
-      this.allowedAreaBounds.minY = this.config.environment.waterBoundaryY;
-      this.allowedAreaBounds.maxY = 1.0;
-    }
   }
 }

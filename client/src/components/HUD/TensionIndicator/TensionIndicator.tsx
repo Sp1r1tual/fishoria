@@ -6,28 +6,17 @@ import { GameEvents } from '@/game/engine/GameEvents';
 
 import styles from './TensionIndicator.module.css';
 
-export function TensionIndicator({
-  debugActive = false,
-  isSpinning = false,
-}: {
-  debugActive?: boolean;
-  isSpinning?: boolean;
-}) {
+export function TensionIndicator() {
   const wrapRef = useRef<HTMLDivElement>(null);
   const tensionBarsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let currentTension = 0;
-    let currentBite = 0;
-    let currentEscapeProgress = 0;
 
     const currentState = store.getState();
     let currentPhase = currentState.game.phase;
-    let localDebugActive = debugActive;
 
     let lastDrawnTension = -1;
-    let lastDrawnBite = -1;
-    let lastDrawnEscape = -1;
     let lastDrawnPhase = '';
 
     let isOverloaded = false;
@@ -51,24 +40,13 @@ export function TensionIndicator({
         (currentTension === 0 && lastDrawnTension > 0) ||
         (currentTension > 0 && lastDrawnTension === 0);
 
-      const hasSignificantBiteChange =
-        Math.abs(currentBite - lastDrawnBite) > 0.005;
-      const hasSignificantEscapeChange =
-        Math.abs(currentEscapeProgress - lastDrawnEscape) > 0.5;
       const hasPhaseChanged = currentPhase !== lastDrawnPhase;
 
-      if (
-        !hasSignificantTensionChange &&
-        !hasSignificantBiteChange &&
-        !hasSignificantEscapeChange &&
-        !hasPhaseChanged
-      ) {
+      if (!hasSignificantTensionChange && !hasPhaseChanged) {
         return;
       }
 
       lastDrawnTension = currentTension;
-      lastDrawnBite = currentBite;
-      lastDrawnEscape = currentEscapeProgress;
       lastDrawnPhase = currentPhase;
 
       const segments = tensionBarsRef.current.children;
@@ -87,12 +65,7 @@ export function TensionIndicator({
         );
       }
 
-      let fillValue = isReelingOrBite ? currentTension : 0;
-      if (currentPhase === 'waiting') {
-        if (localDebugActive) {
-          fillValue = currentBite;
-        }
-      }
+      const fillValue = isReelingOrBite ? currentTension : 0;
 
       for (let i = 0; i < 20; i++) {
         const threshold = i / 20;
@@ -114,15 +87,6 @@ export function TensionIndicator({
       isOverloaded = !!data.isOverloaded;
       isFishPulling = !!data.isFishPulling;
       strain = data.strain ?? 0;
-      currentEscapeProgress = data.escapeProgress || 0;
-      updateUI();
-    });
-    const unsubBite = GameEvents.on('bite', (val) => {
-      currentBite = val;
-      updateUI();
-    });
-    const unsubDebug = GameEvents.on('debug', (val) => {
-      localDebugActive = val;
       updateUI();
     });
     const unsubPhase = GameEvents.on('phase', (val) => {
@@ -142,12 +106,10 @@ export function TensionIndicator({
 
     return () => {
       if (unsubTension) unsubTension();
-      if (unsubBite) unsubBite();
-      if (unsubDebug) unsubDebug();
       if (unsubPhase) unsubPhase();
       unsubStore();
     };
-  }, [debugActive, isSpinning]);
+  }, []);
 
   return (
     <div className={styles['tension__wrap']} ref={wrapRef}>

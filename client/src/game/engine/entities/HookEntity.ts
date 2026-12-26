@@ -6,13 +6,8 @@ interface IHookRenderState {
   baitName: string;
   isCast: boolean;
   phase: string;
-  groundDepthM: number;
   scale?: number;
   rigType?: string;
-  currentDepthM?: number;
-  debugActive?: boolean;
-  escapeProgress?: number;
-  isSmall?: boolean;
 }
 
 /** The end of the line on the water; the float is drawn by FloatEntity. */
@@ -20,8 +15,6 @@ export class HookEntity {
   private container: Container;
   private gfx: Graphics;
   private baitLabel: Text;
-  private debugDepthLabel: Text;
-  private debugEscapeLabel: Text;
   x = 0;
   y = 0;
   baitName = 'Worm';
@@ -36,25 +29,9 @@ export class HookEntity {
       text: '',
       style: new TextStyle({ fontSize: 10, fill: 0xffffff }),
     });
-    this.debugDepthLabel = new Text({
-      text: '',
-      style: new TextStyle({
-        fontSize: 11,
-        fill: 0xffff00,
-        fontWeight: 'bold',
-      }),
-    });
-    this.debugEscapeLabel = new Text({
-      text: '',
-      style: new TextStyle({ fontSize: 11, fill: 0xff4444, fontWeight: '900' }),
-    });
     this.baitLabel.anchor.set(0.5, 1.5);
-    this.debugDepthLabel.anchor.set(-0.5, 0.5);
-    this.debugEscapeLabel.anchor.set(0.5, 4.5);
     this.container.addChild(this.gfx);
     this.container.addChild(this.baitLabel);
-    this.container.addChild(this.debugDepthLabel);
-    this.container.addChild(this.debugEscapeLabel);
     parent.addChild(this.container);
     this.container.visible = false;
   }
@@ -66,13 +43,8 @@ export class HookEntity {
       baitName,
       isCast,
       phase,
-      groundDepthM,
       scale = 1.0,
       rigType = 'float',
-      currentDepthM = 0.0,
-      debugActive = false,
-      escapeProgress = 0,
-      isSmall = false,
     } = state;
 
     this.x = x;
@@ -86,33 +58,6 @@ export class HookEntity {
     this.container.x = x;
     this.container.y = y;
     this.drawHook(phase);
-
-    if (debugActive && isCast) {
-      const targetSize = isSmall ? 9 : 11;
-      if (this.debugDepthLabel.style.fontSize !== targetSize) {
-        this.debugDepthLabel.style.fontSize = targetSize;
-      }
-      if (this.debugEscapeLabel.style.fontSize !== targetSize) {
-        this.debugEscapeLabel.style.fontSize = targetSize;
-      }
-
-      if (phase === 'waiting' || phase === 'bite') {
-        this.debugDepthLabel.visible = true;
-        this.debugDepthLabel.text = `${currentDepthM.toFixed(2)}m / ${groundDepthM.toFixed(2)}m`;
-      } else {
-        this.debugDepthLabel.visible = false;
-      }
-
-      if (phase === 'reeling' && escapeProgress > 0) {
-        this.debugEscapeLabel.visible = true;
-        this.debugEscapeLabel.text = `ESCAPE: ${escapeProgress.toFixed(1)}%`;
-      } else {
-        this.debugEscapeLabel.visible = false;
-      }
-    } else {
-      this.debugDepthLabel.visible = false;
-      this.debugEscapeLabel.visible = false;
-    }
   }
 
   private drawHook(phase: string): void {

@@ -1,33 +1,23 @@
-import type {
-  TimeOfDayType,
-  WeatherType,
-  RigTypeType,
-  BaitTypeType,
-  IGroundbaitConfig,
-} from '@/common/types';
 import type { SectorSystem } from '@/game/engine/systems/SectorSystem';
 
 import { LureFollower } from './LureFollower';
-import { getGroundbaitMultiplier, getLureMultiplier } from './bite-factors';
+import {
+  getBiteChance,
+  getBiteFactors,
+  type IBiteConditions,
+} from './bite-factors';
 
 import { FISH_SPECIES, BITE_DETECTION } from '@/common/configs/game';
 
-interface ISectorBiteParams {
+interface ISectorBiteParams extends IBiteConditions {
   sectorSystem: SectorSystem;
   follower: LureFollower | null;
-  baitType: BaitTypeType;
   hookPixelX: number;
   hookPixelY: number;
   canvasWidth: number;
   canvasHeight: number;
-  timeOfDay: TimeOfDayType;
-  weather: WeatherType;
   deltaTime: number;
-  hookDepthM: number;
-  rigType?: RigTypeType;
   isMoving: boolean;
-  isOnBottom: boolean;
-  activeGroundbait: IGroundbaitConfig | null;
   getPreferredDepthRange: (speciesId: string) => { min: number; max: number };
   /** Seconds the bait has been lying in the water. */
   waitingSec?: number;
@@ -52,23 +42,6 @@ interface ISpeciesChance {
 
 const MIN_CHANCE = 0.001;
 
-/** 1 inside the range the species likes, less the further from it. */
-function getDepthScore(
-  depthM: number,
-  { min, max }: { min: number; max: number },
-): number {
-  if (depthM >= min && depthM <= max) return 1;
-  const gap = Math.min(Math.abs(depthM - min), Math.abs(depthM - max));
-  return Math.max(0, 1 - gap * BITE_DETECTION.verticalGapPenaltyFactor);
-}
-
-function getRigMultiplier(params: ISectorBiteParams): number {
-  if (params.rigType === 'spinning')
-    return BITE_DETECTION.spinningBiteMultiplier;
-  if (params.rigType === 'feeder') return BITE_DETECTION.feederBiteMultiplier;
-  return params.isOnBottom ? BITE_DETECTION.floatBottomBiteMultiplier : 1;
-}
-
 function getPatienceMultiplier(waitingSec: number): number {
   const { graceSec, gainPerSec, maxMultiplier } = BITE_DETECTION.patience;
   return Math.min(
@@ -82,33 +55,16 @@ function getCandidates(
   params: ISectorBiteParams,
   availabilityList: [string, number][],
 ): ISpeciesChance[] {
-  const isSpinning = params.rigType === 'spinning';
-  const rigMultiplier = getRigMultiplier(params);
   const candidates: ISpeciesChance[] = [];
 
   for (const [id, availability] of availabilityList) {
     const config = FISH_SPECIES[id];
     if (!config) continue;
 
-    const depthScore = getDepthScore(
-      params.hookDepthM,
-      params.getPreferredDepthRange(id),
+    const chance = getBiteChance(
+      availability,
+      getBiteFactors(config, params.getPreferredDepthRange(id), params),
     );
-    if (depthScore < 0.1) continue;
-
-    const baitScore = isSpinning
-      ? getLureMultiplier(config, params.baitType)
-      : Number(config.preferredBaits.includes(params.baitType));
-
-    const chance =
-      availability *
-      depthScore *
-      baitScore *
-      (config.activityByTimeOfDay[params.timeOfDay] ?? 0.5) *
-      (config.activityByWeather[params.weather] ?? 1) *
-      getGroundbaitMultiplier(config, params.activeGroundbait) *
-      rigMultiplier;
-
     if (chance >= MIN_CHANCE) candidates.push({ id, chance });
   }
   return candidates;
