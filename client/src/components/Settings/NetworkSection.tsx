@@ -7,8 +7,11 @@ import {
   selectGlobalConnectionStatus,
 } from '@/store/slices/onlineSlice';
 
-import { Toggle } from '../UI/Toggle/Toggle';
+import { CircleButton } from '../UI/buttons/CircleButton/CircleButton';
+import { ReloadIcon } from '../UI/icons/ReloadIcon';
+import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 import { ServiceStatus } from '../UI/ServiceStatus/ServiceStatus';
+import { SettingToggle } from './SettingToggle';
 
 import { OnlineService } from '@/services/online.service';
 import {
@@ -25,8 +28,7 @@ export function NetworkSection() {
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
   const connectionStatus = useAppSelector(selectGlobalConnectionStatus);
 
-  const handleToggle = () => {
-    const nextMode = !onlineMode;
+  const handleToggle = (nextMode: boolean) => {
     dispatch(updateSettings({ onlineMode: nextMode }));
     if (nextMode) {
       dispatch(setSessionOffline(false));
@@ -58,37 +60,34 @@ export function NetworkSection() {
     connectGame();
   };
 
+  const canReconnect =
+    onlineMode &&
+    (connectionStatus === 'offline' || connectionStatus === 'error');
+
   return (
-    <div className={styles['settings__network-row']}>
-      <Toggle
+    <section className={`panel ${styles.section}`}>
+      <SectionHeader title={t('settings.sections.network')}>
+        <div className={styles.status}>
+          <ServiceStatus status={statusType} label={getStatusLabel()} />
+          {canReconnect && (
+            <CircleButton
+              variant="brown"
+              size="md"
+              icon={<ReloadIcon />}
+              title={t('online.reconnect')}
+              onClick={handleReconnect}
+            />
+          )}
+        </div>
+      </SectionHeader>
+
+      <SettingToggle
+        id="online-mode"
         label={t('lakeSelect.playOnline')}
-        isChecked={onlineMode}
+        isChecked={onlineMode === true}
         onChange={handleToggle}
       />
-
-      <div className={styles['settings__network-status-wrapper']}>
-        <ServiceStatus status={statusType} label={getStatusLabel()} />
-
-        {onlineMode &&
-          (connectionStatus === 'offline' || connectionStatus === 'error') && (
-            <button
-              className={styles['settings__reconnect-button']}
-              onClick={handleReconnect}
-              title={t('online.reconnect')}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="16"
-                height="16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
-              </svg>
-            </button>
-          )}
-      </div>
-    </div>
+      <p className={styles.hint}>{t('settings.onlineHint')}</p>
+    </section>
   );
 }

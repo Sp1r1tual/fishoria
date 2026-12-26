@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -7,10 +7,9 @@ import { useNewsState } from '@/hooks/game/useNewsState';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ErrorView } from '../UI/ErrorView/ErrorView';
+import { NewsCard } from './NewsCard';
+import { NewsReader } from './NewsReader';
 import { NewsSkeleton } from './NewsSkeleton';
-import { NewsItem } from './NewsItem';
-
-import type { INews } from '@/services/news.service';
 
 import newsIcon from '@/assets/ui/news.webp';
 
@@ -22,46 +21,22 @@ export function News() {
   const {
     news,
     isLoading,
-    isFetchingNextPage,
-    hasNextPage,
-    fetchNextPage,
     isError,
-    isNextPageError,
     refetch,
     readIds,
     markAsRead,
     markAllAsRead,
     hasUnread,
-  } = useNewsState({ isInfinite: true });
+  } = useNewsState();
 
-  const observerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    // After a failure the player asks for the next page with the button:
-    // the marker is still on screen, so the observer would ask without end.
-    if (!hasNextPage || isFetchingNextPage || isNextPageError) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          fetchNextPage();
-        }
-      },
-      { threshold: 0.1, rootMargin: '100px' },
-    );
-
-    if (observerRef.current) observer.observe(observerRef.current);
-
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, isNextPageError, fetchNextPage]);
-
-  const [isLateContent] = useState(isLoading);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   return (
     <ScreenContainer
-      title={t('news.title', 'News')}
+      title={t('news.title')}
       titleIcon={newsIcon}
       onBack={() => navigate('/')}
+      width="lg"
       headerExtra={
         hasUnread ? (
           <WoodyButton
@@ -73,47 +48,38 @@ export function News() {
         ) : undefined
       }
     >
-      <div className={styles.news__content}>
-        {isLoading ? (
-          <NewsSkeleton />
-        ) : isError ? (
-          <div className="glass fade-in">
-            <ErrorView
-              message={t('news.loadError')}
-              onRetry={() => refetch()}
+      {isLoading ? (
+        <NewsSkeleton />
+      ) : isError ? (
+        <div className="panel fade-in">
+          <ErrorView message={t('news.loadError')} onRetry={() => refetch()} />
+        </div>
+      ) : news.length > 0 ? (
+        <section className={styles.list}>
+          {news.map((item, index) => (
+            <NewsCard
+              key={item.id}
+              item={item}
+              isRead={readIds.includes(item.id)}
+              isMain={index === 0}
+              onOpen={() => {
+                setOpenId(item.id);
+                markAsRead(item.id);
+              }}
             />
-          </div>
-        ) : news.length > 0 ? (
-          <div className={styles.news__list}>
-            {news.map((item: INews, index: number) => (
-              <NewsItem
-                key={item.id}
-                item={item}
-                isRead={readIds.includes(item.id)}
-                index={index}
-                markAsRead={markAsRead}
-              />
-            ))}
-            {isFetchingNextPage && <NewsSkeleton count={1} />}
-            {isNextPageError && !isFetchingNextPage && (
-              <ErrorView
-                message={t('news.loadError')}
-                onRetry={() => fetchNextPage()}
-              />
-            )}
-            <div ref={observerRef} style={{ height: '10px' }} />
-          </div>
-        ) : (
-          <div
-            className={`${styles.news__emptyState} ${isLateContent ? 'fade-in' : ''}`}
-          >
-            <div className={styles.news__emptyIcon} aria-hidden="true">
-              📰
-            </div>
-            <p className={styles.news__emptyMessage}>{t('news.noNews')}</p>
-          </div>
-        )}
-      </div>
+          ))}
+        </section>
+      ) : (
+        <div className={`panel ${styles.empty}`}>
+          <img src={newsIcon} alt="" />
+          <p>{t('news.noNews')}</p>
+        </div>
+      )}
+
+      <NewsReader
+        item={news.find(({ id }) => id === openId)}
+        onClose={() => setOpenId(null)}
+      />
     </ScreenContainer>
   );
 }

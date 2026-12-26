@@ -14,16 +14,12 @@ import {
 import { useAppSelector } from '@/hooks/core/useAppStore';
 import { useLogout } from '@/hooks/core/useLogout';
 import { getAuthErrorText, isAuthError } from '@/common/utils/auth-error.util';
-import {
-  PASSWORD_LENGTH,
-  passwordRules,
-  repeatRules,
-} from '@/common/utils/auth-rules.util';
+import { passwordRules, repeatRules } from '@/common/utils/auth-rules.util';
 
 import { AuthForm } from './AuthForm';
 import { AuthMessage } from './AuthMessage';
 import { AuthNotice } from './AuthNotice';
-import { PasswordField } from './PasswordField';
+import { NewPasswordFields } from './NewPasswordFields';
 
 import styles from './AuthForm.module.css';
 
@@ -128,21 +124,10 @@ export const ResetPasswordForm = () => {
         />
       )}
 
-      <PasswordField
-        label={t('landing.login.password')}
-        error={errors.password}
-        length={PASSWORD_LENGTH}
-        hint={t('landing.register.passwordHint', {
-          count: PASSWORD_LENGTH.min,
-        })}
-        autoComplete="new-password"
-        {...register('password', passwordRules)}
-      />
-      <PasswordField
-        label={t('landing.register.confirmPassword')}
-        error={errors.confirmPassword}
-        autoComplete="new-password"
-        {...register(
+      <NewPasswordFields
+        errors={errors}
+        password={register('password', passwordRules)}
+        confirmation={register(
           'confirmPassword',
           repeatRules(() => getValues('password')),
         )}

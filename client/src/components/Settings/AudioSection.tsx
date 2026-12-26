@@ -10,6 +10,8 @@ import { updateSettings } from '@/store/slices/settingsSlice';
 
 import { isIOS } from '@/common/utils/device.util';
 
+import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
+
 import styles from './Settings.module.css';
 
 export function AudioSection() {
@@ -63,18 +65,17 @@ export function AudioSection() {
   ];
 
   return (
-    <section className={styles['settings__section']}>
-      <h3 className={styles['settings__section-title']}>
-        {t('settings.audio')}
-      </h3>
+    <section className={`panel ${styles.section}`}>
+      <SectionHeader title={t('settings.audio')} />
 
       {channels.map((channel) => (
-        <div key={channel.id} className={styles['settings__field']}>
+        <div key={channel.id} className={styles.channel}>
           <SettingToggle
             id={`${channel.id}-enabled`}
             label={channel.label}
             isChecked={channel.isEnabled}
             onChange={channel.onToggle}
+            value={channel.isEnabled ? `${channel.volume}%` : undefined}
           />
           <AudioSlider
             id={`${channel.id}-volume`}
@@ -88,9 +89,7 @@ export function AudioSection() {
       ))}
 
       {isIOS && (
-        <div className={styles['settings__audio-note']}>
-          {t('settings.iosAudioWarning')}
-        </div>
+        <div className={styles.note}>{t('settings.iosAudioWarning')}</div>
       )}
     </section>
   );

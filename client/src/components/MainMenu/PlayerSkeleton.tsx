@@ -1,11 +1,13 @@
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 
+import { ProgressBar } from '../UI/ProgressBar/ProgressBar';
+
 import styles from './MainMenu.module.css';
 
 export const PlayerSkeleton = () => {
   return (
-    <section className={`glass ${styles['main-menu__player']}`}>
+    <section className={styles['main-menu__player']}>
       <div className={styles['main-menu__player-top']}>
         <div className={styles['main-menu__avatar-img']}>
           <Skeleton
@@ -29,9 +31,11 @@ export const PlayerSkeleton = () => {
               <Skeleton width={80} />
             </div>
           </div>
-          <div className={styles['main-menu__xp-bar']}>
-            <Skeleton height={10} borderRadius={10} />
-          </div>
+          <ProgressBar
+            value={0}
+            max={1}
+            className={styles['main-menu__xp-bar']}
+          />
         </div>
       </div>
 

@@ -7,7 +7,6 @@ import { useRegisterMutation } from '@/queries/auth.queries';
 import { getAuthErrorText } from '@/common/utils/auth-error.util';
 import {
   emailRules,
-  PASSWORD_LENGTH,
   passwordRules,
   repeatRules,
   USERNAME_LENGTH,
@@ -18,7 +17,7 @@ import { AuthField } from './AuthField';
 import { AuthForm } from './AuthForm';
 import { AuthNotice } from './AuthNotice';
 import { LegalNotice } from './LegalNotice';
-import { PasswordField } from './PasswordField';
+import { NewPasswordFields } from './NewPasswordFields';
 
 import styles from './AuthForm.module.css';
 
@@ -91,21 +90,10 @@ export const RegisterForm = ({
         placeholder="mail@example.com"
         {...register('email', emailRules)}
       />
-      <PasswordField
-        label={t('landing.login.password')}
-        error={errors.password}
-        length={PASSWORD_LENGTH}
-        hint={t('landing.register.passwordHint', {
-          count: PASSWORD_LENGTH.min,
-        })}
-        autoComplete="new-password"
-        {...register('password', passwordRules)}
-      />
-      <PasswordField
-        label={t('landing.register.confirmPassword')}
-        error={errors.confirmPassword}
-        autoComplete="new-password"
-        {...register(
+      <NewPasswordFields
+        errors={errors}
+        password={register('password', passwordRules)}
+        confirmation={register(
           'confirmPassword',
           repeatRules(() => getValues('password')),
         )}

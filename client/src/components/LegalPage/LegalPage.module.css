@@ -1,7 +1,15 @@
+/* The contents stay in sight beside the text. */
+.page {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
 .document {
-  padding: clamp(20px, 4vw, 44px);
-  margin-bottom: 32px;
-  color: #c9d8e6;
+  padding: clamp(20px, 3vw, 36px);
+  color: #cbd8e6;
   font-size: 1.0625rem;
   line-height: 1.7;
 }
@@ -18,6 +26,7 @@
 .updated {
   color: var(--clr-muted);
   font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 .intro {
@@ -32,9 +41,10 @@
 
 .section {
   counter-increment: section;
+  scroll-margin-top: calc(8px + var(--safe-top));
   padding-top: 28px;
   margin-top: 28px;
-  border-top: 1px solid rgba(160, 215, 255, 0.14);
+  border-top: 1px solid var(--panel-border);
 }
 
 .title {
@@ -49,7 +59,7 @@
 
 .title::before {
   content: counter(section) '.';
-  color: #35cdf5;
+  color: var(--clr-accent);
 }
 
 .items {
@@ -71,7 +81,7 @@
 .contact {
   padding-top: 28px;
   margin-top: 28px;
-  border-top: 1px solid rgba(160, 215, 255, 0.14);
+  border-top: 1px solid var(--panel-border);
 }
 
 .contact a {
@@ -79,6 +89,16 @@
   font-weight: 700;
   overflow-wrap: anywhere;
   text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contents {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {
@@ -93,5 +113,14 @@
 
   .items > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .top {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .updated {
+    font-size: 0.82rem;
   }
 }

@@ -1,3 +1,5 @@
+import type { CSSProperties } from 'react';
+
 import styles from './Settings.module.css';
 
 interface AudioSliderProps {
@@ -35,7 +37,8 @@ export const AudioSlider = ({
         // Tab only brought the focus here.
         if (e.key !== 'Tab') onRelease?.();
       }}
-      className={styles['settings__slider']}
+      className={styles.slider}
+      style={{ '--level': value / 100 } as CSSProperties}
     />
   );
 };

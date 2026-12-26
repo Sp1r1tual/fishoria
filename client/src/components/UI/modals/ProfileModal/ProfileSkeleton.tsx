@@ -1,40 +1,28 @@
 import Skeleton from 'react-loading-skeleton';
 
+import { ProfileTrophies } from './ProfileTrophies';
+
+import hero from './ProfileHero.module.css';
 import styles from './ProfileModal.module.css';
 
-export const ProfileSkeleton = () => {
-  return (
-    <>
-      <div className={styles.top}>
-        <div className={styles.avatarLink}>
-          <div
-            className={`${styles.avatarWrapper} ${styles.avatarWrapper_skeleton}`}
-          >
-            <Skeleton circle height={92} width={92} />
-          </div>
-        </div>
-        <div className={styles.mainInfo}>
-          <div className={styles.name}>
-            <Skeleton width={140} height={28} />
-          </div>
-          <Skeleton width={70} height={16} borderRadius={4} />
-        </div>
+/** As high as the profile of another player: the window does not jump. */
+export const ProfileSkeleton = () => (
+  <div className={styles.view}>
+    <div className={hero.hero}>
+      <Skeleton circle className={hero.picture} />
+      <div className={hero.info}>
+        <p className={hero.name}>
+          <Skeleton width={150} />
+        </p>
+        <Skeleton containerClassName={hero.role} width={52} />
+        <p className={styles.since}>
+          <Skeleton width={80} />
+        </p>
+        <p className={styles.since}>
+          <Skeleton width={170} />
+        </p>
       </div>
-
-      <div className={styles.grid}>
-        <div className={styles.statItem}>
-          <Skeleton width={50} height={11} />
-          <Skeleton width={30} height={18} />
-        </div>
-        <div className={styles.statItem}>
-          <Skeleton width={60} height={11} />
-          <Skeleton width={30} height={18} />
-        </div>
-        <div className={styles.statItem}>
-          <Skeleton width={60} height={12} />
-          <Skeleton width={70} height={18} />
-        </div>
-      </div>
-    </>
-  );
-};
+    </div>
+    <ProfileTrophies />
+  </div>
+);

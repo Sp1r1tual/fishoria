@@ -12,6 +12,8 @@ import { NetworkSection } from './NetworkSection';
 
 import settingsIcon from '@/assets/ui/settings.webp';
 
+import styles from './Settings.module.css';
+
 export function Settings() {
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -25,13 +27,20 @@ export function Settings() {
       title={t('settings.title')}
       titleIcon={settingsIcon}
       onBack={handleBackClick}
+      width="lg"
     >
-      <NetworkSection />
-      <LocalizationSection />
-      <AudioSection />
-      <NotificationsSection />
-      <AccountSection />
-      <DangerZoneSection />
+      <div className={styles.columns}>
+        <div className={styles.column}>
+          <AudioSection />
+          <NotificationsSection />
+        </div>
+        <div className={styles.column}>
+          <NetworkSection />
+          <LocalizationSection />
+          <AccountSection />
+          <DangerZoneSection />
+        </div>
+      </div>
     </ScreenContainer>
   );
 }

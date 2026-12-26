@@ -13,10 +13,12 @@ import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { EditButton } from '../UI/buttons/EditButton/EditButton';
 import { WeatherStatus } from '../UI/WeatherStatus/WeatherStatus';
 import { OnlineDot } from '../UI/OnlineDot/OnlineDot';
+import { ProgressBar } from '../UI/ProgressBar/ProgressBar';
 import { Fireflies } from '../Effects/Fireflies/Fireflies';
 import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
 import { PlayerSkeleton } from './PlayerSkeleton';
 
+import { usePagesPrefetch } from '@/hooks/core/usePagesPrefetch';
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 import {
@@ -42,6 +44,7 @@ export function MainMenu() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { data: player, isLoading } = usePlayerQuery();
+  usePagesPrefetch(!!player);
   const { hasUnread } = useNewsState();
   const playClick = useClickSound();
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -61,7 +64,6 @@ export function MainMenu() {
   const currentAvatarImg = resolveAvatarImg(avatar);
 
   const xpNeeded = getXpNeededForLevel(level);
-  const xpPct = Math.min(100, (xp / xpNeeded) * 100);
 
   const handleOpenProfile = () => {
     playClick();
@@ -97,7 +99,7 @@ export function MainMenu() {
         {isLoading ? (
           <PlayerSkeleton />
         ) : (
-          <section className={`glass ${styles['main-menu__player']}`}>
+          <section className={styles['main-menu__player']}>
             <div className={styles['main-menu__player-top']}>
               <button
                 type="button"
@@ -108,7 +110,6 @@ export function MainMenu() {
                 <SkeletonImage
                   src={currentAvatarImg}
                   alt=""
-                  className={styles['main-menu__avatar-img']}
                   wrapperClassName={styles['main-menu__avatar-img']}
                   imgProps={{ referrerPolicy: 'no-referrer' }}
                 />
@@ -142,12 +143,12 @@ export function MainMenu() {
                     {formatNumber(xp)} / {formatNumber(xpNeeded)}
                   </div>
                 </div>
-                <div className={styles['main-menu__xp-bar']}>
-                  <div
-                    className={styles['main-menu__xp-fill']}
-                    style={{ width: `${xpPct}%` }}
-                  />
-                </div>
+                <ProgressBar
+                  value={xp}
+                  max={xpNeeded}
+                  color="green"
+                  className={styles['main-menu__xp-bar']}
+                />
               </div>
             </div>
 
@@ -163,6 +164,7 @@ export function MainMenu() {
 
               <WeatherStatus
                 className={styles['main-menu__weather']}
+                iconClassName={styles['main-menu__weather-icon']}
                 onClick={() => dispatch(openWeatherModal())}
               />
 
@@ -227,18 +229,17 @@ export function MainMenu() {
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
         title={t('profile.editTitle')}
-        showCloseButton={true}
-        closeButtonVariant="wooden"
+        maxWidth="600px"
+        showCloseButton
       >
-        <ProfileEdit />
+        <ProfileEdit onClose={() => setIsProfileModalOpen(false)} />
       </Modal>
 
       <Modal
         isOpen={isBaseModalOpen}
         onClose={() => setIsBaseModalOpen(false)}
         title={t('mainMenu.base', 'База')}
-        showCloseButton={true}
-        closeButtonVariant="wooden"
+        showCloseButton
       >
         <p className={styles['main-menu__base-note']}>
           {t('mainMenu.baseUnderDevelopment')}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
+import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 import { SettingToggle } from './SettingToggle';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
@@ -57,38 +58,32 @@ export function NotificationsSection() {
   }
 
   return (
-    <section className={styles['settings__section']}>
-      <h3 className={styles['settings__section-title']}>
-        {t('settings.notifications')}
-      </h3>
+    <section className={`panel ${styles.section}`}>
+      <SectionHeader title={t('settings.notifications')} />
 
       {support === 'supported' && (
-        <div className={styles['settings__field']}>
+        <>
           <SettingToggle
             id="bite-notifications"
             label={t('settings.biteNotifications')}
             isChecked={isOn}
             onChange={handleChange}
           />
-          <p className={styles['settings__hint']}>
-            {t('settings.biteNotificationsHint')}
-          </p>
+          <p className={styles.hint}>{t('settings.biteNotificationsHint')}</p>
           {isIOS && (
-            <p className={styles['settings__hint']}>
+            <p className={styles.hint}>
               {t('settings.biteNotificationsIosLimit')}
             </p>
           )}
           {isOn && (
             <>
-              <div className={styles['settings__button-row']}>
-                <WoodyButton
-                  variant="brown"
-                  size="md"
-                  label={t('settings.biteNotificationsTest')}
-                  onClick={handleTest}
-                />
-              </div>
-              <p className={styles['settings__hint']}>
+              <WoodyButton
+                variant="brown"
+                className={styles.test}
+                label={t('settings.biteNotificationsTest')}
+                onClick={handleTest}
+              />
+              <p className={styles.hint}>
                 {t(
                   testFailed
                     ? 'settings.biteNotificationsTestFailed'
@@ -97,10 +92,10 @@ export function NotificationsSection() {
               </p>
             </>
           )}
-        </div>
+        </>
       )}
 
-      {note && <div className={styles['settings__audio-note']}>{note}</div>}
+      {note && <div className={styles.note}>{note}</div>}
     </section>
   );
 }

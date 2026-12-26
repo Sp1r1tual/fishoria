@@ -44,7 +44,7 @@ export function Guide() {
         <div className={styles['guide__filter']}>
           <label
             htmlFor="lake-filter"
-            className={`glass ${styles['guide__filter-label']}`}
+            className={`panel ${styles['guide__filter-label']}`}
           >
             {t('guide.filterByLake', 'Filter by Lake')}:
           </label>
@@ -66,7 +66,7 @@ export function Guide() {
           {filteredFish.map((fish) => (
             <article
               key={fish.id}
-              className={`glass ${styles['guide__fish-card']}`}
+              className={`panel ${styles['guide__fish-card']}`}
             >
               <div className={styles['guide__fish-info']}>
                 <div className={styles['guide__fish-header']}>

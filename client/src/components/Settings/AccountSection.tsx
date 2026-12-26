@@ -5,6 +5,7 @@ import { useLogout } from '@/hooks/core/useLogout';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { ConfirmChoiceModal } from '../UI/modals/ConfirmChoiceModal/ConfirmChoiceModal';
+import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 
 import styles from './Settings.module.css';
 
@@ -30,19 +31,14 @@ export function AccountSection() {
 
   return (
     <>
-      <section className={styles['settings__section']}>
-        <h3 className={styles['settings__section-title']}>
-          {t('settings.account')}
-        </h3>
-        <div className={styles['settings__logout-container']}>
-          {/* Red is for what cannot be undone: the button below. */}
-          <WoodyButton
-            variant="brown"
-            size="md"
-            onClick={handleLogout}
-            label={t('settings.logoutButton')}
-          />
-        </div>
+      <section className={`panel ${styles.section}`}>
+        <SectionHeader title={t('settings.account')} />
+        {/* Red is for what cannot be undone: the button below. */}
+        <WoodyButton
+          variant="brown"
+          onClick={handleLogout}
+          label={t('settings.logoutButton')}
+        />
       </section>
 
       <ConfirmChoiceModal

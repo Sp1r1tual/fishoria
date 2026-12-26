@@ -1,252 +1,286 @@
-.container {
+.loading {
   display: flex;
-  flex-direction: column;
-  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
 }
 
-.inputGroup {
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 4px 10px;
+}
+
+.group {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
 .label {
+  display: flex;
+  justify-content: space-between;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.label span {
+  color: #a9b7ca;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--clr-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  font-variant-numeric: tabular-nums;
 }
 
 .input {
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  padding: 12px 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 16px;
   color: #fff;
-  font-family: inherit;
+  font-family: var(--font-sans);
+  /* Smaller text in a field makes iOS zoom the whole page in. */
   font-size: 1rem;
   font-weight: 700;
-  width: 100%;
-  outline: none;
+  background: rgba(2, 8, 20, 0.6);
+  border: 1px solid rgba(160, 215, 255, 0.25);
+  border-radius: 12px;
   transition:
     border-color 0.2s ease,
-    background-color 0.2s ease;
+    box-shadow 0.2s ease;
 }
 
 .input:focus {
-  border-color: var(--clr-primary);
-  background: rgba(0, 0, 0, 0.6);
+  outline: none;
+  border-color: var(--clr-accent);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
 }
 
-.note {
-  font-size: 0.8rem;
-  color: #94a3b8;
-  margin-top: 10px;
-  text-align: center;
+.input[aria-invalid='true'] {
+  border-color: #f87171;
 }
 
-.note a {
-  color: var(--clr-primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-@media (hover: hover) {
-  .note a:hover {
-    color: #fff;
-  }
-}
-
-.avatarGrid {
+.avatars {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
-.avatarItem {
-  border-radius: 12px;
-  overflow: hidden;
-  cursor: pointer;
-  border: 2px solid transparent;
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+.avatar {
+  position: relative;
   aspect-ratio: 1;
-  background: rgba(255, 255, 255, 0.03);
+  padding: 0;
+  overflow: hidden;
+  background: var(--item-stage-bg);
+  border: 1px solid var(--inset-border);
+  border-radius: 16px;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-@media (hover: hover) {
-  .avatarItem:hover {
-    transform: scale(1.05);
-    background: rgba(255, 255, 255, 0.08);
-  }
-}
-
-.avatarItemActive {
-  border-color: var(--clr-primary);
-  box-shadow: 0 0 15px rgba(46, 204, 113, 0.3);
-  transform: scale(1.05);
-}
-
-.avatarImg {
+.avatar img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.avatarUpload {
+@media (hover: hover) {
+  .avatar:not(:disabled):hover {
+    transform: translateY(-3px);
+  }
+}
+
+.avatar[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 3px var(--clr-accent),
+    0 6px 18px rgba(251, 191, 36, 0.25);
+}
+
+.avatar[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: #221503;
+  font-size: 0.85rem;
+  font-weight: 900;
+  background: var(--clr-accent);
+  border-radius: 50%;
+}
+
+.upload {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
+  color: #cbd5e1;
+  font-size: 0.8rem;
+  font-weight: 700;
   background: rgba(255, 255, 255, 0.04);
-  border: 2px dashed rgba(255, 255, 255, 0.15);
+  border: 2px dashed rgba(255, 255, 255, 0.28);
 }
 
-.uploadIcon {
-  color: rgba(255, 255, 255, 0.5);
-  transition: color 0.2s;
+.upload svg {
+  width: 28px;
+  height: 28px;
 }
 
 @media (hover: hover) {
-  .avatarUpload:hover {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.3);
-  }
-
-  .avatarUpload:hover .uploadIcon {
-    color: var(--clr-primary);
+  .upload:not(:disabled):hover {
+    color: #fff;
+    border-color: var(--clr-accent);
   }
 }
 
-.uploadLabel {
-  font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.65);
-  text-align: center;
-  line-height: 1.2;
-  padding: 0 4px;
+.error {
+  color: #fca5a5;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
-.errorText {
-  color: #ef4444;
-  font-size: 0.8rem;
-  margin-top: 2px;
-  overflow: hidden;
-  animation: errorExpand 0.3s ease-out;
+.note {
+  color: #a9b7ca;
+  font-size: 0.82rem;
+  line-height: 1.45;
 }
 
-@keyframes errorExpand {
-  from {
-    opacity: 0;
-    max-height: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    max-height: 40px;
-    transform: translateY(0);
-  }
+.note a {
+  color: var(--clr-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-.footer {
-  margin-top: 10px;
+.actions {
   display: flex;
-  flex-direction: column;
   gap: 12px;
-  align-items: center;
 }
 
-@media (max-height: 520px) {
-  .container {
-    gap: 12px;
-  }
-  .inputGroup {
-    gap: 4px;
-  }
-  .label {
-    font-size: 0.75rem;
-  }
-  .input {
-    padding: 8px 12px;
-    font-size: 0.9rem;
-  }
-  .avatarGrid {
-    gap: 8px;
-  }
-  .avatarItem {
-    border-radius: 8px;
-  }
-  .note {
-    font-size: 0.7rem;
-    margin-top: 6px;
-  }
-  .footer {
-    margin-top: 4px;
-  }
-  .uploadIcon svg {
-    width: 20px;
-    height: 20px;
-  }
-  .avatarUpload {
-    gap: 2px;
-  }
-  .uploadLabel {
-    font-size: 0.625rem;
-  }
+.actions > button {
+  flex: 1;
+  min-height: 48px;
 }
 
-@media (max-height: 420px) {
-  .container {
-    gap: 8px;
-  }
-  .avatarGrid {
-    grid-template-columns: repeat(8, 1fr);
-    gap: 6px;
-  }
-  .label {
-    font-size: 0.7rem;
-  }
-  .input {
-    padding: 6px 12px;
-    font-size: 0.85rem;
-  }
-  .note {
-    margin-top: 4px;
-    line-height: 1.2;
-  }
-  .uploadIcon svg {
-    width: 18px;
-    height: 18px;
-  }
-  .avatarUpload {
-    gap: 0px;
-  }
-  .uploadLabel {
-    font-size: 0.6rem;
-  }
-}
-
-@media (max-width: 480px) and (min-height: 521px) {
-  .container {
-    gap: 16px;
-  }
-  .avatarGrid {
-    grid-template-columns: repeat(4, 1fr);
+@media (max-width: 480px) {
+  .avatars {
     gap: 10px;
   }
-  .input {
-    padding: 12px 16px;
-    font-size: 1rem;
+
+  .upload {
+    font-size: 0.68rem;
+  }
+
+  .upload svg {
+    width: 24px;
+    height: 24px;
   }
 }
 
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 50vh;
+/* A low window of a laptop: all the pictures in one row. */
+@media (max-height: 900px) and (min-height: 481px) and (min-width: 600px) {
+  .form {
+    gap: 12px;
+  }
+
+  .avatars {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .avatar {
+    border-radius: 12px;
+  }
+
+  .uploadLabel {
+    display: none;
+  }
+}
+
+/* A phone on its side: the bars of the browser leave less than 300 pixels,
+   so the name with the buttons stands beside the pictures. */
+@media (max-height: 480px) {
+  .form {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 14px;
+    padding: 0;
+  }
+
+  .form > :nth-child(3) {
+    grid-row: 1 / 4;
+    grid-column: 2;
+  }
+
+  .actions {
+    grid-row: 3;
+    grid-column: 1;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .group {
+    gap: 4px;
+  }
+
+  .label {
+    font-size: 0.82rem;
+  }
+
+  .input {
+    min-height: 36px;
+    padding: 4px 12px;
+  }
+
+  .avatars {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .avatar {
+    aspect-ratio: 5 / 4;
+    border-radius: 10px;
+  }
+
+  .avatar img {
+    object-position: center 20%;
+  }
+
+  .avatar[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 3px var(--clr-accent);
+    border-color: var(--clr-accent);
+  }
+
+  .avatar[aria-pressed='true']::after {
+    right: 3px;
+    bottom: 3px;
+    width: 18px;
+    height: 18px;
+    font-size: 0.65rem;
+  }
+
+  .uploadLabel {
+    display: none;
+  }
+
+  .error {
+    font-size: 0.75rem;
+  }
+
+  .note {
+    font-size: 0.68rem;
+    line-height: 1.25;
+  }
+
+  .actions > button {
+    min-width: 0;
+    min-height: 36px;
+    padding-inline: 6px;
+  }
 }

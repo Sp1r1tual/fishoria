@@ -1,165 +1,201 @@
-.container {
+.view {
   display: flex;
   flex-direction: column;
-  gap: 15px;
-  padding: 5px;
-  min-width: 280px;
-  min-height: 185px;
-}
-
-.top {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.avatarLink {
-  text-decoration: none;
-  transition: transform 0.2s ease-out;
-}
-
-@media (hover: hover) {
-  .avatarLink:hover {
-    transform: scale(1.05);
-  }
-}
-
-.avatarLink:active {
-  transform: scale(0.95);
-}
-
-.avatarWrapper {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 4px solid #28ca91;
-  box-shadow:
-    0 0 15px rgba(40, 202, 145, 0.3),
-    0 4px 10px rgba(0, 0, 0, 0.3);
-  background-color: rgba(255, 255, 255, 0.1);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 0;
-}
-
-.avatarWrapper_skeleton {
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: none;
-  background: transparent;
-}
-
-.avatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.mainInfo {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.nameGroup {
-  display: flex;
-  align-items: center;
   gap: 12px;
+  padding: 8px 4px 10px;
 }
 
-.onlineDot {
-  margin-top: 2px;
-}
-
-.name {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #fff;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-.roleBadge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 4px;
-  font-size: 0.75rem;
+.since {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #dbe4ee;
+  font-size: 0.9rem;
   font-weight: 700;
-  text-transform: uppercase;
-  background-color: #5d4037;
-  color: #fff;
-  width: fit-content;
+  text-shadow: 0 1px 4px rgba(3, 10, 24, 0.9);
 }
 
-.role_ADMIN {
-  background-color: #d32f2f;
+.xp {
+  padding: 12px 16px 14px;
 }
 
-.role_MODERATOR {
-  background-color: #1976d2;
-}
-
-.role_PLAYER {
-  background-color: #388e3c;
-}
-
-.grid {
+.xp p {
   display: flex;
   justify-content: space-between;
-  gap: 14px;
-  background: rgba(0, 0, 0, 0.2);
-  padding: 12px 10px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  margin-bottom: 8px;
+  color: #fff;
+  font-weight: 800;
 }
 
-.statItem {
+.xp p span {
+  color: #a9b7ca;
+  font-weight: 700;
+}
+
+.trophies {
+  padding: 12px 16px 14px;
+}
+
+.trophies h3 {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.trophies h3 span {
+  color: #a9b7ca;
+  font-weight: 700;
+}
+
+.trophies ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+  list-style: none;
+}
+
+.trophies li {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
 }
 
-.statLabel {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.6);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.trophy {
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--clr-accent);
+  border-radius: 14px;
 }
 
-.statValue {
-  font-size: 1rem;
-  font-weight: 600;
-  color: #eee;
-  white-space: nowrap;
+.locked {
+  opacity: 0.55;
 }
 
-@media (max-width: 480px) {
-  .container {
-    gap: 12px;
-    min-height: 155px;
+.locked .trophy {
+  border-color: rgba(255, 255, 255, 0.2);
+  filter: grayscale(1) brightness(0.6);
+}
+
+.edit {
+  align-self: center;
+  min-width: 220px;
+}
+
+/* A low window of a laptop. */
+@media (max-height: 820px) and (min-height: 481px) {
+  .view {
+    gap: 10px;
   }
 
-  .avatarWrapper {
-    width: 80px;
-    height: 80px;
-    border-width: 3px;
+  .trophy {
+    width: 60px;
+    height: 60px;
   }
+}
 
-  .name {
-    font-size: 1.25rem;
-  }
-
-  .grid {
+/* A phone on its side: the player on the left, the numbers on the right. */
+@media (max-height: 480px) {
+  .view {
     gap: 8px;
-    padding: 10px 8px;
+    padding: 0;
   }
 
-  .statLabel {
-    font-size: 0.65rem;
+  .own {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }
 
-  .statValue {
-    font-size: 0.9rem;
+  .own > :first-child {
+    grid-row: 1 / 4;
+    grid-column: 1;
+  }
+
+  /* At the lake there is no button under the player. */
+  .own > :first-child:not(:has(~ .edit)) {
+    grid-row: 1 / 5;
+  }
+
+  .own > .xp,
+  .own > .stats,
+  .own > .trophies {
+    grid-column: 2;
+  }
+
+  .own > .trophies {
+    grid-row: 3 / 5;
+  }
+
+  .own > .edit {
+    grid-row: 4;
+    grid-column: 1;
+    align-self: end;
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+  }
+
+  .since {
+    gap: 5px;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .xp {
+    padding: 5px 12px 7px;
+    font-size: 0.82rem;
+  }
+
+  .xp p {
+    margin-bottom: 4px;
+  }
+
+  .bar {
+    --bar-height: 6px;
+  }
+
+  .stats li {
+    gap: 0;
+    padding: 3px 4px;
+    font-size: 0.72rem;
+  }
+
+  .trophies {
+    padding: 6px 12px 8px;
+  }
+
+  .trophies h3 {
+    margin-bottom: 5px;
+    font-size: 0.85rem;
+  }
+
+  .trophies ul {
+    grid-template-columns: repeat(auto-fill, 44px);
+    gap: 8px;
+  }
+
+  .trophy {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+  }
+
+  /* The names are on the page of the achievements. */
+  .title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

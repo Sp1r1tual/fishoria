@@ -8,24 +8,31 @@ import { useClickSound } from '@/hooks/audio/useSoundEffect';
 import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { useIOSInputFix } from '@/hooks/ui/useIOSInputFix';
 
+import { LineIcon } from '../UI/icons/LineIcon';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
-import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
+import { ProfileHero } from '../UI/modals/ProfileModal/ProfileHero';
 
 import { useUpdateProfileMutation } from '@/queries/player.queries';
 import { addToast } from '@/store/slices/uiSlice';
 
 import { AvatarService } from '@/services/avatar.service';
 
-import { AVATARS, isExternalAvatarUrl } from '@/common/utils/avatar.util';
-import { activateOnKey } from '@/common/utils/a11y.util';
+import {
+  AVATARS,
+  isExternalAvatarUrl,
+  resolveAvatarImg,
+} from '@/common/utils/avatar.util';
 
 import styles from './ProfileEdit.module.css';
 
 interface ProfileEditFormProps {
   player: IPlayerProfile;
+  onClose: () => void;
 }
 
-export function ProfileEditForm({ player }: ProfileEditFormProps) {
+const MAX_NAME_LENGTH = 20;
+
+export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
   const playClick = useClickSound();
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
@@ -84,7 +91,10 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
 
     const trimmedUsername = username.trim();
 
-    if (trimmedUsername.length < 3 || trimmedUsername.length > 20) {
+    if (
+      trimmedUsername.length < 3 ||
+      trimmedUsername.length > MAX_NAME_LENGTH
+    ) {
       setUsernameError(t('profile.errorLength'));
       return;
     }
@@ -127,6 +137,7 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
           dispatch(
             addToast({ type: 'success', message: t('profile.savedSuccess') }),
           );
+          onClose();
         },
       },
     );
@@ -140,11 +151,48 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
       (customFile !== null || !isCurrentExternal)) ||
     (selectedAvatar !== 'custom' && selectedAvatar !== currentAvatar);
 
+  // A picture of the player's own and the ones of the game, in one list.
+  const avatars = [
+    ...AVATARS.map(({ id, img }, index) => ({
+      id,
+      img,
+      label: `${t('profile.avatar')} ${index + 1}`,
+    })),
+    ...(customPreview
+      ? [{ id: 'custom', img: customPreview, label: t('profile.ownAvatar') }]
+      : []),
+  ];
+
+  const chooseAvatar = (id: string) => {
+    playClick();
+    setSelectedAvatar(id);
+  };
+
   return (
-    <div className={styles.container}>
-      <div className={styles.inputGroup}>
+    <form
+      className={styles.form}
+      onSubmit={(e) => {
+        e.preventDefault();
+        void handleSave();
+      }}
+    >
+      {/* What the others will see. */}
+      <ProfileHero
+        avatar={
+          selectedAvatar === 'custom' && customPreview
+            ? customPreview
+            : resolveAvatarImg(selectedAvatar)
+        }
+        username={username.trim() || '…'}
+        role={player.user.role || 'PLAYER'}
+      />
+
+      <div className={styles.group}>
         <label htmlFor="profile-username" className={styles.label}>
           {t('profile.name')}
+          <span>
+            {username.length} / {MAX_NAME_LENGTH}
+          </span>
         </label>
         <input
           id="profile-username"
@@ -159,133 +207,92 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
           placeholder={t('profile.namePlaceholder')}
           disabled={isPending}
           autoComplete="off"
-          maxLength={20}
+          maxLength={MAX_NAME_LENGTH}
           aria-invalid={!!usernameError}
           aria-describedby={
             usernameError ? 'profile-username-error' : undefined
           }
         />
         {usernameError && (
-          <div
-            id="profile-username-error"
-            role="alert"
-            className={styles.errorText}
-          >
+          <p id="profile-username-error" role="alert" className={styles.error}>
             {usernameError}
-          </div>
+          </p>
         )}
       </div>
 
-      <div className={styles.inputGroup}>
+      <div className={styles.group}>
         <span id="profile-avatar-label" className={styles.label}>
           {t('profile.avatar')}
         </span>
         <div
-          className={styles.avatarGrid}
+          className={styles.avatars}
           role="group"
           aria-labelledby="profile-avatar-label"
         >
-          {AVATARS.map((av, index) => (
-            <div
-              key={av.id}
-              className={`${styles.avatarItem} ${selectedAvatar === av.id ? styles.avatarItemActive : ''}`}
-              role="button"
-              tabIndex={0}
-              onKeyDown={activateOnKey}
-              aria-pressed={selectedAvatar === av.id}
-              onClick={() => {
-                if (isPending) return;
-                playClick();
-                setSelectedAvatar(av.id);
-              }}
+          {avatars.map(({ id, img, label }) => (
+            <button
+              key={id}
+              type="button"
+              className={styles.avatar}
+              aria-pressed={selectedAvatar === id}
+              aria-label={label}
+              disabled={isPending}
+              onClick={() => chooseAvatar(id)}
             >
-              <img
-                src={av.img}
-                alt={`${t('profile.avatar')} ${index + 1}`}
-                className={styles.avatarImg}
-              />
-            </div>
+              <img src={img} alt="" referrerPolicy="no-referrer" />
+            </button>
           ))}
 
-          {customPreview && (
-            <div
-              className={`${styles.avatarItem} ${selectedAvatar === 'custom' ? styles.avatarItemActive : ''}`}
-              role="button"
-              tabIndex={0}
-              onKeyDown={activateOnKey}
-              aria-pressed={selectedAvatar === 'custom'}
-              onClick={() => {
-                if (isPending) return;
-                playClick();
-                setSelectedAvatar('custom');
-              }}
-            >
-              <SkeletonImage
-                src={customPreview}
-                alt={t('profile.uploadAvatar')}
-                className={styles.avatarImg}
-                imgProps={{ referrerPolicy: 'no-referrer' }}
-              />
-            </div>
-          )}
-
-          <div
-            className={`${styles.avatarItem} ${styles.avatarUpload}`}
-            role="button"
-            tabIndex={0}
-            onKeyDown={activateOnKey}
+          <button
+            type="button"
+            className={`${styles.avatar} ${styles.upload}`}
+            aria-label={t('profile.uploadAvatar')}
+            title={t('profile.uploadAvatar')}
+            disabled={isPending}
             onClick={() => {
-              if (isPending) return;
               playClick();
               fileInputRef.current?.click();
             }}
           >
-            <div className={styles.uploadIcon}>
-              <svg
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="17 8 12 3 7 8" />
-                <line x1="12" y1="3" x2="12" y2="15" />
-              </svg>
-            </div>
+            <LineIcon>
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+            </LineIcon>
             <span className={styles.uploadLabel}>
               {t('profile.uploadAvatar')}
             </span>
-          </div>
+          </button>
         </div>
-
-        <p className={styles.note}>
-          {t('profile.avatarErrors.avatarNotice')}
-          <Link to="/terms">{t('profile.avatarErrors.avatarNoticeLink')}</Link>
-        </p>
 
         <input
           ref={fileInputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif"
-          style={{ display: 'none' }}
+          hidden
           onChange={handleFileSelect}
         />
 
         {uploadError && (
-          <div role="alert" className={styles.errorText}>
+          <p role="alert" className={styles.error}>
             {uploadError}
-          </div>
+          </p>
         )}
+        <p className={styles.note}>
+          {t('profile.avatarErrors.avatarNotice')}
+          <Link to="/terms">{t('profile.avatarErrors.avatarNoticeLink')}</Link>
+        </p>
       </div>
 
-      <div className={styles.footer}>
+      <div className={styles.actions}>
         <WoodyButton
+          type="button"
+          variant="brown"
+          label={t('nav.back')}
+          onClick={onClose}
+          disabled={isPending}
+        />
+        <WoodyButton
+          type="submit"
           variant="green"
-          size="md"
           label={
             isUploading
               ? t('profile.uploading')
@@ -293,10 +300,9 @@ export function ProfileEditForm({ player }: ProfileEditFormProps) {
                 ? t('profile.processing')
                 : t('profile.save')
           }
-          onClick={handleSave}
           disabled={isPending || !hasChanges || !username.trim()}
         />
       </div>
-    </div>
+    </form>
   );
 }

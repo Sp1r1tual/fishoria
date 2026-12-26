@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import type { SupportedLanguageType } from '@/i18n';
-
-import { WoodySelect } from '../UI/WoodySelect/WoodySelect';
+import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
+import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 
 import { useChangeLanguage } from '@/hooks/core/useChangeLanguage';
 
@@ -12,25 +11,35 @@ export function LocalizationSection() {
   const { t, i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
 
+  const languages = [
+    { code: 'uk', name: t('settings.langUk') },
+    { code: 'en', name: t('settings.langEn') },
+  ] as const;
+
   return (
-    <section className={styles['settings__section']}>
-      <h3 className={styles['settings__section-title']}>
-        {t('settings.localization')}
-      </h3>
-      <div className={styles['settings__field']}>
-        <span id="language-select-label" className={styles['settings__label']}>
-          {t('settings.selectLanguage')}
-        </span>
-        <WoodySelect
-          ariaLabelledBy="language-select-label"
-          size="sm"
-          value={i18n.language ?? 'en'}
-          onChange={(val) => changeLanguage(val as SupportedLanguageType)}
-          options={[
-            { value: 'en', label: t('settings.langEn') },
-            { value: 'uk', label: t('settings.langUk') },
-          ]}
-        />
+    <section className={`panel ${styles.section}`}>
+      <SectionHeader title={t('settings.localization')} />
+      <div
+        className={styles.languages}
+        role="group"
+        aria-label={t('settings.selectLanguage')}
+      >
+        {languages.map(({ code, name }) => {
+          const isChosen = i18n.language === code;
+
+          return (
+            <WoodyButton
+              key={code}
+              variant={isChosen ? 'green' : 'brown'}
+              lang={code}
+              aria-pressed={isChosen}
+              onClick={() => {
+                if (!isChosen) changeLanguage(code);
+              }}
+              label={name}
+            />
+          );
+        })}
       </div>
     </section>
   );

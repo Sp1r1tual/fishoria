@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { ConfirmChoiceModal } from '../UI/modals/ConfirmChoiceModal/ConfirmChoiceModal';
+import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 
 import { useResetProfileMutation } from '@/queries/player.queries';
 
@@ -37,25 +38,15 @@ export function DangerZoneSection() {
 
   return (
     <>
-      <section className={styles['settings__section']}>
-        <h3 className={styles['settings__section-title']}>
-          {t('settings.dangerZone')}
-        </h3>
-        <div className={styles['settings__danger-wrap']}>
-          <div className={styles['settings__warning']}>
-            {t('settings.resetWarning')}
-          </div>
-          <WoodyButton
-            variant="red"
-            size="md"
-            disabled={isPending}
-            className={styles['settings__danger-btn']}
-            onClick={handleResetProgress}
-            label={
-              isPending ? t('common.processing') : t('settings.resetButton')
-            }
-          />
-        </div>
+      <section className={`panel ${styles.section}`}>
+        <SectionHeader title={t('settings.dangerZone')} isDanger />
+        <p className={styles.warning}>{t('settings.resetWarning')}</p>
+        <WoodyButton
+          variant="red"
+          disabled={isPending}
+          onClick={handleResetProgress}
+          label={isPending ? t('common.processing') : t('settings.resetButton')}
+        />
       </section>
 
       <ConfirmChoiceModal

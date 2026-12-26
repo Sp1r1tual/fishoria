@@ -1,0 +1,209 @@
+.forecast {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 8px 4px 10px;
+}
+
+/* The sky of the chosen hour. */
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 132px;
+  padding: 14px 22px;
+  color: #fff;
+  text-shadow: 0 2px 8px rgba(3, 14, 34, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 18px;
+}
+
+.morning {
+  background: linear-gradient(180deg, #4c79b8 0%, #c98f86 75%, #e9b27c 100%)
+    border-box;
+}
+
+.day {
+  background: linear-gradient(180deg, #1f74c4 0%, #58a8e0 100%) border-box;
+}
+
+.evening {
+  background: linear-gradient(180deg, #31407c 0%, #a65a6b 65%, #dd8a4c 100%)
+    border-box;
+}
+
+.night {
+  background: linear-gradient(180deg, #0a1230 0%, #1f3263 100%) border-box;
+}
+
+/* Clouds take the colours away. */
+.overcast {
+  position: relative;
+  isolation: isolate;
+}
+
+.overcast::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(62, 78, 100, 0.62);
+  border-radius: inherit;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 104px;
+  height: 104px;
+  filter: drop-shadow(0 6px 12px rgba(3, 14, 34, 0.45));
+}
+
+.when {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.name {
+  font-size: 2.1rem;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.part {
+  font-size: 0.95rem;
+  opacity: 0.9;
+}
+
+.heading {
+  margin-bottom: 10px;
+  color: var(--clr-accent);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.hours {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.hour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 4px;
+  color: #cbd5e1;
+  background: rgba(96, 156, 214, 0.2);
+  border: 1px solid var(--inset-border);
+  border-radius: 10px;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.dark {
+  background: rgba(4, 9, 24, 0.6);
+}
+
+@media (hover: hover) {
+  .hour:hover {
+    border-color: rgba(251, 191, 36, 0.6);
+  }
+}
+
+.hour[aria-pressed='true'] {
+  color: #fff;
+  border-color: var(--clr-accent);
+  box-shadow: 0 0 0 1px var(--clr-accent);
+}
+
+.time {
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.small {
+  width: 38px;
+  height: 38px;
+}
+
+@media (max-width: 599px) {
+  .hours {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .stage {
+    gap: 12px;
+    min-height: 112px;
+    padding: 12px 14px;
+  }
+
+  .icon {
+    width: 82px;
+    height: 82px;
+  }
+
+  .name {
+    font-size: 1.7rem;
+  }
+}
+
+/* A phone on its side. The bars of the browser leave less than 300 pixels:
+   the chosen hour stands beside the others and not above them. */
+@media (max-height: 480px) {
+  .forecast {
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 10px;
+    padding: 0;
+  }
+
+  .stage {
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 0;
+    padding: 8px;
+    text-align: center;
+  }
+
+  .icon {
+    width: 58px;
+    height: 58px;
+  }
+
+  .name {
+    font-size: 1.25rem;
+  }
+
+  .when,
+  .part {
+    font-size: 0.75rem;
+  }
+
+  .heading {
+    display: none;
+  }
+
+  .hours {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .hour {
+    gap: 1px;
+    padding: 4px;
+    border-radius: 8px;
+  }
+
+  .time {
+    font-size: 0.68rem;
+  }
+
+  .small {
+    width: 30px;
+    height: 30px;
+  }
+}

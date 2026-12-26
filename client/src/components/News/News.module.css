@@ -1,268 +1,298 @@
-.news__content {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
 }
 
-.news__list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  width: 100%;
-}
-
-.newsItem {
+.card {
   position: relative;
-  background: rgba(17, 24, 39, 0.7);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition:
-    opacity 0.4s ease-out,
-    transform 0.4s ease-out,
-    background 0.3s ease;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-}
-
-.newsItem--read {
-  opacity: 0.7;
-  background: rgba(7, 10, 18, 0.6);
-}
-
-.newsItem--hidden {
-  opacity: 0;
-  transform: translateY(30px) scale(0.98);
-}
-
-.newsItem--visible {
-  transform: translateY(0) scale(1);
-}
-
-.newsItem--visible.newsItem--read {
-  opacity: 0.7;
-}
-
-.newsItem--visible:not(.newsItem--read) {
-  opacity: 1;
-}
-
-.newsItem--no-animate {
-  transition: none;
-}
-
-.newsItem__unreadBadge {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: #fbbf24;
-  color: #000;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  z-index: 2;
-  box-shadow: 0 0 15px rgba(251, 191, 36, 0.4);
-  letter-spacing: 0.05em;
-}
-
-.newsItem__imageWrap {
-  --news-image-height: 375px;
-  width: 100%;
-  height: var(--news-image-height);
-  display: block;
   overflow: hidden;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(0, 0, 0, 0.2);
-  line-height: 0;
-}
-
-@media (max-width: 640px) {
-  .newsItem__imageWrap {
-    --news-image-height: 200px;
-  }
-}
-
-.newsItem__image {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.newsItem__imageLink {
-  display: block;
-}
-
-.newsItem--unread.newsItem--no-image .newsItem__body {
-  padding-top: 52px;
-}
-
-.newsItem__body {
-  padding: 20px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.newsItem__title {
-  margin: 0;
-  font-family: var(--font-sans);
-  font-size: 1.25rem;
-  color: #fbbf24;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-.newsItem__markdown {
-  color: #d1d5db;
-  font-size: 0.95rem;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.newsItem__markdown pre {
-  margin: 0 0 1em;
-  padding: 12px;
-  background: rgba(0, 0, 0, 0.35);
-  border-radius: 8px;
-  overflow-x: auto;
-}
-
-.newsItem__markdown pre code {
-  background: none;
-  padding: 0;
-}
-
-.newsItem__markdown p {
-  margin-top: 0;
-  margin-bottom: 1em;
-  color: aliceblue;
-}
-
-.newsItem__markdown p:last-child {
-  margin-bottom: 0;
-}
-
-.newsItem__markdown h1,
-.newsItem__markdown h2,
-.newsItem__markdown h3,
-.newsItem__markdown h4 {
-  color: #f3f4f6;
-  margin-top: 1.5em;
-  margin-bottom: 0.5em;
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.newsItem__markdown h1 {
-  font-size: 1.5rem;
-}
-.newsItem__markdown h2 {
-  font-size: 1.3rem;
-}
-.newsItem__markdown h3 {
-  font-size: 1.1rem;
-}
-
-.newsItem__markdown ul,
-.newsItem__markdown ol {
-  margin-top: 0;
-  margin-bottom: 1em;
-  padding-left: 1.5em;
-}
-
-.newsItem__markdown li {
-  margin-bottom: 0.25em;
-}
-
-.newsItem__markdown a {
-  color: #fbbf24;
-  text-decoration: none;
   transition:
-    color 0.2s,
-    border-color 0.2s;
+    transform var(--transition),
+    border-color var(--transition);
+}
+
+.unread {
+  border-color: rgba(251, 191, 36, 0.55);
 }
 
 @media (hover: hover) {
-  .newsItem__markdown a:hover {
+  .card:hover {
+    border-color: var(--clr-accent);
+    transform: translateY(-3px);
+  }
+
+  .card:hover .more {
     text-decoration: underline;
-    color: #fcd34d;
   }
 }
 
-.newsItem__markdown blockquote {
-  border-left: 4px solid #fbbf24;
-  margin: 1em 0;
-  padding-left: 1em;
-  color: #9ca3af;
-  font-style: italic;
-  background: rgba(251, 191, 36, 0.1);
-  padding: 0.5em 1em;
-  border-radius: 0 8px 8px 0;
+/* The pictures have texts on them, so they keep their shape. */
+.picture {
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: var(--item-stage-bg);
 }
 
-.newsItem__markdown code {
-  background: rgba(255, 255, 255, 0.1);
-  padding: 0.2em 0.4em;
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 0.9em;
-  color: #fcd34d;
+.no_picture {
+  padding: 24px;
 }
 
-.newsItem__markdown img {
-  max-width: 100%;
-  border-radius: 12px;
-  margin: 12px 0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.newsItem__markdownImage {
-  margin: 12px 0;
-  border-radius: 12px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.newsItem__footer {
-  margin-top: 8px;
+.body {
   display: flex;
-  justify-content: space-between;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 18px 18px;
+}
+
+.date {
+  display: flex;
   align-items: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  padding-top: 16px;
+  gap: 10px;
+  color: #a9b7ca;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
-.newsItem__date {
-  font-size: 0.8rem;
-  color: #94a3b8;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.badge {
+  padding: 2px 10px;
+  color: #221503;
+  font-size: 0.75rem;
+  font-weight: 800;
+  background: var(--clr-accent);
+  border-radius: 20px;
 }
 
-.news__emptyState {
-  text-align: center;
+.title {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.open {
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+}
+
+/* The button is as large as the card. */
+.open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  color: #a9b7ca;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.more {
+  margin-top: auto;
+  padding-top: 4px;
+  color: var(--clr-accent);
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.main .title {
+  font-size: 1.35rem;
+}
+
+.empty {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  padding: 60px 20px;
-  background: rgba(0, 0, 0, 0.4);
-  border-radius: 12px;
-  width: 100%;
-}
-
-.news__emptyIcon {
-  font-size: 4rem;
-}
-
-.news__emptyMessage {
-  font-size: 1.2rem;
-  color: #fbbf24;
+  padding: 48px 20px;
+  color: #fff;
+  font-size: 1.1rem;
   font-weight: 700;
+  text-align: center;
+}
+
+.empty img {
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
+
+/* On a phone only the latest one is large, the others are rows. */
+@media (max-width: 639px) {
+  .list {
+    gap: 12px;
+  }
+
+  .card:not(.main) {
+    flex-direction: row;
+  }
+
+  .card:not(.main) .picture {
+    width: 116px;
+    height: auto;
+    aspect-ratio: auto;
+  }
+
+  .card:not(.main) .no_picture {
+    padding: 14px;
+  }
+
+  .card:not(.main) .body {
+    gap: 5px;
+    padding: 12px 14px;
+  }
+
+  .card:not(.main) .title {
+    font-size: 1rem;
+  }
+
+  .card:not(.main) .excerpt,
+  .card:not(.main) .more {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main {
+    flex-direction: row;
+    grid-column: 1 / -1;
+  }
+
+  .main .picture {
+    align-self: flex-start;
+    width: 54%;
+  }
+
+  .main .body {
+    gap: 12px;
+    padding: 24px;
+  }
+
+  .main .title {
+    font-size: 1.6rem;
+  }
+
+  .main .excerpt {
+    font-size: 1rem;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+}
+
+/* Two in a row: the last one without a pair lies across both columns. */
+@media (min-width: 640px) and (max-width: 959px) {
+  .main .body {
+    gap: 8px;
+    padding: 16px 18px;
+  }
+
+  .main .title {
+    font-size: 1.3rem;
+  }
+
+  .main .excerpt {
+    font-size: 0.92rem;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  .list > :last-child:nth-child(even) {
+    flex-direction: row;
+    grid-column: 1 / -1;
+  }
+
+  .list > :last-child:nth-child(even) .picture {
+    align-self: flex-start;
+    width: 42%;
+  }
+}
+
+/* Three in a row, and when they do not come out even, the last ones are
+   wider: no hole beside them. */
+@media (min-width: 960px) {
+  .list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .card:not(.main) {
+    grid-column: span 2;
+  }
+
+  .list:has(> :last-child:nth-child(3n)) > :nth-last-child(-n + 2):not(.main),
+  .list:has(> :last-child:nth-child(3n + 2))
+    > :nth-last-child(-n + 4):not(.main) {
+    grid-column: span 3;
+  }
+}
+
+/* A phone on its side: rows instead of tall cards. */
+@media (max-height: 480px) {
+  .list {
+    gap: 10px;
+  }
+
+  .main .picture {
+    width: 42%;
+  }
+
+  .main .body {
+    gap: 6px;
+    padding: 14px 16px;
+  }
+
+  .main .title {
+    font-size: 1.2rem;
+  }
+
+  .main .excerpt {
+    font-size: 0.88rem;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  .card:not(.main) {
+    flex-direction: row;
+  }
+
+  .list .card:not(.main) .picture {
+    align-self: stretch;
+    width: 116px;
+    aspect-ratio: auto;
+  }
+
+  .card:not(.main) .no_picture {
+    padding: 14px;
+  }
+
+  .card:not(.main) .body {
+    gap: 4px;
+    padding: 10px 14px;
+  }
+
+  .card:not(.main) .title {
+    font-size: 0.95rem;
+  }
+
+  .card:not(.main) .excerpt,
+  .card:not(.main) .more {
+    display: none;
+  }
 }

@@ -14,10 +14,11 @@
   border: 1px solid rgba(160, 215, 255, 0.14);
   border-radius: 24px;
   background: linear-gradient(
-    180deg,
-    rgba(120, 200, 255, 0.12),
-    rgba(120, 200, 255, 0.04)
-  );
+      180deg,
+      rgba(120, 200, 255, 0.12),
+      rgba(120, 200, 255, 0.04)
+    )
+    border-box;
   text-align: center;
   transition:
     transform 0.3s ease,

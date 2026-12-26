@@ -1,24 +1,20 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type {
   IPublicPlayerProfile,
-  UserRole,
   ConnectionStatusType,
 } from '@/common/types';
 
 import { Modal } from '../Modal/Modal';
-import { SkeletonImage } from '../../skeletons/SkeletonImage/SkeletonImage';
 import { ErrorView } from '@/components/UI/ErrorView/ErrorView';
+import { ProfileEdit } from '@/components/ProfileEdit/ProfileEdit';
 import { ProfileSkeleton } from './ProfileSkeleton';
-import { OnlineDot } from '@/components/UI/OnlineDot/OnlineDot';
+import { ProfileView } from './ProfileView';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
+import { usePlayerQuery } from '@/queries/player.queries';
 import { selectGlobalConnectionStatus } from '@/store/slices/onlineSlice';
-
-import { resolveAvatarImg } from '@/common/utils/avatar.util';
-import { formatDate } from '@/common/utils/date.util';
-
-import styles from './ProfileModal.module.css';
 
 interface IProfileModalProps {
   isOpen: boolean;
@@ -34,112 +30,57 @@ export function ProfileModal({
   isError = false,
 }: IProfileModalProps) {
   const { t } = useTranslation();
+  const [isEditing, setIsEditing] = useState(false);
 
-  const currentUser = useAppSelector((s) => s.auth.user);
+  const { data: own } = usePlayerQuery();
   const connectionStatus = useAppSelector(selectGlobalConnectionStatus);
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
   const roomState = useAppSelector((s) => s.online.roomState);
+  // At the lake the form would cover the fishing.
+  const isInMenu = useAppSelector((s) => s.ui.screen !== 'game');
 
   if (!isOpen) return null;
 
-  const playerUser = player?.user;
-  const level = player?.level;
-  const createdAt = player?.createdAt;
+  const isOwn = !!player && player.user.id === own?.user.id;
 
-  const avatarImg = playerUser
-    ? resolveAvatarImg(playerUser.avatar || 'profile_01.webp')
-    : '';
+  const getStatus = (): ConnectionStatusType => {
+    if (!onlineMode || !player) return 'offline';
+    if (isOwn) return connectionStatus;
+    return roomState?.users?.some(({ id }) => id === player.user.id)
+      ? 'online'
+      : 'offline';
+  };
 
-  const joinDate =
-    createdAt || playerUser?.createdAt
-      ? formatDate(createdAt || playerUser?.createdAt)
-      : '';
+  const handleClose = () => {
+    setIsEditing(false);
+    onClose();
+  };
 
-  const roleKey = (playerUser?.role as UserRole) || 'PLAYER';
+  const renderContent = () => {
+    if (isError) return <ErrorView message={t('profile.errorLoading')} />;
+    if (!player) return <ProfileSkeleton />;
+    if (isEditing) return <ProfileEdit onClose={() => setIsEditing(false)} />;
 
-  const isCurrentUser = playerUser?.id === currentUser?.id;
-  const isOnlineInRoom = roomState?.users?.some((u) => u.id === playerUser?.id);
-
-  let dotStatus: ConnectionStatusType = 'offline';
-  if (!onlineMode) {
-    dotStatus = 'offline';
-  } else if (isCurrentUser) {
-    dotStatus = connectionStatus;
-  } else if (isOnlineInRoom) {
-    dotStatus = 'online';
-  }
+    return (
+      <ProfileView
+        // The window was opened with a copy: after an edit it is old.
+        player={isOwn && own ? own : player}
+        own={isOwn ? own : undefined}
+        status={getStatus()}
+        onEdit={isOwn && isInMenu ? () => setIsEditing(true) : undefined}
+      />
+    );
+  };
 
   return (
     <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={t('profile.playerProfile')}
-      showCloseButton={true}
-      closeButtonVariant="wooden"
-      maxWidth="420px"
+      isOpen
+      onClose={handleClose}
+      title={t(isEditing ? 'profile.editTitle' : 'profile.playerProfile')}
+      showCloseButton
+      maxWidth="600px"
     >
-      <div className={styles.container}>
-        {isError ? (
-          <ErrorView message={t('profile.errorLoading')} />
-        ) : !player ? (
-          <ProfileSkeleton />
-        ) : (
-          <>
-            <div className={styles.top}>
-              <a
-                href={avatarImg}
-                target="_blank"
-                rel="noreferrer"
-                className={styles.avatarLink}
-                title={t('profile.viewOriginalAvatar')}
-              >
-                <div className={styles.avatarWrapper}>
-                  <SkeletonImage
-                    src={avatarImg}
-                    alt={player.user.username}
-                    className={styles.avatar}
-                    imgProps={{ referrerPolicy: 'no-referrer' }}
-                  />
-                </div>
-              </a>
-              <div className={styles.mainInfo}>
-                <div className={styles.nameGroup}>
-                  <div className={styles.name}>{player.user.username}</div>
-                  <OnlineDot status={dotStatus} className={styles.onlineDot} />
-                </div>
-                <div
-                  className={`${styles.roleBadge} ${styles[`role_${roleKey}`]}`}
-                >
-                  {t(`profile.roles.${roleKey}`)}
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.grid}>
-              <div className={styles.statItem}>
-                <span className={styles.statLabel}>{t('profile.level')}</span>
-                <span className={styles.statValue}>{level}</span>
-              </div>
-
-              <div className={styles.statItem}>
-                <span className={styles.statLabel}>
-                  {t('mainMenu.achievements')}
-                </span>
-                <span className={styles.statValue}>
-                  {player.playerAchievements?.length || 0}
-                </span>
-              </div>
-
-              <div className={styles.statItem}>
-                <span className={styles.statLabel}>
-                  {t('profile.joinedAt')}
-                </span>
-                <span className={styles.statValue}>{joinDate}</span>
-              </div>
-            </div>
-          </>
-        )}
-      </div>
+      {renderContent()}
     </Modal>
   );
 }

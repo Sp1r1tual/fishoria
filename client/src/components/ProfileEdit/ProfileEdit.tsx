@@ -5,7 +5,12 @@ import { usePlayerQuery } from '@/queries/player.queries';
 
 import styles from './ProfileEdit.module.css';
 
-export function ProfileEdit() {
+interface IProfileEditProps {
+  /** The changes are saved, or not wanted any more. */
+  onClose: () => void;
+}
+
+export function ProfileEdit({ onClose }: IProfileEditProps) {
   const { data: player, isLoading } = usePlayerQuery();
 
   if (isLoading || !player) {
@@ -16,5 +21,5 @@ export function ProfileEdit() {
     );
   }
 
-  return <ProfileEditForm player={player} />;
+  return <ProfileEditForm player={player} onClose={onClose} />;
 }
