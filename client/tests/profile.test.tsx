@@ -122,7 +122,10 @@ type HookName = keyof typeof hooks;
 
 let client: QueryClient;
 let requests: { url?: string; body: unknown }[];
-let answer: { resolve: (data: unknown) => void; reject: () => void };
+let answer: {
+  resolve: (data: unknown) => void;
+  reject: (status: number) => void;
+};
 
 const profile = () =>
   must(client.getQueryData<IPlayerProfile>(PLAYER_KEYS.profile()));
@@ -163,8 +166,8 @@ const succeed = async (data: unknown) => {
   answer.resolve(data);
   await settle();
 };
-const fail = async () => {
-  answer.reject();
+const fail = async (status = 400) => {
+  answer.reject(status);
   await settle();
 };
 
@@ -182,10 +185,10 @@ beforeEach(() => {
       answer = {
         resolve: (data) =>
           resolve({ data, status: 200, statusText: '', headers: {}, config }),
-        reject: () =>
+        reject: (status) =>
           reject(
             new AxiosError('failed', undefined, config, null, {
-              status: 400,
+              status,
               statusText: '',
               data: { message: 'errors.unknown' },
               headers: {},
@@ -469,7 +472,7 @@ describe('at the lake', () => {
   it('a change that did not get through waits for the next time', async () => {
     await start('equip', { targetType: 'bait', targetId: 'maggot' });
     await start('break', { type: 'hook' });
-    await fail();
+    await fail(503);
     expect(requests.at(-1)?.url).toBe('/game/break');
     expect(store.getState().game.pendingEquips).toHaveLength(1);
   });

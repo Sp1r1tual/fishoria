@@ -17,6 +17,7 @@ import {
 } from '@/store/slices/gameSlice';
 
 import { InventoryService } from '../services/inventory.service';
+import { isRejectedRequest } from '@/common/utils/http.util';
 
 import { PLAYER_KEYS } from './player.queries';
 import { useProfileMutation } from './profile.mutation';
@@ -35,8 +36,9 @@ export const INVENTORY_KEYS = {
 /**
  * Sends the gear changes queued while fishing.
  *
- * With `keepOnFailure` a failed batch goes back to the front of the queue,
- * so the next flush retries it instead of the change being lost. Leaving the
+ * With `keepOnFailure` a batch that did not get through goes back to the front
+ * of the queue, so the next flush retries it. One the server has rejected does
+ * not: it would be rejected again, and every later change with it. Leaving the
  * lake passes false: the queue is dead by then (outside a lake changes go
  * straight to the server), and a stale batch would overwrite them later.
  */
@@ -52,7 +54,9 @@ export async function flushPendingEquips({
   try {
     await InventoryService.equip({ equips });
   } catch (error) {
-    if (keepOnFailure) store.dispatch(requeuePendingEquips(equips));
+    if (keepOnFailure && !isRejectedRequest(error)) {
+      store.dispatch(requeuePendingEquips(equips));
+    }
     throw error;
   }
 }
@@ -133,7 +137,11 @@ export const useConsumeMutation = () =>
 
 export const useDeleteMutation = () =>
   useProfileMutation<IDeleteGearPayload>({
-    mutationFn: InventoryService.deleteGear,
+    // The queue goes first: later it would name an item that is gone.
+    mutationFn: async (payload) => {
+      await flushPendingEquips({ keepOnFailure: true });
+      return InventoryService.deleteGear(payload);
+    },
     predict: (profile, { uid }) => {
       profile.gearItems = profile.gearItems.filter((g) => g.uid !== uid);
       for (const field of Object.values(EQUIPPED_FIELDS)) {

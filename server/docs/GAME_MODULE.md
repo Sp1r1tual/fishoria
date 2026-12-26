@@ -15,7 +15,7 @@ The Game module is the heart of the gameplay. It combines fish catching mechanic
 
 ### 1. Duplicate Protection & Anti-spam
 
-Before processing a catch, the server checks for an identical catch within the last **5 seconds** (same `profileId`, `speciesId`, `weight`, `length`, `lakeId`). If a duplicate is found, the server returns the current profile without re-processing.
+A catch is refused with `429` when the player's previous one was less than **2 seconds** ago. An honest catch takes about 3 seconds at the very least, from cast to shore.
 
 ### 2. XP Calculation
 

@@ -26,7 +26,8 @@ export type VerifiedCatch = Omit<
   tackleStrengthExceeded: boolean;
 };
 
-const CATCH_COOLDOWN_MS = 5000;
+/** Shorter than the quickest honest catch: about 3 s from cast to shore. */
+const CATCH_COOLDOWN_MS = 2000;
 
 @Injectable()
 export class GameEntity {

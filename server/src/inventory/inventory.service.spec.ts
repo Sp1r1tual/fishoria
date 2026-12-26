@@ -76,6 +76,22 @@ describe('InventoryService.equipGear', () => {
     ).rejects.toThrow('Classic rod cannot use lures');
   });
 
+  it('takes a bait picked before a spinning rod, when there are no lures', async () => {
+    const { service, updateProfile } = setup({
+      equippedRodUid: 'rod-float',
+      equippedHookUid: 'hook-1',
+      activeBait: 'worm',
+    });
+    await service.equipGear('user', [
+      { targetType: 'bait', targetId: 'bread' },
+      { targetType: 'rod', uid: 'rod-spin' },
+    ]);
+    expect(updateProfile).toHaveBeenCalledWith('profile', {
+      activeBait: 'bread',
+      equippedRodUid: 'rod-spin',
+    });
+  });
+
   it('rejects a lure that does not match the equipped hook', async () => {
     const { service } = setup({ ...lostLastLure, equippedHookUid: 'hook-1' });
     await expect(

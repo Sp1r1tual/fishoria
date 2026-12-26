@@ -254,22 +254,18 @@ export function useGear() {
     if (!uid || phase !== 'idle') return;
     setItemToDelete(null);
 
-    // A queued change that points at the deleted item would make the server
-    // reject the whole queue.
-    setBufferedEquips((prev) =>
-      Object.fromEntries(
-        Object.entries(prev).map(([type, eq]) => [
-          type,
-          eq.uid === uid ? { ...eq, uid: null } : eq,
-        ]),
-      ),
-    );
+    // The choices made here go first: later they would name an item that is
+    // gone, and the server would reject them all.
+    const equips = Object.values(bufferedEquips);
+    setBufferedEquips({});
+    bufferedRef.current = {};
     try {
+      if (equips.length > 0) await equipMutation.mutateAsync({ equips });
       await deleteMutation.mutateAsync({ uid });
     } catch (error) {
       console.error('Failed to delete', error);
     }
-  }, [phase, itemToDelete, deleteMutation]);
+  }, [phase, itemToDelete, bufferedEquips, equipMutation, deleteMutation]);
 
   const handleRepair = useCallback(
     async (kitUid: string, targetUid: string, targetType: 'rod' | 'reel') => {

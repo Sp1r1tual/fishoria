@@ -13,5 +13,8 @@ export const isServerDownError = (error: unknown): boolean => {
   return !status || status >= 500;
 };
 
+export const isRejectedRequest = (error: unknown): boolean =>
+  axios.isAxiosError(error) && error.response?.status === 400;
+
 export const isShownByCaller = (error: unknown): boolean =>
   axios.isAxiosError(error) && !!error.config?.showsOwnErrors;

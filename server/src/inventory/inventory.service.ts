@@ -125,7 +125,9 @@ export class InventoryService {
     // a new line. Casting with a mismatch is blocked on its own.
     const changesBait = updateData.activeBait !== undefined;
 
-    if (rodItemId && changesBait) {
+    // With a new rod in the same request the bait was picked for the old one:
+    // a player without lures has nothing else to go with a spinning rod.
+    if (rodItemId && changesBait && !updateData.equippedRodUid) {
       if (isSpinningRod && isLureBait === false) {
         throw new BadRequestException('Spinning rod can only use lures');
       }
