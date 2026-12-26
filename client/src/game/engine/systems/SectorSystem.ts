@@ -4,7 +4,7 @@ import type {
   IAllowedCastArea,
 } from '@/common/types';
 import { pointInPolygon } from '@/game/utils/MathUtils';
-import { POPULATION } from '@/common/configs/game';
+import { FISH_SPECIES, POPULATION } from '@/common/configs/game';
 
 interface ISector {
   nx: number;
@@ -172,13 +172,17 @@ export class SectorSystem {
   private calculateAvailabilityAt(depthM: number): Record<string, number> {
     const results: Record<string, number> = {};
 
-    const getDepthFactor = (range: { min: number; max: number }) => {
+    const getDepthFactor = (
+      range: { min: number; max: number },
+      isOpenWater: boolean,
+    ) => {
       if (depthM < range.min) {
         const gap = range.min - depthM;
         return Math.max(0, 1 - gap * POPULATION.lowDepthPenalty);
       }
 
-      if (depthM > range.max) {
+      // Such fish keep high above any depth.
+      if (depthM > range.max && !isOpenWater) {
         const gap = depthM - range.max;
         return Math.max(0, 1 - gap * POPULATION.highDepthPenalty);
       }
@@ -188,7 +192,10 @@ export class SectorSystem {
 
     if (this.config.species) {
       for (const sp of this.config.species) {
-        const df = getDepthFactor(sp.preferredDepthRange);
+        const df = getDepthFactor(
+          sp.preferredDepthRange,
+          FISH_SPECIES[sp.speciesId]?.layer === 'open',
+        );
         if (df > 0) {
           results[sp.speciesId] =
             (results[sp.speciesId] || 0) + (sp.baseCatchChance || 0.1) * df;

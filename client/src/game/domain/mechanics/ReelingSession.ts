@@ -23,7 +23,7 @@ import {
   updateFight,
 } from '@/game/domain/fish/FishFight';
 
-import { GEAR_WEAR, REELING_PHYSICS } from '@/common/configs/game';
+import { GEAR_WEAR, REELING_PHYSICS, RIG_FEEL } from '@/common/configs/game';
 
 interface IReelingUpdateParams {
   hookedFish: Fish;
@@ -66,6 +66,11 @@ function getWeakestGear(params: IReelingUpdateParams): {
   };
 }
 
+export const getRig = (
+  hookConfig: IHookConfig | null,
+  rodConfig: IRodConfig | null,
+): RigTypeType => hookConfig?.rigType ?? rodConfig?.rodCategory ?? 'float';
+
 export function updateReelingPhase(
   params: IReelingUpdateParams,
   callbacks: ILakeSceneCallbacks,
@@ -85,6 +90,8 @@ export function updateReelingPhase(
     lakeName,
   } = params;
 
+  const rig = getRig(hookConfig, rodConfig);
+  const feel = RIG_FEEL[rig];
   const weakestGear = getWeakestGear(params);
   const { fight } = hookedFish;
   const strength = hookedFish.isTrash ? 0 : getStrength(hookedFish.weight);
@@ -92,6 +99,7 @@ export function updateReelingPhase(
 
   updateFight(fight, {
     behavior: hookedFish.config.behavior,
+    feel,
     strength,
     shoreDistance:
       (H - hookedFish.position.y) /
@@ -104,6 +112,7 @@ export function updateReelingPhase(
 
   const tension = TensionSystem.update({
     current: params.tension,
+    feel,
     fishAggression: hookedFish.isTrash
       ? 0
       : hookedFish.config.behavior.aggression,
@@ -189,7 +198,7 @@ export function updateReelingPhase(
   moveFish(hookedFish, {
     strength,
     load,
-    reelSpeed: reelConfig?.speed ?? 1.0,
+    reelSpeed: (reelConfig?.speed ?? 1.0) * feel.pull,
     isReeling: playerReeling,
     canvasWidth: params.canvasWidth,
     canvasHeight: H,
@@ -206,19 +215,11 @@ export function updateReelingPhase(
     H - hookY <= Math.max(10 * scale, REELING_PHYSICS.shoreBoundaryPx);
 
   if (isAtShore && playerReeling && !isRunning) {
-    let method: RigTypeType = 'float';
-
-    if (hookConfig?.rigType) {
-      method = hookConfig.rigType;
-    } else if (rodConfig?.rodCategory) {
-      method = rodConfig.rodCategory.toLowerCase() as RigTypeType;
-    }
-
     const result = generateCatch(
       hookedFish.config,
       hookedFish.weight,
       activeBaitId,
-      method,
+      rig,
       lakeId,
       lakeName,
       hookedFish.isTrash,

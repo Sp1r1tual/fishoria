@@ -262,7 +262,10 @@ describe('the lake', () => {
 
   it('holds the reel until the button is released', () => {
     const setPlayerReeling = vi.fn();
-    const scene = { setPlayerReeling } as unknown as LakeScene;
+    const scene = {
+      setPlayerReeling,
+      getPhase: () => 'reeling',
+    } as unknown as LakeScene;
     act(() => {
       store.dispatch(setPhase('reeling'));
     });
@@ -286,6 +289,27 @@ describe('the lake', () => {
 
     send('pointerup');
     expect(setPlayerReeling).toHaveBeenLastCalledWith(false);
+  });
+
+  it('strikes at once, even before the picture knows of the bite', () => {
+    const setPlayerReeling = vi.fn();
+    const hookFishExternal = vi.fn();
+    const scene = {
+      setPlayerReeling,
+      hookFishExternal,
+      getPhase: () => 'bite',
+    } as unknown as LakeScene;
+    act(() => {
+      store.dispatch(setPhase('waiting'));
+    });
+    renderApp(<ActionControl sceneRef={{ current: scene }} isSpinningRod />);
+    const reel = find(`[aria-label="${uk.hud.reel}"]`);
+    reel.setPointerCapture = vi.fn();
+    act(() => {
+      reel.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    });
+    expect(hookFishExternal).toHaveBeenCalledTimes(1);
+    expect(setPlayerReeling).toHaveBeenCalledWith(true);
   });
 
   it.each(LAKES)('$id: the scale goes down to the bottom', ({ id }) => {

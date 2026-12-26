@@ -32,7 +32,7 @@ const LINES_BETWEEN = 4;
 
 export interface IPlaceConditions extends Omit<
   IBiteConditions,
-  'hookDepthM' | 'isOnBottom'
+  'hookDepthM' | 'groundDepthM' | 'isOnBottom'
 > {
   getBaitDepth: (groundDepthM: number) => number;
 }
@@ -132,6 +132,7 @@ export class DebugLayer {
     const placeConditions: IBiteConditions = {
       ...conditions,
       hookDepthM: baitDepthM,
+      groundDepthM: depthM,
       isOnBottom: baitDepthM >= depthM - SCENE_TIMING.bottomDetectionTolerance,
     };
 

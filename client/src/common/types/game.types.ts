@@ -5,7 +5,7 @@ import type {
 } from './index';
 
 export interface ILossEvent {
-  reason: 'tension' | 'bite' | 'escape' | 'strain' | 'snag';
+  reason: 'tension' | 'bite' | 'escape' | 'strain' | 'hook' | 'snag';
   itemNames: string[];
   lostMeters?: number;
 }

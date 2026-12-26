@@ -31,19 +31,11 @@ export class Fish {
   nibblesDone: number = 0;
   targetNibbles: number = 1;
 
-  weightRange: { min: number; max: number };
-
-  constructor(
-    config: IFishSpeciesConfig,
-    x: number,
-    y: number,
-    weightRange?: { min: number; max: number },
-  ) {
+  constructor(config: IFishSpeciesConfig, x: number, y: number) {
     this.id = `fish_${++_counter}_${config.id}`;
     this.config = config;
     this.position = { x, y };
     this.state = FISH_STATES.Idle;
-    this.weightRange = weightRange ?? config.weightRange;
 
     this.targetNibbles = Math.max(
       1,
@@ -51,15 +43,15 @@ export class Fish {
     );
   }
 
-  generateWeight(): void {
+  generateWeight(maxOfLake = Infinity): void {
     if (this.isTrash) {
       const { min, max } = CATCH_RESULT.trashWeight;
       this.weight = min + Math.random() * (max - min);
       return;
     }
 
-    const wMin = this.weightRange.min;
-    const wMax = this.weightRange.max;
+    const wMin = this.config.weightRange.min;
+    const wMax = Math.min(this.config.weightRange.max, maxOfLake);
     const range = wMax - wMin;
 
     let r = Math.pow(Math.random(), CATCH_RESULT.weightDistributionPower);

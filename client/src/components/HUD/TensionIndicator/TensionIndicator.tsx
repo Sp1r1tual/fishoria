@@ -22,6 +22,7 @@ export function TensionIndicator() {
     let isOverloaded = false;
     let isFishPulling = false;
     let strain = 0;
+    let isOverpulled = false;
 
     const updateUI = () => {
       const isFight = currentPhase === 'reeling';
@@ -31,7 +32,7 @@ export function TensionIndicator() {
         isFight && isOverloaded,
       );
       wrap?.toggle(styles['tension__wrap--run'], isFight && isFishPulling);
-      wrap?.toggle(styles['tension__wrap--strain'], isFight && strain > 0);
+      wrap?.toggle(styles['tension__wrap--strain'], isFight && isOverpulled);
 
       if (!tensionBarsRef.current) return;
 
@@ -86,7 +87,9 @@ export function TensionIndicator() {
       currentTension = data.value;
       isOverloaded = !!data.isOverloaded;
       isFishPulling = !!data.isFishPulling;
-      strain = data.strain ?? 0;
+      const nextStrain = data.strain ?? 0;
+      isOverpulled = nextStrain > strain;
+      strain = nextStrain;
       updateUI();
     });
     const unsubPhase = GameEvents.on('phase', (val) => {

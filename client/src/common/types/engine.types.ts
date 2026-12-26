@@ -28,10 +28,8 @@ export interface ILakeSceneCallbacks {
   onPhaseChange: (
     phase: GamePhaseType,
     wasHooked?: boolean,
-    isScaredAway?: boolean,
     escapeReason?: import('./mechanics.types').EscapeReasonType,
   ) => void;
-  onBiteProgress: (progress: number) => void;
   onSnagStart?: () => void;
   onSnagEnd?: (success: boolean) => void;
   onCast?: () => void;
@@ -45,12 +43,23 @@ export interface ILakeSceneCallbacks {
   onGearDamaged?: (rodDamage: number, reelDamage: number) => void;
   onCastError?: (msgId: string) => void;
   onResetCast?: (phase: GamePhaseType) => void | boolean;
-  onInterest?: (isSpinning: boolean) => void;
   onLureDepthChange?: (depthM: number, groundDepthM: number) => void;
   onHint?: (hint: SceneHintType) => void;
 }
 
-export type SceneHintType = 'run' | 'depth' | 'bait' | 'place';
+export type SceneHintType =
+  | 'run'
+  | 'depth'
+  | 'bait'
+  | 'place'
+  | 'strikeLate'
+  | 'strikeWeak'
+  | 'lureDepth'
+  | 'lureFaster'
+  | 'lureSlower'
+  | 'lureLongReel'
+  | 'lureLongPause'
+  | 'lureHasty';
 
 export interface IScene {
   init(
@@ -104,7 +113,6 @@ export type GameUiEventMap = {
     isFishPulling?: boolean;
     strain?: number;
   };
-  bite: number;
   depth: number;
   lureDepth: {
     depth: number;

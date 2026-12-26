@@ -9,17 +9,25 @@ import type {
   WeatherType,
 } from '@/common/types';
 
-import { BITE_DETECTION, SHOP_HOOKS } from '@/common/configs/game';
+import {
+  BITE_DETECTION,
+  BOTTOM_LAYERS,
+  OPEN_WATER,
+  SHOP_HOOKS,
+} from '@/common/configs/game';
 
 export interface IBiteConditions {
   baitType: BaitTypeType;
   timeOfDay: TimeOfDayType;
   weather: WeatherType;
   hookDepthM: number;
+  groundDepthM: number;
   rigType?: RigTypeType;
   isOnBottom: boolean;
   activeGroundbait: IGroundbaitConfig | null;
 }
+
+type IPlace = Pick<IBiteConditions, 'hookDepthM' | 'groundDepthM'>;
 
 interface IDepthRange {
   min: number;
@@ -61,16 +69,41 @@ function getRigMultiplier({ rigType, isOnBottom }: IBiteConditions): number {
   return isOnBottom ? BITE_DETECTION.floatBottomBiteMultiplier : 1;
 }
 
+function getLayerScore(
+  { layer }: IFishSpeciesConfig,
+  { hookDepthM, groundDepthM }: IPlace,
+): number {
+  const aboveBottomM = Math.max(0, groundDepthM - hookDepthM);
+  if (layer === 'open') {
+    const { onBottom, fullM } = OPEN_WATER;
+    const fullAtM = Math.max(0.01, Math.min(fullM, groundDepthM / 2));
+    return onBottom + (1 - onBottom) * Math.min(1, aboveBottomM / fullAtM);
+  }
+  if (layer !== 'bottom' && layer !== 'nearBottom') return 1;
+  const { near, far, rest } = BOTTOM_LAYERS[layer];
+  const share = (aboveBottomM - near) / (far - near);
+  return 1 - (1 - rest) * Math.max(0, Math.min(1, share));
+}
+
+export function getPlaceScore(
+  species: IFishSpeciesConfig,
+  range: IDepthRange,
+  place: IPlace,
+): number {
+  const score =
+    getDepthScore(place.hookDepthM, range) * getLayerScore(species, place);
+  return score < 0.1 ? 0 : score;
+}
+
 export function getBiteFactors(
   species: IFishSpeciesConfig,
   depthRange: IDepthRange,
   conditions: IBiteConditions,
 ): IBiteFactors {
   const { baitType, timeOfDay, weather } = conditions;
-  const depth = getDepthScore(conditions.hookDepthM, depthRange);
 
   return {
-    depth: depth < 0.1 ? 0 : depth,
+    depth: getPlaceScore(species, depthRange, conditions),
     bait:
       conditions.rigType === 'spinning'
         ? getLureMultiplier(species, baitType)

@@ -12,14 +12,17 @@ import {
   SHOP_HOOKS,
 } from '@/common/configs/game';
 import { isLakeUnlocked } from '@/common/utils/lake.util';
+import { Fish } from '@/game/domain/fish/Fish';
 import {
   getGroundbaitMultiplier,
   getLureMultiplier,
+  getPlaceScore,
 } from '@/game/domain/mechanics/bite-factors';
 import { detectSectorBite } from '@/game/domain/mechanics/SectorBiteDetection';
 import { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { DepthSystem } from '@/game/engine/systems/DepthSystem';
 import { SectorSystem } from '@/game/engine/systems/SectorSystem';
+import { getDepthInArea, getWaterArea } from '@/game/utils/water-area';
 import { TimeManager } from '@/game/managers/TimeManager';
 
 const seedRandom = () => {
@@ -47,7 +50,7 @@ describe('fish balance', () => {
       const sectors = new SectorSystem(
         lake.fishSpawns,
         lake.allowedCastArea,
-        (nx, ny) => depthSystem.getDepthAt(nx, ny),
+        (nx, ny) => getDepthInArea(depthSystem, getWaterArea(lake), nx, ny),
         1280,
         720,
       );
@@ -61,10 +64,12 @@ describe('fish balance', () => {
             (b.availability[speciesId] ?? 0) - (a.availability[speciesId] ?? 0),
         );
       const spot = spots[0];
-      const hookDepthM = Math.min(
-        spot.depthM,
-        (preferredDepthRange.min + preferredDepthRange.max) / 2,
-      );
+      const hookDepthM = FISH_SPECIES[speciesId].layer?.endsWith('ottom')
+        ? spot.depthM - 0.1
+        : Math.min(
+            spot.depthM,
+            (preferredDepthRange.min + preferredDepthRange.max) / 2,
+          );
 
       const bites = new Set<string | null>();
       for (let i = 0; i < 4000 && !bites.has(speciesId); i++) {
@@ -80,6 +85,7 @@ describe('fish balance', () => {
           weather: 'cloudy',
           deltaTime: 5,
           hookDepthM,
+          groundDepthM: spot.depthM,
           rigType: 'float',
           isMoving: false,
           isOnBottom: false,
@@ -107,6 +113,78 @@ describe('fish balance', () => {
     },
   );
 
+  describe('layers of the water', () => {
+    const range = { min: 0, max: 100 };
+    const at = (id: string, hookDepthM: number, groundDepthM: number) =>
+      getPlaceScore(FISH_SPECIES[id], range, { hookDepthM, groundDepthM });
+
+    it.each(['crayfish', 'turbot', 'ruffe'])('%s keeps on the bottom', (id) => {
+      expect(at(id, 5, 5)).toBe(1);
+      expect(at(id, 4.8, 5)).toBe(1);
+      expect(at(id, 3.5, 5)).toBe(0);
+    });
+
+    it('carp comes to a higher bait less often', () => {
+      expect(at('carp', 4.6, 5)).toBe(1);
+      expect(at('carp', 2, 5)).toBeCloseTo(0.3);
+      expect(at('roach', 2, 5)).toBe(1);
+    });
+
+    it.each(['asp', 'silver_carp', 'mullet'])(
+      '%s seldom takes a bait from the bottom',
+      (id) => {
+        expect(at(id, 5, 5)).toBeCloseTo(0.25);
+        expect(at(id, 4.5, 5)).toBe(1);
+        // In the shallows the middle of the depth is enough.
+        expect(at(id, 0.2, 0.4)).toBe(1);
+      },
+    );
+
+    const sea = LAKES[LAKES.length - 1];
+    const depthSystem = new DepthSystem(sea.depthMap);
+    const sectors = new SectorSystem(
+      sea.fishSpawns,
+      sea.allowedCastArea,
+      (nx, ny) => getDepthInArea(depthSystem, getWaterArea(sea), nx, ny),
+      1280,
+      720,
+    );
+
+    it('garfish hunts under the surface above any depth', () => {
+      const spawn = sectors.getConfigForSpecies('garfish');
+      if (!spawn) throw new Error('no garfish in the sea');
+      const { preferredDepthRange } = spawn;
+      const { garfish } = FISH_SPECIES;
+      for (const [hookDepthM, score] of [
+        [0.3, 1],
+        [6, 0],
+      ]) {
+        expect(
+          getPlaceScore(garfish, preferredDepthRange, {
+            hookDepthM,
+            groundDepthM: 9,
+          }),
+        ).toBe(score);
+      }
+      const all = sectors.getGrid().flat();
+      expect(all.every((s) => !s || s.availability.garfish > 0)).toBe(true);
+    });
+  });
+
+  it('keeps the pikes of the first lake within reach of the first tackle', () => {
+    const pike = LAKES[0].fishSpawns.species?.find(
+      ({ speciesId }) => speciesId === 'pike',
+    );
+    const weights = Array.from({ length: 500 }, () => {
+      const fish = new Fish(FISH_SPECIES.pike, 0, 0);
+      fish.generateWeight(pike?.maxWeight);
+      return fish.weight;
+    });
+    expect(Math.max(...weights)).toBeLessThanOrEqual(5);
+    const tooHeavy = weights.filter((kg) => kg > 3 * 1.3).length;
+    expect(tooHeavy / weights.length).toBeLessThan(0.18);
+  });
+
   describe('waiting for a bite', () => {
     const config = FISH_SPECIES.roach;
     const check = (
@@ -131,6 +209,7 @@ describe('fish balance', () => {
           weather: 'clear',
           deltaTime: 0.5,
           hookDepthM: 1,
+          groundDepthM: 1.5,
           rigType: 'float',
           isMoving: false,
           isOnBottom: false,
@@ -199,6 +278,22 @@ describe('lures', () => {
   it.each(lures)('$id works as a $lureType', ({ id, lureType }) => {
     const { pike } = FISH_SPECIES;
     expect(getLureMultiplier(pike, id)).toBe(pike.lureMultipliers?.[lureType]);
+  });
+
+  it('are a matter of taste', () => {
+    const { eel, grayling, perch } = FISH_SPECIES;
+    expect(getLureMultiplier(eel, 'lure_wobbler')).toBeLessThan(
+      getLureMultiplier(perch, 'lure_wobbler') / 5,
+    );
+    expect(getLureMultiplier(grayling, 'lure_spoon')).toBeGreaterThan(1);
+  });
+
+  it('are set for every predator', () => {
+    for (const { id, isPredator, lureMultipliers } of Object.values(
+      FISH_SPECIES,
+    )) {
+      if (isPredator) expect(lureMultipliers, id).toBeDefined();
+    }
   });
 
   it('do nothing for peaceful fish', () => {

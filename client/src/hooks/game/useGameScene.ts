@@ -31,6 +31,7 @@ import { useExitLake } from '@/hooks/game/useExitLake';
 
 import { Game } from '@/game/engine/Game';
 import { LakeScene } from '@/game/engine/scenes/LakeScene';
+import { getEscapeLoss } from '@/game/domain/mechanics/escape-loss';
 import { GameEvents } from '@/game/engine/GameEvents';
 
 import { getLakeById, GAME_CHANCES } from '@/common/configs/game';
@@ -165,7 +166,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
       let lastTension = -1;
       let lastDepth = -1;
-      let lastStrainPulse = 0;
+      let lastStrain = 0;
+      let lastPulse = 0;
 
       const scene = new LakeScene(
         lakeConfig,
@@ -192,9 +194,14 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               isFishPulling,
               strain,
             });
-            if (strain > 0 && Date.now() - lastStrainPulse > 200) {
-              lastStrainPulse = Date.now();
-              navigator.vibrate?.(35);
+            // Hard while the player overpulls, light while the fish pulls.
+            const isOverpulled = strain > lastStrain;
+            lastStrain = strain;
+            const pulse = isOverpulled ? 35 : isFishPulling ? 10 : 0;
+            const pulsePauseMs = isOverpulled ? 150 : 320 - value * 180;
+            if (pulse > 0 && Date.now() - lastPulse > pulsePauseMs) {
+              lastPulse = Date.now();
+              navigator.vibrate?.(pulse);
             }
             if (isOverloaded && !shownWarningsRef.current.has('overload')) {
               shownWarningsRef.current.add('overload');
@@ -230,16 +237,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             }
             if (typeof navigator !== 'undefined' && navigator.vibrate) {
               navigator.vibrate([200, 100, 200]);
-            }
-          },
-          onInterest: (isSpinning) => {
-            audioRef.current.onInterest?.(isSpinning);
-            if (
-              isSpinning &&
-              typeof navigator !== 'undefined' &&
-              navigator.vibrate
-            ) {
-              navigator.vibrate(30);
             }
           },
           onCatch: (result) => {
@@ -312,35 +309,19 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               reelDamage: reelDamageRef.current,
             });
           },
-          onPhaseChange: (phase, wasHooked, isScaredAway, escapeReason) => {
+          onPhaseChange: (phase, wasHooked, escapeReason) => {
             audioRef.current.onPhaseChange(phase);
             if (phase === 'escaped') {
               const { activeBait, isLure, hookName, baitName } =
                 describeTackle();
 
-              let shouldLoseHook = false;
-              let shouldLoseBait = false;
+              const { isHookLost, isBaitLost } = getEscapeLoss({
+                isLure,
+                wasHooked: !!wasHooked,
+              });
+              const isItemLost = isHookLost || isBaitLost;
 
-              if (isScaredAway) {
-                shouldLoseHook = false;
-                shouldLoseBait = false;
-              } else if (isLure) {
-                shouldLoseHook = false;
-              } else {
-                shouldLoseBait = wasHooked ? true : Math.random() < 0.5;
-
-                if (
-                  wasHooked &&
-                  escapeReason !== 'strain' &&
-                  Math.random() < 0.1
-                ) {
-                  shouldLoseHook = true;
-                }
-              }
-
-              const isItemLost = shouldLoseHook || shouldLoseBait;
-
-              if (!isScaredAway && !isItemLost) {
+              if (!isItemLost) {
                 dispatch(
                   addToast({
                     message: tRef.current(
@@ -354,23 +335,24 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               }
 
               if (
-                !isScaredAway &&
-                (isItemLost ||
-                  rodDamageRef.current > 0 ||
-                  reelDamageRef.current > 0)
+                isItemLost ||
+                rodDamageRef.current > 0 ||
+                reelDamageRef.current > 0
               ) {
                 breakMutationRef.current.mutate({
-                  type: shouldLoseHook ? 'hook' : 'bait',
+                  type: isHookLost ? 'hook' : 'bait',
                   baitId: isItemLost ? activeBait : undefined,
                   rodDamage: rodDamageRef.current,
                   reelDamage: reelDamageRef.current,
                 });
 
                 if (isItemLost) {
+                  const escape =
+                    escapeReason === 'strain' ? 'strain' : 'escape';
                   dispatch(
                     setLossEvent({
-                      reason: escapeReason === 'strain' ? 'strain' : 'escape',
-                      itemNames: shouldLoseHook
+                      reason: isHookLost ? 'hook' : escape,
+                      itemNames: isHookLost
                         ? isLure
                           ? [hookName]
                           : [baitName, hookName]
@@ -382,9 +364,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             }
             GameEvents.emit('phase', phase);
             dispatch(setPhase(phase));
-          },
-          onBiteProgress: (progress) => {
-            GameEvents.emit('bite', progress);
           },
           onCast: () => {
             audioRef.current.onCast();
@@ -445,6 +424,13 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               if ((playerRef.current?.level ?? 1) > 5) return;
             }
             const msgId = `hints.${hint}`;
+            // Every time: else the player reels on and thinks the fish is there.
+            if (hint === 'strikeLate' || hint === 'strikeWeak') {
+              dispatch(
+                addToast({ type: 'warning', message: tRef.current(msgId) }),
+              );
+              return;
+            }
             if (shownWarningsRef.current.has(msgId)) return;
             shownWarningsRef.current.add(msgId);
             dispatch(addToast({ type: 'info', message: tRef.current(msgId) }));

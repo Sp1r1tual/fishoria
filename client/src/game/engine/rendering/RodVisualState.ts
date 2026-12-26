@@ -1,4 +1,4 @@
-import type { GamePhaseType, ITensionState } from '@/common/types';
+import type { GamePhaseType, IRigFeel, ITensionState } from '@/common/types';
 
 interface IRodVisualInput {
   phase: GamePhaseType;
@@ -18,7 +18,9 @@ interface IRodVisualInput {
   groundDepthM: number;
   currentLureDepthM: number;
   rigType: string | undefined;
+  feel: IRigFeel;
   maxInterest: number;
+  biteSec: number;
   time: number;
   timeSinceCast: number;
   runPower: number;
@@ -55,7 +57,9 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     groundDepthM,
     currentLureDepthM,
     rigType,
+    feel,
     maxInterest,
+    biteSec,
     time,
     timeSinceCast,
     runPower,
@@ -86,10 +90,15 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
   let lineSlack = 0;
 
   if (phase === 'reeling') {
-    const nod = (Math.sin(time * 19) + Math.sin(time * 31)) * 0.035 * runPower;
-    const tremble = Math.sin(time * 70) * 0.03 * tension.strain;
+    const beat = time * feel.nod.speed;
+    const nod =
+      (Math.sin(beat * 19) + Math.sin(beat * 31)) *
+      0.035 *
+      feel.nod.power *
+      runPower;
+    const tremble = Math.sin(time * 70) * 0.03 * tension.strain * tension.value;
     const sag = Math.max(slackPower, tension.escapeProgress / 60);
-    lineSlack = 0.6 * Math.min(1, sag);
+    lineSlack = 0.6 * Math.min(1, sag) * Math.min(1, feel.slack);
     const sway = Math.sin(time * 2.1) + Math.sin(time * 3.4);
     const hold =
       0.06 + fishStrength * (0.12 + 0.015 * sway) * (1 - Math.min(1, sag));
@@ -99,6 +108,10 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
       const biteWave = Math.sin(time * 12) * 0.03;
       rodTension = 0.12 + biteWave;
       lineSlack = 0.01;
+    } else if (isSpinning) {
+      const knock = 0.55 * Math.exp(-biteSec * 5);
+      rodTension = 0.18 + knock + Math.sin(time * 34) * 0.06;
+      lineSlack = 0;
     } else {
       rodTension = tension.value;
       lineSlack = 0;

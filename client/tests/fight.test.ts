@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ILakeSceneCallbacks, RetrieveSpeedType } from '@/common/types';
+import type {
+  ILakeSceneCallbacks,
+  RetrieveSpeedType,
+  RigTypeType,
+} from '@/common/types';
 import {
   FISH_SPECIES,
   LAKES,
@@ -13,6 +17,7 @@ import { getDefaultFloatDepthCm } from '@/common/utils/float-depth.util';
 import { Fish } from '@/game/domain/fish/Fish';
 import { getStrength, type IFightState } from '@/game/domain/fish/FishFight';
 import { updateReelingPhase } from '@/game/domain/mechanics/ReelingSession';
+import { SnagMechanic } from '@/game/domain/mechanics/SnagMechanic';
 import { updateSpinningLure } from '@/game/domain/mechanics/SpinningLureSystem';
 import { createTension } from '@/game/domain/mechanics/TensionSystem';
 
@@ -46,12 +51,15 @@ const fight = (
     speciesId = 'pike',
     tackleKg = TACKLE_KG,
     place: startY = 0.7,
+    rig = 'float' as RigTypeType,
   } = {},
 ) => {
   const gear = <T extends { maxWeight: number }>(item: T): T => ({
     ...item,
     maxWeight: tackleKg,
   });
+  const hook = SHOP_HOOKS.find(({ rigType }) => rigType === rig);
+  if (!hook) throw new Error(rig);
   const callbacks = {
     onTensionChange: vi.fn(),
     onGearBroke: vi.fn(),
@@ -72,18 +80,20 @@ const fight = (
   let place = { ...position };
   let stillSec = 0;
   let maxStillSec = 0;
+  let lastReeling = false;
 
   for (let time = 0; time < 180; time += STEP) {
     const { move } = fish.fight;
     if (move !== lastMove && move !== 'swim') moves.push(move);
     lastMove = move;
     maxTension = Math.max(maxTension, tension.value);
+    lastReeling = play({ tension: tension.value, move });
 
     const result = updateReelingPhase(
       {
         hookedFish: fish,
         tension,
-        playerReeling: play({ tension: tension.value, move }),
+        playerReeling: lastReeling,
         playerRelaxing: false,
         deltaTime: STEP,
         canvasWidth: W,
@@ -91,7 +101,7 @@ const fight = (
         rodConfig: gear(SHOP_RODS[0]),
         reelConfig: gear(SHOP_REELS[0]),
         lineConfig: gear(SHOP_LINES[0]),
-        hookConfig: gear(SHOP_HOOKS[0]),
+        hookConfig: gear(hook),
         accumRodWear: 0,
         accumReelWear: 0,
         castDistanceM: 50,
@@ -120,6 +130,8 @@ const fight = (
         time,
         moves,
         maxTension,
+        lastTension: tension.value,
+        lastReeling,
         maxStillSec,
       };
     }
@@ -180,6 +192,54 @@ describe('fight', () => {
     expect(fight(kg, createSlowPlayer(0.8)).end).toBe('caught');
   });
 
+  describe.each(['float', 'spinning', 'feeder'] as const)('on %s', (rig) => {
+    it.each([4, 9])('a %s kg fish has to be played', (kg) => {
+      const held = repeat(20, () => fight(kg, holdTheButton, { rig }));
+      expect(held.share('strain')).toBeGreaterThan(0.8);
+
+      const players = [createCarefulPlayer, () => createSlowPlayer(0.8)];
+      for (const createPlayer of players) {
+        const { share } = repeat(20, () => fight(kg, createPlayer(), { rig }));
+        expect(share('caught')).toBeGreaterThan(0.9);
+      }
+    });
+
+    it('tackle breaks only when the player reels with a full bar', () => {
+      for (const kg of [13, 16]) {
+        const { fights } = repeat(20, () =>
+          fight(kg, createSlowPlayer(0.8), { rig }),
+        );
+        const broken = fights.filter(({ end }) => end === 'broken');
+        expect(broken.length).toBeGreaterThan(0);
+        for (const { lastTension, lastReeling } of broken) {
+          expect(lastTension).toBe(1);
+          expect(lastReeling).toBe(true);
+        }
+      }
+    });
+
+    it.each([4, 9, 13, 30])(
+      'a %s kg fish never breaks anything on a free line',
+      (kg) => {
+        const { share } = repeat(20, () => fight(kg, neverReel, { rig }));
+        expect(share('slack')).toBe(1);
+      },
+    );
+
+    it('nobody lands a fish twice as heavy as the tackle', () => {
+      const { share } = repeat(60, () =>
+        fight(6, createCarefulPlayer(), { tackleKg: 3, place: 0.999, rig }),
+      );
+      expect(share('caught')).toBe(0);
+    });
+  });
+
+  it('is longer on a feeder than on a spinning rod', () => {
+    const sec = (rig: RigTypeType) =>
+      repeat(40, () => fight(9, createCarefulPlayer(), { rig })).sec;
+    expect(sec('feeder')).toBeGreaterThan(sec('spinning') * 1.1);
+  });
+
   describe('strength of the fish', () => {
     it('grows with its weight', () => {
       const strengths = [0.05, 0.3, 1, 5, 30, 100].map(getStrength);
@@ -211,15 +271,23 @@ describe('fight', () => {
     it.each([3, 9, 10])('is safe with a %s kg fish on a free line', (kg) => {
       const { end, maxTension } = fight(kg, neverReel);
       expect(end).toBe('slack');
-      expect(maxTension).toBeLessThan(0.65);
+      expect(maxTension).toBeLessThan(1);
     });
 
     it.each([13, 15, 20, 40])('almost surely breaks on a %s kg fish', (kg) => {
       const { share, fights } = repeat(30, () =>
-        fight(kg, createCarefulPlayer()),
+        fight(kg, createSlowPlayer(0.8)),
       );
       expect(share('broken')).toBeGreaterThan(0.9);
       expect(Math.min(...fights.map(({ time }) => time))).toBeGreaterThan(2);
+    });
+
+    it.each([14, 20, 40])('keeps no one busy with a %s kg fish', (kg) => {
+      const { share, fights } = repeat(30, () =>
+        fight(kg, createSlowPlayer(0.1)),
+      );
+      expect(share('caught')).toBe(0);
+      expect(Math.max(...fights.map(({ time }) => time))).toBeLessThan(90);
     });
 
     it('can still hold a fish a little above it', () => {
@@ -289,6 +357,87 @@ describe('float depth on a new lake', () => {
     );
     expect(depthM).toBeLessThanOrEqual(lake.depthMap.maxDepth);
     expect(here.length).toBeGreaterThanOrEqual(species.length / 2);
+  });
+});
+
+describe('a lure over the bottom', () => {
+  /** Lets the lure down and leads it over a bottom that rises to the shore. */
+  const lead = (
+    [pullSec, pauseSec]: [number, number],
+    { groundM = 3, riseMPerSec = 0, speed = 'normal' as RetrieveSpeedType },
+  ) => {
+    const hookConfig = SHOP_HOOKS.find(({ id }) => id === 'lure_vibrotail');
+    if (!hookConfig) throw new Error('no lure');
+    const snag = new SnagMechanic();
+    let depthM = groundM;
+    let ground = groundM;
+    let bottomSec = 0;
+    let pauses = 0;
+    let falls = 0;
+    let isSnagged = false;
+    const heights: number[] = [];
+    const sec = 20;
+    for (let time = 0; time < sec; time += STEP) {
+      const isReeling = time % (pullSec + pauseSec) < pullSec;
+      if (isReeling) ground -= riseMPerSec * STEP;
+      const next = updateSpinningLure({
+        hookX: 640,
+        hookY: 330,
+        castX: 640,
+        castY: 330,
+        currentLureDepthM: depthM,
+        canvasWidth: W,
+        canvasHeight: H,
+        playerReeling: isReeling,
+        deltaTime: STEP,
+        hookConfig,
+        retrieveSpeed: speed,
+        lakeMaxDepthM: groundM,
+        getDepthAt: () => ground,
+      });
+      if (!isReeling) {
+        pauses++;
+        if (next.currentLureDepthM > depthM) falls++;
+      }
+      depthM = next.currentLureDepthM;
+      const isOnBottom = depthM >= ground - 0.05;
+      if (isOnBottom) bottomSec += STEP;
+      heights.push(ground - depthM);
+      isSnagged ||= snag.updateSpinningSnag({
+        rigType: 'spinning',
+        isOnBottom,
+        isMoving: isReeling,
+        deltaTime: STEP,
+      });
+    }
+    return {
+      hopM: Math.max(...heights),
+      onBottom: bottomSec / sec,
+      falling: falls / Math.max(1, pauses),
+      isSnagged,
+    };
+  };
+
+  it('hops on short pulls and falls most of the pause', () => {
+    const { hopM, falling } = lead([0.8, 1.6], { speed: 'slow' });
+    expect(hopM).toBeGreaterThan(0.2);
+    expect(hopM).toBeLessThan(0.5);
+    expect(falling).toBeGreaterThan(0.6);
+  });
+
+  it('does not plough a bottom that rises to the shore', () => {
+    const { onBottom } = lead([100, 0], { groundM: 12, riseMPerSec: 0.4 });
+    expect(onBottom).toBeLessThan(0.05);
+  });
+
+  it('seldom catches while hopping, often after lying on the bottom', () => {
+    const snags = (retrieve: [number, number]) =>
+      Array.from({ length: 200 }, () =>
+        lead(retrieve, { speed: 'slow' }),
+      ).filter(({ isSnagged }) => isSnagged).length / 200;
+    const hopping = snags([0.8, 1.6]);
+    expect(hopping).toBeLessThan(0.08);
+    expect(snags([0.8, 6])).toBeGreaterThan(hopping);
   });
 });
 

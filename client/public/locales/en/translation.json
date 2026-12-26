@@ -201,7 +201,7 @@
           },
           {
             "q": "How does game time work?",
-            "a": "The game uses accelerated time: 1 real second equals approximately 20 game seconds. Weather and time-dependent activities are calculated dynamically upon your return."
+            "a": "The game uses accelerated time: 1 real second equals approximately 30 game seconds. Weather and time-dependent activities are calculated dynamically upon your return."
           },
           {
             "q": "How does weather affect fishing?",
@@ -222,7 +222,7 @@
           },
           {
             "q": "What should I know about the Pasture Canal?",
-            "a": "The canal features a deep central channel and steep grassy banks. It's the best place for Asp and Bream. Focus your casts on the deeper sections for better results."
+            "a": "The canal features a deep central channel and steep grassy banks. It's the best place for Asp and Bream. Look for Bream near the bottom of the deeper sections, and for Asp in the upper water layers."
           },
           {
             "q": "Who lives in the City Lake?",
@@ -272,15 +272,19 @@
         "items": [
           {
             "q": "What gear types are available?",
-            "a": "Float – classic fishing where you see bites on a bobber. Feeder – bottom fishing with a groundbait cage. Spinning – active fishing with artificial lures requiring constant retrieval."
+            "a": "Float – classic tackle with a long soft rod: it swallows the jerks and forgives mistakes, while the fish circles more. Feeder – bottom fishing with a groundbait cage: the fish pulls long and hard but rests longer, and the sinker keeps the line from going slack too soon. Spinning – active fishing with artificial lures: the strike is sharp, the runs are short and frequent, and on a slack line the predator quickly shakes the lure off."
           },
           {
             "q": "How does the tension system work?",
-            "a": "The tension bar shows the load on your gear. Keep reeling with a full bar and in a moment the hook tears out. Stop reeling for long and the fish gets off. A fish above the limit of the tackle tears it with every run, even when the reel is free, and will almost surely break it. Small fish can be reeled in without pauses."
+            "a": "The tension bar shows the load on your gear. Keep reeling with a full bar and in a moment the hook tears out. Stop reeling for long and the fish gets off, and now and then takes the hook or the lure along. The fish alone never breaks the tackle: a run can push the bar into the red, and that is safe while the reel is free. It breaks only when you reel at the edge. With a fish above the limit of the tackle the bar fills very fast and every mistake weakens the tackle, so a much heavier one cannot be landed: in the end it shakes the hook out. Small fish can be reeled in without pauses."
           },
           {
             "q": "What do I do when the fish runs?",
-            "a": "The frame of the bar turns yellow, the reel buzzes and the rod nods: the fish pulls away from the shore. Let go of the reel and give it line, then reel again when it calms down. If the fish turns around and swims at you, the line hangs: reel faster, or it gets off. Every run tires it. A worn-out fish rests for a few seconds: bring it closer then, for it will run again, though weaker. While it has strength, it runs even from the very shore, so tire it out first."
+            "a": "The frame of the bar turns yellow, the reel buzzes and the rod nods: the fish pulls away from the shore. Let go of the reel and give it line, then reel again when it calms down. If the fish turns around and swims at you, the line hangs: reel faster, or it gets off. Every run tires it, and even more so if you hold it with the reel, but mind that the bar does not fill. A worn-out fish rests for a few seconds: bring it closer then, for it will run again, though weaker after every rest. While it has strength, it runs even from the very shore, so tire it out first."
+          },
+          {
+            "q": "At what depth should I keep the bait?",
+            "a": "It depends on the fish. Ruffe, gudgeon, weatherfish, crayfish, eel, American catfish, barbel, goby, red mullet and turbot bite only near the very bottom. Carp, bream, tench, crucian, catfish, zander, hake, dogfish and beluga keep not far from it: the higher the bait, the rarer the bites. Asp, silver carp, garfish, horse mackerel, bonito and mullet swim in the open water above any depth, garfish right under the surface; they seldom take a bait from the very bottom. A feeder always lies on the bottom; with a float, set the hook a little above it: on the very bottom it lies lifeless, and the fish bites half as often."
           },
           {
             "q": "Why is nothing biting?",
@@ -288,7 +292,15 @@
           },
           {
             "q": "How do I lead a spoon, a vibrotail and a wobbler?",
-            "a": "A spoon and a vibrotail sink while you are not reeling: let them down to the fish and lead them with short pauses. A wobbler floats up in a pause and works at its own depth when reeled: the faster, the deeper. A predator catches up more often with a lure that moves and stops by turns."
+            "a": "A spoon and a vibrotail sink while you are not reeling: let them down to the fish and lead them with short pauses. A short pull makes the lure hop off the bottom, and in the pause it falls again; do not let it lie there for long, or it gets caught. A wobbler floats up in a pause and works at its own depth when reeled: the faster, the deeper."
+          },
+          {
+            "q": "What retrieve does each predator like?",
+            "a": "Pike and trout like stop and go: pull for a second or two, wait for a second; horse mackerel likes the same but faster, and chub and grayling slower. Perch, zander, catfish, eel, hake and beluga pick up what falls: a short pull and a long pause, and zander, catfish, eel and beluga want a slow speed. Asp, bonito and garfish chase what flees: reel fast and almost without stops. Spiny dogfish likes a steady retrieve too, but at a normal speed, and Danube salmon at a slow one."
+          },
+          {
+            "q": "How do I strike with a spinning rod?",
+            "a": "A predator holds the lure for about a second. As soon as the rod jerks, press the reel; if it was already turning, let go and press again. The quicker you strike, the surer the hook sits, and without a strike a fish hooks itself only rarely, on a tight line. If you were late, do not recast: the predator may strike again."
           },
           {
             "q": "How do lures affect predator catches?",
@@ -301,7 +313,7 @@
         "items": [
           {
             "q": "How to catch Perch?",
-            "a": "Perch is an active predator that bites best in the morning and evening. Vibrotails work great. Use light gear and active retrieval."
+            "a": "Perch is an active predator that bites best in the morning and evening. Vibrotails work great. Use light gear, short pulls and pauses of about a second."
           },
           {
             "q": "What is the best tactic for Pike?",
@@ -313,7 +325,7 @@
           },
           {
             "q": "Where to find Zander?",
-            "a": "It's a strictly nocturnal hunter. Fish for it at night in deep waters using vibrotails, to which it responds incredibly well."
+            "a": "It's a strictly nocturnal hunter. Fish for it at night in deep waters using vibrotails, to which it responds incredibly well, at a slow speed with long pauses: it takes the lure while it falls."
           },
           {
             "q": "How to catch the legendary Catfish?",
@@ -321,7 +333,7 @@
           },
           {
             "q": "Why am I catching so many Ruffe?",
-            "a": "Ruffe is a very active fish that bites frequently. If you want to avoid it and target bigger species, consider changing your spot, fishing depth, or bait type."
+            "a": "Ruffe is a very active fish that bites frequently. It takes only worms and maggots, and only near the very bottom. If you want to avoid it and target bigger species, raise the bait higher or change it."
           },
           {
             "q": "How to handle Grass Carp?",
@@ -329,7 +341,7 @@
           },
           {
             "q": "What is the secret to catching Asp?",
-            "a": "Asp is a fast-water predator. Use spoons or wobblers and retrieve them quickly in the upper water layers. It strikes hard, so be ready!"
+            "a": "Asp is a fast-water predator. Use spoons or wobblers and retrieve them quickly and steadily in the upper water layers. It strikes hard, so be ready!"
           },
           {
             "q": "How to target Bream in the canal?",
@@ -1132,7 +1144,7 @@
   "loss": {
     "tension": {
       "title": "Tension too high!",
-      "msg": "Too much force caused your gear to break."
+      "msg": "The reel was turning while the tension bar was full. Let the fish take some line, then reel on."
     },
     "bite": {
       "title": "Fish bit off the bait!",
@@ -1145,6 +1157,10 @@
     "strain": {
       "title": "The hook tore out!",
       "msg": "You pulled too hard. When the tension bar turns red, let go of the reel for a moment."
+    },
+    "hook": {
+      "title": "Hook lost!",
+      "msg": "The fish got off and snapped the line right above the hook."
     },
     "snag": {
       "title": "Snagged!",
@@ -1432,7 +1448,15 @@
     "run": "The fish is running! Let go of the reel while it pulls, then reel again when it calms down.",
     "depth": "Nobody takes this bait at this depth. Change the depth of the float.",
     "bait": "Nobody here eats this bait. Try another one.",
-    "place": "Nobody takes this bait in this spot. Cast somewhere else or change the bait."
+    "place": "Nobody takes this bait in this spot. Cast somewhere else or change the bait.",
+    "strikeLate": "Too late, the predator spat the lure out! Strike as soon as the rod jerks.",
+    "strikeWeak": "Not hooked! The lure is still in the water, go on. The quicker the strike, the surer it is.",
+    "lureDepth": "The lure works at the wrong depth. Let it sink or rise to the predator.",
+    "lureFaster": "The predator turned back: the lure was too slow. Try a higher retrieval speed.",
+    "lureSlower": "The predator turned back: the lure was too fast. Try a lower retrieval speed.",
+    "lureLongReel": "The predator turned back: it wanted pauses. Pull shorter and stop now and then.",
+    "lureLongPause": "The predator turned back: the pause was too long. Move the lure sooner.",
+    "lureHasty": "The fuss scared the predator off. Make the pulls and the pauses longer."
   },
   "game": {
     "groundbait_expired": "Groundbait effect has expired!",

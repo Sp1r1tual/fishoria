@@ -14,6 +14,33 @@ export interface IActivityByTimeOfDay {
   night: number;
 }
 
+export type LureRhythmType = 'steady' | 'stopGo' | 'jig';
+
+/** How a predator likes the lure to be led. */
+export interface IRetrieveStyle {
+  rhythm: LureRhythmType;
+  speed: import('./game.types').RetrieveSpeedType;
+}
+
+/**
+ * Where the fish keeps: on the bottom, not far from it, or in the open water
+ * above any depth. Without a layer it only has a range of depths.
+ */
+export type WaterLayerType = 'bottom' | 'nearBottom' | 'open';
+
+interface IPullAndPause {
+  move: number;
+  pause: number;
+}
+
+export interface ILureRhythm {
+  move: readonly [number, number];
+  pause: readonly [number, number];
+  gain: IPullAndPause;
+  strike: IPullAndPause;
+  contact: IPullAndPause;
+}
+
 export interface IFishSpeciesConfig {
   id: string;
   name: string;
@@ -27,8 +54,10 @@ export interface IFishSpeciesConfig {
   behavior: IFishBehaviorTraits;
   color: number;
   imageUrl: string;
+  layer?: WaterLayerType;
   isPredator?: boolean;
   priceMultiplier: number;
+  retrieve?: IRetrieveStyle;
   lureMultipliers?: Partial<
     Record<import('./gear.types').LureTypeType, number>
   >;

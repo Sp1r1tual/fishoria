@@ -26,14 +26,11 @@ const SFX_URLS = {
   purchase: new URL('../../assets/music/metal_coin_rattle.mp3', import.meta.url)
     .href,
   click: UI_SOUND_URLS.click,
-  spinningDing: new URL('../../assets/music/spining_ding.mp3', import.meta.url)
-    .href,
 } as const;
 
 type SfxKey = keyof typeof SFX_URLS;
 
 const SFX_LEVELS: Partial<Record<SfxKey, number>> = {
-  spinningDing: 0.5,
   purchase: 0.6,
 };
 
@@ -158,15 +155,6 @@ export function useGameAudio(manageAmbient = true) {
     playBell();
   }, [playBell]);
 
-  const onInterest = useCallback(
-    (isSpinning: boolean) => {
-      if (isSpinning) {
-        playOnce('spinningDing');
-      }
-    },
-    [playOnce],
-  );
-
   const onCatch = useCallback(() => {
     stopAllLoops();
     playOnce('hauling');
@@ -220,7 +208,7 @@ export function useGameAudio(manageAmbient = true) {
       }
       if (currentPhaseRef.current === 'reeling') {
         activeLoops.winding?.setRate(1.12 - tension * 0.42);
-        activeLoops.unwinding?.setRate(1 + tension * 0.3);
+        activeLoops.unwinding?.setRate(0.85 + tension * 0.55);
       }
     },
     [scheduleUnwinding, stopUnwinding],
@@ -257,6 +245,5 @@ export function useGameAudio(manageAmbient = true) {
     onPhaseChange,
     onTensionChange,
     onTimeOfDayChange,
-    onInterest,
   };
 }

@@ -8,33 +8,36 @@ interface ISnagParams {
 }
 
 export class SnagMechanic {
-  private snagChanceCounter = 0;
+  private bottomSec = 0;
 
-  public updateSpinningSnag(params: ISnagParams): boolean {
-    if (params.rigType !== 'spinning') return false;
+  /** Call it on every step: the lure settles on the bottom and gets clean. */
+  public updateSpinningSnag({
+    rigType,
+    isOnBottom,
+    isMoving,
+    deltaTime,
+  }: ISnagParams): boolean {
+    if (rigType !== 'spinning') return false;
 
-    if (params.isOnBottom && params.isMoving) {
-      this.snagChanceCounter +=
-        params.deltaTime * SNAG.spinningAccumulationRate;
-
-      if (this.snagChanceCounter > SNAG.spinningSnagGracePeriod) {
-        const snagProb =
-          (this.snagChanceCounter - SNAG.spinningSnagGracePeriod) *
-          SNAG.spinningSnagProbMultiplier *
-          params.deltaTime;
-        if (Math.random() < snagProb) {
-          this.snagChanceCounter = 0;
-          return true;
-        }
-      }
-    } else {
-      this.snagChanceCounter = Math.max(
+    if (!isOnBottom) {
+      this.bottomSec = Math.max(
         0,
-        this.snagChanceCounter - params.deltaTime * SNAG.spinningDecayRate,
+        this.bottomSec - deltaTime * SNAG.spinningDecayRate,
       );
+      return false;
     }
 
-    return false;
+    this.bottomSec = Math.min(
+      SNAG.spinningMaxRestSec,
+      this.bottomSec + deltaTime,
+    );
+    if (!isMoving) return false;
+
+    if (Math.random() >= this.bottomSec * SNAG.spinningRisk * deltaTime) {
+      return false;
+    }
+    this.bottomSec = 0;
+    return true;
   }
 
   public checkStaticSnag(
@@ -55,10 +58,10 @@ export class SnagMechanic {
   }
 
   public reset(): void {
-    this.snagChanceCounter = 0;
+    this.bottomSec = 0;
   }
 
   public getSnagProgress(): number {
-    return this.snagChanceCounter;
+    return this.bottomSec;
   }
 }

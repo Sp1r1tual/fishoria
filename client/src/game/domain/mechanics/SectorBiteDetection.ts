@@ -1,13 +1,24 @@
+import type { RetrieveSpeedType } from '@/common/types';
 import type { SectorSystem } from '@/game/engine/systems/SectorSystem';
 
-import { LureFollower } from './LureFollower';
+import {
+  getRetrieveStyle,
+  getSpeedFit,
+  LureFollower,
+  type LostInterestType,
+} from './LureFollower';
 import {
   getBiteChance,
   getBiteFactors,
+  getPlaceScore,
   type IBiteConditions,
 } from './bite-factors';
 
-import { FISH_SPECIES, BITE_DETECTION } from '@/common/configs/game';
+import {
+  FISH_SPECIES,
+  BITE_DETECTION,
+  LURE_FOLLOW,
+} from '@/common/configs/game';
 
 interface ISectorBiteParams extends IBiteConditions {
   sectorSystem: SectorSystem;
@@ -18,6 +29,9 @@ interface ISectorBiteParams extends IBiteConditions {
   canvasHeight: number;
   deltaTime: number;
   isMoving: boolean;
+  /** The lure sinks or floats up while the reel stands. */
+  isDrifting?: boolean;
+  retrieveSpeed?: RetrieveSpeedType;
   getPreferredDepthRange: (speciesId: string) => { min: number; max: number };
   waitingSec?: number;
   potentialBiterSpeciesId?: string | null;
@@ -29,6 +43,7 @@ interface ISectorBiteResult {
   progress: number;
   progressSpeciesId: string | null;
   isSilent?: boolean;
+  lostReason?: LostInterestType | null;
 }
 
 interface ISpeciesChance {
@@ -97,6 +112,52 @@ const nibble = (speciesId: string): ISectorBiteResult =>
     BITE_DETECTION.nibbleProgressRange,
   );
 
+function followLure(
+  follower: LureFollower,
+  params: ISectorBiteParams,
+): ISectorBiteResult {
+  const { speciesId } = follower;
+  follower.update({
+    deltaTime: params.deltaTime,
+    isMoving: params.isMoving,
+    speed: params.retrieveSpeed ?? 'normal',
+    isInReach:
+      getPlaceScore(
+        FISH_SPECIES[speciesId],
+        params.getPreferredDepthRange(speciesId),
+        params,
+      ) > 0,
+  });
+  if (follower.state === 'attacking') return bite(speciesId);
+  if (follower.state === 'lost') {
+    return { ...nothing(), lostReason: follower.lostReason };
+  }
+  return nothing(follower);
+}
+
+/** Predators notice a lure both on a pull and while it sinks in a pause. */
+function meetLure(
+  candidates: ISpeciesChance[],
+  { isMoving, isDrifting, retrieveSpeed, deltaTime }: ISectorBiteParams,
+): ISectorBiteResult {
+  if (candidates.length === 0) return { ...nothing(), isSilent: true };
+  if (!isMoving && !isDrifting) return nothing();
+
+  for (const { id, chance } of candidates) {
+    const style = getRetrieveStyle(id);
+    const { contact } = LURE_FOLLOW.rhythms[style.rhythm];
+    const appeal = isMoving
+      ? contact.move * getSpeedFit(style, retrieveSpeed ?? 'normal')
+      : contact.pause;
+    if (Math.random() >= chance * appeal * deltaTime) continue;
+
+    const { base, aggression } = LURE_FOLLOW.strikeAtOnce;
+    const atOnce = base + aggression * FISH_SPECIES[id].behavior.aggression;
+    return Math.random() < atOnce ? bite(id) : nothing(new LureFollower(id));
+  }
+  return nothing();
+}
+
 export function detectSectorBite(params: ISectorBiteParams): ISectorBiteResult {
   const sector = params.sectorSystem.getSectorAt(
     params.hookPixelX / params.canvasWidth,
@@ -104,12 +165,7 @@ export function detectSectorBite(params: ISectorBiteParams): ISectorBiteResult {
   );
   if (!sector) return nothing(params.follower);
 
-  if (params.follower) {
-    const { follower } = params;
-    follower.update(params.deltaTime, params.isMoving);
-    if (follower.state === 'attacking') return bite(follower.speciesId);
-    return nothing(follower.state === 'lost' ? null : follower);
-  }
+  if (params.follower) return followLure(params.follower, params);
 
   if (params.potentialBiterSpeciesId) {
     return Math.random() < BITE_DETECTION.followUpNibbleChance
@@ -119,17 +175,7 @@ export function detectSectorBite(params: ISectorBiteParams): ISectorBiteResult {
 
   const candidates = getCandidates(params, sector.availabilityList);
 
-  if (params.rigType === 'spinning') {
-    if (!params.isMoving) return nothing();
-
-    for (const { id, chance } of candidates) {
-      if (Math.random() >= chance * params.deltaTime) continue;
-      return Math.random() < BITE_DETECTION.spinningImmediateBiteChance
-        ? bite(id)
-        : nothing(new LureFollower(id));
-    }
-    return nothing();
-  }
+  if (params.rigType === 'spinning') return meetLure(candidates, params);
 
   const total = candidates.reduce((sum, { chance }) => sum + chance, 0);
   if (total === 0) return { ...nothing(), isSilent: true };

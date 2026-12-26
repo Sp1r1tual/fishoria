@@ -1,7 +1,11 @@
+import type {
+  ILureRhythm,
+  IRetrieveStyle,
+  LureRhythmType,
+} from '@/common/types';
+
 export const BITE_DETECTION = {
   verticalGapPenaltyFactor: 2.5,
-
-  spinningImmediateBiteChance: 0.4,
 
   directBiteChance: 0.3,
 
@@ -46,38 +50,89 @@ export const INTEREST_RATES = {
       normal: 1.0,
       fast: 1.6,
     },
-
-    follower: {
-      shortMoveThreshold: 0.25,
-      longMoveThreshold: 1.4,
-
-      shortMovePenalty: 0.15,
-      longMovePenalty: 0.85,
-      goodMoveBonus: 0.32,
-
-      shortPauseThreshold: 0.8,
-      longPauseThreshold: 1.6,
-
-      goodPauseBonus: 0.05,
-      longPausePenalty: 1.2,
-
-      stopDecayMultiplier: 4.0,
-
-      initialInterestMin: 0.1,
-      initialInterestRange: 0.2,
-    },
   },
 } as const;
 
-export const EARLY_HOOK = {
-  minInterest: 0.35,
-  chanceMultiplier: 1.5,
+/** How predators follow a lure; the style of each is in FISH_SPECIES. */
+export const LURE_FOLLOW = {
+  usualStyle: { rhythm: 'stopGo', speed: 'normal' } as IRetrieveStyle,
+  /**
+   * The seconds of one pull and of one pause the fish likes, the interest they
+   * bring per second, the chance of a strike per second when it is keen, and
+   * how readily the fish comes to a lure that is pulled or sinks by itself.
+   */
+  rhythms: {
+    /** Chases what flees: long pulls, strikes on the move. */
+    steady: {
+      move: [1.5, 7],
+      pause: [0, 0.7],
+      gain: { move: 0.2, pause: 0 },
+      strike: { move: 1.2, pause: 0.2 },
+      contact: { move: 1, pause: 0.15 },
+    },
+    /** Hits what stops for a moment. */
+    stopGo: {
+      move: [0.7, 2.5],
+      pause: [0.3, 1.5],
+      gain: { move: 0.22, pause: 0.2 },
+      strike: { move: 0.35, pause: 1.6 },
+      contact: { move: 1, pause: 0.5 },
+    },
+    /** Picks up what falls: short pulls, long pauses. */
+    jig: {
+      move: [0.3, 1.3],
+      pause: [0.7, 2.8],
+      gain: { move: 0.25, pause: 0.18 },
+      strike: { move: 0.15, pause: 1.3 },
+      contact: { move: 0.7, pause: 1 },
+    },
+  } satisfies Record<LureRhythmType, ILureRhythm>,
+  /** By how many steps the speed differs from the one the fish likes. */
+  speedFit: [1, 0.5, 0.15],
+  wrongSpeed: 0.08,
+  tooLong: 0.45,
+  outOfReach: 0.4,
+  hastyPenalty: 0.15,
+  initialInterest: { min: 0.25, range: 0.2 },
+  strikeInterest: 0.75,
+  /** Some do not follow at all and strike as soon as they see the lure. */
+  strikeAtOnce: { base: 0.15, aggression: 0.3 },
+} as const;
+
+/** What happens after a strike at a lure. */
+export const LURE_STRIKE = {
+  /** The time to press the reel anew before the fish spits the lure out. */
+  windowSec: { min: 1, range: 0.5 },
+  /** The hook sits surely in this first share of the time, then worse. */
+  sureShare: 0.5,
+  lateChance: 0.5,
+  /** Without a strike, on a tight line only. */
+  selfHookChance: 0.12,
+  /** A fish that missed may come after the same lure again. */
+  returnChance: 0.5,
+  returnInterest: 0.5,
 } as const;
 
 export const FISH_AI = {
   biteTimeoutBase: 3.0,
   biteTimeoutRange: 7.0,
 } as const;
+
+/**
+ * How far above the bottom, in metres, such fish still take the bait at full
+ * (near), where they stop to care (far) and what is left of the chance there.
+ */
+export const BOTTOM_LAYERS = {
+  bottom: { near: 0.25, far: 0.9, rest: 0 },
+  nearBottom: { near: 0.5, far: 1.5, rest: 0.3 },
+} as const;
+
+/**
+ * What is left of the chance on the very bottom for fish of the open water,
+ * and how far above it, in metres, they take the bait at full. In shallow
+ * water that is the middle of the depth.
+ */
+export const OPEN_WATER = { onBottom: 0.25, fullM: 0.4 } as const;
 
 export const POPULATION = {
   lowDepthPenalty: 3.0,

@@ -11,9 +11,6 @@ import extractIcon from '@/assets/ui/extract.webp';
 
 import styles from './ActionControl.module.css';
 
-/** One pulse while no fish is near. Same as in ActionControl.module.css. */
-const PULSE_S = 2;
-
 interface IActionControlProps {
   sceneRef: React.RefObject<LakeScene | null>;
   isSpinningRod: boolean;
@@ -28,110 +25,48 @@ export const ActionControl = React.memo(function ActionControl({
   const phase = useAppSelector((s) => s.game.phase);
 
   useEffect(() => {
-    let currentTension = 0;
-    let currentBite = 0;
     let lastDrawnTension = -1;
-    let lastDrawnBite = -1;
 
-    const updateReelBtn = (tensionValue: number, biteValue: number) => {
-      const isSpecialPhase = phase !== 'waiting' && phase !== 'reeling';
+    const updateReelBtn = (tension: number) => {
+      const isFight = phase === 'reeling';
+      if (isFight && Math.abs(tension - lastDrawnTension) < 0.02) return;
+      lastDrawnTension = tension;
 
-      if (
-        !isSpecialPhase &&
-        Math.abs(tensionValue - lastDrawnTension) < 0.02 &&
-        Math.abs(biteValue - lastDrawnBite) < 0.02
-      ) {
-        return;
-      }
+      const style = reelBtnRef.current?.style;
+      if (!style) return;
 
-      lastDrawnTension = tensionValue;
-      lastDrawnBite = biteValue;
-
-      if (!reelBtnRef.current) return;
-      let bg = 'white';
-      let border = '#6b4d32';
-      let glow = 'none';
-
-      if (phase === 'waiting') {
-        if (isSpinningRod) {
-          if (biteValue > 0.05) {
-            reelBtnRef.current.classList.add(
-              styles['action__reel-btn--interest-pulse'],
-            );
-            border = '#fbbf24';
-            glow = `0 0 ${8 + biteValue * 12}px rgba(251, 191, 36, ${0.3 + biteValue * 0.4})`;
-          } else {
-            reelBtnRef.current.classList.remove(
-              styles['action__reel-btn--interest-pulse'],
-            );
-          }
-        }
-      } else if (phase === 'reeling') {
-        const color =
-          tensionValue < 0.4
-            ? '#4ade80'
-            : tensionValue < 0.7
-              ? '#fbbf24'
-              : '#ef4444';
-
-        bg = color;
-        border = color;
-        glow = `0 0 ${10 + tensionValue * 10}px ${color}`;
-
-        reelBtnRef.current.classList.remove(
-          styles['action__reel-btn--interest-pulse'],
-        );
-      } else if (phase === 'bite') {
-        bg = 'white';
-        border = '#6b4d32';
-        glow = '0 0 15px rgba(0, 0, 0, 0.2)';
-      } else {
-        bg = 'white';
-        border = '#6b4d32';
-        glow = 'none';
-        reelBtnRef.current.classList.remove(
-          styles['action__reel-btn--interest-pulse'],
-        );
-      }
-
-      if (reelBtnRef.current) {
-        reelBtnRef.current.style.backgroundColor = bg;
-        reelBtnRef.current.style.borderColor = border;
-        reelBtnRef.current.style.boxShadow = glow;
-
-        if (phase === 'waiting' && isSpinningRod) {
-          // The rate, not the duration: a new duration makes the pulse jump.
-          const rate = PULSE_S / (PULSE_S - biteValue * 1.65);
-          for (const animation of reelBtnRef.current.getAnimations()) {
-            if (animation instanceof CSSAnimation) {
-              animation.updatePlaybackRate(rate);
-            }
-          }
-        }
-      }
+      const color =
+        tension < 0.4 ? '#4ade80' : tension < 0.7 ? '#fbbf24' : '#ef4444';
+      style.backgroundColor = isFight ? color : 'white';
+      style.borderColor = isFight ? color : '#6b4d32';
+      style.boxShadow = isFight
+        ? `0 0 ${10 + tension * 10}px ${color}`
+        : phase === 'bite'
+          ? '0 0 15px rgba(0, 0, 0, 0.2)'
+          : 'none';
     };
 
-    updateReelBtn(0, 0);
+    updateReelBtn(0);
+    return GameEvents.on('tension', ({ value }) => updateReelBtn(value));
+  }, [phase]);
 
-    const unsubTension = GameEvents.on('tension', (data) => {
-      currentTension = data.value;
-      updateReelBtn(currentTension, currentBite);
-    });
-
-    const unsubBite = GameEvents.on('bite', (val: number) => {
-      currentBite = val;
-      updateReelBtn(currentTension, currentBite);
-    });
-
-    return () => {
-      if (unsubTension) unsubTension();
-      if (unsubBite) unsubBite();
-    };
-  }, [phase, isSpinningRod]);
-
-  const handleHookFish = () => sceneRef.current?.hookFishExternal();
   const handleReel = (on: boolean) => sceneRef.current?.setPlayerReeling(on);
   const handleCancelCast = () => sceneRef.current?.resetCast();
+
+  const handlePress = () => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    // Not `phase`: the picture is late, and a quick strike would be lost.
+    const phaseNow = scene.getPhase();
+    const isRetrieve = phaseNow === 'waiting' && isSpinningRod;
+
+    if (phaseNow === 'bite' || (phaseNow === 'waiting' && !isSpinningRod)) {
+      scene.hookFishExternal();
+    }
+    if (phaseNow === 'bite' || phaseNow === 'reeling' || isRetrieve) {
+      scene.setPlayerReeling(true);
+    }
+  };
 
   const isLineOut =
     phase === 'waiting' || phase === 'bite' || phase === 'reeling';
@@ -154,14 +89,7 @@ export const ActionControl = React.memo(function ActionControl({
           onPointerDown={(e) => {
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             e.currentTarget.setPointerCapture(e.pointerId);
-            if (phase === 'reeling') handleReel(true);
-            else if (phase === 'bite') {
-              handleHookFish();
-              handleReel(true);
-            } else if (phase === 'waiting') {
-              if (isSpinningRod) handleReel(true);
-              else handleHookFish();
-            }
+            handlePress();
           }}
           onPointerUp={() => handleReel(false)}
           onPointerCancel={() => handleReel(false)}

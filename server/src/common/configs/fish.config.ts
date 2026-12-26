@@ -89,6 +89,7 @@ export const FISH_BAITS: Record<string, readonly string[]> = {
 
 /** Mirrors `isPredator` in the client fish config: only they take lures. */
 export const PREDATORS_ON_LURES: ReadonlySet<string> = new Set([
+  'grayling',
   'perch',
   'pike',
   'zander',

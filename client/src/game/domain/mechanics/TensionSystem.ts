@@ -2,10 +2,9 @@ import type { ITensionState, ITensionUpdateParams } from '@/common/types';
 
 import { TENSION } from '@/common/configs/game';
 
-export const createTension = (): ITensionState => ({
-  value: 0,
+export const createTension = (value = 0): ITensionState => ({
+  value,
   strain: 0,
-  damage: 0,
   isBroken: false,
   isEscaped: false,
   escapeProgress: 0,
@@ -35,106 +34,145 @@ function getReelingRates({
   };
 }
 
-const reelIn = (value: number, params: ITensionUpdateParams): number => {
-  const { total, own } = getReelingRates(params);
-  return Math.max(
-    value + own * params.deltaTime,
-    Math.min(TENSION.runCeiling, value + total * params.deltaTime),
-  );
-};
-
+/** The pull of the fish alone, with the reel free. */
 const getRunDrag = ({ load, runPower }: ITensionUpdateParams): number => {
   const { perLoad, max, perOverload } = TENSION.runDrag;
   const drag = Math.min(max, load * perLoad);
-  return runPower * Math.min(1, drag + Math.max(0, load - 1) * perOverload);
+  return Math.min(1, runPower * (drag + Math.max(0, load - 1) * perOverload));
 };
 
-const getDamageRate = ({ load, runPower }: ITensionUpdateParams): number => {
-  const { perSec, softness } = TENSION.overloadDamage;
-  const overload = Math.max(0, load - 1);
-  return runPower * perSec * (1 - Math.exp(-overload / softness));
+const reelIn = (value: number, params: ITensionUpdateParams): number => {
+  const { feel, deltaTime } = params;
+  const { total, own } = getReelingRates(params);
+  const runCeiling = Math.max(TENSION.runCeiling, getRunDrag(params));
+  return Math.max(
+    value + own * feel.reeling * deltaTime,
+    Math.min(runCeiling, value + total * feel.reeling * deltaTime),
+  );
 };
+
+function getReelingCeiling(params: ITensionUpdateParams): number {
+  const { load, stamina, runPower } = params;
+  const { lightCeiling, tiredCeiling } = TENSION;
+  const light = Math.min(1, lightCeiling.base + load * lightCeiling.perLoad);
+
+  const tiredness = Math.max(0, 1 - stamina / tiredCeiling.stamina);
+  const tired = Math.min(1, tiredCeiling.value * Math.max(1, load));
+  return Math.min(light, 1 - (1 - tired) * tiredness * (1 - runPower));
+}
+
+const approach = (
+  value: number,
+  target: number,
+  rise: number,
+  fall: number,
+): number =>
+  value > target
+    ? Math.max(target, value - fall)
+    : Math.min(target, value + rise);
+
+function getValue(params: ITensionUpdateParams, isSlack: boolean): number {
+  const { feel, load, playerReeling, playerRelaxing, deltaTime } = params;
+  const { value } = params.current;
+  const fall = feel.release * deltaTime;
+
+  if (playerReeling && isSlack) {
+    return approach(value, Math.min(value, TENSION.slackTension), 0, fall);
+  }
+  if (playerReeling) {
+    const ceiling = getReelingCeiling(params);
+    return value > ceiling
+      ? Math.max(ceiling, value - fall)
+      : Math.min(ceiling, reelIn(value, params));
+  }
+  // Nobody can give line fast enough to a fish that is too heavy.
+  if (playerRelaxing && load <= 1) {
+    return Math.max(0, value - TENSION.relaxRate * deltaTime);
+  }
+  const target = Math.max(isSlack ? 0 : feel.rest, getRunDrag(params));
+  return approach(value, target, feel.jerk * deltaTime, fall);
+}
+
+function getStrain(params: ITensionUpdateParams, value: number): number {
+  const { current, feel, load, runPower, playerReeling, deltaTime } = params;
+  const { strainRecovery, strainLimitSec, runStrain, overloadStrain } = TENSION;
+  const limitSec =
+    feel.strainSec *
+    (load > 1
+      ? overloadStrain.limitSec / (1 + (load - 1) * overloadStrain.perOverload)
+      : strainLimitSec);
+  const recovery =
+    load > 1 && current.strain <= overloadStrain.worn
+      ? overloadStrain.recovery
+      : strainRecovery;
+  const isOverpulled = playerReeling && value >= 1;
+  const rate = isOverpulled ? 1 + runStrain * runPower : -recovery;
+  return Math.max(
+    0,
+    Math.min(1, current.strain + (deltaTime / limitSec) * rate),
+  );
+}
+
+function getEscapeRate(
+  params: ITensionUpdateParams,
+  value: number,
+  isSlack: boolean,
+): number {
+  if (params.playerReeling) return -TENSION.escapeResetRate;
+  if (isSlack) return TENSION.escapeSlackRate * params.feel.slack;
+
+  const isLoose =
+    value <= TENSION.slackTension &&
+    params.runPower < 0.1 &&
+    params.timeHooked > TENSION.escapeGracePeriod;
+  return isLoose ? TENSION.escapeAccumulationRate * params.feel.slack : 0;
+}
+
+const isShakenOut = ({
+  load,
+  runPower,
+  timeHooked,
+}: ITensionUpdateParams): boolean =>
+  runPower > 0 && timeHooked * Math.min(1, load - 1) >= TENSION.overloadHoldSec;
 
 export class TensionSystem {
   static update(params: ITensionUpdateParams): ITensionState {
-    const { current, load, runPower, playerReeling, playerRelaxing } = params;
-    const dtSec = params.deltaTime;
+    const { current, load, deltaTime } = params;
     const isOverloaded = load > 1;
     const isSlack = params.slackPower > 0.3;
-    let value = current.value;
 
-    if (playerReeling && isSlack) {
-      value = Math.max(
-        Math.min(value, TENSION.slackTension),
-        value - TENSION.releaseRate * dtSec,
-      );
-    } else if (playerReeling) {
-      const { base, perLoad } = TENSION.lightCeiling;
-      const ceiling = Math.min(1, base + load * perLoad);
-      value =
-        value > ceiling
-          ? Math.max(ceiling, value - TENSION.releaseRate * dtSec)
-          : Math.min(ceiling, reelIn(value, params));
-    } else if (playerRelaxing) {
-      value -= TENSION.relaxRate * dtSec;
-    } else {
-      const drag = getRunDrag(params);
-      value =
-        value > drag
-          ? Math.max(drag, value - TENSION.releaseRate * dtSec)
-          : Math.min(drag, value + TENSION.releaseRate * dtSec);
-    }
-    value = Math.max(0, value);
+    const value = getValue(params, isSlack);
+    const strain = getStrain(params, value);
 
-    const isAtLimit = playerReeling && value >= 1;
-
-    const strainLimit = isOverloaded
-      ? TENSION.strainLimitOverloadedSec
-      : TENSION.strainLimitSec;
-    const damage = Math.min(1, current.damage + getDamageRate(params) * dtSec);
-    const strain = Math.max(
-      runPower > 0.2 ? damage : 0,
-      Math.min(
-        1,
-        current.strain +
-          (dtSec / strainLimit) * (isAtLimit ? 1 : -TENSION.strainRecovery),
-      ),
-    );
-    if (strain >= 1 && isOverloaded) {
-      return {
-        ...current,
-        value: 1,
-        strain,
-        damage,
-        isBroken: true,
-        brokenGearType: params.weakestGear,
-        isOverloaded: true,
-      };
-    }
     if (strain >= 1) {
-      return {
-        ...current,
-        value: 0,
-        strain: 1,
-        isEscaped: true,
-        escapeReason: 'strain',
-      };
+      return isOverloaded
+        ? {
+            ...current,
+            value,
+            strain,
+            isBroken: true,
+            brokenGearType: params.weakestGear,
+            isOverloaded,
+          }
+        : {
+            ...current,
+            value: 0,
+            strain,
+            isEscaped: true,
+            escapeReason: 'strain',
+          };
     }
 
-    let escapeRate = 0;
-    if (playerReeling || playerRelaxing) escapeRate = -TENSION.escapeResetRate;
-    else if (isSlack) escapeRate = TENSION.escapeSlackRate;
-    else if (runPower < 0.1 && params.timeHooked > TENSION.escapeGracePeriod)
-      escapeRate = TENSION.escapeAccumulationRate;
     const escapeProgress = Math.max(
       0,
       Math.min(
         TENSION.escapeThreshold,
-        current.escapeProgress + dtSec * escapeRate,
+        current.escapeProgress +
+          deltaTime * getEscapeRate(params, value, isSlack),
       ),
     );
 
-    if (escapeProgress >= TENSION.escapeThreshold) {
+    if (escapeProgress >= TENSION.escapeThreshold || isShakenOut(params)) {
       return {
         ...current,
         value: 0,
@@ -148,7 +186,6 @@ export class TensionSystem {
       ...current,
       value,
       strain,
-      damage,
       isBroken: false,
       isOverloaded,
       escapeProgress,

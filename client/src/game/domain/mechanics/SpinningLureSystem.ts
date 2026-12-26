@@ -23,6 +23,19 @@ interface ISpinningLureUpdateParams {
   isPositionAllowed?: (x: number, y: number) => boolean;
 }
 
+function liftLure(
+  depthM: number,
+  groundDepthM: number,
+  pullSec: number,
+  depthScale: number,
+): number {
+  const { liftSpeed, hopHeightM, generalRiseSpeed } = SPINNING_LURE;
+  const hopDepthM = groundDepthM - hopHeightM * Math.sqrt(depthScale);
+  const risenM = depthM - generalRiseSpeed * pullSec;
+  if (risenM <= hopDepthM) return risenM;
+  return Math.max(hopDepthM, depthM - liftSpeed * depthScale * pullSec);
+}
+
 export function updateSpinningLure(
   params: ISpinningLureUpdateParams,
 ): ISpinningLureState {
@@ -85,7 +98,12 @@ export function updateSpinningLure(
     } else {
       currentLureDepthM = Math.max(
         SPINNING_LURE.minDepth,
-        currentLureDepthM - speedMult * SPINNING_LURE.generalRiseSpeed * dtSec,
+        liftLure(
+          currentLureDepthM,
+          groundDepthM,
+          speedMult * dtSec,
+          depthScale,
+        ),
       );
     }
   } else {

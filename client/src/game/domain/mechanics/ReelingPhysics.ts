@@ -4,6 +4,7 @@ import type { Fish } from '@/game/domain/fish/Fish';
 import {
   getRunPower,
   getSlackPower,
+  getWeariness,
   type IFightState,
 } from '@/game/domain/fish/FishFight';
 import { mix } from '@/game/utils/MathUtils';
@@ -31,21 +32,28 @@ export function getPullSpeed(
     REELING_PHYSICS.loadSlowdown *
       Math.pow(load, REELING_PHYSICS.loadSlowdownExponent);
   const tired = 1 + REELING_PHYSICS.tiredPullBonus * (1 - stamina);
+  const overload = Math.max(0, load - 1) / REELING_PHYSICS.immovableOverload;
 
-  return Math.max(
-    REELING_PHYSICS.minPullSpeed,
-    (reelSpeed * REELING_PHYSICS.pullSpeedScale * tired) / slowdown,
+  return (
+    Math.max(0, 1 - overload) *
+    Math.max(
+      REELING_PHYSICS.minPullSpeed,
+      (reelSpeed * REELING_PHYSICS.pullSpeedScale * tired) / slowdown,
+    )
   );
 }
 
 function getSwimSpeed(
-  { stamina, drive, drivenBy }: IFightState,
+  fight: IFightState,
   { mobility, aggression }: IFishSpeciesConfig['behavior'],
   strength: number,
 ): number {
-  const { swim, speed, tired, bySize } = FIGHT;
+  const { stamina, drive, drivenBy } = fight;
+  const { swim, speed, tired, bySize, weariness } = FIGHT;
   const calm =
-    (swim.base + swim.mobility * mobility) * mix([tired.swim, 1], stamina);
+    (swim.base + swim.mobility * mobility) *
+    mix([tired.swim, 1], stamina) *
+    getWeariness(fight, weariness.minSwim);
   if (!drivenBy) return calm;
 
   const full =

@@ -44,9 +44,13 @@ import { DragonflyEffect } from '../effects/DragonflyEffect';
 import { InputHandler } from '../input/InputHandler';
 import { validateCast } from '@/game/domain/mechanics/CastingSystem';
 import { detectSectorBite } from '@/game/domain/mechanics/SectorBiteDetection';
+import { getLureMultiplier } from '@/game/domain/mechanics/bite-factors';
 import { LureFollower } from '@/game/domain/mechanics/LureFollower';
 import { updateSpinningLure } from '@/game/domain/mechanics/SpinningLureSystem';
-import { updateReelingPhase } from '@/game/domain/mechanics/ReelingSession';
+import {
+  getRig,
+  updateReelingPhase,
+} from '@/game/domain/mechanics/ReelingSession';
 import { createTension } from '@/game/domain/mechanics/TensionSystem';
 import { computeRodVisuals } from '../rendering/RodVisualState';
 import { Fish } from '@/game/domain/fish/Fish';
@@ -76,7 +80,8 @@ import {
 import {
   FISH_SPECIES,
   GROUNDBAITS,
-  EARLY_HOOK,
+  LURE_STRIKE,
+  RIG_FEEL,
   SCENE_TIMING,
   SNAG,
   TENSION,
@@ -129,6 +134,7 @@ export class LakeScene implements IScene {
   private hookedFish: Fish | null = null;
   private potentialBiter: Fish | null = null;
   private tension: ITensionState = createTension();
+  private isOverpulled = false;
   private playerReeling = false;
   private playerRelaxing = false;
 
@@ -183,7 +189,6 @@ export class LakeScene implements IScene {
   private isGearReady = false;
   private uiUpdateTimer = 0;
   private lastEmittedDepth = -1;
-  private lastEmittedInterest = -1;
 
   private currentRetrieveSpeed: RetrieveSpeedType = 'normal';
   private activeFollower: LureFollower | null = null;
@@ -438,7 +443,7 @@ export class LakeScene implements IScene {
           : 0,
       snag: isWaiting
         ? toPercent(
-            this.snagMechanic.getSnagProgress() / SNAG.spinningSnagGracePeriod,
+            this.snagMechanic.getSnagProgress() / SNAG.spinningMaxRestSec,
           )
         : 0,
       bait:
@@ -571,7 +576,7 @@ export class LakeScene implements IScene {
 
     this.phase = 'waiting';
     this.timeSinceCast = 0;
-    this.silentSec = 0;
+    if (!isSpinning) this.silentSec = 0;
     this.biteUpdateTimer = 0;
     this.targetInterest = 0;
     this.currentLureDepthM = 0.0;
@@ -591,22 +596,44 @@ export class LakeScene implements IScene {
     this.callbacks.onPhaseChange(this.phase);
   }
 
+  /** On a spinning rod the sooner the strike, the surer it is. */
+  private getHookChance({ isTrash, stateTimer, biteTimeout }: Fish): number {
+    const quality = this.hookConfig?.quality ?? 0.5;
+    if (this.hookConfig?.rigType !== 'spinning') return quality;
+    if (isTrash) return 1;
+
+    const { sureShare, lateChance } = LURE_STRIKE;
+    const delay = Math.min(1, stateTimer / biteTimeout);
+    const lateness = Math.max(0, (delay - sureShare) / (1 - sureShare));
+    return quality * (1 - (1 - lateChance) * lateness);
+  }
+
   private hookFish(): void {
     if (!this.hookedFish) return;
 
-    const hookChance = this.hookConfig?.quality ?? 0.5;
-
-    if (Math.random() > hookChance) {
+    if (Math.random() > this.getHookChance(this.hookedFish)) {
+      if (this.hookConfig?.rigType === 'spinning') {
+        this.missStrike(this.hookedFish, 'strikeWeak');
+        return;
+      }
       this.phase = 'escaped';
       this.callbacks.onPhaseChange(this.phase, false);
       this.scheduleReset(SCENE_TIMING.escapedResetDelay);
       return;
     }
 
-    this.hookedFish.setState(FISH_STATES.Hooked);
+    this.startFight(this.hookedFish);
+  }
+
+  private startFight(fish: Fish): void {
+    fish.setState(FISH_STATES.Hooked);
     this.phase = 'reeling';
 
-    this.tension = createTension();
+    const { strike } = RIG_FEEL[getRig(this.hookConfig, this.rodConfig)];
+    const { isTrash, weight } = fish;
+    this.tension = createTension(
+      isTrash ? 0 : strike * (0.3 + 0.7 * getStrength(weight)),
+    );
     this.wasRunning = false;
     this.callbacks.onHookFish?.();
     this.callbacks.onPhaseChange(this.phase);
@@ -703,56 +730,10 @@ export class LakeScene implements IScene {
   hookFishExternal(): void {
     if (this.phase === 'bite') {
       this.hookFish();
-    } else if (this.phase === 'waiting') {
-      this.tryEarlyHook();
-    }
-  }
-
-  private tryEarlyHook(): void {
-    let bestFish: Fish | null = null;
-    let maxInterest = 0;
-
-    if (
-      this.activeFollower &&
-      this.activeFollower.interest > EARLY_HOOK.minInterest
+    } else if (
+      this.phase === 'waiting' &&
+      this.hookConfig?.rigType !== 'spinning'
     ) {
-      maxInterest = this.activeFollower.interest;
-
-      const config = FISH_SPECIES[this.activeFollower.speciesId];
-      if (config) {
-        // Early strikes land a 1–2 kg fish, but never outside what the
-        // species can weigh (the server rejects heavier catches).
-        const { min, max } = config.weightRange;
-        const clamp = (w: number) => Math.min(max, Math.max(min, w));
-        bestFish = new Fish(config, this.hookX, this.hookY, {
-          min: clamp(1),
-          max: clamp(2),
-        });
-        bestFish.interestLevel = maxInterest;
-        bestFish.setState(FISH_STATES.Interested);
-      }
-    }
-
-    if (bestFish) {
-      const earlyStrikeChance = Math.max(
-        0,
-        (maxInterest - EARLY_HOOK.minInterest) * EARLY_HOOK.chanceMultiplier,
-      );
-
-      if (Math.random() < earlyStrikeChance) {
-        bestFish.generateWeight();
-        this.hookedFish = bestFish;
-        this.hookFish();
-      } else {
-        bestFish.setState(FISH_STATES.Escaping);
-        bestFish.interestLevel = 0;
-        bestFish.hasLostInterest = true;
-
-        this.phase = 'escaped';
-        this.callbacks.onPhaseChange(this.phase, false, true);
-        this.scheduleReset(SCENE_TIMING.escapedResetDelay);
-      }
-    } else {
       this.resetCast();
     }
   }
@@ -806,7 +787,6 @@ export class LakeScene implements IScene {
     }
     this.smoothedInterest = 0;
     this.targetInterest = 0;
-    this.callbacks.onBiteProgress(0);
     this.callbacks.onLureDepthChange?.(0, 0);
     GameEvents.emit('lureDepth', {
       depth: 0,
@@ -943,7 +923,6 @@ export class LakeScene implements IScene {
         'weatherfish',
         'crayfish',
         'gudgeon',
-        'silver_carp',
       ];
       if (
         this.potentialBiter &&
@@ -1058,7 +1037,9 @@ export class LakeScene implements IScene {
       groundDepthM: this.groundDepthM,
       currentLureDepthM: this.currentLureDepthM,
       rigType: this.hookConfig?.rigType,
+      feel: RIG_FEEL[getRig(this.hookConfig, this.rodConfig)],
       maxInterest,
+      biteSec: this.hookedFish?.stateTimer ?? 0,
       time: this.totalTime,
       timeSinceCast: this.timeSinceCast,
       runPower: fight ? getRunPower(fight) : 0,
@@ -1215,6 +1196,7 @@ export class LakeScene implements IScene {
     releaseBackgrounds(this.backgroundUrls);
   }
   private updateWaitingPhase(W: number, H: number, deltaTime: number): number {
+    let isLureDrifting = false;
     if (this.hookConfig?.rigType === 'spinning') {
       const lureState = updateSpinningLure({
         hookX: this.hookX,
@@ -1237,6 +1219,9 @@ export class LakeScene implements IScene {
       this.hookY = lureState.hookY;
       this.castX = lureState.castX;
       this.castY = lureState.castY;
+      isLureDrifting =
+        !this.playerReeling &&
+        lureState.currentLureDepthM !== this.currentLureDepthM;
       this.currentLureDepthM = lureState.currentLureDepthM;
       this.groundDepthM = lureState.groundDepthM;
 
@@ -1268,8 +1253,11 @@ export class LakeScene implements IScene {
         weather: this.weather,
         deltaTime: elapsedSec,
         hookDepthM: this.getBaitDepth(),
+        groundDepthM: this.groundDepthM,
         rigType: this.hookConfig?.rigType,
         isMoving: this.playerReeling && isSpinning,
+        isDrifting: isLureDrifting,
+        retrieveSpeed: this.currentRetrieveSpeed,
         isOnBottom: this.isBaitOnBottom(),
         activeGroundbait: this.getWorkingGroundbait(),
         getPreferredDepthRange: (speciesId: string) =>
@@ -1279,19 +1267,17 @@ export class LakeScene implements IScene {
       });
 
       if (biteResult.isSilent) this.hintAtSilence(elapsedSec);
-      if (
-        biteResult.newFollower &&
-        !this.activeFollower &&
-        !biteResult.biteSpeciesId
-      ) {
-        this.callbacks.onInterest?.(isSpinning);
-      }
+      else if (isSpinning) this.silentSec = 0;
+      if (biteResult.lostReason) this.callbacks.onHint?.(biteResult.lostReason);
+      const wasFollowed = this.activeFollower !== null;
       this.activeFollower = biteResult.newFollower;
 
       if (biteResult.biteSpeciesId) {
         const config = FISH_SPECIES[biteResult.biteSpeciesId];
         biter = new Fish(config, this.hookX, this.hookY);
-        if (Math.random() < this.config.trashChance) {
+        // A lure can drag something out, but a boot does not chase it.
+        const canBeTrash = !isSpinning || (this.playerReeling && !wasFollowed);
+        if (canBeTrash && Math.random() < this.config.trashChance) {
           biter.isTrash = true;
         }
         this.potentialBiter = null;
@@ -1373,61 +1359,32 @@ export class LakeScene implements IScene {
       this.smoothedInterest = 0;
     }
 
-    if (
-      Math.abs(this.smoothedInterest - this.lastEmittedInterest) > 0.005 ||
-      this.uiUpdateTimer >= 0.033
-    ) {
-      this.callbacks.onBiteProgress(this.smoothedInterest);
-      this.lastEmittedInterest = this.smoothedInterest;
-    }
-
     if (this.uiUpdateTimer >= 0.033) {
       this.uiUpdateTimer = 0;
     }
     this.uiUpdateTimer += deltaTime;
 
     if (
-      this.playerReeling &&
-      this.currentLureDepthM >=
-        this.groundDepthM - SCENE_TIMING.bottomDetectionTolerance
+      this.snagMechanic.updateSpinningSnag({
+        rigType: this.hookConfig?.rigType,
+        isOnBottom: this.isBaitOnBottom(),
+        isMoving: this.playerReeling,
+        deltaTime,
+      })
     ) {
-      if (
-        this.snagMechanic.updateSpinningSnag({
-          rigType: this.hookConfig?.rigType,
-          isOnBottom: true,
-          isMoving: true,
-          deltaTime,
-        })
-      ) {
-        this.phase = 'snagged';
-        this.callbacks.onPhaseChange(this.phase);
-        this.callbacks.onSnagStart?.();
-        return this.smoothedInterest;
-      }
+      this.phase = 'snagged';
+      this.callbacks.onPhaseChange(this.phase);
+      this.callbacks.onSnagStart?.();
+      return this.smoothedInterest;
     }
 
     if (biter) {
-      biter.generateWeight();
+      const spawn = this.sectorSystem.getConfigForSpecies(biter.config.id);
+      biter.generateWeight(spawn?.maxWeight);
       this.hookedFish = biter;
 
-      const isSpinningBite =
-        this.playerReeling && this.hookConfig?.rigType === 'spinning';
-
-      if (isSpinningBite) {
-        this.lastBiteTimestamp = Date.now();
-        this.hookFish();
-
-        if (this.phase === 'reeling') {
-          this.callbacks.onBite();
-          this.splashEffect.spawn(
-            this.hookX,
-            this.hookY,
-            0.6,
-            getRenderScale(W),
-          );
-        }
-
-        this.bgRenderer.addWave(this.hookX, this.hookY, 0.8);
+      if (isSpinning) {
+        this.strikeLure(biter, W);
       } else {
         this.lastBiteTimestamp = Date.now();
         this.phase = 'bite';
@@ -1446,6 +1403,41 @@ export class LakeScene implements IScene {
     }
 
     return this.smoothedInterest;
+  }
+
+  /** The fish holds the lure for a moment: the player has to strike. */
+  private strikeLure(fish: Fish, W: number): void {
+    const { min, range } = LURE_STRIKE.windowSec;
+    fish.biteTimeout = min + Math.random() * range;
+    fish.depth = this.currentLureDepthM;
+    this.lastBiteTimestamp = Date.now();
+    this.callbacks.onBite();
+    this.splashEffect.spawn(this.hookX, this.hookY, 0.6, getRenderScale(W));
+    this.bgRenderer.addWave(this.hookX, this.hookY, 0.8);
+
+    if (fish.isTrash) {
+      this.hookFish();
+      return;
+    }
+    this.phase = 'bite';
+    this.callbacks.onPhaseChange(this.phase);
+  }
+
+  /** The lure stays in the water, and the fish may come after it again. */
+  private missStrike({ config }: Fish, hint: SceneHintType): void {
+    const { returnChance, returnInterest } = LURE_STRIKE;
+    this.hookedFish = null;
+    this.activeFollower =
+      Math.random() < returnChance
+        ? new LureFollower(config.id, returnInterest)
+        : null;
+    this.castX = this.hookX;
+    this.castY = this.hookY;
+    this.biteUpdateTimer = 0;
+    this.phase = 'waiting';
+    this.callbacks.onPhaseChange(this.phase);
+    this.callbacks.onPlayerReeling?.(this.playerReeling);
+    this.callbacks.onHint?.(hint);
   }
 
   private reportLureDepth(): void {
@@ -1499,8 +1491,12 @@ export class LakeScene implements IScene {
       fish.biteDriftTimer = 0.8 + Math.random() * 1.2;
     }
 
-    fish.position.x += fish.biteDriftX * dtSec;
-    fish.position.y += fish.biteDriftY * dtSec;
+    const x = fish.position.x + fish.biteDriftX * dtSec;
+    const y = fish.position.y + fish.biteDriftY * dtSec;
+    const { width, height } = this.app.screen;
+    if (this.sectorSystem.getSectorAt(x / width, y / height)) {
+      fish.position = { x, y };
+    }
 
     this.hookX = fish.position.x;
     this.hookY = fish.position.y;
@@ -1508,6 +1504,14 @@ export class LakeScene implements IScene {
     this.syncEnvironmentDepth();
 
     if (this.hookedFish.stateTimer > this.hookedFish.biteTimeout) {
+      if (this.hookConfig?.rigType === 'spinning') {
+        if (this.playerReeling && Math.random() < LURE_STRIKE.selfHookChance) {
+          this.startFight(this.hookedFish);
+        } else {
+          this.missStrike(this.hookedFish, 'strikeLate');
+        }
+        return;
+      }
       this.hookedFish.setState(FISH_STATES.Idle);
       this.hookedFish.interestLevel = 0;
       this.hookedFish.hasLostInterest = true;
@@ -1553,6 +1557,7 @@ export class LakeScene implements IScene {
       this.callbacks,
     );
 
+    this.isOverpulled = reelingResult.tension.strain > this.tension.strain;
     this.tension = reelingResult.tension;
     this.accumRodWear = reelingResult.accumRodWear;
     this.accumReelWear = reelingResult.accumReelWear;
@@ -1574,7 +1579,6 @@ export class LakeScene implements IScene {
       this.callbacks.onPhaseChange(
         this.phase,
         this.phase === 'escaped',
-        false,
         this.tension.escapeReason,
       );
       if (this.phase === 'caught' || this.phase === 'escaped') {
@@ -1633,8 +1637,14 @@ export class LakeScene implements IScene {
     const { silentHintSec } = BITE_DETECTION;
     if (wasSilentSec >= silentHintSec || this.silentSec < silentHintSec) return;
 
-    const takesBait = (speciesId: string) =>
-      FISH_SPECIES[speciesId]?.preferredBaits.includes(this.activeBait);
+    const rigType = this.hookConfig?.rigType;
+    const takesBait = (speciesId: string) => {
+      const species = FISH_SPECIES[speciesId];
+      if (!species) return false;
+      return rigType === 'spinning'
+        ? getLureMultiplier(species, this.activeBait) > 0
+        : species.preferredBaits.includes(this.activeBait);
+    };
     const sector = this.sectorSystem.getSectorAt(
       this.hookX / this.app.screen.width,
       this.hookY / this.app.screen.height,
@@ -1644,10 +1654,10 @@ export class LakeScene implements IScene {
     if (!this.config.fishSpawns.species?.some((s) => takesBait(s.speciesId))) {
       hint = 'bait';
     } else if (
-      this.hookConfig?.rigType === 'float' &&
+      rigType !== 'feeder' &&
       sector?.availabilityList.some(([speciesId]) => takesBait(speciesId))
     ) {
-      hint = 'depth';
+      hint = rigType === 'spinning' ? 'lureDepth' : 'depth';
     }
     this.callbacks.onHint?.(hint);
   }
@@ -1713,17 +1723,13 @@ export class LakeScene implements IScene {
   private updateStrikeHint(): void {
     const isSpinning = this.hookConfig?.rigType === 'spinning';
 
-    const strain = this.phase === 'reeling' ? this.tension.strain : 0;
-    this.strikeHintGfx.tint = strain > 0 ? 0xff3b30 : 0xffffff;
+    const isOverpulled = this.phase === 'reeling' && this.isOverpulled;
+    const strain = isOverpulled ? this.tension.strain : 0;
+    if (isOverpulled) this.strikeHintGfx.tint = 0xff3b30;
+    else if (this.phase !== 'reeling') this.strikeHintGfx.tint = 0xffffff;
 
-    let isBite = this.phase === 'bite';
-    if (
-      isSpinning &&
-      this.phase === 'waiting' &&
-      this.smoothedInterest > 0.01
-    ) {
-      isBite = true;
-    }
+    // On a spinning rod the strike is felt by the rod, not shown by a frame.
+    const isBite = this.phase === 'bite' && !isSpinning;
 
     let dimMultiplier = 1.0;
     if (this.timeOfDay === 'night') dimMultiplier = 0.5;
@@ -1731,9 +1737,8 @@ export class LakeScene implements IScene {
     else if (this.weather === 'cloudy') dimMultiplier *= 0.85;
 
     const timeSinceBite = Date.now() - this.lastBiteTimestamp;
-    const biteFlash = Math.max(0, Math.exp(-timeSinceBite / 200) * 0.6);
+    const biteFlash = isSpinning ? 0 : Math.exp(-timeSinceBite / 200) * 0.6;
 
-    // Synchronize with ActionControl pulse speed
     const dt = this.updateCtx.deltaTime ?? 0.016;
     const pulseSpeed = 2.0 - this.smoothedInterest * 1.65;
     const freq = (2 * Math.PI) / pulseSpeed;

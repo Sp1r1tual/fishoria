@@ -1,3 +1,5 @@
+import type { IRigFeel, RigTypeType } from '@/common/types';
+
 export const REELING_PHYSICS = {
   /**
    * Heavy fish come in slower: speed / (1 + loadSlowdown * load ^ exponent),
@@ -5,7 +7,9 @@ export const REELING_PHYSICS = {
    */
   loadSlowdown: 1.5,
   loadSlowdownExponent: 0.7,
-  tiredPullBonus: 0.3,
+  tiredPullBonus: 0.5,
+  /** A fish this much above the limit of the tackle does not move at all. */
+  immovableOverload: 0.4,
 
   reelSpinUpSec: 0.35,
   reelSpinDownSec: 0.15,
@@ -67,6 +71,10 @@ export const FIGHT = {
   },
   foreshortening: 0.7,
   heldShare: 0.55,
+  /** A running fish does not pull evenly: it surges and eases off. */
+  surge: { depth: 0.25, perSec: 1.8 },
+  /** Holding a fish on its run tires it sooner, at the risk of a full bar. */
+  heldRunCost: 1.5,
   runPullLoss: 0.85,
   chargePullGain: 0.4,
   lookAhead: 60,
@@ -77,7 +85,8 @@ export const FIGHT = {
   secondWind: 0.3,
   secondWindGain: { free: 0.06, reeled: 0.035 },
   secondWindPause: [0.3, 1],
-  weariness: { perRest: 0.78, min: 0.3 },
+  /** Each rest of an exhausted fish leaves it weaker for good. */
+  weariness: { perRest: 0.78, min: 0.3, minSwim: 0.45 },
 
   bolt: { distance: 0.16, minStamina: 0.4, minStrength: 0.25, pauseSec: 2 },
 } as const;
@@ -94,16 +103,48 @@ export const TENSION = {
   runCeiling: 0.9,
 
   lightCeiling: { base: 0.2, perLoad: 2.4 },
+  /**
+   * An exhausted fish lets itself be led: below this stamina reeling alone
+   * does not fill the bar, unless the fish is too heavy.
+   */
+  tiredCeiling: { stamina: 0.3, value: 0.8 },
 
   relaxRate: 2.2,
   releaseRate: 0.9,
-  runDrag: { perLoad: 0.7, max: 0.6, perOverload: 1.2 },
+  /**
+   * What a run puts on the bar while the reel is free. A strong fish takes it
+   * into the red, one too heavy for the tackle fills it. This alone is safe:
+   * see `strain`.
+   */
+  runDrag: { perLoad: 1, max: 0.9, perOverload: 4 },
   slackTension: 0.12,
 
+  /**
+   * Strain grows only while the player reels with a full bar, and nothing else
+   * breaks the tackle or tears the hook out: the fish alone never does.
+   */
   strainLimitSec: 1.6,
-  strainLimitOverloadedSec: 1.4,
+  /** Reeling against a run is worse: strain grows faster by this share. */
+  runStrain: 0.5,
   strainRecovery: 1.5,
-  overloadDamage: { perSec: 0.42, softness: 0.35 },
+  /**
+   * Tackle that is too weak remembers the mistakes: below `worn` it recovers
+   * slowly. The rest heals at once, so a break always takes a while of reeling
+   * with a full bar.
+   */
+  overloadStrain: {
+    limitSec: 1.3,
+    perOverload: 0.1,
+    worn: 0.6,
+    recovery: 0.02,
+  },
+
+  /**
+   * A fish too heavy to be moved must not hold the player forever: it shakes
+   * the hook out on a run after this time, or later if it is less than twice
+   * as heavy as the tackle holds.
+   */
+  overloadHoldSec: 25,
 
   escapeAccumulationRate: 15.0,
   escapeSlackRate: 30.0,
@@ -112,11 +153,73 @@ export const TENSION = {
   escapeThreshold: 100,
 } as const;
 
+/** How the same fish feels on each tackle; 1 is the common value. */
+export const RIG_FEEL: Record<RigTypeType, IRigFeel> = {
+  // A long soft rod: it swallows the jerks and forgives, the fish circles.
+  float: {
+    strike: 0.15,
+    reeling: 0.85,
+    jerk: 1.6,
+    release: 0.8,
+    rest: 0,
+    strainSec: 1.15,
+    slack: 1,
+    pull: 1,
+    moves: { run: 0.85, sweep: 1.4, charge: 1 },
+    moveSec: 1,
+    pause: 1,
+    nod: { speed: 0.7, power: 1 },
+  },
+  // A stiff rod and a hard strike: short frequent dashes, and a heavy lure
+  // that is quickly shaken off on a slack line.
+  spinning: {
+    strike: 0.5,
+    reeling: 1.15,
+    jerk: 3.2,
+    release: 1.4,
+    rest: 0,
+    strainSec: 0.9,
+    slack: 1.5,
+    pull: 1.05,
+    moves: { run: 1.3, sweep: 1, charge: 1.2 },
+    moveSec: 0.8,
+    pause: 0.75,
+    nod: { speed: 1.4, power: 1.5 },
+  },
+  // A strong rod and a sinker that keeps the line tight: long heavy pulls
+  // towards the depth with real rests between them.
+  feeder: {
+    strike: 0.25,
+    reeling: 0.95,
+    jerk: 1.8,
+    release: 0.7,
+    rest: 0.1,
+    strainSec: 1.1,
+    slack: 0.6,
+    pull: 0.95,
+    moves: { run: 1.3, sweep: 0.6, charge: 0.6 },
+    moveSec: 1.2,
+    pause: 1.15,
+    nod: { speed: 0.4, power: 1.3 },
+  },
+};
+
+/** Chances to lose the tackle when a fish gets off; a lure costs far more. */
+export const ESCAPE_LOSS = {
+  hookChance: 0.1,
+  lureChance: 0.05,
+  missedBaitChance: 0.5,
+} as const;
+
 export const SNAG = {
-  spinningAccumulationRate: 2.5,
-  spinningSnagGracePeriod: 1.0,
-  spinningSnagProbMultiplier: 0.04,
-  spinningDecayRate: 0.5,
+  /**
+   * A lure settles in the weeds while it lies on the bottom, and catches there
+   * when it is pulled off: per second lain and per second of that pull.
+   */
+  spinningRisk: 0.03,
+  /** How fast it gets clean off the bottom, seconds lain per second. */
+  spinningDecayRate: 1,
+  spinningMaxRestSec: 10,
 
   floatOnBottomSnagChance: 0.04,
   feederOnBottomSnagChance: 0.08,
@@ -127,7 +230,7 @@ export const SPINNING_LURE = {
 
   referenceDepthM: 3,
 
-  wobblerDiveSpeed: 0.15,
+  wobblerDiveSpeed: 0.35,
   wobblerFloatSpeed: 0.075,
   wobblerRunningDepth: { slow: 0.35, normal: 0.6, fast: 0.85 },
 
@@ -135,6 +238,13 @@ export const SPINNING_LURE = {
 
   spoonSinkSpeed: 0.3,
 
+  /**
+   * A pull lifts a sinking lure off the bottom at once to the height of a hop,
+   * in shares of the depth scale, and it goes over a rising bottom at that
+   * height. Then it only rises slowly.
+   */
+  liftSpeed: 0.6,
+  hopHeightM: 0.35,
   generalRiseSpeed: 0.12,
 
   minDepth: 0.1,

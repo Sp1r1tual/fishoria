@@ -4,6 +4,7 @@ import type { ILakeSceneCallbacks, ITensionState } from '@/common/types';
 import {
   BITE_DETECTION,
   LAKES,
+  RIG_FEEL,
   SHOP_HOOKS,
   SHOP_LINES,
   SHOP_REELS,
@@ -264,7 +265,8 @@ describe('LakeScene hints', () => {
 
 describe('TensionSystem', () => {
   const base = {
-    current: { ...createTension(), value: 0.5 },
+    current: createTension(0.5),
+    feel: RIG_FEEL.float,
     fishAggression: 0.5,
     load: 0.6,
     weakestGear: 'line',
@@ -329,28 +331,87 @@ describe('TensionSystem', () => {
     expect(state.value).toBeLessThan(0.2);
   });
 
-  it('gives way to the runs of a too heavy fish alone', () => {
-    expect(play({ runPower: 1, load: 1 }).state.isBroken).toBe(false);
-    const heavy = play({ runPower: 1, load: 1.3 });
-    const giant = play({ runPower: 1, load: 3 });
+  it('holds any run while the reel is free', () => {
+    expect(play({ runPower: 1, load: 1 }).state.value).toBeCloseTo(0.9);
+    for (const load of [1, 1.3, 3]) {
+      const { state } = play({ runPower: 1, load });
+      expect(state.value).toBeGreaterThan(0.8);
+      expect(state).toMatchObject({ strain: 0, isBroken: false });
+    }
+  });
+
+  it('breaks when the player reels against a too heavy fish', () => {
+    const reeling = { runPower: 1, playerReeling: true };
+    const heavy = play({ ...reeling, load: 1.3 });
+    const giant = play({ ...reeling, load: 3 });
     expect(heavy.state).toMatchObject({
       isBroken: true,
       brokenGearType: 'line',
+      value: 1,
     });
     expect(giant.sec).toBeLessThan(heavy.sec);
   });
 
-  it('does not heal between the runs of a too heavy fish', () => {
-    const { state } = play({ runPower: 1, load: 1.3 }, 1);
-    const rested = TensionSystem.update({
-      ...base,
-      load: 1.3,
-      current: state,
-      playerRelaxing: true,
-      deltaTime: 5,
+  it('does not strain the tackle while the bar is not full', () => {
+    const { state } = play({ playerReeling: true, load: 0.1 }, 3);
+    expect(state.value).toBeLessThan(1);
+    expect(state).toMatchObject({ strain: 0, isBroken: false });
+  });
+
+  it('never breaks at once because of the past runs', () => {
+    const nearly = { ...createTension(1), strain: 0.99 };
+    let state: ITensionState = nearly;
+    for (let sec = 0; sec < 1; sec += base.deltaTime) {
+      state = TensionSystem.update({ ...base, load: 1.3, current: state });
+    }
+    expect(state.value).toBeLessThan(1);
+    expect(state.strain).toBeGreaterThan(0.4);
+    expect(state.strain).toBeLessThanOrEqual(0.6);
+
+    let sec = 0;
+    while (!state.isBroken && sec < 10) {
+      state = TensionSystem.update({
+        ...base,
+        load: 1.3,
+        runPower: 1,
+        playerReeling: true,
+        current: state,
+      });
+      if (state.value >= 1) sec += base.deltaTime;
+    }
+    expect(state.isBroken).toBe(true);
+    expect(sec).toBeGreaterThan(0.25);
+  });
+
+  it('lets an exhausted fish be led without tearing the hook out', () => {
+    const reeling = { playerReeling: true };
+    expect(play({ ...reeling, stamina: 0 }, 20).state).toMatchObject({
+      strain: 0,
+      isEscaped: false,
     });
-    expect(rested.strain).toBe(0);
-    expect(rested.damage).toBe(state.damage);
-    expect(state.damage).toBeGreaterThan(0.1);
+    const heavy = play({ ...reeling, stamina: 0, load: 1.3 }, 20);
+    expect(heavy.state.isBroken).toBe(true);
+  });
+
+  it('loses a fish on a slack line even while giving line', () => {
+    const { state } = play({ timeHooked: 60, playerRelaxing: true });
+    expect(state.escapeReason).toBe('slack');
+  });
+
+  it('feels different on each tackle', () => {
+    const { float, spinning, feeder } = RIG_FEEL;
+    const jerk = (feel: typeof float) =>
+      TensionSystem.update({
+        ...base,
+        feel,
+        current: createTension(),
+        runPower: 1,
+      }).value;
+    expect(jerk(spinning)).toBeGreaterThan(jerk(float) * 1.5);
+
+    const slackSec = (feel: typeof float) =>
+      play({ feel, timeHooked: 60, slackPower: 1 }).sec;
+    expect(slackSec(spinning)).toBeLessThan(slackSec(float));
+    expect(slackSec(float)).toBeLessThan(slackSec(feeder));
   });
 });

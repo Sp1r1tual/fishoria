@@ -7,7 +7,6 @@ export type EscapeReasonType = 'slack' | 'strain';
 export interface ITensionState {
   value: number;
   strain: number;
-  damage: number;
   isBroken: boolean;
   brokenGearType?: GearPartType;
   isEscaped?: boolean;
@@ -16,8 +15,29 @@ export interface ITensionState {
   escapeProgress: number;
 }
 
+export interface IRigFeel {
+  /** Tension at the moment the fish is hooked. */
+  strike: number;
+  /** How fast reeling loads the rod. */
+  reeling: number;
+  /** How fast a running fish loads it, share of the bar per second. */
+  jerk: number;
+  /** How fast the rod straightens, share of the bar per second. */
+  release: number;
+  /** Tension of a free line. */
+  rest: number;
+  strainSec: number;
+  slack: number;
+  pull: number;
+  moves: Record<'run' | 'sweep' | 'charge', number>;
+  moveSec: number;
+  pause: number;
+  nod: { speed: number; power: number };
+}
+
 export interface ITensionUpdateParams {
   current: ITensionState;
+  feel: IRigFeel;
   fishAggression: number;
   load: number;
   weakestGear: GearPartType;

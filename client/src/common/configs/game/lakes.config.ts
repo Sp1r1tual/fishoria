@@ -58,7 +58,9 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'pike',
           preferredDepthRange: { min: 0.2, max: 2.5 },
-          baseCatchChance: 0.024,
+          baseCatchChance: 0.05,
+          // The first tackle holds 3 kg.
+          maxWeight: 5,
         },
         {
           speciesId: 'roach',
@@ -73,7 +75,7 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'tench',
           preferredDepthRange: { min: 0.5, max: 1.8 },
-          baseCatchChance: 0.026,
+          baseCatchChance: 0.034,
         },
         {
           speciesId: 'ruffe',
@@ -165,7 +167,7 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'asp',
           preferredDepthRange: { min: 0.4, max: 1.2 },
-          baseCatchChance: 0.022,
+          baseCatchChance: 0.03,
         },
         {
           speciesId: 'bream',
@@ -195,7 +197,7 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'pike',
           preferredDepthRange: { min: 0.4, max: 1.8 },
-          baseCatchChance: 0.02,
+          baseCatchChance: 0.024,
         },
         {
           speciesId: 'perch',
@@ -679,7 +681,7 @@ export const LAKES: ILakeConfig[] = [
         },
         {
           speciesId: 'garfish',
-          preferredDepthRange: { min: 2.0, max: 5.0 },
+          preferredDepthRange: { min: 0.2, max: 3.5 },
           baseCatchChance: 0.032,
         },
         {
@@ -694,28 +696,28 @@ export const LAKES: ILakeConfig[] = [
         },
         {
           speciesId: 'horse_mackerel',
-          preferredDepthRange: { min: 2.0, max: 8.0 },
+          preferredDepthRange: { min: 1.0, max: 8.0 },
           baseCatchChance: 0.055,
         },
         {
           speciesId: 'mullet',
-          preferredDepthRange: { min: 2.0, max: 6.0 },
+          preferredDepthRange: { min: 0.5, max: 5.0 },
           baseCatchChance: 0.035,
         },
         {
           speciesId: 'beluga',
           preferredDepthRange: { min: 6.0, max: 12.0 },
-          baseCatchChance: 0.004,
+          baseCatchChance: 0.0035,
         },
         {
           speciesId: 'bonito',
-          preferredDepthRange: { min: 2.0, max: 8.0 },
+          preferredDepthRange: { min: 0.5, max: 8.0 },
           baseCatchChance: 0.016,
         },
         {
           speciesId: 'hake',
           preferredDepthRange: { min: 4.0, max: 12.0 },
-          baseCatchChance: 0.024,
+          baseCatchChance: 0.022,
         },
       ],
     },

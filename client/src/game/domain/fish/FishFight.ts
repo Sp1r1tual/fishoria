@@ -1,4 +1,4 @@
-import type { IFishSpeciesConfig } from '@/common/types';
+import type { IFishSpeciesConfig, IRigFeel } from '@/common/types';
 
 import { mix } from '@/game/utils/MathUtils';
 import { randomIn } from '@/game/utils/random';
@@ -28,6 +28,7 @@ export interface IFightState {
 
 interface IFightParams {
   behavior: IFishSpeciesConfig['behavior'];
+  feel: IRigFeel;
   strength: number;
   shoreDistance: number;
   sidePlace: number;
@@ -70,11 +71,22 @@ export const getLoad = (strength: number, tackleShare: number): number =>
 export const isTakingLine = ({ move }: IFightState): boolean =>
   move !== 'swim' && move !== 'charge';
 
-export const getRunPower = ({ drive, drivenBy }: IFightState): number =>
-  drivenBy ? drive * FIGHT.moves[drivenBy].pull : 0;
+export const getRunPower = ({
+  drive,
+  drivenBy,
+  elapsed,
+}: IFightState): number => {
+  if (!drivenBy) return 0;
+  const { depth, perSec } = FIGHT.surge;
+  const wave = (1 + Math.sin(elapsed * perSec * Math.PI * 2)) / 2;
+  return drive * FIGHT.moves[drivenBy].pull * (1 - depth * wave);
+};
 
 export const getSlackPower = ({ drive, drivenBy }: IFightState): number =>
   drivenBy === 'charge' ? drive : 0;
+
+export const getWeariness = ({ rests }: IFightState, min: number): number =>
+  Math.max(min, Math.pow(FIGHT.weariness.perRest, rests));
 
 export function getHeading({ drive, reelPower, heading }: IFightState): number {
   if (drive > 0.25 || reelPower < 0.3) return heading;
@@ -106,8 +118,11 @@ function pickMove(fight: IFightState, params: IFightParams): StrongMoveType {
     ['sweep', sweep.base + sweep.fear * fear],
     ['charge', canCharge ? charge.base + charge.curiosity * curiosity : 0],
   ];
-  const weights = chances.map(([move, chance]) =>
-    move === fight.drivenBy ? chance * FIGHT.repeatChance : chance,
+  const weights = chances.map(
+    ([move, chance]) =>
+      chance *
+      params.feel.moves[move] *
+      (move === fight.drivenBy ? FIGHT.repeatChance : 1),
   );
 
   let roll = Math.random() * weights.reduce((sum, weight) => sum + weight, 0);
@@ -118,12 +133,12 @@ function pickMove(fight: IFightState, params: IFightParams): StrongMoveType {
 function startMove(
   fight: IFightState,
   move: StrongMoveType,
-  { strength, sidePlace }: IFightParams,
+  { feel, strength, sidePlace }: IFightParams,
 ): void {
   const { sec, perStrength } = FIGHT.moves[move];
   fight.move = move;
   fight.drivenBy = move;
-  fight.timer = randomIn(sec) + perStrength * strength;
+  fight.timer = (randomIn(sec) + perStrength * strength) * feel.moveSec;
   fight.aim = pickAim(move, sidePlace);
   fight.drive *= 0.3;
 }
@@ -139,8 +154,9 @@ function endMove(fight: IFightState, params: IFightParams): void {
   fight.move = 'swim';
   fight.tackTimer = 0;
   fight.timer =
-    mix([pause.calm, pause.aggressive], aggression) +
-    Math.random() * pause.range;
+    (mix([pause.calm, pause.aggressive], aggression) +
+      Math.random() * pause.range) *
+    params.feel.pause;
 }
 
 function shouldBolt(fight: IFightState, params: IFightParams): boolean {
@@ -203,8 +219,10 @@ function updateStamina(
   const loss = 1 / (base + byStrength * strength);
 
   let change: number = FIGHT.staminaRestGain;
-  if (fight.move !== 'swim') change = -loss * FIGHT.moves[fight.move].cost;
-  else if (fight.isResting)
+  if (fight.move !== 'swim') {
+    const held = isReeling && isTakingLine(fight) ? FIGHT.heldRunCost : 1;
+    change = -loss * FIGHT.moves[fight.move].cost * held;
+  } else if (fight.isResting)
     change = FIGHT.secondWindGain[isReeling ? 'reeled' : 'free'];
   else if (isReeling) change = -loss;
 
@@ -236,10 +254,9 @@ export function updateFight(fight: IFightState, params: IFightParams): void {
   updateMove(fight, params);
   updateTack(fight, params);
 
-  const { perRest, min } = FIGHT.weariness;
   const vigour =
     mix([FIGHT.tired.drive, 1], fight.stamina) *
-    Math.max(min, Math.pow(perRest, fight.rests));
+    getWeariness(fight, FIGHT.weariness.min);
   fight.drive = approach(
     fight.drive,
     fight.move === 'swim' ? 0 : vigour,

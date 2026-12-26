@@ -14,6 +14,8 @@ export interface ISpeciesSpawnRate {
   speciesId: string;
   preferredDepthRange: { min: number; max: number };
   baseCatchChance?: number;
+  /** The biggest one of this lake, kg, when it is less than of the species. */
+  maxWeight?: number;
 }
 
 export interface IFishSpawnsConfig {
