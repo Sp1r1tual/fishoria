@@ -32,7 +32,7 @@ export const CATCH_RESULT = {
 
 export const TIME_SYSTEM = {
   /**
-   * A game day is 49 minutes, a night 16. With a whole number here every player would
+   * A game day is 49 minutes, a night 14. With a whole number here every player would
    * always come at the same game hour, and fish bite differently at each: up to
    * 11 % more or less income for one who plays at a set time.
    */
@@ -40,8 +40,8 @@ export const TIME_SYSTEM = {
 
   morningStart: 5,
   dayStart: 10,
-  eveningStart: 18,
-  nightStart: 21,
+  eveningStart: 17,
+  nightStart: 22,
 } as const;
 
 export const SCENE_TIMING = {
