@@ -14,7 +14,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:types": "tsc -p tsconfig.test.json",
+    "test:types": "tsc -p tests",
     "convert": "node scripts/convert_to_webp.cjs",
     "knip": "knip"
   },
