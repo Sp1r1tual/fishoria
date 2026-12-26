@@ -41,7 +41,12 @@ interface IPlayerView {
 const fight = (
   weight: number,
   play: (view: IPlayerView) => boolean,
-  { isTrash = false, speciesId = 'pike', tackleKg = TACKLE_KG } = {},
+  {
+    isTrash = false,
+    speciesId = 'pike',
+    tackleKg = TACKLE_KG,
+    place: startY = 0.7,
+  } = {},
 ) => {
   const gear = <T extends { maxWeight: number }>(item: T): T => ({
     ...item,
@@ -53,7 +58,7 @@ const fight = (
     onLineBroke: vi.fn(),
   } as unknown as ILakeSceneCallbacks;
 
-  const fish = new Fish(FISH_SPECIES[speciesId], W / 2, H * 0.7);
+  const fish = new Fish(FISH_SPECIES[speciesId], W / 2, H * startY);
   fish.weight = weight;
   fish.isTrash = isTrash;
   const { position } = fish;
@@ -220,6 +225,17 @@ describe('fight', () => {
     it('can still hold a fish a little above it', () => {
       const { share } = repeat(20, () => fight(10.6, createCarefulPlayer()));
       expect(share('caught')).toBeGreaterThan(0.5);
+    });
+
+    // The server refuses such a catch: see TACKLE_RESERVE there.
+    it('does not give way to one twice as heavy, even at the very shore', () => {
+      const players = [() => holdTheButton, createCarefulPlayer];
+      for (const createPlayer of players) {
+        const { share } = repeat(100, () =>
+          fight(6, createPlayer(), { tackleKg: 3, place: 0.999 }),
+        );
+        expect(share('caught')).toBe(0);
+      }
     });
   });
 

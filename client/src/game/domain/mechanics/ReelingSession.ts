@@ -205,7 +205,7 @@ export function updateReelingPhase(
   const isAtShore =
     H - hookY <= Math.max(10 * scale, REELING_PHYSICS.shoreBoundaryPx);
 
-  if (isAtShore && playerReeling && !(isRunning && fight.drive > 0.25)) {
+  if (isAtShore && playerReeling && !isRunning) {
     let method: RigTypeType = 'float';
 
     if (hookConfig?.rigType) {
