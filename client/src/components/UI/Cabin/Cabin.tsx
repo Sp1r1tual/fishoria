@@ -15,10 +15,15 @@ export const CabinWall = ({
   className = '',
   children,
 }: ICabinWallProps) => (
-  <section className={styles.room} aria-label={label}>
-    <div className={`${styles.wall} ${className}`}>{children}</div>
-    <div className={styles.floor} aria-hidden="true" />
+  <section className={`${styles.wall} ${className}`} aria-label={label}>
+    {children}
   </section>
+);
+
+export const CabinBackdrop = () => (
+  <div className={styles.room} aria-hidden="true">
+    <div className={styles.floor} />
+  </div>
 );
 
 export const WallLamp = ({ isLit = true }: { isLit?: boolean }) => (

@@ -6,7 +6,7 @@
 }
 
 .totals {
-  color: #a9b7ca;
+  color: var(--soft-text);
   font-weight: 700;
 }
 
@@ -27,5 +27,20 @@
 
   .totals {
     font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 599px) {
+  .totals {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .totals > span {
+    display: none;
+  }
+
+  .totals i {
+    margin: 0 5px;
   }
 }

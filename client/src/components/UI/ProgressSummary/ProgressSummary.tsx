@@ -9,6 +9,7 @@ interface IProgressSummaryProps {
   label: string;
   value: number;
   max: number;
+  isCompact?: boolean;
   children?: ReactNode;
 }
 
@@ -16,9 +17,10 @@ export const ProgressSummary = ({
   label,
   value,
   max,
+  isCompact = false,
   children,
 }: IProgressSummaryProps) => (
-  <div className={`panel ${styles.summary}`}>
+  <div className={`panel ${styles.summary} ${isCompact ? styles.compact : ''}`}>
     <div className={styles.row}>
       <span className={styles.label}>{label}</span>
       {children}
@@ -27,8 +29,10 @@ export const ProgressSummary = ({
   </div>
 );
 
-export const ProgressSummarySkeleton = () => (
-  <div className={`panel ${styles.summary}`}>
+export const ProgressSummarySkeleton = ({
+  isCompact = false,
+}: Pick<IProgressSummaryProps, 'isCompact'>) => (
+  <div className={`panel ${styles.summary} ${isCompact ? styles.compact : ''}`}>
     <div className={styles.row}>
       <Skeleton width={150} height={18} />
     </div>

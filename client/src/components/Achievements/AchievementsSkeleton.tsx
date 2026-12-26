@@ -16,7 +16,7 @@ const CARDS = [1, 2, 3];
 
 export const AchievementsSkeleton = ({ label }: { label: string }) => (
   <section className={styles.content}>
-    <ProgressSummarySkeleton />
+    <ProgressSummarySkeleton isCompact />
     <SkeletonTheme baseColor="#4a3825" highlightColor="#5d4831">
       <CabinWall label={label} className={styles.wall}>
         {CARDS.map((i) => (

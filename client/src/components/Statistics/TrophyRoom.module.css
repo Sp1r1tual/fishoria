@@ -69,6 +69,10 @@
     margin: 0 auto;
   }
 
+  .sign {
+    --rope: 36px;
+  }
+
   .others {
     --in-row: 3;
     --gap: 20px;
@@ -77,21 +81,37 @@
 
 @media (max-width: 599px) {
   .wall {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
     gap: 24px 12px;
+    padding-top: 30px;
   }
 
-  .window,
   .sign {
-    grid-column: 1 / -1;
+    --rope: 34px;
+    --sign-edge: 12px;
+    grid-row: 1;
+    grid-column: 1;
+    padding: 0 2px 1px;
+  }
+
+  .sign h2 {
+    margin-bottom: 4px;
+    font-size: 1.02rem;
+  }
+
+  .sign dl div {
+    padding: 4px 0;
+    font-size: 0.76rem;
   }
 
   .window {
-    width: min(100%, 290px);
-    margin: 0 auto;
+    grid-row: 1;
+    grid-column: 2;
   }
 
-  .sign {
-    --rope: 40px;
+  .main {
+    grid-row: 2;
+    margin-top: 40px;
   }
 
   .others {
@@ -115,6 +135,7 @@
   }
 
   .sign {
+    --rope: 68px;
     --sign-edge: 14px;
     padding: 0 4px 2px;
   }

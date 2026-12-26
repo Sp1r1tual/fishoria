@@ -1,30 +1,84 @@
+/* The whole page while the room is on it: the footer is outside of the room.
+   Flat colours look painted on the wall, so the panels are made of its wood. */
+:global(body):has(.room) {
+  background-color: #3b291c;
+  --soft-text: #ecdcc4;
+  --bar-bg: none;
+  --footer-border: #1d0f06;
+  --footer-bg:
+    linear-gradient(rgba(20, 9, 2, 0.35), rgba(20, 9, 2, 0.55)),
+    url('@/assets/trophies/bar.webp') 50% 0 / auto 100%;
+}
+
+:global(body):has(.room) :global(.panel) {
+  --plank-edge: 10px;
+  background:
+    linear-gradient(rgba(20, 9, 2, 0.58), rgba(20, 9, 2, 0.5)),
+    url('@/assets/trophies/bar.webp') 50% 50% / auto 104px;
+  background-clip: padding-box;
+  border: var(--plank-edge) solid transparent;
+  /* A corner is twice as wide as the edge: it is round on both sides. */
+  border-image: url('@/assets/trophies/panel.webp') 120 /
+    calc(var(--plank-edge) * 2) stretch;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 6px 7px rgba(15, 5, 0, 0.55));
+}
+
+@media (max-width: 599px), (max-height: 480px) {
+  :global(body):has(.room) :global(.panel) {
+    --plank-edge: 7px;
+  }
+}
+
 .room {
-  position: relative;
-  isolation: isolate;
+  --plank: 1200px;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   overflow: hidden;
-  background: #2a190d;
-  border: 1px solid rgba(0, 0, 0, 0.6);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 16px 40px rgba(3, 10, 24, 0.55);
-  animation: enter 0.45s ease-out;
+  background: url('@/assets/trophies/wall.webp') 50% 0 / var(--plank) #94694a;
+}
+
+@media (min-width: 861px) {
+  .room::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      rgba(22, 9, 2, 0.42),
+      rgba(22, 9, 2, 0.1) 14%,
+      transparent 28% 72%,
+      rgba(22, 9, 2, 0.1) 86%,
+      rgba(22, 9, 2, 0.42)
+    );
+  }
+}
+
+.floor {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--floor);
+  background: url('@/assets/trophies/floor.webp') 50% 0 / 1300px auto;
+}
+
+.room,
+.wall {
+  --floor: 128px;
+}
+
+.wall {
+  position: relative;
+  padding: 74px 0 26px;
+  margin-bottom: var(--floor);
+  animation: enter 0.35s ease-out;
 }
 
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateX(28px);
   }
-}
-
-.wall {
-  position: relative;
-  padding: 84px 32px 44px;
-  background: url('@/assets/trophies/wall.webp') 50% 0 / 1200px;
-}
-
-.floor {
-  height: 128px;
-  background: url('@/assets/trophies/floor.webp') 50% 0 / 1300px auto;
 }
 
 .lamp {
@@ -76,6 +130,7 @@
     transparent 92%
   );
   mix-blend-mode: screen;
+  mask-image: linear-gradient(transparent, #000 46px);
   animation: glow 8s ease-in-out infinite;
 }
 
@@ -127,19 +182,21 @@
   content: '';
   position: absolute;
   bottom: calc(100% + 6px);
-  width: 9px;
+  width: 16px;
   height: var(--rope, 130px);
   background:
+    url('@/assets/trophies/screw.webp') 50% 0 / 15px no-repeat,
     url('@/assets/trophies/screw.webp') 50% 100% / 9px no-repeat,
     url('@/assets/trophies/rope.webp') 50% 100% / 8px auto repeat-y;
+  filter: drop-shadow(0 2px 2px rgba(15, 5, 0, 0.6));
 }
 
 .sign::before {
-  left: 8px;
+  left: 5px;
 }
 
 .sign::after {
-  right: 8px;
+  right: 5px;
 }
 
 .panel {
@@ -152,37 +209,57 @@
     0 1px 0 rgba(255, 220, 170, 0.25);
 }
 
+@media (min-width: 1500px) {
+  .room {
+    --plank: 1600px;
+  }
+}
+
 @media (max-width: 860px) {
+  .room,
   .wall {
-    padding: 78px 18px 34px;
+    --floor: 104px;
   }
 
   .floor {
-    height: 104px;
     background-size: 1050px auto;
   }
 }
 
 @media (max-width: 599px) {
+  .room {
+    --plank: 900px;
+  }
+
+  .room,
   .wall {
-    padding: 70px 12px 26px;
-    background-size: 900px;
+    --floor: 84px;
+  }
+
+  .wall {
+    padding: 58px 0 18px;
   }
 
   .floor {
-    height: 84px;
     background-size: 850px auto;
   }
 }
 
 @media (max-height: 480px) and (min-width: 600px) {
+  .room {
+    --plank: 900px;
+  }
+
+  .room,
   .wall {
-    padding: 54px 16px 24px;
-    background-size: 900px;
+    --floor: 70px;
+  }
+
+  .wall {
+    padding: 48px 0 16px;
   }
 
   .floor {
-    height: 70px;
     background-size: 850px auto;
   }
 
@@ -196,7 +273,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .room,
+  .wall,
   .light {
     animation: none;
   }

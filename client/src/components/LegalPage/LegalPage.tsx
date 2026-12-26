@@ -44,8 +44,7 @@ export function LegalPage({ name }: LegalPageProps) {
         title={t(`${name}.title`)}
         // `default`: opened by a link from outside, there is no page before it.
         onBack={() => (key === 'default' ? navigate('/') : navigate(-1))}
-        showBgImage={false}
-        showBlur={false}
+        backdrop={null}
         width="lg"
       >
         <div className={styles.page}>

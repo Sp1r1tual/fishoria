@@ -15,8 +15,7 @@ interface ScreenContainerProps {
   background?: string;
   className?: string;
   headerExtra?: ReactNode;
-  showBgImage?: boolean;
-  showBlur?: boolean;
+  backdrop?: ReactNode;
   onInfo?: () => void;
   width?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   withScrollFade?: boolean;
@@ -30,8 +29,7 @@ export function ScreenContainer({
   background = mainBg,
   className = '',
   headerExtra,
-  showBgImage = true,
-  showBlur = true,
+  backdrop,
   onInfo,
   width = 'md',
   withScrollFade = false,
@@ -40,18 +38,22 @@ export function ScreenContainer({
 
   return (
     <main className={`${styles.container} ${className}`}>
-      {showBgImage && (
-        <div
-          className={styles.container__bg}
-          style={{
-            backgroundImage: `url(${background})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-            backgroundRepeat: 'no-repeat',
-          }}
-        />
+      {backdrop !== undefined ? (
+        backdrop
+      ) : (
+        <>
+          <div
+            className={styles.container__bg}
+            style={{
+              backgroundImage: `url(${background})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+            }}
+          />
+          <BluredOverlay opacity={0.3} blurSize="5px" />
+        </>
       )}
-      {showBlur && <BluredOverlay opacity={0.3} blurSize="5px" />}
 
       <div className={`${styles.container__inner} ${widthClass} fade-in`}>
         <ScreenHeader

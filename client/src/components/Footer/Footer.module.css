@@ -7,13 +7,16 @@
   margin-top: auto;
   margin-bottom: var(--bottom-bar, 0px);
   font-family: var(--font-sans);
-  background: linear-gradient(
-      180deg,
-      rgba(26, 39, 64, 0.94) 0%,
-      rgba(11, 18, 34, 0.97) 100%
-    )
-    border-box;
-  border-top: 1px solid var(--window-border);
+  background: var(
+    --footer-bg,
+    linear-gradient(
+        180deg,
+        rgba(26, 39, 64, 0.94) 0%,
+        rgba(11, 18, 34, 0.97) 100%
+      )
+      border-box
+  );
+  border-top: 1px solid var(--footer-border, var(--window-border));
 }
 
 .content {
@@ -53,7 +56,7 @@
 }
 
 .copyright {
-  color: #a9b7ca;
+  color: var(--soft-text, #a9b7ca);
   font-size: 0.85rem;
   font-weight: 600;
 }
@@ -84,7 +87,7 @@
 .links svg {
   width: 16px;
   height: 16px;
-  color: #8fa3bd;
+  color: var(--soft-text, #8fa3bd);
   transition: color 0.2s ease;
 }
 

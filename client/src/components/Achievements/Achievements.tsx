@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
-import { CabinWall } from '../UI/Cabin/Cabin';
+import { CabinBackdrop, CabinWall } from '../UI/Cabin/Cabin';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ErrorView } from '../UI/ErrorView/ErrorView';
 import { ProgressSummary } from '../UI/ProgressSummary/ProgressSummary';
@@ -51,6 +51,7 @@ export function Achievements() {
       titleIcon={achievementsIcon}
       onBack={() => navigate('/')}
       width="lg"
+      backdrop={<CabinBackdrop />}
     >
       {isLoading ? (
         <AchievementsSkeleton label={t('achievements.title')} />
@@ -70,6 +71,7 @@ export function Achievements() {
             })}
             value={earnedCount}
             max={achievements.length}
+            isCompact
           />
           <CabinWall label={t('achievements.title')} className={styles.wall}>
             {achievements.map((achievement) => (

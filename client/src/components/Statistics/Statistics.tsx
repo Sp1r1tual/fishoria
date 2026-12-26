@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
+import { CabinBackdrop } from '../UI/Cabin/Cabin';
 import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
 import { ProgressSummary } from '../UI/ProgressSummary/ProgressSummary';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
@@ -39,15 +40,18 @@ export function Statistics() {
       titleIcon={statisticsIcon}
       onBack={() => navigate('/')}
       width="lg"
+      backdrop={<CabinBackdrop />}
     >
       <div className={styles.page}>
         <ProgressSummary
           label={`${t('statistics.collection')}: ${caught.size} / ${speciesCount}`}
           value={caught.size}
           max={speciesCount}
+          isCompact
         >
           <span className={styles.totals}>
-            {t('profile.caught')}: <b>{formatNumber(totals.count)}</b>
+            <span>{t('profile.caught')}: </span>
+            <b>{formatNumber(totals.count)}</b>
             <i aria-hidden="true">·</i>
             <b>
               {formatNumber(Math.round(totals.weight))} {t('units.kg')}
