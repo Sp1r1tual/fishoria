@@ -1,0 +1,235 @@
+.wall {
+  isolation: isolate;
+  display: grid;
+  flex: 1;
+  min-height: var(--room);
+  grid-template: 'rods corner' 1fr / minmax(0, 1.5fr) minmax(0, 2.2fr);
+  align-items: end;
+  gap: 18px 34px;
+  padding: 40px 0 0;
+}
+
+/* It hangs between the legs of the bench. */
+.sign {
+  --rope: 12px;
+  --sign-edge: 14px;
+  position: absolute;
+  bottom: calc(var(--on-floor) * -1 + 12px);
+  left: 50%;
+  z-index: 3;
+  width: 50%;
+  padding: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.sign p {
+  font-size: 0.86rem;
+}
+
+.corner {
+  --on-floor: calc(var(--floor) * 0.56 + 26px);
+  position: relative;
+  grid-area: corner;
+  width: 100%;
+  /* As wide as its height lets it be, so that the room needs no scrolling. */
+  max-width: clamp(330px, (100svh - 434px) * 1.04, 560px);
+  margin: 0 auto;
+}
+
+.window {
+  position: relative;
+  z-index: 2;
+  width: 55%;
+  margin: 0 0 6% 10%;
+}
+
+.bench {
+  --on-floor: calc(var(--floor) * 0.56 + 26px);
+  z-index: 2;
+}
+
+.bench .reel,
+.bench .thread {
+  position: absolute;
+  filter: drop-shadow(0 5px 4px rgba(15, 5, 0, 0.55));
+}
+
+.bench .reel {
+  bottom: 70%;
+  left: 7%;
+  width: 17%;
+}
+
+.bench .thread {
+  bottom: 71%;
+  left: 24%;
+  width: 11%;
+}
+
+.lamp {
+  top: 5%;
+  right: 7%;
+}
+
+/* The rods stand in the barrel: their ends are behind it. */
+.rods {
+  position: relative;
+  z-index: 2;
+  grid-area: rods;
+  width: 100%;
+  max-width: clamp(180px, (100svh - 420px) * 0.62, 250px);
+  aspect-ratio: 0.62;
+  margin: 0 auto calc((var(--floor) * 0.5 + 25px) * -1);
+  filter: drop-shadow(0 8px 9px rgba(15, 5, 0, 0.5));
+}
+
+.rods img {
+  position: absolute;
+  bottom: 34%;
+  left: 50%;
+  width: 88%;
+  transform: translateX(var(--at)) rotate(var(--turn));
+}
+
+.rods img:nth-child(1) {
+  --at: -80%;
+  --turn: 34deg;
+}
+
+.rods img:nth-child(2) {
+  --at: -52%;
+  --turn: 46deg;
+}
+
+.rods img:nth-child(3) {
+  --at: -22%;
+  --turn: 58deg;
+}
+
+.rods .barrel {
+  bottom: 0;
+  width: 78%;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 860px) {
+  .wall {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 24px 20px;
+  }
+}
+
+@media (max-width: 599px) {
+  .wall {
+    grid-template:
+      'rods' auto
+      'corner' 1fr / minmax(0, 400px);
+    justify-content: center;
+    padding-top: 32px;
+  }
+
+  .sign {
+    --rope: 26px;
+    position: relative;
+    bottom: 0;
+    left: 0;
+    width: min(100%, 320px);
+    padding: 6px 8px 8px;
+    margin: 0 auto 28px;
+    transform: none;
+  }
+
+  .sign p {
+    font-size: 0.92rem;
+  }
+
+  .window {
+    width: 72%;
+    margin-left: 0;
+  }
+
+  .lamp {
+    top: auto;
+    right: 5%;
+    bottom: 34%;
+    width: 20%;
+  }
+
+  .corner {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    justify-content: space-between;
+    max-width: none;
+  }
+
+  /* There is no place for the barrel: the rods hang on two planks. */
+  .rods {
+    display: flex;
+    justify-content: space-evenly;
+    max-width: none;
+    height: 250px;
+    aspect-ratio: auto;
+    margin: 0 0 22px;
+  }
+
+  .rods::before,
+  .rods::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 24px;
+    background: url('@/assets/trophies/bar.webp') 0 50% / auto 100%;
+    border-radius: 3px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 220, 170, 0.3),
+      0 6px 8px rgba(15, 5, 0, 0.55);
+  }
+
+  .rods::before {
+    top: 26%;
+  }
+
+  .rods::after {
+    bottom: 20%;
+  }
+
+  .rods img {
+    position: relative;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    align-self: center;
+    width: 178px;
+    margin: 0 -40px;
+    filter: drop-shadow(3px 4px 3px rgba(15, 5, 0, 0.5));
+    transform: rotate(45deg);
+  }
+
+  .rods .barrel {
+    display: none;
+  }
+}
+
+/* The furniture is small here: a full sign would hide it. */
+@media (max-height: 820px) and (min-width: 600px) {
+  .sign p {
+    display: none;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 600px) {
+  .wall {
+    padding-top: 36px;
+  }
+
+  .corner {
+    max-width: 380px;
+  }
+
+  .rods {
+    max-width: 130px;
+  }
+}

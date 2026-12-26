@@ -368,13 +368,6 @@
   }
 }
 
-.main-menu__base-note {
-  padding: 20px;
-  text-align: center;
-  color: #fff;
-  font-size: 18px;
-}
-
 .desktop-only {
   display: none;
 }

@@ -28,9 +28,46 @@
     "savedSuccess": "Game saved!",
     "savedError": "Failed to save game!",
     "news": "News",
-    "achievements": "Achievements",
-    "base": "Base",
-    "baseUnderDevelopment": "Under development. Something interesting is coming very soon"
+    "achievements": "Achievements"
+  },
+  "base": {
+    "title": "Base",
+    "soon": "Coming soon",
+    "rooms": {
+      "workshop": "Workshop",
+      "hall": "Hall",
+      "kitchen": "Kitchen"
+    },
+    "lake": {
+      "title": "My lake",
+      "text": "Stock it with fish and catch your own.",
+      "action": "Go out to the lake",
+      "notReady": "The lake is still being prepared. Soon you will be able to go there."
+    },
+    "bags": {
+      "title": "Treasure pouches",
+      "text": "Find them while fishing and open them here.",
+      "action": "Open a pouch",
+      "notReady": "No pouches yet. Soon you will come across them while fishing."
+    },
+    "workbench": {
+      "title": "Workbench",
+      "text": "Make lures and mend your tackle.",
+      "action": "Go to the workbench",
+      "notReady": "The workbench is still empty. Soon you will be able to make things here."
+    },
+    "smokehouse": {
+      "title": "Smokehouse",
+      "text": "Smoke fish and sell it for more.",
+      "action": "Smoke some fish",
+      "notReady": "The stove is still warming up. Soon you will be able to smoke fish here."
+    },
+    "orders": {
+      "title": "Order board",
+      "text": "Catch fish to order and get rewards.",
+      "action": "View the orders",
+      "notReady": "No orders yet. Soon they will appear on the board."
+    }
   },
   "settings": {
     "title": "Settings",
@@ -1155,7 +1192,8 @@
     "quests": "Complete fishing quests and earn rewards in Fishoria.",
     "help": "Get help and support for Fishoria. Find answers to common questions.",
     "news": "Latest news, updates and patch notes for Fishoria.",
-    "achievements": "View your unlocked achievements and milestones in Fishoria."
+    "achievements": "View your unlocked achievements and milestones in Fishoria.",
+    "base": "Your cabin in Fishoria: a workshop with a workbench, a hall with the way to your own lake and a kitchen with a smokehouse."
   },
   "errorPage": {
     "title": "Something went wrong",

@@ -1,0 +1,220 @@
+.wall {
+  isolation: isolate;
+  display: grid;
+  flex: 1;
+  min-height: var(--room);
+  grid-template:
+    'door bags-sign' auto
+    'door table' 1fr / minmax(0, 1.5fr) minmax(0, 2.2fr);
+  align-items: end;
+  gap: 18px 34px;
+  padding: 40px 0 0;
+}
+
+.bags-sign {
+  grid-area: bags-sign;
+  justify-self: center;
+  width: min(100%, 350px);
+}
+
+.doorway {
+  position: relative;
+  grid-area: door;
+  width: 100%;
+  /* As tall as the screen lets it be, so that the room needs no scrolling. */
+  max-width: clamp(250px, (100svh - 420px) * 0.73, 420px);
+  margin: 0 auto;
+}
+
+/* It hangs on the door leaf, above the handle. A click on it opens the door. */
+.lake-sign {
+  --rope: 22px;
+  --sign-edge: 14px;
+  position: absolute;
+  top: 18%;
+  left: 50.5%;
+  width: 61%;
+  padding: 2px;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.lake-sign p {
+  font-size: 0.86rem;
+}
+
+.corner {
+  position: relative;
+  grid-area: table;
+  width: 100%;
+  max-width: clamp(266px, (100svh - 556px) * 1.23, 540px);
+  margin: 0 auto;
+}
+
+.lamp {
+  top: -5%;
+  right: 8%;
+}
+
+.table {
+  --on-floor: calc(var(--floor) * 0.56 + 26px);
+  z-index: 2;
+}
+
+.storey,
+.stairs {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .wall {
+    grid-template:
+      'door bags-sign' 1fr
+      'door table' auto / minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 24px 20px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 860px) {
+  .bags-sign {
+    align-self: end;
+  }
+}
+
+/* Two storeys: the door is on the upper one. The stairs part the lower one: the
+   sign hangs over them, the table and the lamp are under them. */
+@media (max-width: 599px) {
+  .wall {
+    --boards: 62px;
+    --beam: 20px;
+    grid-template:
+      'door' 1fr
+      'storey' calc(var(--boards) + var(--beam))
+      'below' auto / minmax(0, 400px);
+    justify-content: center;
+    gap: 0;
+    padding-top: 32px;
+  }
+
+  .doorway {
+    max-width: 320px;
+  }
+
+  .lake-sign {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 6px 8px 8px;
+    margin-bottom: 16px;
+    transform: none;
+  }
+
+  .lake-sign p {
+    font-size: 0.92rem;
+  }
+
+  .door {
+    max-width: 220px;
+    margin-bottom: -34px;
+  }
+
+  .storey {
+    display: block;
+    grid-area: storey;
+    align-self: stretch;
+    margin-inline: calc(50% - 50vw);
+    background:
+      url('@/assets/trophies/bar.webp') 50% 100% / auto var(--beam) repeat-x,
+      url('@/assets/trophies/floor.webp') 50% 0 / 850px auto;
+    box-shadow: 0 14px 18px -4px rgba(15, 5, 0, 0.6);
+  }
+
+  .stairs,
+  .bags-sign,
+  .corner {
+    grid-area: below;
+  }
+
+  .stairs {
+    display: block;
+    align-self: end;
+    justify-self: center;
+    width: calc(100% + 24px);
+    height: auto;
+    margin: calc(var(--beam) * -1 - 6px) -12px calc(var(--floor) * -0.42 - 24px);
+    filter: drop-shadow(0 8px 9px rgba(15, 5, 0, 0.5));
+  }
+
+  .bags-sign {
+    --rope: 20px;
+    justify-self: end;
+    width: 53%;
+    padding: 0 0 2px;
+    margin: 32px -12px 0 0;
+  }
+
+  .bags-sign h2 {
+    font-size: 0.98rem;
+  }
+
+  .bags-sign p {
+    font-size: 0.78rem;
+  }
+
+  .corner {
+    align-self: end;
+    width: 69%;
+    margin-left: -8px;
+  }
+
+  .lamp {
+    top: auto;
+    right: auto;
+    bottom: 92%;
+    left: 5%;
+    width: 27%;
+  }
+}
+
+@media (max-width: 349px) {
+  .bags-sign {
+    --rope: 12px;
+    --sign-edge: 11px;
+    margin-top: 24px;
+  }
+
+  .bags-sign h2 {
+    font-size: 0.88rem;
+  }
+
+  .bags-sign p {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 600px) {
+  .wall {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);
+    gap: 12px 20px;
+    padding-top: 36px;
+  }
+
+  .lake-sign {
+    --rope: 18px;
+    --sign-edge: 10px;
+    width: 66%;
+  }
+
+  .lake-sign p {
+    display: none;
+  }
+
+  .doorway {
+    max-width: 250px;
+  }
+
+  .corner {
+    max-width: 320px;
+  }
+}

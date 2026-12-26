@@ -47,7 +47,6 @@ export function MainMenu() {
   const { hasUnread } = useNewsState();
   const playClick = useClickSound();
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
-  const [isBaseModalOpen, setIsBaseModalOpen] = useState(false);
   const { t } = useTranslation();
   const formatNumber = useFormatNumber();
 
@@ -195,13 +194,7 @@ export function MainMenu() {
                 isTile={true}
                 icon={item.icon}
                 label={item.label}
-                onClick={() => {
-                  if (item.id === 'btn-home') {
-                    setIsBaseModalOpen(true);
-                  } else {
-                    navigate(item.path);
-                  }
-                }}
+                onClick={() => navigate(item.path)}
                 badge={
                   item.id === 'btn-quests' ? hasUnclaimedQuests : undefined
                 }
@@ -232,17 +225,6 @@ export function MainMenu() {
         showCloseButton
       >
         <ProfileEdit onClose={() => setIsProfileModalOpen(false)} />
-      </Modal>
-
-      <Modal
-        isOpen={isBaseModalOpen}
-        onClose={() => setIsBaseModalOpen(false)}
-        title={t('mainMenu.base', 'База')}
-        showCloseButton
-      >
-        <p className={styles['main-menu__base-note']}>
-          {t('mainMenu.baseUnderDevelopment')}
-        </p>
       </Modal>
     </main>
   );

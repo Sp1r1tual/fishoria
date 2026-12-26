@@ -165,6 +165,14 @@ export const router = createBrowserRouter([
                   description: (t: TFunction) => t('meta.achievements'),
                 },
               },
+              {
+                path: 'base',
+                lazy: Pages.BasePage,
+                handle: {
+                  title: (t: TFunction) => `Fishoria | ${t('base.title')}`,
+                  description: (t: TFunction) => t('meta.base'),
+                },
+              },
             ],
           },
         ],

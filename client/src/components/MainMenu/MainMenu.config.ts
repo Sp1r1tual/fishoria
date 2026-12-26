@@ -33,7 +33,7 @@ export const getMenuActions = (t: TFunction) => [
     id: 'btn-home',
     icon: homeIcon,
     label: t('mainMenu.home', 'Home'),
-    path: '/',
+    path: '/base',
   },
   {
     id: 'btn-quests',

@@ -1,6 +1,6 @@
 import type { ILakeConfig } from '@/common/types';
 
-import { LiveLake } from '../UI/LiveLake/LiveLake';
+import { LiveLake } from '../LiveLake/LiveLake';
 
 import frameImg from '@/assets/trophies/window.webp';
 

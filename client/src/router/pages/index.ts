@@ -38,6 +38,9 @@ export const AchievementsPage = () =>
     Component: m.AchievementsPage,
   }));
 
+export const BasePage = () =>
+  import('./BasePage').then((m) => ({ Component: m.BasePage }));
+
 export const PrivacyPage = () =>
   import('./PrivacyPage').then((m) => ({ Component: m.PrivacyPage }));
 

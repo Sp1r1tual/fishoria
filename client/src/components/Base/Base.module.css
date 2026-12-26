@@ -1,0 +1,39 @@
+/* The light of the lamp goes past the edges of the room. */
+.house {
+  overflow: clip;
+}
+
+.house header {
+  position: relative;
+  z-index: 1;
+}
+
+/* All the rooms are equally high, or the floor would jump when the player goes
+   from one to another. It is the height of the biggest one: of the hall with
+   its two storeys on phones. */
+.house {
+  --room: 334px;
+}
+
+@media (max-width: 860px) {
+  .house {
+    --room: 356px;
+  }
+}
+
+@media (max-width: 599px) {
+  .house {
+    --room: calc(505px + min(100vw - 48px, 400px) * 1.65);
+  }
+}
+
+@media (max-height: 480px) and (min-width: 600px) {
+  .house {
+    --room: 350px;
+  }
+}
+
+/* On a big screen the room fills it, and the floor is at the bottom. */
+.house [data-page] {
+  flex: 1;
+}

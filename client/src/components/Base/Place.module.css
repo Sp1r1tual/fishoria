@@ -1,0 +1,182 @@
+.sign {
+  --rope: 30px;
+  z-index: 2;
+  align-self: start;
+  text-align: center;
+}
+
+.sign h2 {
+  margin-bottom: 4px;
+  color: #ffdf8c;
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.sign p {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.sign b {
+  display: block;
+  margin-top: 6px;
+  color: #ffdf8c;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+/* The wall ends above the skirting board: the door reaches the floor under it,
+   and the table stands a little closer. */
+.place {
+  --on-floor: calc(var(--floor) * 0.42 + 24px);
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 auto calc(var(--on-floor) * -1);
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  filter: drop-shadow(0 8px 9px rgba(15, 5, 0, 0.5));
+  -webkit-tap-highlight-color: transparent;
+}
+
+.place img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: filter 0.25s ease;
+}
+
+.place:focus-visible {
+  outline: 3px solid var(--clr-accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.lamp {
+  width: 15%;
+}
+
+.lamp img {
+  position: relative;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 7px rgba(15, 5, 0, 0.6));
+}
+
+/* It is on the walls, the door and the stairs, but under the signs and the
+   furniture, which is already painted in this light. */
+.light {
+  --reach: 300px;
+  position: absolute;
+}
+
+.light::before,
+.light::after {
+  content: '';
+  position: absolute;
+  top: 66%;
+  left: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.light::before {
+  z-index: 1;
+  width: calc(var(--reach) * 2);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle closest-side,
+    rgba(255, 184, 96, 0.36),
+    rgba(255, 176, 86, 0.2) 30%,
+    rgba(255, 166, 76, 0.07) 64%,
+    transparent
+  );
+}
+
+.light::after {
+  z-index: 3;
+  width: 330%;
+  aspect-ratio: 1;
+  background: radial-gradient(
+    circle closest-side,
+    rgba(255, 196, 104, 0.5),
+    rgba(255, 170, 74, 0.2) 34%,
+    rgba(255, 150, 60, 0.06) 66%,
+    transparent
+  );
+  mix-blend-mode: screen;
+  animation: flicker 5s ease-in-out infinite;
+}
+
+@keyframes flicker {
+  22% {
+    opacity: 0.86;
+  }
+
+  31% {
+    opacity: 0.96;
+  }
+
+  58% {
+    opacity: 0.82;
+  }
+
+  74% {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .place:hover img {
+    filter: brightness(1.1);
+  }
+}
+
+@media (max-width: 599px) {
+  .sign {
+    --rope: 26px;
+    --sign-edge: 14px;
+  }
+
+  .light {
+    --reach: 220px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 600px) {
+  .sign {
+    --sign-edge: 12px;
+    padding: 0 2px;
+  }
+
+  .sign h2 {
+    font-size: 0.98rem;
+  }
+
+  .sign p,
+  .sign b {
+    font-size: 0.76rem;
+  }
+
+  .sign b {
+    margin-top: 2px;
+  }
+
+  .light {
+    --reach: 220px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light::after {
+    animation: none;
+  }
+}

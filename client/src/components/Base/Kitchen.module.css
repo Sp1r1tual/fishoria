@@ -1,0 +1,262 @@
+.wall {
+  isolation: isolate;
+  display: grid;
+  flex: 1;
+  min-height: var(--room);
+  grid-template:
+    'hearth orders' auto
+    'hearth logs' 1fr / minmax(0, 1.5fr) minmax(0, 2.2fr);
+  align-items: end;
+  gap: 18px 34px;
+  padding: 24px 0 0;
+}
+
+.hearth {
+  /* The stove is taller than its place on the wall by this much. */
+  --below: calc(var(--floor) * 0.42 + 24px);
+  position: relative;
+  grid-area: hearth;
+  width: 100%;
+  /* As tall as the screen lets it be, so that the room needs no scrolling. */
+  max-width: clamp(232px, (100svh - 420px) * 0.66, 400px);
+  margin: 0 auto;
+}
+
+.stove {
+  z-index: 2;
+}
+
+/* It goes up under the roof, behind everything that hangs on the wall. */
+.pipe {
+  position: absolute;
+  bottom: 100%;
+  left: 15.54%;
+  z-index: 2;
+  width: 12.17%;
+  height: 100vh;
+  background: url('@/assets/base/pipe.webp') 0 100% / 100% auto;
+}
+
+/* It hangs over the stove, beside the pipe. */
+.sign {
+  --rope: 24px;
+  --sign-edge: 13px;
+  position: absolute;
+  right: 0;
+  top: calc((100% + var(--below)) * 0.25);
+  z-index: 3;
+  width: 65%;
+  padding: 0;
+  pointer-events: none;
+  transform: translateY(-100%);
+}
+
+.sign p {
+  font-size: 0.82rem;
+}
+
+/* Dried fish on a rope, only where the wall is high. */
+.line {
+  display: none;
+}
+
+.fish {
+  position: absolute;
+  top: 52.6%;
+  left: 0;
+  width: 100%;
+}
+
+.stove .fish img {
+  position: absolute;
+  width: 27%;
+  filter: sepia(1) saturate(3) hue-rotate(-25deg) brightness(0.6)
+    drop-shadow(5px 0 5px rgba(15, 5, 0, 0.6));
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+.stove .fish img:nth-child(1) {
+  left: 32.8%;
+}
+
+.stove .fish img:nth-child(2) {
+  left: 50%;
+}
+
+.stove .fish img:nth-child(3) {
+  left: 67.2%;
+}
+
+/* The middle of the fire. */
+.fire {
+  top: calc((100% + var(--below)) * 0.86);
+  left: 50%;
+  width: 30%;
+}
+
+.orders {
+  position: relative;
+  z-index: 3;
+  grid-area: orders;
+  align-self: start;
+  width: 100%;
+  max-width: clamp(330px, (100svh - 540px) * 1.25, 460px);
+  margin: 16px auto 0;
+}
+
+.orders .board {
+  margin: 0;
+}
+
+/* A sheet pinned to the board. */
+.paper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 72%;
+  padding: 26px 14px 18px;
+  color: #3a2410;
+  text-align: center;
+  pointer-events: none;
+  background:
+    url('@/assets/trophies/screw.webp') 50% 6px / 13px no-repeat,
+    radial-gradient(
+      ellipse at 50% 40%,
+      transparent 45%,
+      rgba(130, 84, 34, 0.32)
+    ),
+    linear-gradient(168deg, #ecd9b0, #d9be8c);
+  border-radius: 2px;
+  box-shadow:
+    0 6px 9px rgba(15, 5, 0, 0.5),
+    0 1px 2px rgba(15, 5, 0, 0.5);
+  transform: translate(-50%, -50%) rotate(-1.2deg);
+}
+
+.paper h2 {
+  margin-bottom: 4px;
+  font-size: 1.2rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.paper p {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.paper b {
+  display: block;
+  margin-top: 6px;
+  color: #8a3d10;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.logs {
+  z-index: 2;
+  grid-area: logs;
+  align-self: end;
+  width: min(44%, 240px);
+  margin-bottom: calc((var(--floor) * 0.42 + 24px) * -1);
+  filter: brightness(0.88) drop-shadow(0 8px 9px rgba(15, 5, 0, 0.5));
+}
+
+@media (max-width: 860px) {
+  .wall {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 24px 20px;
+  }
+}
+
+@media (max-width: 599px) {
+  .wall {
+    grid-template:
+      'orders' auto
+      'line' 1fr
+      'hearth' auto / minmax(0, 400px);
+    justify-content: center;
+    gap: 20px;
+    padding-top: 4px;
+  }
+
+  .hearth {
+    max-width: none;
+  }
+
+  .line {
+    --length: min(100vw - 48px, 400px);
+    position: relative;
+    z-index: 3;
+    display: flex;
+    grid-area: line;
+    align-self: center;
+    justify-content: space-around;
+    height: 118px;
+    padding: 0 4%;
+    background:
+      url('@/assets/trophies/screw.webp') 0 0 / 15px no-repeat,
+      url('@/assets/trophies/screw.webp') 100% 0 / 15px no-repeat;
+  }
+
+  .line::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    left: 12px;
+    width: calc(var(--length) - 24px);
+    height: 8px;
+    background: url('@/assets/base/rope.webp') 0 50% / auto 8px repeat-x;
+    filter: drop-shadow(0 3px 2px rgba(15, 5, 0, 0.6));
+  }
+
+  .line img {
+    align-self: center;
+    width: 100px;
+    margin: 6px -28px 0;
+    filter: sepia(0.9) saturate(1.5) brightness(0.72)
+      drop-shadow(4px 0 4px rgba(15, 5, 0, 0.55));
+    transform: rotate(90deg);
+  }
+
+  .orders {
+    margin-top: 0;
+  }
+
+  .paper {
+    width: 76%;
+    padding: 22px 10px 10px;
+  }
+
+  .logs {
+    display: none;
+  }
+}
+
+/* The furniture is small here: a full sign would hide it. */
+@media (max-height: 820px) and (min-width: 600px) {
+  .sign p {
+    display: none;
+  }
+
+  .sign h2 {
+    font-size: 0.98rem;
+  }
+
+  .logs {
+    width: 180px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 600px) {
+  .hearth {
+    max-width: 226px;
+    margin-top: 20px;
+  }
+
+  .orders {
+    max-width: 300px;
+  }
+}

@@ -6,7 +6,7 @@ import type { ILakeConfig, ILakeStatMetadata } from '@/common/types';
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
 import { CabinWall, HangingSign, WallLamp } from '../UI/Cabin/Cabin';
-import { LakeWindow } from './LakeWindow';
+import { LakeWindow } from '../UI/LakeWindow/LakeWindow';
 import { Trophy } from './Trophy';
 import { TrophyView } from './TrophyView';
 
