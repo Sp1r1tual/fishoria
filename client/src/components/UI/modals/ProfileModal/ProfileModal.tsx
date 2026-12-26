@@ -14,7 +14,6 @@ import { ProfileView } from './ProfileView';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 import { usePlayerQuery } from '@/queries/player.queries';
-import { selectGlobalConnectionStatus } from '@/store/slices/onlineSlice';
 
 interface IProfileModalProps {
   isOpen: boolean;
@@ -33,7 +32,7 @@ export function ProfileModal({
   const [isEditing, setIsEditing] = useState(false);
 
   const { data: own } = usePlayerQuery();
-  const connectionStatus = useAppSelector(selectGlobalConnectionStatus);
+  const connectionStatus = useAppSelector((s) => s.online.connectionStatus);
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
   const roomState = useAppSelector((s) => s.online.roomState);
   const isInMenu = useAppSelector((s) => s.ui.screen !== 'game');

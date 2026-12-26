@@ -11,68 +11,58 @@ const OPTIONS = {
   reconnectionAttempts: Infinity,
   reconnectionDelay: 2000,
   reconnectionDelayMax: 10000,
+  // The host holds the first request until the server wakes up: about 35 s.
   timeout: 60000,
 };
 
-class Channel {
-  private readonly name: string;
-  private socket: Socket | null = null;
+const sockets = new Map<string, Socket>();
+/** The last try has failed, and socket.io waits before the next one. */
+let isPaused = false;
 
-  constructor(name: string) {
-    this.name = name;
-  }
+const getSocket = (name: string): Socket => {
+  const known = sockets.get(name);
+  if (known) return known;
 
-  get(): Socket {
-    this.socket ??= io(`${ONLINE_SERVER_URL}/${this.name}`, OPTIONS);
-    return this.socket;
-  }
+  const socket = io(`${ONLINE_SERVER_URL}/${name}`, OPTIONS);
+  sockets.set(name, socket);
+  socket.io.on('error', () => (isPaused = true));
+  socket.io.on('close', () => (isPaused = true));
+  socket.io.on('reconnect_attempt', () => (isPaused = false));
+  socket.io.on('open', () => (isPaused = false));
+  return socket;
+};
 
-  connect(token?: string): void {
-    const socket = this.get();
-    socket.auth = token ? { token } : {};
-    if (!socket.connected) socket.connect();
-  }
+export const getChatSocket = (): Socket => getSocket('chat');
+export const getGameSocket = (): Socket => getSocket('game');
 
-  disconnect(): void {
-    this.socket?.disconnect();
-  }
-
-  reconnect(): void {
-    this.socket?.connect();
-  }
+export function connectAll(): void {
+  isPaused = false;
+  [getChatSocket(), getGameSocket()].forEach((socket) => socket.connect());
 }
 
-const status = new Channel('status');
-const chat = new Channel('chat');
-const game = new Channel('game');
-const channels = [status, chat, game];
-
-export const getStatusSocket = (): Socket => status.get();
-export const getChatSocket = (): Socket => chat.get();
-export const getGameSocket = (): Socket => game.get();
-
-export const connectStatus = (): void => status.connect();
-export const connectChat = (token?: string): void => chat.connect(token);
-export const connectGame = (token?: string): void => game.connect(token);
-
-export const disconnectStatus = (): void => status.disconnect();
-export const disconnectChat = (): void => chat.disconnect();
-export const disconnectGame = (): void => game.disconnect();
-
 export const disconnectAll = (): void =>
-  channels.forEach((channel) => channel.disconnect());
+  sockets.forEach((socket) => socket.disconnect());
 
 /**
- * Connects the sockets again so the online server sees the current auth
- * cookie. Only needed after the server rejected a socket at connect time:
- * a connected socket stays authenticated however old its token gets.
+ * Drops every socket and connects them again, with the current auth cookie.
  *
  * All namespaces share one engine.io connection, and the server reads cookies
  * from that connection's first request only. Reconnecting a single namespace
- * reuses the old connection and its expired cookie, so drop every socket
- * (which closes the shared connection) and connect them again.
+ * reuses the old connection and its expired cookie.
  */
-export function reconnectSocketsWithFreshAuth(): void {
+export function reconnectAll(): void {
   disconnectAll();
-  channels.forEach((channel) => channel.reconnect());
+  connectAll();
+}
+
+/**
+ * Tries again at once instead of waiting for the next turn. A try that is
+ * still going on is left alone: the server may be waking up for it. Returns
+ * whether there is something to wait for.
+ */
+export function retryNow(): boolean {
+  const chat = getChatSocket();
+  if (chat.connected) return false;
+  if (isPaused || !chat.active) reconnectAll();
+  return true;
 }

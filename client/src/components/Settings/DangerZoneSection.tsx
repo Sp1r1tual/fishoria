@@ -22,7 +22,6 @@ export function DangerZoneSection() {
     try {
       await resetProfile();
       localStorage.removeItem('fishoria_settings');
-      localStorage.removeItem('fishing_session_data');
       localStorage.removeItem('fishoria_read_news_ids');
       window.location.reload();
     } catch (error) {

@@ -11,24 +11,23 @@ const MAX_MESSAGES = 100;
 
 interface OnlineState {
   connectionStatus: ConnectionStatusType;
-  chatConnectionStatus: ConnectionStatusType;
+  /** When the current try to connect began, ms. */
+  connectingSince: number | null;
   messages: IChatMessage[];
   roomState: IChatRoomState | null;
   lakesOnlineStats: Record<string, number>;
   currentChatLakeId: string | null;
   readPointers: Record<string, string>;
-  isSessionOffline: boolean;
 }
 
 const initialState: OnlineState = {
   connectionStatus: 'offline',
-  chatConnectionStatus: 'offline',
+  connectingSince: null,
   messages: [],
   roomState: null,
   lakesOnlineStats: {},
   currentChatLakeId: null,
   readPointers: {},
-  isSessionOffline: false,
 };
 
 const onlineSlice = createSlice({
@@ -37,13 +36,8 @@ const onlineSlice = createSlice({
   reducers: {
     setConnectionStatus(state, action: PayloadAction<ConnectionStatusType>) {
       state.connectionStatus = action.payload;
-    },
-
-    setChatConnectionStatus(
-      state,
-      action: PayloadAction<ConnectionStatusType>,
-    ) {
-      state.chatConnectionStatus = action.payload;
+      if (action.payload !== 'connecting') state.connectingSince = null;
+      else state.connectingSince ??= Date.now();
     },
 
     addChatMessage(state, action: PayloadAction<IChatMessage>) {
@@ -102,46 +96,14 @@ const onlineSlice = createSlice({
       state.readPointers = {};
     },
 
-    setSessionOffline(state, action: PayloadAction<boolean>) {
-      state.isSessionOffline = action.payload;
-      if (action.payload) {
-        state.connectionStatus = 'offline';
-        state.chatConnectionStatus = 'offline';
-      }
-    },
     resetOnline() {
       return initialState;
     },
   },
 });
 
-export const selectGlobalConnectionStatus = (state: {
-  online: OnlineState;
-}) => {
-  const { connectionStatus, chatConnectionStatus, isSessionOffline } =
-    state.online;
-
-  if (isSessionOffline) return 'offline';
-
-  if (connectionStatus === 'error' || chatConnectionStatus === 'error') {
-    return 'error';
-  }
-  if (
-    connectionStatus === 'connecting' ||
-    chatConnectionStatus === 'connecting'
-  ) {
-    return 'connecting';
-  }
-
-  if (connectionStatus === 'online' && chatConnectionStatus === 'online') {
-    return 'online';
-  }
-  return 'offline';
-};
-
 export const {
   setConnectionStatus,
-  setChatConnectionStatus,
   addChatMessage,
   deleteChatMessage,
   setChatHistory,
@@ -150,7 +112,6 @@ export const {
   setLakesOnlineStats,
   setCurrentChatLakeId,
   clearChat,
-  setSessionOffline,
   resetOnline,
 } = onlineSlice.actions;
 

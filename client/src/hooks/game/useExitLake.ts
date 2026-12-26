@@ -2,27 +2,18 @@ import { useCallback, type RefObject } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { useAppDispatch } from '@/hooks/core/useAppStore';
-import { store } from '@/store/store';
 import { resetGame, setCurrentLake } from '@/store/slices/gameSlice';
 import { navigateTo } from '@/store/slices/uiSlice';
 import { PLAYER_KEYS } from '@/queries/player.queries';
 import { flushPendingEquips } from '@/queries/inventory.queries';
 
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
-import { TimeManager } from '@/game/managers/TimeManager';
 
 export function useExitLake(sceneRef: RefObject<LakeScene | null>) {
   const dispatch = useAppDispatch();
   const queryClient = useQueryClient();
 
   return useCallback(() => {
-    const { game } = store.getState();
-    TimeManager.saveSessionData(
-      game.weather,
-      game.weatherForecast,
-      game.lastWeatherUpdateHour,
-    );
-
     // Otherwise stale gear changes stay queued and overwrite whatever is
     // picked in the menu on the next catch. If the flush fails, show what
     // the server really has.

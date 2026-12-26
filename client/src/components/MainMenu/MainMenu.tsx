@@ -26,7 +26,6 @@ import {
   openProfileModal,
   openWeatherModal,
 } from '@/store/slices/uiSlice';
-import { selectGlobalConnectionStatus } from '@/store/slices/onlineSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
 
 import { getXpNeededForLevel } from '@/common/utils/experience.util';
@@ -52,7 +51,7 @@ export function MainMenu() {
   const { t } = useTranslation();
   const formatNumber = useFormatNumber();
 
-  const connectionStatus = useAppSelector(selectGlobalConnectionStatus);
+  const connectionStatus = useAppSelector((s) => s.online.connectionStatus);
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
 
   const level = player?.level ?? 1;

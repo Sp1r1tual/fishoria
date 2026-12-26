@@ -1,27 +1,33 @@
 import { GameEvents } from '@/game/engine/GameEvents';
+import {
+  getGameTime,
+  getHourIndex,
+  getSpell,
+  getWeatherOf,
+  HOUR_MS,
+} from './world-clock';
 
 import { TIME_SYSTEM } from '@/common/configs/game';
-import type { TimeOfDayType } from '@/common/types';
+import type {
+  IWorld,
+  IWorldChange,
+  TimeOfDayType,
+  WeatherType,
+} from '@/common/types';
 
-let realStartTime = Date.now();
-const date = new Date();
-date.setUTCHours(TIME_SYSTEM.gameStartHour, 0, 0, 0);
-let virtualStartTime = date.getTime();
+const HOURS_IN_DAY = 24;
+/** A smaller difference is the way of the answer, not a wrong clock. */
+const CLOCK_TOLERANCE_MS = 5000;
 
-const saved = localStorage.getItem('fishing_session_data');
-if (saved) {
-  try {
-    const data = JSON.parse(saved);
-    if (data.virtualTime && data.savedAt) {
-      const elapsedRealMs = Date.now() - data.savedAt;
-      const elapsedVirtualMs =
-        elapsedRealMs * TIME_SYSTEM.gameTimeSpeedMultiplier;
-      virtualStartTime = data.virtualTime + elapsedVirtualMs;
-    }
-  } catch (e) {
-    console.error('Failed to parse saved session time', e);
-  }
-}
+let clockErrorMs = 0;
+let change: IWorldChange = { shiftHours: 0, weather: null };
+
+const getRealTime = () => Date.now() + clockErrorMs;
+
+const announce = () => {
+  const hour = TimeManager.getTime('game').getUTCHours();
+  GameEvents.emit('timeUpdate', { hour, mode: 'game' });
+};
 
 export const TimeManager = {
   getTime(mode: 'real' | 'game' = 'game'): Date {
@@ -29,11 +35,7 @@ export const TimeManager = {
       return new Date();
     }
 
-    const now = Date.now();
-    const elapsedReal = now - realStartTime;
-    const elapsedVirtual = elapsedReal * TIME_SYSTEM.gameTimeSpeedMultiplier;
-
-    return new Date(virtualStartTime + elapsedVirtual);
+    return new Date(getGameTime(getRealTime()) + change.shiftHours * HOUR_MS);
   },
 
   getTimeOfDay(mode: 'real' | 'game' = 'game'): TimeOfDayType {
@@ -48,62 +50,48 @@ export const TimeManager = {
     return 'morning';
   },
 
-  setGameTime(hour: number) {
-    const date = this.getTime('game');
-    date.setUTCHours(hour, 0, 0, 0);
-    virtualStartTime = date.getTime();
-    realStartTime = Date.now();
+  /** For this player only. */
+  setGameTime(hour: number | null) {
+    const usual = getHourIndex(getRealTime()) % HOURS_IN_DAY;
+    const shiftHours =
+      hour === null ? 0 : (hour - usual + HOURS_IN_DAY) % HOURS_IN_DAY;
+    change = { ...change, shiftHours };
+    announce();
+  },
 
-    GameEvents.emit('timeUpdate', { hour, mode: 'game' });
+  /** For this player only, until the usual weather changes. */
+  setWeather(weather: WeatherType) {
+    const hourIndex = getHourIndex(getRealTime());
+    change = { ...change, weather: { hourIndex, weather } };
+    announce();
+  },
+
+  /** The world as the server knows it: it corrects a wrong clock as well. */
+  setWorld({ now, shiftHours, weather }: IWorld) {
+    const error = now - Date.now();
+    clockErrorMs = Math.abs(error) > CLOCK_TOLERANCE_MS ? error : 0;
+    change = { shiftHours, weather };
+    announce();
+  },
+
+  /** The weather of this hour and of the next ones. */
+  getForecast(): WeatherType[] {
+    const first = getHourIndex(getRealTime());
+    const { weather: changed } = change;
+    return Array.from({ length: HOURS_IN_DAY }, (_, i) =>
+      changed && getSpell(changed.hourIndex) === getSpell(first + i)
+        ? changed.weather
+        : getWeatherOf(first + i),
+    );
   },
 
   /**
-   * Returns the absolute game time in hours since the Unix epoch.
-   * Used to compare timestamps (e.g., end of baiting).
+   * Returns the absolute game time in hours since the Unix epoch, whatever
+   * moderators do. Used to compare timestamps (e.g., end of baiting).
    * For the hour of the day (0-23) use getTime('game').getUTCHours().
    */
   getGameTimeHours(): number {
-    const d = this.getTime('game');
-    return d.getTime() / (1000 * 60 * 60);
-  },
-
-  saveSessionData(
-    weather: string,
-    forecast: string[],
-    lastUpdate: number | null,
-  ) {
-    const data = {
-      virtualTime: this.getTime('game').getTime(),
-      weather,
-      weatherForecast: forecast,
-      lastWeatherUpdateHour: lastUpdate,
-      savedAt: Date.now(),
-    };
-    localStorage.setItem('fishing_session_data', JSON.stringify(data));
-  },
-
-  loadSessionData(): {
-    virtualTime: number;
-    weather: string;
-    weatherForecast?: string[];
-    lastWeatherUpdateHour?: number | null;
-  } | null {
-    const saved = localStorage.getItem('fishing_session_data');
-    if (!saved) return null;
-    try {
-      const data = JSON.parse(saved);
-      return data;
-    } catch {
-      return null;
-    }
-  },
-
-  restoreSession(virtualTime: number) {
-    realStartTime = Date.now();
-    virtualStartTime = virtualTime;
-
-    const h = new Date(virtualTime).getUTCHours();
-    GameEvents.emit('timeUpdate', { hour: h, mode: 'game' });
+    return getGameTime(getRealTime()) / HOUR_MS;
   },
 
   formatTimeRemaining(
@@ -128,13 +116,10 @@ export const TimeManager = {
   },
 };
 
-let lastEmittedHour = -1;
+let lastHour = getHourIndex(getRealTime());
 setInterval(() => {
-  const currentHour = TimeManager.getTime('game').getUTCHours();
-  if (currentHour !== lastEmittedHour) {
-    if (lastEmittedHour !== -1) {
-      GameEvents.emit('timeUpdate', { hour: currentHour, mode: 'game' });
-    }
-    lastEmittedHour = currentHour;
-  }
+  const hour = getHourIndex(getRealTime());
+  if (hour === lastHour) return;
+  lastHour = hour;
+  announce();
 }, 1000);

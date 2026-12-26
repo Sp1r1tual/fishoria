@@ -3,11 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 import type { WeatherType } from '@/common/types';
 
-import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
+import { useAppSelector } from '@/hooks/core/useAppStore';
 import { useAddMoneyMutation } from '@/queries/player.queries';
 import { getGameSocket } from '@/services/socket.service';
-import { setWeather } from '@/store/slices/gameSlice';
-import { store } from '@/store/store';
 
 import { TimeManager } from '@/game/managers/TimeManager';
 
@@ -35,7 +33,6 @@ export function useDebugCommands({
   onClose,
 }: IDebugCommandsOptions) {
   const { t } = useTranslation();
-  const dispatch = useAppDispatch();
   const onlineMode = useAppSelector((state) => state.settings.onlineMode);
   const { mutateAsync: addMoney } = useAddMoneyMutation();
 
@@ -55,7 +52,7 @@ export function useDebugCommands({
       if (onlineMode) {
         getGameSocket().emit('game:admin:set_weather', { weather });
       } else {
-        dispatch(setWeather(weather));
+        TimeManager.setWeather(weather);
       }
       log(
         t(onlineMode ? 'debug.log.weatherForAll' : 'debug.log.weather', {
@@ -70,26 +67,19 @@ export function useDebugCommands({
         const now = TimeManager.getTime('game').toISOString().slice(11, 16);
         return log(t('debug.log.timeNow', { time: now }), 'info');
       }
-      const hour = Number(value);
-      if (!Number.isInteger(hour) || hour < 0 || hour > 23) {
-        return logUsage('time 0–23');
+      const hour = value === 'reset' ? null : Number(value);
+      if (hour !== null && (!Number.isInteger(hour) || hour < 0 || hour > 23)) {
+        return logUsage('time 0–23 | reset');
       }
 
       if (onlineMode) {
         getGameSocket().emit('game:admin:set_time', { hour });
       } else {
         TimeManager.setGameTime(hour);
-        const { weather, weatherForecast, lastWeatherUpdateHour } =
-          store.getState().game;
-        TimeManager.saveSessionData(
-          weather,
-          weatherForecast,
-          lastWeatherUpdateHour,
-        );
       }
       log(
         t(onlineMode ? 'debug.log.timeForAll' : 'debug.log.time', {
-          time: formatHour(hour),
+          time: hour === null ? t('debug.log.usual') : formatHour(hour),
         }),
         'success',
       );

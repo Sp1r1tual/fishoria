@@ -26,7 +26,6 @@ import { DebugLegend } from '@/components/UI/DebugLegend/DebugLegend';
 import legend from '@/components/UI/DebugLegend/DebugLegend.module.css';
 import { FullscreenTip } from '@/components/UI/FullscreenTip/FullscreenTip';
 import { ConfirmChoiceModal } from '@/components/UI/modals/ConfirmChoiceModal/ConfirmChoiceModal';
-import { ConnectingModal } from '@/components/UI/modals/ConnectingModal/ConnectingModal';
 import { DailyRewardModal } from '@/components/UI/modals/DailyRewardModal/DailyRewardModal';
 import { WoodySelect } from '@/components/UI/WoodySelect/WoodySelect';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
@@ -253,11 +252,12 @@ describe('the lake', () => {
     const log = () => find('[role="log"]').textContent;
 
     click(button(uk.weather.rain));
-    expect(store.getState().game.weather).toBe('rain');
+    expect(TimeManager.getForecast()[0]).toBe('rain');
     expect(log()).toContain('weather rain');
 
     click(button('12:00'));
     expect(TimeManager.getTime('game').getUTCHours()).toBe(12);
+    act(() => TimeManager.setGameTime(null));
   });
 
   it('holds the reel until the button is released', () => {
@@ -407,17 +407,6 @@ describe('confirmation', () => {
 });
 
 describe('windows of the menu', () => {
-  it('leads out of a long connection both ways', () => {
-    const onHide = vi.fn();
-    const onCancel = vi.fn();
-    renderApp(<ConnectingModal isOpen onHide={onHide} onCancel={onCancel} />);
-    click(button(uk.nav.back));
-    expect(onHide).toHaveBeenCalledOnce();
-    expect(onCancel).not.toHaveBeenCalled();
-    click(button(uk.online.waiting.cancel));
-    expect(onCancel).toHaveBeenCalledOnce();
-  });
-
   it('shows the whole week of the daily bonus', () => {
     renderApp(<DailyRewardModal />, {
       player: { ...player, dailyReward: DAILY_REWARDS[2] },

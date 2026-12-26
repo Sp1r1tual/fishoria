@@ -31,9 +31,12 @@ export const CATCH_RESULT = {
 } as const;
 
 export const TIME_SYSTEM = {
-  gameTimeSpeedMultiplier: 20,
-
-  gameStartHour: 5,
+  /**
+   * A game day is 49 minutes, a night 16. With a whole number here every player would
+   * always come at the same game hour, and fish bite differently at each: up to
+   * 11 % more or less income for one who plays at a set time.
+   */
+  gameTimeSpeedMultiplier: 29.38,
 
   morningStart: 5,
   dayStart: 10,

@@ -25,7 +25,6 @@ export const useLogout = () => {
       localStorage.removeItem('authExpiry');
 
       localStorage.removeItem('fishoria_settings');
-      localStorage.removeItem('fishing_session_data');
 
       queryClient.clear();
 

@@ -34,7 +34,7 @@ export function LakeInfo({
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
-  const chatStatus = useAppSelector((s) => s.online.chatConnectionStatus);
+  const chatStatus = useAppSelector((s) => s.online.connectionStatus);
   const online = useAppSelector((s) => s.online.lakesOnlineStats[lake.id]);
 
   const fish = getTrophies(lake.id, stats);

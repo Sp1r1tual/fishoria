@@ -309,7 +309,7 @@
         "items": [
           {
             "q": "How does Groundbait work?",
-            "a": "Pick a mix in the Groundbait slot and press Throw Mix under the clock. One portion works on this lake for 4 game hours (12 minutes) and brings the fish that favor it to your hook noticeably more often. The Fishing Guide shows who likes what."
+            "a": "Pick a mix in the Groundbait slot and press Throw Mix under the clock. One portion works on this lake for 6 game hours (12 minutes) and brings the fish that favor it to your hook noticeably more often. The Fishing Guide shows who likes what."
           },
           {
             "q": "When to use Vanillin Mix?",
@@ -418,6 +418,9 @@
       },
       "no_messages": "No messages",
       "no_events": "No events",
+      "waking": "The server is waking up…",
+      "noAnswer": "No answer from the server. Still trying",
+      "fishMeanwhile": "You can fish: the chat will appear by itself.",
       "no_connection": "No connection",
       "not_sent": "Not sent. Try again in a moment."
     },
@@ -1064,7 +1067,7 @@
     },
     "help": {
       "weather": "weather clear | cloudy | rain – change the weather",
-      "time": "time 0–23 – change the hour, without a number show the time",
+      "time": "time 0–23 – change the hour, time reset – bring the usual time back, without a number show the time",
       "addMoney": "add-money [player id] 100 – add coins",
       "clear": "clear – clean the window",
       "exit": "exit – leave the debug mode"
@@ -1075,6 +1078,7 @@
       "weatherForAll": "Weather sent for everyone: {{weather}}",
       "time": "Time: {{time}}",
       "timeForAll": "Time sent for everyone: {{time}}",
+      "usual": "the usual",
       "timeNow": "It is {{time}}",
       "money": "Coins added: {{amount}}",
       "moneyFailed": "Could not add the coins",
@@ -1421,11 +1425,6 @@
   },
   "online": {
     "reconnect": "Reconnect",
-    "waiting": {
-      "title": "Network Connection",
-      "message": "Please wait. The server may take up to 60 seconds to 'wake up'...",
-      "cancel": "Play Offline"
-    },
     "status": {
       "online": "Online",
       "offline": "Offline",

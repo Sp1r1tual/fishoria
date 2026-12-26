@@ -12,6 +12,7 @@ import { ErrorBoundary } from './components/errors/ErrorBoundary';
 import { GlobalErrorOverlay } from './components/errors/GlobalErrorOverlay';
 import { router } from './router/router';
 
+import { OnlineService } from './services/online.service';
 import { store } from './store/store';
 import { updateSettings } from './store/slices/settingsSlice';
 
@@ -25,6 +26,14 @@ i18nInitPromise.then(() => {
     store.dispatch(updateSettings({ language: currentLang }));
   }
 });
+
+// It takes the longest to start: let it begin while the game is loading.
+if (
+  store.getState().settings.onlineMode &&
+  localStorage.getItem('hasSession') === 'true'
+) {
+  OnlineService.wake();
+}
 
 const rootElement = document.getElementById('root');
 

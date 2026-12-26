@@ -1,11 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
+import { setConnectionStatus } from '@/store/slices/onlineSlice';
 import { updateSettings } from '@/store/slices/settingsSlice';
-import {
-  setSessionOffline,
-  selectGlobalConnectionStatus,
-} from '@/store/slices/onlineSlice';
 
 import { CircleButton } from '../UI/buttons/CircleButton/CircleButton';
 import { ReloadIcon } from '../UI/icons/ReloadIcon';
@@ -13,12 +10,7 @@ import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 import { ServiceStatus } from '../UI/ServiceStatus/ServiceStatus';
 import { SettingToggle } from './SettingToggle';
 
-import { OnlineService } from '@/services/online.service';
-import {
-  connectStatus,
-  connectChat,
-  connectGame,
-} from '@/services/socket.service';
+import { retryNow } from '@/services/socket.service';
 
 import styles from './Settings.module.css';
 
@@ -26,13 +18,10 @@ export function NetworkSection() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
-  const connectionStatus = useAppSelector(selectGlobalConnectionStatus);
+  const connectionStatus = useAppSelector((s) => s.online.connectionStatus);
 
   const handleToggle = (nextMode: boolean) => {
     dispatch(updateSettings({ onlineMode: nextMode }));
-    if (nextMode) {
-      dispatch(setSessionOffline(false));
-    }
   };
 
   const getStatusLabel = () => {
@@ -52,17 +41,10 @@ export function NetworkSection() {
   const statusType = !onlineMode ? 'offline' : connectionStatus;
 
   const handleReconnect = () => {
-    OnlineService.pingStatus(true);
-    dispatch(setSessionOffline(false));
-
-    connectStatus();
-    connectChat();
-    connectGame();
+    if (retryNow()) dispatch(setConnectionStatus('connecting'));
   };
 
-  const canReconnect =
-    onlineMode &&
-    (connectionStatus === 'offline' || connectionStatus === 'error');
+  const canReconnect = onlineMode && connectionStatus !== 'online';
 
   return (
     <section className={`panel ${styles.section}`}>

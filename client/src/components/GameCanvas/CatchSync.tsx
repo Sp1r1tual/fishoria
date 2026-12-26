@@ -16,7 +16,18 @@ interface ICatchSyncProps {
 export function CatchSync({ sceneRef }: ICatchSyncProps) {
   const lastCatch = useAppSelector((s) => s.game.lastCatch);
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
+  // The player is among the others at the lake: the server knows the lake.
+  const isJoined = useAppSelector((s) => s.online.roomState !== null);
+  const isJoinedRef = useRef(isJoined);
   const emittedRef = useRef<string | null>(null);
+  const waitingRef = useRef<ICatchEventPayload | null>(null);
+
+  useEffect(() => {
+    isJoinedRef.current = isJoined;
+    if (!isJoined || !waitingRef.current) return;
+    getChatSocket().emit('chat:catch_event', waitingRef.current);
+    waitingRef.current = null;
+  }, [isJoined]);
 
   useEffect(() => {
     if (!lastCatch || lastCatch.type !== 'fish' || !onlineMode) return;
@@ -27,9 +38,6 @@ export function CatchSync({ sceneRef }: ICatchSyncProps) {
     if (emittedRef.current === catchId) return;
     emittedRef.current = catchId;
 
-    const socket = getChatSocket();
-    if (!socket.connected) return;
-
     const payload: ICatchEventPayload = {
       fishId: fish.species.id,
       speciesName: fish.species.name,
@@ -39,7 +47,12 @@ export function CatchSync({ sceneRef }: ICatchSyncProps) {
       method: fish.method,
     };
 
-    socket.emit('chat:catch_event', payload);
+    if (isJoinedRef.current) {
+      getChatSocket().emit('chat:catch_event', payload);
+    } else if (payload.weight > (waitingRef.current?.weight ?? 0)) {
+      // One, the biggest: the server takes no more at a time.
+      waitingRef.current = payload;
+    }
   }, [lastCatch, onlineMode]);
 
   if (!lastCatch) return null;

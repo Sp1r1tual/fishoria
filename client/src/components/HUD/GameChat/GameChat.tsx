@@ -9,6 +9,7 @@ import { ProfileModal } from '@/components/UI/modals/ProfileModal/ProfileModal';
 import { ChatInput } from './ChatInput';
 import { ChatMessage } from './ChatMessage';
 import { ChatTabs } from './ChatTabs';
+import { ChatWaking } from './ChatWaking';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 import { useGameChat } from '@/hooks/game/useGameChat';
@@ -27,7 +28,8 @@ export function GameChat() {
   const { t } = useTranslation();
   const { listRef, handleScroll, ...chat } = useGameChat();
   const userId = useAppSelector((s) => s.auth.user?.id);
-  const status = useAppSelector((s) => s.online.chatConnectionStatus);
+  const status = useAppSelector((s) => s.online.connectionStatus);
+  const connectingSince = useAppSelector((s) => s.online.connectingSince);
   const onlineCount = useAppSelector((s) => s.online.roomState?.onlineCount);
   const { data: own } = usePlayerQuery();
   const [profile, setProfile] = useState<IOpenProfile | null>(null);
@@ -74,7 +76,8 @@ export function GameChat() {
             onScroll={handleScroll}
             role="log"
           >
-            {chat.shown.length === 0 && (
+            {connectingSince !== null && <ChatWaking since={connectingSince} />}
+            {chat.shown.length === 0 && connectingSince === null && (
               <p className={styles.empty}>
                 {t(isEvents ? 'hud.chat.no_events' : 'hud.chat.no_messages')}
               </p>

@@ -15,11 +15,10 @@ const HOURS = 24;
 export function WeatherForecast() {
   const { t } = useTranslation();
   const forecast = useAppSelector((s) => s.game.weatherForecast);
-  const startHour = useAppSelector((s) => s.game.lastWeatherUpdateHour);
   const [chosenIndex, setChosenIndex] = useState(0);
 
   const now = TimeManager.getTime('game');
-  const firstHour = startHour ?? now.getUTCHours();
+  const firstHour = now.getUTCHours();
 
   const hours = forecast.slice(0, HOURS).map((weather, index) => {
     const hour = (firstHour + index) % HOURS;

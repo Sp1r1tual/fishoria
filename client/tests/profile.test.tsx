@@ -5,15 +5,9 @@ import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type {
-  IOwnedGearItem,
-  IPlayerProfile,
-  WeatherType,
-} from '@/common/types';
+import type { IOwnedGearItem, IPlayerProfile } from '@/common/types';
 import { SHOP_GADGETS, SHOP_HOOKS, SHOP_RODS } from '@/common/configs/game';
 import { getFishPrice } from '@/common/utils/fish.utils';
-import { SessionSync } from '@/components/logic/SessionSync';
-import { TimeManager } from '@/game/managers/TimeManager';
 import { useGear } from '@/hooks/game/useGear';
 import { useShop } from '@/hooks/game/useShop';
 import { $mainApi } from '@/http/axios';
@@ -30,13 +24,7 @@ import {
 import { PLAYER_KEYS } from '@/queries/player.queries';
 import { QUEST_KEYS } from '@/queries/quest.queries';
 import { useBuyMutation, useSellMutation } from '@/queries/shop.queries';
-import {
-  clearPendingEquips,
-  setCurrentLake,
-  setLastWeatherUpdateHour,
-  setWeatherForecast,
-} from '@/store/slices/gameSlice';
-import { updateSettings } from '@/store/slices/settingsSlice';
+import { clearPendingEquips, setCurrentLake } from '@/store/slices/gameSlice';
 import { store } from '@/store/store';
 
 import uk from '../public/locales/uk/translation.json';
@@ -664,117 +652,5 @@ describe('the tackle box', () => {
     ]);
     await leave();
     expect(requests).toEqual([]);
-  });
-});
-
-describe('the weather of the session', () => {
-  const HOURS = 24;
-  const forecast = Array.from(
-    { length: HOURS },
-    (_, i): WeatherType => (['clear', 'cloudy', 'rain'] as const)[i % 3],
-  );
-  const game = () => store.getState().game;
-
-  const open = (saved: object | null, hour: number) => {
-    TimeManager.setGameTime(hour);
-    if (saved) {
-      localStorage.setItem('fishing_session_data', JSON.stringify(saved));
-    }
-    show(<SessionSync />);
-  };
-
-  beforeEach(() => {
-    store.dispatch(setWeatherForecast([]));
-    store.dispatch(setLastWeatherUpdateHour(null as never));
-  });
-
-  it('is made up for a new player', () => {
-    open(null, 9);
-    expect(game().weatherForecast).toHaveLength(HOURS);
-    expect(game().lastWeatherUpdateHour).toBe(9);
-  });
-
-  it.each([
-    ['some hours later', 5, 8, 3],
-    ['past midnight', 22, 1, 3],
-    ['in the same hour', 8, 8, 0],
-  ])('goes on from where it was: %s', (_, last, now, passed) => {
-    open({ weatherForecast: forecast, lastWeatherUpdateHour: last }, now);
-    expect(game().weatherForecast).toHaveLength(HOURS);
-    expect(game().weatherForecast.slice(0, HOURS - passed)).toEqual(
-      forecast.slice(passed),
-    );
-    expect(game().lastWeatherUpdateHour).toBe(now);
-  });
-
-  it('changes while the player is here', () => {
-    store.dispatch(updateSettings({ onlineMode: false }));
-    vi.useFakeTimers();
-    open({ weatherForecast: forecast, lastWeatherUpdateHour: 8 }, 8);
-    TimeManager.setGameTime(10);
-    act(() => void vi.advanceTimersByTime(1000));
-    expect(game().weatherForecast.slice(0, HOURS - 2)).toEqual(
-      forecast.slice(2),
-    );
-    expect(game().lastWeatherUpdateHour).toBe(10);
-    vi.useRealTimers();
-  });
-});
-
-describe('the sockets', () => {
-  const open = async () => {
-    const calls: string[] = [];
-    const io = vi.fn((url: string) => {
-      const name = must(url.split('/').at(-1));
-      const socket = {
-        connected: false,
-        auth: undefined as unknown,
-        connect: () => {
-          calls.push(`${name} on`);
-          socket.connected = true;
-        },
-        disconnect: () => {
-          calls.push(`${name} off`);
-          socket.connected = false;
-        },
-      };
-      return socket;
-    });
-    vi.resetModules();
-    vi.doMock('socket.io-client', () => ({ io }));
-    const service = await import('@/services/socket.service');
-    vi.doUnmock('socket.io-client');
-    return { calls, io, service };
-  };
-
-  it('are made once and only when they are needed', async () => {
-    const { io, service } = await open();
-    service.disconnectAll();
-    expect(io).not.toHaveBeenCalled();
-    expect(service.getChatSocket()).toBe(service.getChatSocket());
-    expect(io).toHaveBeenCalledOnce();
-    expect(io.mock.calls[0]).toEqual([
-      expect.stringMatching(/\/chat$/),
-      expect.objectContaining({ autoConnect: false, withCredentials: true }),
-    ]);
-  });
-
-  it('take the token and do not connect twice', async () => {
-    const { calls, service } = await open();
-    service.connectGame('token1');
-    service.connectGame('token2');
-    expect(calls).toEqual(['game on']);
-    expect(service.getGameSocket().auth).toEqual({ token: 'token2' });
-    service.connectGame();
-    expect(service.getGameSocket().auth).toEqual({});
-  });
-
-  it('are all dropped before the first one connects again', async () => {
-    const { calls, service } = await open();
-    service.connectStatus();
-    service.connectChat();
-    calls.length = 0;
-    service.reconnectSocketsWithFreshAuth();
-    expect(calls).toEqual(['status off', 'chat off', 'status on', 'chat on']);
   });
 });

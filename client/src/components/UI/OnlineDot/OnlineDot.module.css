@@ -24,6 +24,13 @@
 .dot--connecting {
   color: #fbbf24;
   text-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+  animation: connecting 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes connecting {
+  to {
+    opacity: 0.35;
+  }
 }
 
 .dot--error,

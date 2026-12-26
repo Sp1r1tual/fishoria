@@ -26,9 +26,7 @@ export function useOnlineChat(lakeId: string | null) {
   const isAuthenticated = useAppSelector((s) => s.auth.isAuthenticated);
   const currentUser = useAppSelector((s) => s.auth.user);
   const onlineMode = useAppSelector((s) => s.settings.onlineMode);
-  const chatConnectionStatus = useAppSelector(
-    (s) => s.online.chatConnectionStatus,
-  );
+  const connectionStatus = useAppSelector((s) => s.online.connectionStatus);
   const joinedRef = useRef(false);
 
   useEffect(() => {
@@ -36,7 +34,7 @@ export function useOnlineChat(lakeId: string | null) {
       !isAuthenticated ||
       !onlineMode ||
       !lakeId ||
-      chatConnectionStatus !== 'online'
+      connectionStatus !== 'online'
     ) {
       if (joinedRef.current) {
         dispatch(clearChat());
@@ -93,7 +91,7 @@ export function useOnlineChat(lakeId: string | null) {
     isAuthenticated,
     currentUser?.id,
     onlineMode,
-    chatConnectionStatus,
+    connectionStatus,
     dispatch,
   ]);
 

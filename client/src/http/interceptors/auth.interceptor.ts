@@ -39,7 +39,6 @@ const handleBanDetected = (reason: string) => {
   localStorage.removeItem('hasSession');
   localStorage.removeItem('authExpiry');
   localStorage.removeItem('fishoria_settings');
-  localStorage.removeItem('fishing_session_data');
   store.dispatch(clearAuth());
   sessionStorage.setItem('banned', 'true');
   if (reason) {

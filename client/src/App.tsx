@@ -5,12 +5,12 @@ import 'react-loading-skeleton/dist/skeleton.css';
 
 import { useAppInit } from '@/hooks/core/useAppInit';
 import { useGlobalSockets } from '@/hooks/core/useGlobalSockets';
+import { useWorld } from '@/hooks/core/useWorld';
 import { useNetworkMonitor } from '@/hooks/useNetworkMonitor';
 import { useLingering } from '@/hooks/ui/useLingering';
 
 import { LanguageSync } from '@/components/logic/LanguageSync';
 import { AudioController } from '@/components/logic/AudioController';
-import { SessionSync } from '@/components/logic/SessionSync';
 import { GlobalModals } from '@/components/logic/GlobalModals';
 import { PreloaderScreen } from '@/components/UI/Preloader/PreloaderScreen';
 import { StudioIntro } from '@/components/StudioIntro/StudioIntro';
@@ -26,6 +26,7 @@ const PRELOADER_FADE_MS = 700;
 
 function App() {
   const { isInitializing, isError, refetch, setLoaded } = useAppInit();
+  useWorld();
   useGlobalSockets();
   useNetworkMonitor();
   const isPreloaderShown = useLingering(isInitializing, PRELOADER_FADE_MS);
@@ -50,7 +51,6 @@ function App() {
       {!isInitializing && (
         <>
           <LanguageSync />
-          <SessionSync />
           <GlobalModals />
           <GlobalLoader />
           <Outlet />

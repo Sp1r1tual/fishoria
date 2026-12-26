@@ -25,7 +25,6 @@ const INITIAL: IGameState & { pendingEquips: IGearAction[] } = {
   lossEvent: null,
   weather: 'clear',
   weatherForecast: [],
-  lastWeatherUpdateHour: null,
   pendingEquips: [],
 };
 
@@ -92,12 +91,6 @@ const gameSlice = createSlice({
         state.weather = action.payload[0];
       }
     },
-    setLastWeatherUpdateHour(state, action: PayloadAction<number>) {
-      state.lastWeatherUpdateHour = action.payload;
-    },
-    setWeather(state, action: PayloadAction<WeatherType>) {
-      state.weather = action.payload;
-    },
 
     resetGame(state) {
       state.phase = 'idle';
@@ -121,9 +114,7 @@ export const {
   setCatch,
   setLossEvent,
   clearLossEvent,
-  setWeather,
   setWeatherForecast,
-  setLastWeatherUpdateHour,
   setBaseDepth,
   resetGame,
 } = gameSlice.actions;

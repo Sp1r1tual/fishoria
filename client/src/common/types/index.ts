@@ -14,3 +14,4 @@ export * from './shop.types';
 export * from './inventory.types';
 export * from './online.types';
 export * from './chat.types';
+export * from './world.types';

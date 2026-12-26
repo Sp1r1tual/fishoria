@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { useClickSound } from '@/hooks/audio/useSoundEffect';
 import { useSwipe } from '@/hooks/ui/useSwipe';
 
-import { ConnectingModal } from '../UI/modals/ConnectingModal/ConnectingModal';
 import { LiveLake } from '../UI/LiveLake/LiveLake';
 import { StillLake } from '../UI/LiveLake/StillLake';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
@@ -15,8 +14,6 @@ import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { navigateTo } from '@/store/slices/uiSlice';
 import { setCurrentLake } from '@/store/slices/gameSlice';
-import { updateSettings } from '@/store/slices/settingsSlice';
-import { selectGlobalConnectionStatus } from '@/store/slices/onlineSlice';
 
 import { LAKES } from '@/common/configs/game';
 import { TimeManager } from '@/game/managers/TimeManager';
@@ -45,10 +42,7 @@ export function LakeSelect() {
   const playClick = useClickSound();
 
   const [chosen, setChosen] = useState<{ id: string; previousId: string }>();
-  const [pendingLakeId, setPendingLakeId] = useState<string | null>(null);
   const lastLakeId = useAppSelector((s) => s.game.currentLakeId);
-  const onlineMode = useAppSelector((s) => s.settings.onlineMode);
-  const connectionStatus = useAppSelector(selectGlobalConnectionStatus);
 
   const isLocked = (lake: (typeof LAKES)[number]) =>
     !!player && !isLakeUnlocked(player, lake);
@@ -58,17 +52,6 @@ export function LakeSelect() {
   const previousLake = LAKES.find(({ id }) => id === chosen?.previousId);
 
   useEffect(() => preloadNeighbours(lake), [lake]);
-
-  useEffect(() => {
-    if (pendingLakeId && (connectionStatus === 'online' || !onlineMode)) {
-      dispatch(setCurrentLake(pendingLakeId));
-      dispatch(navigateTo('game'));
-
-      setTimeout(() => {
-        setPendingLakeId(null);
-      }, 0);
-    }
-  }, [pendingLakeId, connectionStatus, onlineMode, dispatch]);
 
   const choose = (id: string) => {
     if (id !== lake.id) setChosen({ id, previousId: lake.id });
@@ -84,21 +67,8 @@ export function LakeSelect() {
     !!previousLake && LAKES.indexOf(previousLake) > LAKES.indexOf(lake);
 
   const handleGo = () => {
-    if (onlineMode && connectionStatus !== 'online') {
-      setPendingLakeId(lake.id);
-    } else {
-      dispatch(setCurrentLake(lake.id));
-      dispatch(navigateTo('game'));
-    }
-  };
-
-  const handleCancelWait = () => {
-    if (pendingLakeId) {
-      dispatch(updateSettings({ onlineMode: false }));
-      dispatch(setCurrentLake(pendingLakeId));
-      dispatch(navigateTo('game'));
-      setPendingLakeId(null);
-    }
+    dispatch(setCurrentLake(lake.id));
+    dispatch(navigateTo('game'));
   };
 
   return (
@@ -134,12 +104,6 @@ export function LakeSelect() {
           onChoose={choose}
         />
       </div>
-
-      <ConnectingModal
-        isOpen={!!pendingLakeId}
-        onCancel={handleCancelWait}
-        onHide={() => setPendingLakeId(null)}
-      />
     </main>
   );
 }

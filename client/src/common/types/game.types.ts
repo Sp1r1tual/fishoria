@@ -35,7 +35,6 @@ export interface IGameState {
   lossEvent: ILossEvent | null;
   weather: WeatherType;
   weatherForecast: WeatherType[];
-  lastWeatherUpdateHour: number | null;
   baseDepth: number;
 }
 

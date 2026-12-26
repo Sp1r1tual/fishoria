@@ -4,7 +4,8 @@ import vanillinIcon from '@/assets/ui/vanillin_mix.webp';
 import peasIcon from '@/assets/ui/crushed_peas.webp';
 import bloodIcon from '@/assets/ui/dried_blood.webp';
 
-export const GROUNDBAIT_DURATION_HOURS = 4;
+/** 12 real minutes: the help tells so, and the prices are made for it. */
+export const GROUNDBAIT_DURATION_HOURS = 6;
 
 export const GROUNDBAITS: Record<string, IGroundbaitConfig> = {
   vanillin: {
