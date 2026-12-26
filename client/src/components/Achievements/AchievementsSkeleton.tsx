@@ -1,32 +1,49 @@
-import Skeleton from 'react-loading-skeleton';
+import Skeleton, { SkeletonTheme } from 'react-loading-skeleton';
+
+import {
+  BrassPlate,
+  CabinWall,
+  CarvedPanel,
+  WallLamp,
+} from '../UI/Cabin/Cabin';
+import { ProgressSummarySkeleton } from '../UI/ProgressSummary/ProgressSummary';
+
+import frameImg from '@/assets/trophies/frame.webp';
 
 import styles from './Achievements.module.css';
 
-export const AchievementsSkeleton = () => (
-  <div className={styles.achievement_list}>
-    {[1, 2, 3, 4].map((i) => (
-      <article key={i} className={`glass ${styles.achievement_card}`}>
-        <div className={styles.achievement_card__header}>
-          <div
-            className={styles.achievement_card__image}
-            style={{
-              overflow: 'hidden',
-              padding: 0,
-              background: 'transparent',
-            }}
-          >
-            <Skeleton height="100%" style={{ display: 'block' }} />
-          </div>
-          <div className={styles.achievement_card__info}>
-            <Skeleton width="60%" height={24} style={{ marginBottom: '8px' }} />
-            <Skeleton count={1} height={16} width="90%" />
-          </div>
-        </div>
+const CARDS = [1, 2, 3];
 
-        <div className={styles.achievement_card__footer}>
-          <Skeleton width={100} height={24} />
-        </div>
-      </article>
-    ))}
-  </div>
+/** The same wall with empty frames: the lamps are lit when it is known where. */
+export const AchievementsSkeleton = ({ label }: { label: string }) => (
+  <section className={styles.content}>
+    <ProgressSummarySkeleton />
+    <SkeletonTheme baseColor="#4a3825" highlightColor="#5d4831">
+      <CabinWall label={label} className={styles.wall}>
+        {CARDS.map((i) => (
+          <article key={i} className={`${styles.card} ${styles.locked}`}>
+            <WallLamp isLit={false} />
+            <div className={styles.picture}>
+              <div className={`${styles.canvas} ${styles.blank}`} />
+              <img src={frameImg} alt="" className={styles.frame} />
+            </div>
+            <BrassPlate isEmpty className={styles.plate}>
+              <h3>
+                <Skeleton width={110} />
+              </h3>
+            </BrassPlate>
+            <CarvedPanel className={styles.text}>
+              <p>
+                <Skeleton width="90%" />
+                <Skeleton width="60%" />
+              </p>
+              <p className={styles.status}>
+                <Skeleton width={120} />
+              </p>
+            </CarvedPanel>
+          </article>
+        ))}
+      </CabinWall>
+    </SkeletonTheme>
+  </section>
 );

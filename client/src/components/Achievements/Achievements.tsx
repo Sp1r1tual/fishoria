@@ -1,14 +1,15 @@
-import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
-import { ScreenContainer } from '@/components/UI/ScreenContainer/ScreenContainer';
-import { ErrorView } from '@/components/UI/ErrorView/ErrorView';
-import { SkeletonImage } from '@/components/UI/skeletons/SkeletonImage/SkeletonImage';
+import { CabinWall } from '../UI/Cabin/Cabin';
+import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
+import { ErrorView } from '../UI/ErrorView/ErrorView';
+import { ProgressSummary } from '../UI/ProgressSummary/ProgressSummary';
+import { AchievementCard, type IAchievement } from './AchievementCard';
 import { AchievementsSkeleton } from './AchievementsSkeleton';
 
-import { usePlayerQuery } from '@/queries/player.queries';
 import { useAchievements } from '@/queries/achievement.queries';
+import { usePlayerQuery } from '@/queries/player.queries';
 
 import achievementsIcon from '@/assets/ui/achievements.webp';
 
@@ -26,94 +27,67 @@ export function Achievements() {
   const { data: player, isLoading: isPlayerLoading } = usePlayerQuery();
 
   const isLoading = isAchLoading || isPlayerLoading;
-  const [isLateContent] = useState(isLoading);
-  const lateFade = isLateContent ? 'fade-in' : '';
 
-  const playerAchIds = new Set(
-    (player?.playerAchievements || []).map(
-      (pa: { achievementId: string }) => pa.achievementId,
-    ),
+  // The server writes the record at the moment the trophy is won.
+  const earnedAt = new Map(
+    (player?.playerAchievements ?? []).map((pa) => [
+      pa.achievementId,
+      pa.createdAt,
+    ]),
   );
 
-  const achievements =
-    allAchievements && [...allAchievements].sort((a, b) => a.order - b.order);
+  const achievements: IAchievement[] | undefined =
+    allAchievements &&
+    [...allAchievements].sort(
+      (a: IAchievement, b: IAchievement) =>
+        Number(earnedAt.has(b.id)) - Number(earnedAt.has(a.id)) ||
+        a.order - b.order,
+    );
+  const earnedCount =
+    achievements?.filter(({ id }) => earnedAt.has(id)).length ?? 0;
 
   return (
     <ScreenContainer
-      title={t('achievements.title', 'Achievements')}
+      title={t('achievements.title')}
       titleIcon={achievementsIcon}
       onBack={() => navigate('/')}
-      width="md"
+      width="lg"
     >
-      <section className={styles['achievements__content']}>
-        {isLoading ? (
-          <AchievementsSkeleton />
-        ) : !achievements ? (
-          <article className="glass fade-in">
-            <ErrorView
-              message={t('achievements.loadError')}
-              onRetry={() => refetch()}
-            />
-          </article>
-        ) : achievements.length > 0 ? (
-          <div className={`${styles.achievement_list} ${lateFade}`}>
-            {achievements.map(
-              (ach: {
-                id: string;
-                title: string;
-                description: string;
-                imageUrl: string;
-                order: number;
-              }) => {
-                const isCompleted = playerAchIds.has(ach.id);
-
-                return (
-                  <article
-                    key={ach.id}
-                    className={`glass ${styles.achievement_card} ${
-                      isCompleted ? styles['achievement_card--completed'] : ''
-                    }`}
-                  >
-                    <div className={styles.achievement_card__header}>
-                      {ach.imageUrl && (
-                        <SkeletonImage
-                          src={ach.imageUrl}
-                          alt=""
-                          wrapperClassName={styles.achievement_card__image}
-                        />
-                      )}
-                      <div className={styles.achievement_card__info}>
-                        <h3 className={styles.achievement_card__title}>
-                          {ach.title}
-                        </h3>
-                        <p className={styles.achievement_card__desc}>
-                          {ach.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className={styles.achievement_card__footer}>
-                      {isCompleted ? (
-                        <div className={styles.claimed_badge}>
-                          <span>✓ {t('achievements.completed')}</span>
-                        </div>
-                      ) : (
-                        <div className={styles.locked_badge}>
-                          <span>{t('achievements.locked')}</span>
-                        </div>
-                      )}
-                    </div>
-                  </article>
-                );
-              },
-            )}
-          </div>
-        ) : (
-          <article className={`glass ${lateFade} ${styles.empty_state}`}>
-            <p>{t('achievements.empty')}</p>
-          </article>
-        )}
-      </section>
+      {isLoading ? (
+        <AchievementsSkeleton label={t('achievements.title')} />
+      ) : !achievements ? (
+        <article className="panel fade-in">
+          <ErrorView
+            message={t('achievements.loadError')}
+            onRetry={() => refetch()}
+          />
+        </article>
+      ) : achievements.length > 0 ? (
+        <section className={styles.content}>
+          <ProgressSummary
+            label={t('achievements.earned', {
+              done: earnedCount,
+              total: achievements.length,
+            })}
+            value={earnedCount}
+            max={achievements.length}
+          />
+          <CabinWall label={t('achievements.title')} className={styles.wall}>
+            {achievements.map((achievement) => (
+              <AchievementCard
+                key={achievement.id}
+                achievement={achievement}
+                isEarned={earnedAt.has(achievement.id)}
+                earnedAt={earnedAt.get(achievement.id)}
+              />
+            ))}
+          </CabinWall>
+        </section>
+      ) : (
+        <article className={`panel ${styles.empty}`}>
+          <p>{t('achievements.empty')}</p>
+        </article>
+      )}
     </ScreenContainer>
   );
 }

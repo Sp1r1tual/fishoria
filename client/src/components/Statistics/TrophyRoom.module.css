@@ -1,0 +1,140 @@
+.wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 30px 32px;
+}
+
+.main {
+  position: relative;
+}
+
+.sign h2 {
+  margin-bottom: 6px;
+  color: #ffdf8c;
+  font-size: 1.25rem;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.sign p {
+  font-weight: 700;
+  text-align: center;
+}
+
+.sign dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 0.92rem;
+  border-top: 1px solid rgba(255, 225, 180, 0.18);
+}
+
+.sign dd {
+  color: #fff;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+/* A row that is not full hangs in the middle. */
+.others {
+  --in-row: 4;
+  --gap: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: center;
+  gap: 30px var(--gap);
+  list-style: none;
+}
+
+.others li {
+  width: calc(
+    (100% - (var(--in-row) - 1) * var(--gap)) / var(--in-row) - 0.1px
+  );
+}
+
+/* The main trophy with its lamp is always on top: the light comes from there. */
+@media (max-width: 860px) {
+  .wall {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 26px 20px;
+  }
+
+  .main {
+    grid-row: 1;
+    grid-column: 1 / -1;
+    width: min(100%, 420px);
+    margin: 0 auto;
+  }
+
+  .others {
+    --in-row: 3;
+    --gap: 20px;
+  }
+}
+
+@media (max-width: 599px) {
+  .wall {
+    gap: 24px 12px;
+  }
+
+  .window,
+  .sign {
+    grid-column: 1 / -1;
+  }
+
+  .window {
+    width: min(100%, 290px);
+    margin: 0 auto;
+  }
+
+  .sign {
+    --rope: 40px;
+  }
+
+  .others {
+    --in-row: 2;
+    --gap: 14px;
+    row-gap: 22px;
+  }
+}
+
+/* A phone on its side. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .wall {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 20px 18px;
+  }
+
+  .main {
+    grid-row: auto;
+    grid-column: auto;
+    width: 100%;
+    margin: 0;
+  }
+
+  .sign {
+    --sign-edge: 14px;
+    padding: 0 4px 2px;
+  }
+
+  .sign h2 {
+    margin-bottom: 3px;
+    font-size: 1rem;
+  }
+
+  .sign dl div {
+    padding: 2px 0;
+    font-size: 0.76rem;
+  }
+
+  .others {
+    --in-row: 5;
+    --gap: 14px;
+    row-gap: 18px;
+  }
+}

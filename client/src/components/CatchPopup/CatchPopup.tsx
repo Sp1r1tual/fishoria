@@ -4,6 +4,7 @@ import type { IFishCatch, ITrashCatch, CatchResultType } from '@/common/types';
 
 import { useClickSound } from '@/hooks/audio/useSoundEffect';
 
+import { Medal } from '@/components/UI/Medal/Medal';
 import { SkeletonImage } from '@/components/UI/skeletons/SkeletonImage/SkeletonImage';
 import { UniversalModal } from '@/components/UI/modals/UniversalModal/UniversalModal';
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
@@ -15,7 +16,7 @@ import { resetGame } from '@/store/slices/gameSlice';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
 import { getBaitName, isLure } from '@/common/utils/bait.util';
-import { getFishQuality, getFishQualityLabel } from '@/common/utils/fish.utils';
+import { getMedal } from '@/common/utils/fish.utils';
 
 import trashIcon from '@/assets/ui/trash_icon.webp';
 
@@ -32,57 +33,26 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
   const playClick = useClickSound();
   const catchMutation = useCatchFishMutation();
 
-  const handleKeep = () => {
+  const finish = (isReleased: boolean) => {
     playClick();
 
     dispatch(resetGame());
     sceneRef.current?.resetCast();
 
     if (result.type === 'fish') {
-      const fish = result as IFishCatch;
-      const maxW = fish.species.weightRange.max;
+      const { species, ...fish } = result as IFishCatch;
 
       catchMutation.mutate({
-        speciesId: fish.species.id,
-        speciesName: fish.species.name,
+        speciesId: species.id,
+        speciesName: species.name,
         weight: fish.weight,
         length: fish.length,
         lakeId: fish.lakeId,
         lakeName: fish.lakeName,
         baitUsed: fish.baitUsed,
         method: fish.method,
-        maxWeight: maxW,
-        sizeRank: getFishQualityLabel(fish.weight, maxW),
-        isReleased: false,
-        rodDamage: fish.rodDamage || 0,
-        reelDamage: fish.reelDamage || 0,
-        tackleStrengthExceeded: fish.tackleStrengthExceeded || false,
-      });
-    }
-  };
-
-  const handleRelease = () => {
-    playClick();
-
-    dispatch(resetGame());
-    sceneRef.current?.resetCast();
-
-    if (result.type === 'fish') {
-      const fish = result as IFishCatch;
-      const maxW = fish.species.weightRange.max;
-
-      catchMutation.mutate({
-        speciesId: fish.species.id,
-        speciesName: fish.species.name,
-        weight: fish.weight,
-        length: fish.length,
-        lakeId: fish.lakeId,
-        lakeName: fish.lakeName,
-        baitUsed: fish.baitUsed,
-        method: fish.method,
-        maxWeight: maxW,
-        sizeRank: getFishQualityLabel(fish.weight, maxW),
-        isReleased: true,
+        maxWeight: species.weightRange.max,
+        isReleased,
         rodDamage: fish.rodDamage || 0,
         reelDamage: fish.reelDamage || 0,
         tackleStrengthExceeded: fish.tackleStrengthExceeded || false,
@@ -124,7 +94,7 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
           <WoodyButton
             id="catch-discard"
             variant="green"
-            onClick={handleRelease}
+            onClick={() => finish(true)}
             label={t('catch.discard')}
             disabled={isPending}
           />
@@ -139,21 +109,21 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
 
   const fish = result as IFishCatch;
 
-  const maxW = fish.species.weightRange.max;
-  const { isTrophy } = getFishQuality(fish.weight, maxW);
-  const sizeRank = getFishQualityLabel(fish.weight, maxW);
-
-  const sizeRankLabel = t(`catch.${sizeRank}`);
+  const medal = getMedal(fish.species.id, fish.weight);
 
   return (
     <UniversalModal
       isOpen={true}
-      type={isTrophy ? 'success' : 'info'}
+      type={medal === 'gold' ? 'success' : 'info'}
       title={t(`fish.${fish.species.id}.name`)}
       description={
         <div className={styles.statsRow}>
-          <span>{sizeRankLabel}</span>
-          <span className={styles.dot}>•</span>
+          {medal && (
+            <>
+              <span className={styles[medal]}>{t(`medals.${medal}`)}</span>
+              <span className={styles.dot}>•</span>
+            </>
+          )}
           <span>
             {fish.weight.toFixed(3)} {t('units.kg')}
           </span>
@@ -165,16 +135,18 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
             src={fish.species.imageUrl}
             alt=""
             className={styles.fishImage}
+            wrapperClassName={styles.fishPicture}
             objectFit="contain"
             skeletonHeight={100}
           />
+          {medal && <Medal medal={medal} className={styles.medal} />}
         </div>
       }
       actions={
         <>
           <WoodyButton
             id="catch-keep"
-            onClick={handleKeep}
+            onClick={() => finish(false)}
             label={t('catch.keep')}
             variant="green"
             disabled={isPending}
@@ -182,7 +154,7 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
 
           <WoodyButton
             id="catch-release"
-            onClick={handleRelease}
+            onClick={() => finish(true)}
             label={t('catch.release')}
             variant="brown"
             disabled={isPending}

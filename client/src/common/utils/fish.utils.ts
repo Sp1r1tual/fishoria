@@ -13,23 +13,21 @@ export function getFishPrice(
   );
 }
 
-export function getFishQuality(weight: number, maxWeight: number) {
-  const isTrophy = weight >= maxWeight * CATCH_RESULT.qualityThresholds.trophy;
-  const isGood = weight >= maxWeight * CATCH_RESULT.qualityThresholds.good;
+/** From the lowest to the highest. A plain fish has none. */
+export const MEDALS = ['bronze', 'silver', 'gold'] as const;
+export type MedalType = (typeof MEDALS)[number];
 
-  return {
-    isTrophy,
-    isGood,
-    isNormal: !isGood && !isTrophy,
-  };
-}
+/** The weight from which a fish of the species gets the medal. */
+export const getMedalWeight = (speciesId: string, medal: MedalType): number =>
+  (FISH_SPECIES[speciesId]?.weightRange.max ?? Infinity) *
+  CATCH_RESULT.medals[medal];
 
-export function getFishQualityLabel(
+export const getMedal = (
+  speciesId: string,
   weight: number,
-  maxWeight: number,
-): 'trophy' | 'good' | 'small' {
-  const { isTrophy, isGood } = getFishQuality(weight, maxWeight);
-  if (isTrophy) return 'trophy';
-  if (isGood) return 'good';
-  return 'small';
-}
+): MedalType | undefined =>
+  MEDALS.findLast((medal) => weight >= getMedalWeight(speciesId, medal));
+
+/** Grams matter only for the small ones. */
+export const formatWeight = (weight: number): string =>
+  weight.toFixed(weight < 1 ? 3 : 2);

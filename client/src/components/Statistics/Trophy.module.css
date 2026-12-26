@@ -1,0 +1,169 @@
+.trophy {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 12px 12px 13px;
+  font-family: var(--font-sans);
+  background: none;
+  border: none;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 2px rgba(15, 5, 0, 0.55))
+    drop-shadow(0 11px 9px rgba(15, 5, 0, 0.5));
+}
+
+/* Walnut with a routed edge. */
+.board {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('@/assets/trophies/board.webp') center / 100% 100%;
+  transition: filter 0.25s ease;
+}
+
+.fish {
+  width: calc(var(--fish-size) * 100%);
+  aspect-ratio: 2.1;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(15, 5, 0, 0.6))
+    drop-shadow(0 3px 3px rgba(15, 5, 0, 0.4));
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.3s ease;
+}
+
+.name {
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.weight {
+  font-size: 0.95rem;
+  font-weight: 900;
+}
+
+.medal {
+  position: absolute;
+  top: -5px;
+  right: 14px;
+  width: 27px;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+}
+
+@media (hover: hover) {
+  .trophy:hover .board {
+    filter: brightness(1.18);
+  }
+
+  .trophy:hover .fish {
+    transform: translateY(-2px) scale(1.04);
+  }
+}
+
+.trophy:active .fish {
+  transform: scale(0.97);
+}
+
+.main {
+  padding: 22px 22px 20px;
+}
+
+.main .fish {
+  margin-bottom: 4px;
+}
+
+.main .name {
+  font-size: 1.05rem;
+}
+
+.main .weight {
+  font-size: 1.35rem;
+}
+
+.main .medal {
+  right: 28px;
+  width: 42px;
+}
+
+/* A pale board and the shadow of the fish. */
+.missing .board {
+  filter: saturate(0.45) brightness(0.72);
+}
+
+.missing .fish {
+  opacity: 0.5;
+  filter: brightness(0);
+}
+
+.missing .weight {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .missing:hover .board {
+    filter: saturate(0.6) brightness(0.8);
+  }
+}
+
+@media (max-width: 599px) {
+  .trophy {
+    padding: 9px 8px 10px;
+  }
+
+  .name {
+    font-size: 0.75rem;
+  }
+
+  .weight {
+    font-size: 0.88rem;
+  }
+
+  .main {
+    padding: 16px 16px 15px;
+  }
+
+  .main .name {
+    font-size: 0.95rem;
+  }
+
+  .main .weight {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-height: 480px) {
+  .trophy {
+    padding: 8px 8px 9px;
+  }
+
+  .name {
+    font-size: 0.72rem;
+  }
+
+  .weight {
+    font-size: 0.8rem;
+  }
+
+  .missing .weight {
+    font-size: 0.68rem;
+  }
+
+  .main {
+    padding: 12px 14px 12px;
+  }
+
+  .main .name {
+    font-size: 0.85rem;
+  }
+
+  .main .weight {
+    font-size: 1.05rem;
+  }
+
+  .main .medal {
+    width: 32px;
+  }
+}

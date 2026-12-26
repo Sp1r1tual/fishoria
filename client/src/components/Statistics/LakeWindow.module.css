@@ -1,0 +1,19 @@
+/* As the picture of the frame: the sill is a part of it. */
+.frame {
+  position: relative;
+  aspect-ratio: 1160 / 900;
+  filter: drop-shadow(0 10px 9px rgba(15, 5, 0, 0.5));
+}
+
+/* A little under the edges of the frame. */
+.glass {
+  position: absolute;
+  inset: 9% 10.8% 18.4%;
+}
+
+.wood {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

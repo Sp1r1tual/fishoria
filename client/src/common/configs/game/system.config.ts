@@ -24,10 +24,14 @@ export const CATCH_RESULT = {
   /** Weight distribution power: lower = more varied weights, higher = more small fish */
   weightDistributionPower: 2.2,
 
-  /** Quality thresholds based on percentage of max weight */
-  qualityThresholds: {
-    good: 0.4,
-    trophy: 0.75,
+  /**
+   * Share of the biggest weight of the species from which a fish gets its
+   * medal; a lighter one gets none. The server counts gold as a trophy.
+   */
+  medals: {
+    bronze: 0.25,
+    silver: 0.5,
+    gold: 0.75,
   },
 
   /** Length calculation: length = max(minLength, weight * lengthPerKg + random * lengthJitter) */
