@@ -212,7 +212,7 @@ export class NightSky {
     const flown = Math.hypot(meteor.vx, meteor.vy) * meteor.age;
     const length = Math.min(flown, meteor.length) * (1 - 0.5 * share);
     const alpha = Math.min(1, share * 6) * Math.pow(1 - share, 0.7);
-    const thickness = 0.8 * getRenderScale(this.width);
+    const thickness = 0.55 * getRenderScale(this.width);
     const angle = Math.atan2(meteor.vy, meteor.vx);
 
     meteorSprite.position.set(x, y);

@@ -59,8 +59,8 @@ const SPRAYS = [
   { height: 0.42, width: 1.4, delay: 0.06, minPower: 0.3 },
 ];
 const SHAPES = {
-  splash: { height: [0.7, 1.25], width: [0.65, 1.15], jet: 0.35 },
-  plop: { height: [0.45, 0.75], width: [0.5, 0.75], jet: 0.95 },
+  splash: { height: [0.7, 1.25], width: [0.65, 1.15], jet: 0.35, mist: 4 },
+  plop: { height: [0.45, 0.75], width: [0.5, 0.75], jet: 0.95, mist: 0 },
 } as const;
 
 /** All of the movement is counted here, from the moment of the splash. */
@@ -197,23 +197,28 @@ void main(void) {
     float up = 0.5 - 0.5 * vPoint.y;
     vec4 water = texture(uRipples, vec2(vPoint.x * 0.03 + own, up * 0.16 - age * 0.1 + own));
     float bent = vPoint.x + (water.a - 0.5) * 0.5 * up;
-    float wide = 0.13 + 0.22 * (1.0 - up) + 0.6 * pow(1.0 - up, 4.0);
+    float wide = 0.1 + 0.16 * (1.0 - up) + 0.6 * pow(1.0 - up, 5.0);
     float torn = smoothstep(0.0, 0.16, water.b * 0.5 + 0.75 - up * (0.62 + 0.5 * age));
     alpha = (1.0 - smoothstep(0.25, 1.0, abs(bent) / wide)) * torn *
-      smoothstep(0.0, 0.14, up) * (0.22 + 0.42 * left);
+      smoothstep(0.0, 0.14, up) * (0.22 + 0.42 * left) *
+      mix(0.45, 1.0, smoothstep(0.35, 0.65, water.a + (water.b - 0.5) * 0.6));
     white = 0.8 + 0.25 * smoothstep(0.3, -0.5, bent / wide);
   } else if (kind < 3.5) {
-    float grain = texture(uRipples, vPoint * 0.09 + own).a;
-    float away = length(vPoint) + (grain - 0.5) * 1.1;
-    alpha = (1.0 - smoothstep(0.15, 0.95, away)) * 0.26 * left * left;
+    // Fine dust of water: it gathers out of the spray and has no edge.
+    float grain = texture(uRipples, vPoint * 0.16 + own).a;
+    float away = length(vPoint);
+    alpha = (1.0 - smoothstep(0.0, 0.95, away)) *
+      smoothstep(0.2, 0.75, grain + 0.15 - away * 0.25) *
+      smoothstep(0.0, 0.3, age) * 0.26 * left * left;
   } else {
     // Foam: a lace that is torn into flakes and melts.
-    vec4 lace = texture(uRipples, vec2(vPoint.x, vPoint.y * 0.8) * 0.3 + own);
-    vec4 shape = texture(uRipples, vPoint * 0.05 + own * 3.0);
-    float away = length(vPoint) + (shape.a - 0.5) * 1.3;
-    float hole = lace.a * 0.55 + lace.b * 0.55;
-    float need = 0.5 + age * 0.3 + away * 0.12;
-    alpha = smoothstep(need, need + 0.12, hole) *
+    vec4 lace = texture(uRipples, vec2(vPoint.x, vPoint.y * 0.6) * 0.2 + own);
+    vec4 shape = texture(uRipples, vPoint * 0.09 + own * 3.0);
+    float away = length(vPoint) + (shape.a - 0.5) * 1.5;
+    // The fine waves make the holes: the soft ones alone give a solid patch.
+    float hole = lace.b * 0.95 + (lace.a - 0.5) * 0.25;
+    float need = 0.47 + age * 0.22 + away * 0.12;
+    alpha = smoothstep(need, need + 0.16, hole) *
       (1.0 - smoothstep(0.5, 0.95, away)) *
       (1.0 - smoothstep(0.8, 1.0, length(vPoint))) * 0.7 * left;
   }
@@ -382,7 +387,7 @@ export class SplashEffect {
       });
     }
     if (power < MIST_MIN_POWER) return;
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < shape.mist; i++) {
       this.add({
         kind: 'mist',
         x: x + (Math.random() - 0.5) * 30 * scale,

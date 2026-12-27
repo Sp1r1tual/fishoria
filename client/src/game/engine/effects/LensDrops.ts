@@ -80,11 +80,17 @@ void main(void) {
   vec2 view = vMiddle - vPoint * (0.1 + 0.3 * away * away) * vec2(0.8, 1.0);
   vec3 color = texture(uMiniature, 1.0 - abs(1.0 - abs(view))).rgb * uLight;
 
+  // Under rain clouds nothing has much colour.
+  color = mix(vec3(dot(color, vec3(0.299, 0.587, 0.114))), color, 0.35);
+
   float rim = smoothstep(0.45, 1.0, away);
   color *= 1.12 - rim * (0.62 - 0.3 * vPoint.y);
   vec2 glint = (vPoint - vec2(-0.34, -0.42)) / vec2(0.22, 0.16);
   color += uLight * 0.75 * exp(-dot(glint, glint));
-  finalColor = vec4(color, 1.0) * body * vAlpha;
+  // At night it is clear water, not a black bead.
+  float dark = 1.0 - smoothstep(0.03, 0.22, dot(color, vec3(0.333)));
+  color += uLight * 0.05 * (1.0 - rim);
+  finalColor = vec4(color, 1.0) * body * vAlpha * (1.0 - 0.7 * dark);
 }
 `;
 

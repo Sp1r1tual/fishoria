@@ -91,7 +91,7 @@ const WAVE_PX = 0.75;
 const CALM_RIPPLES = 6;
 const REFERENCE_WATER_HEIGHT = 300;
 
-/** In shares of the ripple picture per second. */
+/** In shares of the ripple picture per second, at the wave speed of 1. */
 const DRIFT = {
   big: [0.016, 0.058],
   small: [-0.045, 0.088],
@@ -184,6 +184,7 @@ export class LakePicture {
   });
 
   private readonly rippleScale: number;
+  private readonly waveSpeed: number;
   private readonly sunX: number;
   /** The lowest place of the sky. */
   private readonly horizonY: number;
@@ -193,8 +194,13 @@ export class LakePicture {
   private sinceRainSec = Infinity;
 
   constructor(parent: Container, config: ILakeConfig, mirror: WaterMirror) {
-    const { waterRippleScale = CALM_RIPPLES, sky } = config.environment;
+    const {
+      waterRippleScale = CALM_RIPPLES,
+      waveSpeed,
+      sky,
+    } = config.environment;
     this.rippleScale = waterRippleScale;
+    this.waveSpeed = waveSpeed;
     this.sunX = sky.sunX;
     this.horizonY = Math.max(...sky.skyline);
     this.water.uniforms.uWaves = this.waves.data;
@@ -301,8 +307,10 @@ export class LakePicture {
     water.uMotion[1] = Math.pow(CALM_RIPPLES / this.rippleScale, 1.6);
     water.uMotion[2] = weather.sparkles * (isNight ? NIGHT_SPARKLES : 1);
     water.uFoam = this.rippleScale >= SEA_RIPPLES ? weather.foam : 0;
-    water.uDrift.set([...way(DRIFT.big), ...way(DRIFT.small)]);
-    water.uGust.set(way(DRIFT.gust));
+    const wave = ([x, y]: number[]) =>
+      way([x * this.waveSpeed, y * this.waveSpeed]);
+    water.uDrift.set([...wave(DRIFT.big), ...wave(DRIFT.small)]);
+    water.uGust.set(wave(DRIFT.gust));
     water.uShine.set(
       look.horizon.map((channel, i) =>
         isNight ? channel * NIGHT_SHINE : channel + look.glow[i],

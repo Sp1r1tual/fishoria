@@ -16,7 +16,10 @@ void main(void) {
 }
 `;
 
-export const WATER_VERTEX = createVertex();
+export const WATER_VERTEX = createVertex(
+  'in float aDeep; out float vDeep;',
+  'vDeep = aDeep;',
+);
 
 export const SHORE_VERTEX = createVertex(
   'in vec2 aSky; out vec2 vSky;',
@@ -41,6 +44,10 @@ uniform vec2 uPlace;   // where the water begins; 1 at night
 uniform vec2 uShadow;  // how deep the shadows of the clouds are, their way
 
 const vec3 EYE = vec3(0.299, 0.587, 0.114);
+const vec3 STAR = vec3(0.005, 0.007, 0.0); // sizes of the biggest ones
+
+// How much of a lamp the last taken place of the picture is.
+float lamp = 0.0;
 
 // up: 0 at the shore, 1 at the edge of the picture. Dark things are the
 // shore itself and its reflection, bright ones are the sky.
@@ -48,14 +55,28 @@ vec3 getPicture(vec2 uv, float up, float sky) {
   vec3 color = texture(uPicture, uv).rgb;
   float isSky = sky * smoothstep(0.14, 0.42, dot(color, EYE));
   // The lamps of a town shine in any weather.
-  float isLamp = uPlace.y * smoothstep(0.1, 0.35, color.r - color.b);
+  float warm = color.r - color.b;
+  lamp = uPlace.y * max(smoothstep(0.1, 0.35, warm),
+    smoothstep(-0.02, 0.12, warm) * smoothstep(0.2, 0.45, dot(color, EYE)));
+  // Thick clouds need it only at the trees, where they are not drawn.
+  if (uPlace.y > 0.0 && uZenith.a > 0.0 && (uZenith.a < 0.75 || sky < 0.99)) {
+    // Thin clouds are lit by the moon, but they hide the stars: small spots
+    // that are brighter than all that is on both sides of them.
+    vec3 aside = max(
+      texture(uPicture, uv - STAR.xz).rgb, texture(uPicture, uv + STAR.xz).rgb);
+    vec3 over = max(
+      texture(uPicture, uv - STAR.zy).rgb, texture(uPicture, uv + STAR.zy).rgb);
+    color = mix(color, min(color, min(aside, over)),
+      smoothstep(0.0, 0.2, sky) * smoothstep(0.14, 0.3, dot(color, EYE)) *
+      (1.0 - lamp) * smoothstep(0.0, 0.3, uZenith.a));
+  }
   vec3 lit = color * mix(uLand.rgb, mix(uHorizon.rgb, uZenith.rgb, up), isSky);
   // Shadows of clouds glide over the shore, and over the shore in the water.
   float shadow = sin(uv.x * 5.3 - uShadow.y) + 0.7 * sin(uv.x * 11.7 - uShadow.y * 1.7) +
     0.4 * sin(uv.x * 23.0 - uShadow.y * 0.6);
   lit *= 1.0 - uShadow.x * smoothstep(-0.5, 1.2, shadow) * (1.0 - isSky);
   lit = mix(lit, vec3(dot(lit, EYE)), uLand.a);
-  color = mix(lit, color, isLamp);
+  color = mix(lit, color, lamp);
   if (uOldShare > 0.0) {
     vec3 old = texture(uOldPicture, uv).rgb;
     isSky = sky * smoothstep(0.14, 0.42, dot(old, EYE));
@@ -106,8 +127,10 @@ void main(void) {
     float cloud = texture(uRipples, above * 0.35 + uOvercast).a;
     vec3 grey = uHaze.rgb * (0.62 + 0.76 * cloud);
     // By day trees are darker than the sky between them.
-    float isSky = vSky.y * max(uPlace.y, smoothstep(0.1, 0.35, bright));
-    color = mix(color, grey, uZenith.a * isSky);
+    float isSky = vSky.y * max(uPlace.y, smoothstep(0.1, 0.35, bright)) *
+      (1.0 - lamp);
+    // At night the stars would shine through.
+    color = mix(color, grey, min(uZenith.a * (1.0 + 0.24 * uPlace.y), 1.0) * isSky);
   }
 
   if (uRainbow.x > 0.0) {
@@ -143,6 +166,7 @@ void main(void) {
 
 export const WATER_FRAGMENT = `
 in vec2 vPlace;
+in float vDeep; // 0 at the shore, 1 where the water is free
 out vec4 finalColor;
 ${LIGHT}
 uniform sampler2D uRipples;
@@ -219,6 +243,11 @@ void main(void) {
   float shade = clamp(
     slope.y * 0.05 * uMotion.x * (0.4 + 0.6 * abs(slope.y)), -0.32, 0.4);
 
+  // By the shore the water is still and lit like the shore, so there is no
+  // edge between them; the waves lick at it here more, there less.
+  float free = smoothstep(0.0, 1.0,
+    vDeep * clamp(1.0 + slope.y * 0.35 + (big.a - 0.5) * 2.4, 0.4, 1.8));
+
   // The rings ride on the waves, so they are never drawn with compasses.
   vec2 spot = pos + bend * 0.8;
   vec4 ring = vec4(0.0);
@@ -229,7 +258,9 @@ void main(void) {
     if (away.x > reach || away.y > reach * 0.47) continue;
     ring += rings(spot, uWaves[i], uWaveKinds[i]);
   }
-  bend += ring.zw;
+  ring *= free;
+  bend = bend * free + ring.zw;
+  shade *= free;
 
   // Past the edge of the picture the water mirrors itself: no smears there.
   vec2 uv = vPlace + bend / screen;
@@ -240,23 +271,27 @@ void main(void) {
 
   // The sky in the water begins under the reflection of the shore.
   float depth = vPlace.y - (2.0 * top - uHorizon.a);
-  vec3 color = getPicture(uv, smoothstep(0.0, uHorizon.a, depth) * 0.8, 1.0);
+  vec3 color = getPicture(uv, smoothstep(0.0, uHorizon.a, depth) * 0.8, free);
   if (uMotion.w > 0.0) {
     vec4 seen = texture(uMirror, vec2(uv.x, (uv.y - top) / (1.0 - top)));
     color = color * (1.0 - seen.a) + seen.rgb;
   }
   if (uPlace.y * uZenith.a > 0.0) {
     // Under the clouds there are no stars to mirror, only lamps.
-    float isLamp = smoothstep(0.1, 0.35, color.r - color.b);
-    float most = 1.0 - uZenith.a * 0.95;
-    color *= mix(min(1.0, most / max(dot(color, EYE), 0.01)), 1.0, isLamp);
+    float isLamp = max(lamp, smoothstep(0.1, 0.35, color.r - color.b));
+    float most = 1.0 - uZenith.a * 1.09;
+    float dim = min(1.0, most / max(dot(color, EYE), 0.01));
+    vec3 dull = color * dim;
+    vec3 grey = uHaze.rgb * dot(dull, EYE) / max(dot(uHaze.rgb, EYE), 0.01);
+    color = mix(mix(dull, grey, uZenith.a), color, isLamp);
   }
-  color = mix(color, uHaze.rgb, uHaze.a * exp(-near * 3.5));
+  float haze = mix(exp(-(vPlace.y - top) * 4.0), exp(-near * 3.5), free);
+  color = mix(color, uHaze.rgb, uHaze.a * haze);
   float bright = dot(color, EYE);
 
   float gate = smoothstep(0.08, 0.5, bright);
   float aside = (vPlace.x - uGlow.a) / (0.1 + near * 0.22);
-  float path = exp(-aside * aside);
+  float path = exp(-aside * aside) * free;
   vec3 glow = getGlow(vPlace.x, depth) + uGlow.rgb * path * (0.35 + slope.y * 0.3);
   color = 1.0 - (1.0 - color) * (1.0 - max(glow, 0.0) * gate);
 
@@ -269,7 +304,7 @@ void main(void) {
   float fine = (small.b - 0.5) * 6.4 + (big.b - 0.5) * 4.5 + slope.y;
   float low = clamp(uGlow.r * 3.0, 0.0, 1.0);
   float need = mix(4.6, mix(5.0, 1.2, path), low);
-  float spark = smoothstep(need, need + 2.0, fine) * uMotion.z;
+  float spark = smoothstep(need, need + 2.0, fine) * uMotion.z * free;
   // At night the lamps and the moonlit clouds keep their own colour.
   color = uPlace.y > 0.0
     ? color * (1.0 + 1.4 * spark * gate)
@@ -281,13 +316,13 @@ void main(void) {
     float lace = smoothstep(0.42, 0.7, small.b * 0.55 + small.a * 0.55);
     float foam = smoothstep(1.2, 1.95, crest) * lace * smoothstep(0.03, 0.3, near);
     vec3 white = vec3(0.92, 0.97, 1.0) * dot(uShine, EYE);
-    color = mix(color, white, foam * uFoam);
+    color = mix(color, white, foam * uFoam * free);
   }
 
   // On dark water it is the near side that catches the sky above the trees.
   float dark = 1.0 - bright;
   float sky = max(-ring.y, 0.0) + abs(ring.x) * 0.3 + max(-slope.y, 0.0) * 0.04;
-  color += uShine * sky * dark * dark * 1.1;
+  color += uShine * sky * dark * dark * 1.1 * free;
 
   if (uSeaGlow > 0.0) {
     float grains = smoothstep(0.42, 0.72, small.b * 0.6 + small.a * 0.5);

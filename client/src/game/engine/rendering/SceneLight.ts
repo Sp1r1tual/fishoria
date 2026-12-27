@@ -176,8 +176,11 @@ const underClouds = (
   { dim, warmth }: IWeatherLight,
 ): RgbType => {
   const brightness = 0.3 * color[0] + 0.59 * color[1] + 0.11 * color[2];
+  // They hide the glow of the sun, but dusk is blue under them, too.
+  const blue = Math.max(0, Math.min(1, (3 * (color[2] - color[0])) / color[2]));
+  const kept = warmth + (1 - warmth) * 0.85 * blue;
   return color.map(
-    (channel) => (brightness + (channel - brightness) * warmth) * dim,
+    (channel) => (brightness + (channel - brightness) * kept) * dim,
   ) as RgbType;
 };
 

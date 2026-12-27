@@ -21,6 +21,8 @@ const CALM_BAND = 0.09;
 const TREETOPS = 0.07;
 /** The shore goes on under the edge of the water: else a gap is seen. */
 const OVERLAP = 0.002;
+/** So far from a shore its water comes to life: the far one looks flatter. */
+const SHALLOWS = { far: 0.045, near: 0.07 };
 
 function getWaterOutline({
   allowedCastArea,
@@ -50,6 +52,17 @@ function getWaterSpan(outline: IVec2[], place: number): [number, number] {
     return [a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x)];
   });
   return [Math.min(...crossings), Math.max(...crossings)];
+}
+
+const BANK_PLACES = 17;
+
+/** The line of the near shore from left to right, 1 where there is none. */
+export function getNearBank(config: ILakeConfig): number[] {
+  const outline = getWaterOutline(config);
+  return Array.from(
+    { length: BANK_PLACES },
+    (_, i) => getWaterSpan(outline, i / (BANK_PLACES - 1))[1],
+  );
 }
 
 function getColumns(config: ILakeConfig): IColumn[] {
@@ -111,10 +124,14 @@ export function createLakeGeometry(config: ILakeConfig): {
 } {
   const columns = getColumns(config);
 
+  // After the place: 0 at the shore, 1 where the water is free.
   const water: IStrip = {
     points: columns.map(({ x, waterTop, waterBottom }) => [
-      [x, waterTop],
-      [x, waterBottom],
+      [x, waterTop, 0],
+      [x, waterTop + SHALLOWS.far, 1],
+      [x, waterBottom - SHALLOWS.near, 1],
+      // The water goes on under the edge of the screen.
+      [x, waterBottom, waterBottom < 1 ? 0 : 1],
     ]),
   };
   // After the place: how freely the clouds move and how much of the sky is seen.
@@ -134,7 +151,12 @@ export function createLakeGeometry(config: ILakeConfig): {
 
   return {
     water: new Geometry({
-      attributes: { aPosition: new Float32Array(water.points.flat(2)) },
+      attributes: {
+        aPosition: new Float32Array(
+          water.points.flat().flatMap(([x, y]) => [x, y]),
+        ),
+        aDeep: new Float32Array(water.points.flat().map(([, , deep]) => deep)),
+      },
       indexBuffer: createIndices(water),
     }),
     shore: new Geometry({

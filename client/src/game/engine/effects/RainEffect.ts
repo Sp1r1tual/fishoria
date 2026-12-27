@@ -42,6 +42,7 @@ out float vOwn;
 
 uniform vec4 uWater; // top, height, width, scale of the screen
 uniform vec3 uRain;  // time, amount, wind
+uniform float uBank[17]; // the near shore: no rings on stones and grass
 
 void main(void) {
   float near = aSeed.x;
@@ -58,6 +59,11 @@ void main(void) {
   float y = bottom +
     (hash(aSeed.z * 37.1 + cycle * 0.317) - 0.5) * uWater.y * 0.06 * (0.3 + near);
   vec2 hit = vec2(x, max(y, uWater.x + 2.0));
+
+  float along = clamp(hit.x / uWater.z, 0.0, 1.0) * 16.0;
+  int left = int(min(along, 15.0));
+  float bank = mix(uBank[left], uBank[left + 1], along - float(left));
+  bool isOnWater = hit.y < bank * (uWater.x + uWater.y) || bank > 0.999;
 
   float after = (age - fall) / life;
   vec2 place = hit;
@@ -78,14 +84,14 @@ void main(void) {
     float gust = 0.72 + 0.28 * sin(x * 0.007 / scale + uRain.x * 0.8);
     vAlpha = mix(0.24, 0.42, near) * gust * (1.0 - 0.62 * blur);
   } else if (aPart < 1.5) {
-    isSeen = isSeen && after > 0.0;
+    isSeen = isSeen && after > 0.0 && isOnWater;
     float radius = mix(3.0, 24.0, near) * scale * (0.15 + 0.85 * sqrt(after));
     place = hit + aCorner * radius * vec2(1.0, 0.32 + 0.15 * near);
     vAge = after;
     vAlpha = (1.0 - after) * (1.0 - after) * mix(0.5, 0.8, near);
   } else {
     vAge = after * life / (0.16 + 0.12 * vOwn);
-    isSeen = isSeen && after > 0.0 && vAge < 1.0 && near > 0.12;
+    isSeen = isSeen && after > 0.0 && vAge < 1.0 && near > 0.12 && isOnWater;
     float height = mix(5.0, 20.0, near) * scale * (0.45 + 0.75 * vOwn);
     place = hit + vec2(aCorner.x * 0.36, aCorner.y * 0.5 - 0.5) * height;
     vAlpha = 0.72;
@@ -152,13 +158,20 @@ export class RainEffect {
   private readonly uniforms = new UniformGroup({
     uWater: uniform.vec4(),
     uRain: uniform.vec3(),
+    uBank: { value: new Float32Array(17), type: 'f32' as const, size: 17 },
     uLight: uniform.vec3(),
   });
   private time = Math.random() * TIME_WRAP;
   private amount: number | null = null;
 
   /** `scale` is for a canvas that is shown smaller than it is. */
-  constructor(parent: Container, width: number, scale: number) {
+  constructor(
+    parent: Container,
+    width: number,
+    scale: number,
+    nearBank: number[],
+  ) {
+    this.uniforms.uniforms.uBank.set(nearBank);
     this.scale = scale;
     const drops = createDrops(isMobile(width) ? DROPS.small : DROPS.big);
     this.mesh = createEffectMesh(

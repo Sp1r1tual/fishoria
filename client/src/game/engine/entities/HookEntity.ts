@@ -1,6 +1,6 @@
 import { Graphics, type Container } from 'pixi.js';
 
-const DIMPLE = { width: 6, height: 2.3 };
+const DIMPLE = { width: 6, height: 2.1 };
 
 /** The place where the line goes under the water: it draws the surface in. */
 export class HookEntity {
@@ -8,15 +8,22 @@ export class HookEntity {
 
   constructor(parent: Container) {
     const { width, height } = DIMPLE;
-    this.dimple
-      .ellipse(0, 0, width, height)
-      .fill({ color: 0x0b1a22, alpha: 0.4 })
-      .ellipse(0, height * 0.5, width * 0.86, height * 0.7)
-      .stroke({ color: 0xffffff, width: 1, alpha: 0.75 })
-      .ellipse(0, 0, width * 1.9, height * 1.9)
-      .stroke({ color: 0xffffff, width: 0.7, alpha: 0.28 })
-      .circle(0, -0.4, 1.2)
-      .fill({ color: 0xffffff, alpha: 0.95 });
+    // Soft shade from thin layers: the water has no outlines.
+    for (let i = 5; i > 0; i--) {
+      this.dimple
+        .ellipse(0, 0, (width * i) / 5, (height * i) / 5)
+        .fill({ color: 0x0b1a22, alpha: 0.13 });
+    }
+    // Only the near edge catches the light.
+    for (const [reach, alpha] of [
+      [0.75, 0.3],
+      [0.5, 0.35],
+    ]) {
+      this.dimple
+        .moveTo(-width * reach, height * 0.62)
+        .quadraticCurveTo(0, height * 1.25, width * reach, height * 0.62)
+        .stroke({ color: 0xffffff, width: 0.7, alpha, cap: 'round' });
+    }
     parent.addChild(this.dimple);
   }
 

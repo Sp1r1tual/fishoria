@@ -101,13 +101,13 @@ const LOOKS: Record<BirdType, IBirdLook> = {
     back: 0x9a8f80,
     belly: 0xd8d1c4,
     patches: [
-      { from: -0.5, to: -0.27, color: 0x4a433b },
+      { from: -0.5, to: -0.27, color: 0x756a5d },
       { from: 0.07, to: 0.25, color: 0x7a5740 },
       { from: 0.255, to: 0.28, color: 0xcfc9bc },
       { from: 0.285, to: 0.6, color: 0x35694f },
     ],
     beak: { length: 0.08, thickness: 0.03, color: 0x9c8a4e },
-    tail: { length: 0.12, width: 0.08, fork: 0, color: 0xc9c2b4 },
+    tail: { length: 0.12, width: 0.08, fork: 0, color: 0xb3a999 },
     wing: {
       x: 0.05,
       length: 0.76,

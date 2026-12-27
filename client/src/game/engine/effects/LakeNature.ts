@@ -43,7 +43,7 @@ export class LakeNature {
     this.width = width;
     const { reflections } = background;
     this.nightSky = new NightSky(far, reflections, sky);
-    this.rain = new RainEffect(far, width, rainScale);
+    this.rain = new RainEffect(far, width, rainScale, background.nearBank);
     if (drift) {
       // Leaves lie only on still water, and only there striders live.
       this.striders = new StridersEffect(near, width);

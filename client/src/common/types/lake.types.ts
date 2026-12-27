@@ -60,7 +60,10 @@ export type DriftType = 'leaves' | 'fluff';
 
 export interface IEnvironmentConfig {
   waterBoundaryY: number;
+  /** How high and long the waves are: 6 is a calm lake, 8 is a sea. */
   waterRippleScale?: number;
+  /** How fast the waves run: 1 is a fresh wind, 0.5 is twice as slow. */
+  waveSpeed: number;
   sky: ISkyConfig;
   /** How many of them there are at night, 0–1. */
   fireflies?: number;

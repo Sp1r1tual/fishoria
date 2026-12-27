@@ -29,6 +29,8 @@ const towardsWhite = (tint: number): number =>
 
 const BLANK_PIECES = 20;
 const ROWS = BLANK_PIECES + 2;
+/** The butt stays under the edge of the scene when the rod leans over. */
+const HIDDEN_BUTT = 1.5 * ROD_HALF_WIDTH;
 
 const createStrip = () =>
   new MeshSimple({
@@ -207,7 +209,7 @@ export class RodEntity {
     const shades = this.shade.geometry.getBuffer('aPosition');
     const { edge } = this;
     for (let row = 0; row < ROWS; row++) {
-      const at = this.getRowPlace(row);
+      const at = row ? this.getRowPlace(row) : -HIDDEN_BUTT;
       [-ROD_HALF_WIDTH, ROD_HALF_WIDTH].forEach((offset, i) => {
         this.placeOnRod(at, offset, edge);
         positions.data[row * 4 + i * 2] = edge.x;

@@ -6,7 +6,10 @@ import { DensityKeeper } from '@/game/engine/DensityKeeper';
 import { getFireflyShare } from '@/game/engine/effects/FirefliesEffect';
 import { getMidgeShare } from '@/game/engine/effects/MidgesEffect';
 import { getStriderShare } from '@/game/engine/effects/StridersEffect';
-import { createLakeGeometry } from '@/game/engine/rendering/lake-geometry';
+import {
+  createLakeGeometry,
+  getNearBank,
+} from '@/game/engine/rendering/lake-geometry';
 import { createRippleTexture } from '@/game/engine/rendering/ripple-texture';
 import { getWaterArea } from '@/game/utils/water-area';
 
@@ -42,6 +45,21 @@ describe.each(LAKES)('the picture of $id', (lake) => {
     expect(Math.max(...ys)).toBe(1);
   });
 
+  it('has still water along the shore, and waves that run', () => {
+    const { water } = createLakeGeometry(lake);
+    const places = water.getBuffer('aPosition').data;
+    const deep = Array.from(water.getBuffer('aDeep').data);
+    const free = deep.map((_, i) => places[i * 2 + 1]);
+    expect(Math.min(...free.filter((_, i) => deep[i] === 0))).toBe(
+      Math.min(...free),
+    );
+    // The edge of the screen is not a shore.
+    free.forEach((y, i) => {
+      if (y === 1) expect(deep[i]).toBe(1);
+    });
+    expect(lake.environment.waveSpeed).toBeGreaterThan(0);
+  });
+
   it('has the sky over the shore, and the shore over the water', () => {
     const { minY, maxY } = getWaterArea(lake);
     expect(Math.min(...skyline)).toBeGreaterThan(0.1);
@@ -60,6 +78,15 @@ describe.each(LAKES)('the picture of $id', (lake) => {
       expect(brightness).toBeLessThanOrEqual(1);
     }
   });
+});
+
+it('only the mountain river has a bank before the player', () => {
+  for (const lake of LAKES) {
+    const bank = getNearBank(lake);
+    expect(bank).toHaveLength(17);
+    const hasBank = bank.some((y) => y < 1);
+    expect(hasBank, lake.id).toBe(lake.id === 'mountain_river');
+  }
 });
 
 describe('the ripples', () => {

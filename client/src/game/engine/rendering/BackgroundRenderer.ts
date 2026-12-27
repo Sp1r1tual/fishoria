@@ -9,6 +9,7 @@ import {
   type ILightMap,
 } from './background-textures';
 import { LakePicture } from './LakePicture';
+import { getNearBank } from './lake-geometry';
 import { getMistStrength, MorningMist } from './MorningMist';
 import { SceneLight } from './SceneLight';
 import { WaterMirror } from './WaterMirror';
@@ -47,6 +48,11 @@ export class BackgroundRenderer {
       config.environment.waterRippleScale ?? 6,
     );
     this.mist = new MorningMist(bgLayer);
+  }
+
+  /** The line of the near shore, from left to right. */
+  get nearBank(): number[] {
+    return getNearBank(this.config);
   }
 
   get underwater(): Container {

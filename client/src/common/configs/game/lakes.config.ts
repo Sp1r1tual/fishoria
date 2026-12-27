@@ -130,6 +130,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.55,
       waterRippleScale: 6,
+      waveSpeed: 0.6,
       birds: ['duck', 'swallow'],
       sky: SKIES.forest_lake,
       fireflies: 1,
@@ -256,6 +257,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.48,
       waterRippleScale: 6,
+      waveSpeed: 0.65,
       birds: ['swallow', 'duck'],
       sky: SKIES.pasture_canal,
       fireflies: 0.9,
@@ -383,6 +385,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.55,
       waterRippleScale: 6,
+      waveSpeed: 0.6,
       birds: ['pigeon', 'gull'],
       sky: SKIES.city_lake,
       fireflies: 0.35,
@@ -507,6 +510,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.46,
       waterRippleScale: 6,
+      waveSpeed: 0.6,
       birds: ['duck', 'gull'],
       sky: SKIES.fish_farm,
       fireflies: 0.65,
@@ -599,9 +603,11 @@ export const LAKES: ILakeConfig[] = [
       points: [
         { x: 0.01, y: 0.57 },
         { x: 0.2, y: 0.52 },
-        { x: 0.4, y: 0.49 },
-        { x: 0.6, y: 0.48 },
-        { x: 0.8, y: 0.5 },
+        { x: 0.4, y: 0.485 },
+        { x: 0.48, y: 0.476 },
+        { x: 0.6, y: 0.474 },
+        { x: 0.66, y: 0.477 },
+        { x: 0.8, y: 0.494 },
         { x: 0.99, y: 0.55 },
         { x: 0.99, y: 1.0 },
         { x: 0.24, y: 1.0 },
@@ -637,6 +643,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.52,
       waterRippleScale: 7,
+      waveSpeed: 0.8,
       birds: ['swallow', 'duck'],
       sky: SKIES.mountain_river,
       fireflies: 0.6,
@@ -775,6 +782,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.5,
       waterRippleScale: 8,
+      waveSpeed: 0.7,
       birds: ['gull'],
       sky: SKIES.black_sea,
       hasSeaGlow: true,

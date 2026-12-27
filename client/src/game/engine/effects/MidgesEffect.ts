@@ -49,6 +49,9 @@ uniform vec2 uLook;  // how many are here, scale
 void main(void) {
   float time = uScene.z;
 
+  // The far ones are smaller.
+  float scale = uLook.y * (0.55 + 1.1 * aSwarm.y);
+
   // A swarm gathers, dances for a while, melts and gathers in another place.
   float life = time / (38.0 + 26.0 * aSwarm.x) + aSwarm.x * 7.0;
   float turn = floor(life);
@@ -59,7 +62,7 @@ void main(void) {
     uScene.w + aSwarm.y * (uScene.y - uScene.w));
   middle += vec2(
     sin(time * 0.13 + aSwarm.x * 9.0) * 14.0 + sin(time * 0.31) * 4.0,
-    sin(time * 0.17 + aSwarm.x * 5.0) * 6.0 - aSwarm.w - 14.0) * uLook.y;
+    sin(time * 0.17 + aSwarm.x * 5.0) * 6.0 - aSwarm.w - 10.0) * scale;
 
   // Each one rises slowly and lets itself sink, and never the same way twice.
   float pace = 0.55 + 0.5 * aOwn.z;
@@ -67,7 +70,7 @@ void main(void) {
   vec2 dance = vec2(
     sin(time * pace * 0.9 + own) * 0.3 + sin(time * pace * 0.37 + own * 1.7) * 0.3,
     sin(time * pace * 1.5 + own * 2.3 + 0.6 * sin(time * pace * 0.7 + own)) * 0.26);
-  vec2 place = middle + (aOwn.xy * (1.7 - 0.7 * whole) + dance) * aSwarm.zw * uLook.y;
+  vec2 place = middle + (aOwn.xy * (1.3 - 0.3 * whole) + dance) * aSwarm.zw * scale;
 
   // Some fly nearer than the others and are out of focus.
   float close = smoothstep(0.86, 1.0, aOwn.z);
@@ -75,7 +78,7 @@ void main(void) {
   vPoint = aCorner;
   vShine = whole * (0.55 + 0.45 * sin(time * (0.8 + pace) + own * 3.0)) *
     mix(0.6 + 0.4 * aOwn.w, 0.3, close);
-  float size = (0.75 + 0.6 * aOwn.w * aOwn.w + 1.9 * close) * uLook.y + 0.25;
+  float size = (0.75 + 0.6 * aOwn.w * aOwn.w + 1.5 * close) * scale + 0.3;
   gl_Position = fract(aOwn.w * 17.0) < uLook.x && whole > 0.01
     ? toScreen(place + aCorner * vec2(1.25, 1.0) * size)
     : HIDDEN;
