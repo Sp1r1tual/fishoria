@@ -14,7 +14,7 @@
   --rope: 12px;
   --sign-edge: 14px;
   position: absolute;
-  bottom: calc(var(--on-floor) * -1 + 12px);
+  bottom: calc(-50px - var(--skirting));
   left: 50%;
   z-index: 3;
   width: 50%;
@@ -28,7 +28,6 @@
 }
 
 .corner {
-  --on-floor: calc(var(--floor) * 0.56 + 26px);
   position: relative;
   grid-area: corner;
   width: 100%;
@@ -45,7 +44,7 @@
 }
 
 .bench {
-  --on-floor: calc(var(--floor) * 0.56 + 26px);
+  --on-floor: calc(32px + var(--skirting) + var(--from-wall) + 4.8%);
   z-index: 2;
 }
 
@@ -214,7 +213,7 @@
 }
 
 /* The furniture is small here: a full sign would hide it. */
-@media (max-height: 820px) and (min-width: 600px) {
+@media (max-height: 890px) and (min-width: 600px) {
   .sign p {
     display: none;
   }

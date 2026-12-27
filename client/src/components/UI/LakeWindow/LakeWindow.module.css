@@ -1,12 +1,13 @@
 .frame {
   position: relative;
-  aspect-ratio: 1160 / 900;
-  filter: drop-shadow(0 10px 9px rgba(15, 5, 0, 0.5));
+  aspect-ratio: 1266 / 990;
+  /* The window is deep in the wall: only its sill throws a shadow on it. */
+  filter: drop-shadow(0 4px 4px rgba(15, 5, 0, 0.45));
 }
 
 .glass {
   position: absolute;
-  inset: 9% 10.8% 18.4%;
+  inset: 9.5% 9.5% 11.5%;
 }
 
 .wood {

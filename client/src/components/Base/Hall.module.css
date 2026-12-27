@@ -22,8 +22,13 @@
   grid-area: door;
   width: 100%;
   /* As tall as the screen lets it be, so that the room needs no scrolling. */
-  max-width: clamp(250px, (100svh - 420px) * 0.73, 420px);
+  max-width: clamp(213px, (100svh - 420px) * 0.624, 359px);
   margin: 0 auto;
+}
+
+/* The door is deep in the wall: only its threshold throws a shadow. */
+.doorway .door {
+  filter: drop-shadow(0 3px 4px rgba(15, 5, 0, 0.45));
 }
 
 /* It hangs on the door leaf, above the handle. A click on it opens the door. */
@@ -33,7 +38,7 @@
   position: absolute;
   top: 18%;
   left: 50.5%;
-  width: 61%;
+  width: 70%;
   padding: 2px;
   pointer-events: none;
   transform: translateX(-50%);
@@ -57,7 +62,7 @@
 }
 
 .table {
-  --on-floor: calc(var(--floor) * 0.56 + 26px);
+  --on-floor: calc(32px + var(--skirting) + var(--from-wall) + 7.9%);
   z-index: 2;
 }
 
@@ -115,7 +120,7 @@
   }
 
   .door {
-    max-width: 220px;
+    max-width: 188px;
     margin-bottom: -34px;
   }
 
@@ -126,7 +131,9 @@
     margin-inline: calc(50% - 50vw);
     background:
       url('@/assets/trophies/bar.webp') 50% 100% / auto var(--beam) repeat-x,
+      linear-gradient(#fff var(--skirting), var(--floor-tint) 0),
       url('@/assets/trophies/floor.webp') 50% 0 / 850px auto;
+    background-blend-mode: normal, multiply, normal;
     box-shadow: 0 14px 18px -4px rgba(15, 5, 0, 0.6);
   }
 
@@ -203,7 +210,7 @@
   .lake-sign {
     --rope: 18px;
     --sign-edge: 10px;
-    width: 66%;
+    width: 73%;
   }
 
   .lake-sign p {
@@ -211,7 +218,7 @@
   }
 
   .doorway {
-    max-width: 250px;
+    max-width: 213px;
   }
 
   .corner {

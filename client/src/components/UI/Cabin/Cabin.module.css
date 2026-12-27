@@ -2,6 +2,10 @@
    Flat colours look painted on the wall, so the panels are made of its wood. */
 :global(body):has(.room) {
   background-color: #3b291c;
+  /* The picture of the wall is darker than the one of the floor. The wall is
+     lit up with "color-dodge", the floor is darkened with "multiply". */
+  --wall-tint: #29454c;
+  --floor-tint: #d6bab3;
   --soft-text: #ecdcc4;
   --bar-bg: none;
   --footer-border: #1d0f06;
@@ -37,7 +41,10 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: url('@/assets/trophies/wall.webp') 50% 0 / var(--plank) #94694a;
+  background:
+    linear-gradient(var(--wall-tint) 0 0),
+    url('@/assets/trophies/wall.webp') 50% 0 / var(--plank) #94694a;
+  background-blend-mode: color-dodge, normal;
 }
 
 @media (min-width: 861px) {
@@ -60,12 +67,19 @@
   position: absolute;
   inset: auto 0 0;
   height: var(--floor);
-  background: url('@/assets/trophies/floor.webp') 50% 0 / 1300px auto;
+  /* Only the boards are tinted, not the skirting board above them. */
+  background:
+    linear-gradient(#fff var(--skirting), var(--floor-tint) 0),
+    url('@/assets/trophies/floor.webp') 50% 0 / var(--board) auto;
+  background-blend-mode: multiply, normal;
 }
 
 .room,
 .wall {
   --floor: 128px;
+  /* The width of the picture of the floor. The skirting board is its top. */
+  --board: 1300px;
+  --skirting: calc(var(--board) * 0.033);
 }
 
 .wall {
@@ -219,10 +233,7 @@
   .room,
   .wall {
     --floor: 104px;
-  }
-
-  .floor {
-    background-size: 1050px auto;
+    --board: 1050px;
   }
 }
 
@@ -234,14 +245,11 @@
   .room,
   .wall {
     --floor: 84px;
+    --board: 850px;
   }
 
   .wall {
     padding: 58px 0 18px;
-  }
-
-  .floor {
-    background-size: 850px auto;
   }
 }
 
@@ -253,14 +261,11 @@
   .room,
   .wall {
     --floor: 70px;
+    --board: 850px;
   }
 
   .wall {
     padding: 48px 0 16px;
-  }
-
-  .floor {
-    background-size: 850px auto;
   }
 
   .lamp {

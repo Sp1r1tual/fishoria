@@ -28,8 +28,9 @@
   font-weight: 800;
 }
 
-/* The wall ends above the skirting board: the door reaches the floor under it,
-   and the table stands a little closer. */
+/* The wall ends 32px above the skirting board, and the door reaches the floor
+   under it. A table stands closer: its back legs are higher in the picture, by
+   a part of its width, and they must be on the floor too. */
 .place {
   --on-floor: calc(var(--floor) * 0.42 + 24px);
   position: relative;

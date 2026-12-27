@@ -13,6 +13,8 @@
    its two storeys on phones. */
 .house {
   --room: 334px;
+  /* The floor that is seen between the wall and the back legs of a table. */
+  --from-wall: 16px;
 }
 
 @media (max-width: 860px) {
@@ -30,6 +32,7 @@
 @media (max-height: 480px) and (min-width: 600px) {
   .house {
     --room: 350px;
+    --from-wall: 3px;
   }
 }
 
