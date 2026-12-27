@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ILakeSceneCallbacks, RetrieveSpeedType } from '@/common/types';
+import type {
+  ILakeSceneCallbacks,
+  LureTypeType,
+  RetrieveSpeedType,
+} from '@/common/types';
 import {
   FISH_SPECIES,
   LAKES,
@@ -34,13 +38,20 @@ const RETRIEVES = {
   stopGo: [1.4, 0.8],
   jig: [0.9, 1.4],
   twitch: [0.2, 0.2],
+  drag: [6, 0.5],
 } as const;
+
+interface ILeadOptions {
+  isInReach?: boolean;
+  isOnBottom?: boolean;
+  lureType?: LureTypeType;
+}
 
 const lead = (
   speciesId: string,
   retrieve: keyof typeof RETRIEVES,
   speed: RetrieveSpeedType,
-  isInReach = true,
+  { isInReach = true, isOnBottom = false, lureType }: ILeadOptions = {},
 ) => {
   const [pull, pause] = RETRIEVES[retrieve];
   const times = 100;
@@ -54,7 +65,14 @@ const lead = (
     let isMoving = true;
     for (let time = 0; time < 60 && follower.state === 'following';) {
       isMoving = time % (pull + pause) < pull;
-      follower.update({ deltaTime: STEP, isMoving, speed, isInReach });
+      follower.update({
+        deltaTime: STEP,
+        isMoving,
+        speed,
+        isInReach,
+        isOnBottom,
+        lureType,
+      });
       time += STEP;
       sec += STEP;
     }
@@ -78,9 +96,13 @@ describe('a predator behind the lure', () => {
   );
 
   it.each(predators)('$id strikes when led as it likes', (species) => {
-    const { id, retrieve } = species;
-    if (!retrieve) throw new Error(`${id} has no retrieve style`);
-    expect(lead(id, retrieve.rhythm, retrieve.speed).strikes).toBe(1);
+    const { id, retrieves } = species;
+    if (!retrieves) throw new Error(`${id} has no retrieve style`);
+    for (const { rhythm, speed, share } of retrieves) {
+      if (share) continue;
+      const isOnBottom = rhythm === 'drag';
+      expect(lead(id, rhythm, speed, { isOnBottom }).strikes).toBe(1);
+    }
   });
 
   it('strikes mostly in a pause unless it chases', () => {
@@ -107,11 +129,30 @@ describe('a predator behind the lure', () => {
 
   it('says what was wrong', () => {
     expect(lead('perch', 'hold', 'normal').lost).toEqual(['lureLongReel']);
-    expect(lead('pike', 'twitch', 'normal')).toMatchObject({
+    expect(lead('grayling', 'twitch', 'normal')).toMatchObject({
       strikes: 0,
       lost: ['lureHasty'],
     });
-    expect(lead('pike', 'stopGo', 'normal', false).lost).toEqual(['lureDepth']);
+    const outOfReach = lead('pike', 'stopGo', 'normal', { isInReach: false });
+    expect(outOfReach.lost).toEqual(['lureDepth']);
+  });
+
+  it('may like twitching, a wobbler best of all, but not every pike', () => {
+    const twitch = (id: string, lureType: LureTypeType) =>
+      lead(id, 'twitch', 'normal', { lureType });
+    expect(twitch('brown_trout', 'vibrotail').sec).toBeGreaterThan(
+      twitch('brown_trout', 'wobbler').sec * 1.3,
+    );
+    const { strikes } = twitch('pike', 'wobbler');
+    expect(strikes).toBeGreaterThan(0.35);
+    expect(strikes).toBeLessThan(0.65);
+  });
+
+  it('follows a dragged lure only while it crawls on the bottom', () => {
+    const drag = (isOnBottom: boolean) =>
+      lead('catfish', 'drag', 'slow', { isOnBottom }).strikes;
+    expect(drag(true)).toBe(1);
+    expect(drag(false)).toBeLessThan(0.2);
   });
 });
 
@@ -228,6 +269,7 @@ describe('a strike at the lure', () => {
     expect(scene.getPhase()).toBe('bite');
     wait(min * 0.8);
     expect(scene.getPhase()).toBe('bite');
+    scene.setPlayerReeling(false);
     scene.hookFishExternal();
     expect(scene.getPhase()).toBe('reeling');
   });
@@ -287,6 +329,37 @@ describe('a strike at the lure', () => {
     const late = hookedAfter(0.9);
     expect(late).toBeGreaterThan(50);
     expect(late).toBeLessThan(95);
+  });
+
+  it('does not take a press of the retrieve for an answer', () => {
+    const { scene, strike, wait } = createScene();
+    strike();
+    wait(0.1);
+    scene.hookFishExternal();
+    scene.setPlayerReeling(true);
+    wait(0.5);
+    expect(scene.getPhase()).toBe('bite');
+  });
+
+  it('wants the reel held after twitching, taps do not hook', () => {
+    const twitch = (holdSec: number) => {
+      const { scene, callbacks, strike, wait } = createScene();
+      const press = (sec: number) => {
+        scene.hookFishExternal();
+        scene.setPlayerReeling(true);
+        wait(sec);
+        scene.setPlayerReeling(false);
+        wait(0.2);
+      };
+      strike();
+      for (let i = 0; i < 10 && scene.getPhase() === 'bite'; i++) {
+        press(i < 2 ? 0.2 : holdSec);
+      }
+      return { phase: scene.getPhase(), hint: callbacks.onHint.mock.lastCall };
+    };
+    expect(twitch(0.2)).toEqual({ phase: 'waiting', hint: ['strikeShort'] });
+    expect(twitch(0.4)).toEqual({ phase: 'waiting', hint: ['strikeShort'] });
+    expect(twitch(0.7).phase).toBe('reeling');
   });
 
   it('is no matter for trash: it just hangs on', () => {

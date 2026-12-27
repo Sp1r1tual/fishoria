@@ -2,6 +2,7 @@ import type {
   ILureRhythm,
   IRetrieveStyle,
   LureRhythmType,
+  LureTypeType,
 } from '@/common/types';
 
 export const BITE_DETECTION = {
@@ -86,12 +87,35 @@ export const LURE_FOLLOW = {
       strike: { move: 0.15, pause: 1.3 },
       contact: { move: 0.7, pause: 1 },
     },
+    /** Falls for a hurt fish: jerks one after another. */
+    twitch: {
+      move: [0.1, 0.5],
+      pause: [0.1, 0.6],
+      gain: { move: 0.2, pause: 0.2 },
+      strike: { move: 0.4, pause: 1.4 },
+      contact: { move: 1, pause: 0.9 },
+    },
+    /** Follows what crawls: long pulls along the bottom. */
+    drag: {
+      move: [2, 12],
+      pause: [0, 1.5],
+      gain: { move: 0.2, pause: 0 },
+      strike: { move: 1, pause: 0.5 },
+      contact: { move: 1, pause: 0 },
+    },
   } satisfies Record<LureRhythmType, ILureRhythm>,
+  /** Some retrieves are made for one lure; 1 for the rest. */
+  lureFit: {
+    twitch: { spoon: 0.5, vibrotail: 0.5 },
+    drag: { spoon: 0.7 },
+  } as Partial<Record<LureRhythmType, Partial<Record<LureTypeType, number>>>>,
   /** By how many steps the speed differs from the one the fish likes. */
   speedFit: [1, 0.5, 0.15],
   wrongSpeed: 0.08,
   tooLong: 0.45,
   outOfReach: 0.4,
+  /** A lure that is to crawl but has not yet come down to the bottom. */
+  offBottom: 0.05,
   hastyPenalty: 0.15,
   initialInterest: { min: 0.25, range: 0.2 },
   strikeInterest: 0.75,
@@ -103,6 +127,14 @@ export const LURE_FOLLOW = {
 export const LURE_STRIKE = {
   /** The time to press the reel anew before the fish spits the lure out. */
   windowSec: { min: 1, range: 0.5 },
+  /** Nobody answers sooner: such a press belongs to the retrieve. */
+  reactionSec: 0.2,
+  /**
+   * Pulls and rests up to this long are twitching. Then a press alone tells
+   * nothing, and the reel has to be held longer than that to set the hook.
+   */
+  twitchSec: 0.45,
+  holdSec: 0.5,
   /** The hook sits surely in this first share of the time, then worse. */
   sureShare: 0.5,
   lateChance: 0.5,

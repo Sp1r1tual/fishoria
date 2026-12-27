@@ -15,6 +15,8 @@ interface ISpinningLureUpdateParams {
   canvasWidth: number;
   canvasHeight: number;
   playerReeling: boolean;
+  /** How long the reel has been turning without a stop. */
+  pullSec?: number;
   deltaTime: number;
   hookConfig: IHookConfig;
   retrieveSpeed: RetrieveSpeedType;
@@ -22,6 +24,12 @@ interface ISpinningLureUpdateParams {
   getDepthAt: (x: number, y: number) => number;
   isPositionAllowed?: (x: number, y: number) => boolean;
 }
+
+const SINK_SPEEDS = {
+  vibrotail: SPINNING_LURE.vibrotailSinkSpeed,
+  spoon: SPINNING_LURE.spoonSinkSpeed,
+  none: 0,
+};
 
 function liftLure(
   depthM: number,
@@ -95,6 +103,12 @@ export function updateSpinningLure(
         currentLureDepthM < runningDepthM
           ? Math.min(runningDepthM, currentLureDepthM + step)
           : Math.max(runningDepthM, currentLureDepthM - step);
+    } else if (
+      lureType &&
+      retrieveSpeed === 'slow' &&
+      (params.pullSec ?? 0) > SPINNING_LURE.dragAfterSec
+    ) {
+      currentLureDepthM += SINK_SPEEDS[lureType] * depthScale * dtSec;
     } else {
       currentLureDepthM = Math.max(
         SPINNING_LURE.minDepth,
@@ -106,24 +120,13 @@ export function updateSpinningLure(
         ),
       );
     }
-  } else {
-    if (lureType === 'vibrotail') {
-      currentLureDepthM = Math.min(
-        groundDepthM,
-        currentLureDepthM +
-          SPINNING_LURE.vibrotailSinkSpeed * depthScale * dtSec,
-      );
-    } else if (lureType === 'spoon') {
-      currentLureDepthM = Math.min(
-        groundDepthM,
-        currentLureDepthM + SPINNING_LURE.spoonSinkSpeed * depthScale * dtSec,
-      );
-    } else if (lureType === 'wobbler') {
-      currentLureDepthM = Math.max(
-        SPINNING_LURE.minDepth,
-        currentLureDepthM - SPINNING_LURE.wobblerFloatSpeed * dtSec,
-      );
-    }
+  } else if (lureType === 'wobbler') {
+    currentLureDepthM = Math.max(
+      SPINNING_LURE.minDepth,
+      currentLureDepthM - SPINNING_LURE.wobblerFloatSpeed * dtSec,
+    );
+  } else if (lureType) {
+    currentLureDepthM += SINK_SPEEDS[lureType] * depthScale * dtSec;
   }
 
   currentLureDepthM = Math.min(currentLureDepthM, groundDepthM);

@@ -339,10 +339,12 @@ export function playOneShot(url: string, level = 1, bus: AudioBusType = 'sfx') {
 export interface IAudioLoop {
   stop(): void;
   setRate(rate: number): void;
+  setLevel(level: number): void;
 }
 
 export function startAudioLoop(
   url: string,
+  level = 1,
   bus: AudioBusType = 'sfx',
 ): IAudioLoop | null {
   const buffer = loadedBuffers.get(url);
@@ -353,6 +355,7 @@ export function startAudioLoop(
 
   const context = getAudioContext();
   const gain = context.createGain();
+  gain.gain.value = level;
   gain.connect(getAudioBus(bus));
 
   const loop = getSeamlessLoop(buffer);
@@ -370,11 +373,17 @@ export function startAudioLoop(
 
   let stopped = false;
   let lastRate = 1;
+  let lastLevel = level;
   return {
     setRate(rate) {
       if (stopped || Math.abs(rate - lastRate) < 0.02) return;
       lastRate = rate;
       source.playbackRate.setTargetAtTime(rate, context.currentTime, 0.08);
+    },
+    setLevel(next) {
+      if (stopped || Math.abs(next - lastLevel) < 0.02) return;
+      lastLevel = next;
+      gain.gain.setTargetAtTime(next, context.currentTime, 0.06);
     },
     stop() {
       if (stopped) return;

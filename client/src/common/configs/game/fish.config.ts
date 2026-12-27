@@ -58,7 +58,10 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0xf4a261,
     imageUrl: perchImg,
     isPredator: true,
-    retrieve: { rhythm: 'jig', speed: 'normal' },
+    retrieves: [
+      { rhythm: 'jig', speed: 'normal' },
+      { rhythm: 'twitch', speed: 'normal' },
+    ],
     priceMultiplier: 1.5,
     lureMultipliers: {
       vibrotail: 1.3,
@@ -91,7 +94,10 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x52b788,
     imageUrl: pikeImg,
     isPredator: true,
-    retrieve: { rhythm: 'stopGo', speed: 'normal' },
+    retrieves: [
+      { rhythm: 'stopGo', speed: 'normal' },
+      { rhythm: 'twitch', speed: 'normal', share: 0.5 },
+    ],
     priceMultiplier: 1.6,
     lureMultipliers: {
       vibrotail: 1.2,
@@ -184,7 +190,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x6d8ea0,
     imageUrl: zanderImg,
     isPredator: true,
-    retrieve: { rhythm: 'jig', speed: 'slow' },
+    retrieves: [{ rhythm: 'jig', speed: 'slow' }],
     layer: 'nearBottom',
     priceMultiplier: 1.8,
     lureMultipliers: {
@@ -235,7 +241,10 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x4a3728,
     imageUrl: catfishImg,
     isPredator: true,
-    retrieve: { rhythm: 'jig', speed: 'slow' },
+    retrieves: [
+      { rhythm: 'jig', speed: 'slow' },
+      { rhythm: 'drag', speed: 'slow' },
+    ],
     layer: 'nearBottom',
     priceMultiplier: 1.5,
     lureMultipliers: {
@@ -285,7 +294,10 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x5a4a3a,
     imageUrl: americanCatfishImg,
     isPredator: true,
-    retrieve: { rhythm: 'jig', speed: 'slow' },
+    retrieves: [
+      { rhythm: 'jig', speed: 'slow' },
+      { rhythm: 'drag', speed: 'slow' },
+    ],
     layer: 'bottom',
     priceMultiplier: 1.6,
     lureMultipliers: {
@@ -314,7 +326,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0xe0e0e0,
     imageUrl: aspImg,
     isPredator: true,
-    retrieve: { rhythm: 'steady', speed: 'fast' },
+    retrieves: [{ rhythm: 'steady', speed: 'fast' }],
     layer: 'open',
     priceMultiplier: 1.8,
     lureMultipliers: {
@@ -386,7 +398,10 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x2f4f4f,
     imageUrl: eelImg,
     isPredator: true,
-    retrieve: { rhythm: 'jig', speed: 'slow' },
+    retrieves: [
+      { rhythm: 'jig', speed: 'slow' },
+      { rhythm: 'drag', speed: 'slow' },
+    ],
     lureMultipliers: { vibrotail: 0.4, spoon: 0.1, wobbler: 0.05 },
     layer: 'bottom',
     priceMultiplier: 4,
@@ -521,7 +536,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     color: 0x2c3e50,
     imageUrl: rotanImg,
     isPredator: true,
-    retrieve: { rhythm: 'jig', speed: 'normal' },
+    retrieves: [{ rhythm: 'jig', speed: 'normal' }],
     lureMultipliers: { vibrotail: 1.2, spoon: 0.7, wobbler: 0.2 },
     layer: 'nearBottom',
     priceMultiplier: 4,
@@ -545,7 +560,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x95a5a6,
     isPredator: true,
-    retrieve: { rhythm: 'stopGo', speed: 'slow' },
+    retrieves: [{ rhythm: 'stopGo', speed: 'slow' }],
     priceMultiplier: 2.4,
     lureMultipliers: {
       vibrotail: 0.8,
@@ -573,7 +588,10 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xe74c3c,
     isPredator: true,
-    retrieve: { rhythm: 'stopGo', speed: 'normal' },
+    retrieves: [
+      { rhythm: 'stopGo', speed: 'normal' },
+      { rhythm: 'twitch', speed: 'normal' },
+    ],
     priceMultiplier: 4,
     lureMultipliers: {
       vibrotail: 1.1,
@@ -601,7 +619,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x9b59b6,
     isPredator: true,
-    retrieve: { rhythm: 'stopGo', speed: 'slow' },
+    retrieves: [{ rhythm: 'stopGo', speed: 'slow' }],
     priceMultiplier: 4.5,
     lureMultipliers: {
       vibrotail: 0.5,
@@ -651,7 +669,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xc0392b,
     isPredator: true,
-    retrieve: { rhythm: 'steady', speed: 'slow' },
+    retrieves: [{ rhythm: 'steady', speed: 'slow' }],
     priceMultiplier: 6,
     lureMultipliers: {
       vibrotail: 1.2,
@@ -679,7 +697,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x34495e,
     isPredator: true,
-    retrieve: { rhythm: 'steady', speed: 'normal' },
+    retrieves: [{ rhythm: 'steady', speed: 'normal' }],
     layer: 'nearBottom',
     priceMultiplier: 3.6,
     lureMultipliers: {
@@ -752,7 +770,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0xbdc3c7,
     isPredator: true,
-    retrieve: { rhythm: 'steady', speed: 'fast' },
+    retrieves: [{ rhythm: 'steady', speed: 'fast' }],
     layer: 'open',
     priceMultiplier: 8,
     lureMultipliers: {
@@ -823,7 +841,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x90a4ae,
     isPredator: true,
-    retrieve: { rhythm: 'stopGo', speed: 'fast' },
+    retrieves: [{ rhythm: 'stopGo', speed: 'fast' }],
     layer: 'open',
     priceMultiplier: 10,
     lureMultipliers: {
@@ -877,7 +895,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     priceMultiplier: 4.5,
     imageUrl: belugaImg,
     isPredator: true,
-    retrieve: { rhythm: 'jig', speed: 'slow' },
+    retrieves: [{ rhythm: 'jig', speed: 'slow' }],
     lureMultipliers: {
       vibrotail: 1.1,
       spoon: 0.9,
@@ -903,7 +921,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x1565c0,
     isPredator: true,
-    retrieve: { rhythm: 'steady', speed: 'fast' },
+    retrieves: [{ rhythm: 'steady', speed: 'fast' }],
     layer: 'open',
     priceMultiplier: 4.2,
     lureMultipliers: {
@@ -932,7 +950,7 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
     },
     color: 0x78909c,
     isPredator: true,
-    retrieve: { rhythm: 'jig', speed: 'normal' },
+    retrieves: [{ rhythm: 'jig', speed: 'normal' }],
     layer: 'nearBottom',
     priceMultiplier: 3.3,
     lureMultipliers: {

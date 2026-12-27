@@ -27,15 +27,23 @@ export class SnagMechanic {
       return false;
     }
 
-    this.bottomSec = Math.min(
-      SNAG.spinningMaxRestSec,
-      this.bottomSec + deltaTime,
-    );
-    if (!isMoving) return false;
-
-    if (Math.random() >= this.bottomSec * SNAG.spinningRisk * deltaTime) {
+    if (!isMoving) {
+      this.bottomSec = Math.min(
+        SNAG.spinningMaxRestSec,
+        this.bottomSec + deltaTime,
+      );
       return false;
     }
+
+    const risk = Math.max(
+      SNAG.spinningDragRisk,
+      this.bottomSec * SNAG.spinningRisk,
+    );
+    this.bottomSec = Math.max(
+      0,
+      this.bottomSec - deltaTime * SNAG.spinningDecayRate,
+    );
+    if (Math.random() >= risk * deltaTime) return false;
     this.bottomSec = 0;
     return true;
   }

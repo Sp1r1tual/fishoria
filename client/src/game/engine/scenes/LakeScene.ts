@@ -47,6 +47,7 @@ import { InputHandler } from '../input/InputHandler';
 import { validateCast } from '@/game/domain/mechanics/CastingSystem';
 import { detectSectorBite } from '@/game/domain/mechanics/SectorBiteDetection';
 import { getLureMultiplier } from '@/game/domain/mechanics/bite-factors';
+import { ReelRhythm } from '@/game/domain/mechanics/ReelRhythm';
 import { LureFollower } from '@/game/domain/mechanics/LureFollower';
 import { updateSpinningLure } from '@/game/domain/mechanics/SpinningLureSystem';
 import {
@@ -158,6 +159,10 @@ export class LakeScene implements IScene {
   private rodBaseX: number | null = null;
   private smoothedInterest = 0;
   private snagMechanic = new SnagMechanic();
+  private reelRhythm = new ReelRhythm();
+  /** When the press came that may set the hook, seconds after the strike. */
+  private strikePressSec: number | null = null;
+  private wasPressTooShort = false;
   private lastW = 0;
   private lastH = 0;
   private nature!: LakeNature;
@@ -639,7 +644,10 @@ export class LakeScene implements IScene {
     if (isTrash) return 1;
 
     const { sureShare, lateChance } = LURE_STRIKE;
-    const delay = Math.min(1, stateTimer / biteTimeout);
+    const delay = Math.min(
+      1,
+      (this.strikePressSec ?? stateTimer) / biteTimeout,
+    );
     const lateness = Math.max(0, (delay - sureShare) / (1 - sureShare));
     return quality * (1 - (1 - lateChance) * lateness);
   }
@@ -744,6 +752,7 @@ export class LakeScene implements IScene {
   }
 
   setPlayerReeling(v: boolean): void {
+    this.reelRhythm.turn(v);
     this.playerReeling = v;
     this.callbacks.onPlayerReeling?.(v);
   }
@@ -754,13 +763,37 @@ export class LakeScene implements IScene {
 
   hookFishExternal(): void {
     if (this.phase === 'bite') {
-      this.hookFish();
+      if (this.hookConfig?.rigType === 'spinning') this.pressToStrike();
+      else this.hookFish();
     } else if (
       this.phase === 'waiting' &&
       this.hookConfig?.rigType !== 'spinning'
     ) {
       this.resetCast();
     }
+  }
+
+  /** A press that only keeps the rhythm of the retrieve is not a strike. */
+  private pressToStrike(): void {
+    const pressSec = this.hookedFish?.stateTimer ?? 0;
+    if (pressSec < LURE_STRIKE.reactionSec) return;
+
+    this.strikePressSec = pressSec;
+    if (!this.reelRhythm.isTwitching) this.hookFish();
+  }
+
+  /** Whether the press is still to prove itself, see `holdSec`. */
+  private holdToStrike(fish: Fish): boolean {
+    if (this.strikePressSec === null) return false;
+    if (!this.playerReeling) {
+      this.strikePressSec = null;
+      this.wasPressTooShort = true;
+      return false;
+    }
+    if (fish.stateTimer - this.strikePressSec >= LURE_STRIKE.holdSec) {
+      this.hookFish();
+    }
+    return true;
   }
 
   private flushGearWear(): void {
@@ -802,6 +835,8 @@ export class LakeScene implements IScene {
     this.currentLureDepthM = 0;
 
     this.activeFollower = null;
+    this.reelRhythm = new ReelRhythm();
+    this.reelRhythm.turn(this.playerReeling);
     this.hookedFish = null;
     this.potentialBiter = null;
     this.playerRelaxing = false;
@@ -1244,6 +1279,7 @@ export class LakeScene implements IScene {
   private updateWaitingPhase(W: number, H: number, deltaTime: number): number {
     let isLureDrifting = false;
     if (this.hookConfig?.rigType === 'spinning') {
+      this.reelRhythm.pass(deltaTime);
       const lureState = updateSpinningLure({
         hookX: this.hookX,
         hookY: this.hookY,
@@ -1253,6 +1289,7 @@ export class LakeScene implements IScene {
         canvasWidth: W,
         canvasHeight: H,
         playerReeling: this.playerReeling,
+        pullSec: this.reelRhythm.stretchSec,
         deltaTime,
         hookConfig: this.hookConfig,
         retrieveSpeed: this.currentRetrieveSpeed,
@@ -1304,6 +1341,7 @@ export class LakeScene implements IScene {
         rigType: this.hookConfig?.rigType,
         isMoving: this.playerReeling && isSpinning,
         isDrifting: isLureDrifting,
+        isTwitching: this.reelRhythm.isTwitching,
         retrieveSpeed: this.currentRetrieveSpeed,
         isOnBottom: this.isBaitOnBottom(),
         activeGroundbait: this.getWorkingGroundbait(),
@@ -1457,6 +1495,8 @@ export class LakeScene implements IScene {
     const { min, range } = LURE_STRIKE.windowSec;
     fish.biteTimeout = min + Math.random() * range;
     fish.depth = this.currentLureDepthM;
+    this.strikePressSec = null;
+    this.wasPressTooShort = false;
     this.lastBiteTimestamp = Date.now();
     this.callbacks.onBite();
     this.splashEffect.spawn(this.hookX, this.hookY, 0.6, getRenderScale(W));
@@ -1550,12 +1590,21 @@ export class LakeScene implements IScene {
 
     this.syncEnvironmentDepth();
 
+    if (this.hookConfig?.rigType === 'spinning') {
+      this.reelRhythm.pass(dtSec);
+      if (this.holdToStrike(fish)) return;
+    }
+
     if (this.hookedFish.stateTimer > this.hookedFish.biteTimeout) {
       if (this.hookConfig?.rigType === 'spinning') {
         if (this.playerReeling && Math.random() < LURE_STRIKE.selfHookChance) {
           this.startFight(this.hookedFish);
+          this.callbacks.onPlayerReeling?.(true);
         } else {
-          this.missStrike(this.hookedFish, 'strikeLate');
+          this.missStrike(
+            this.hookedFish,
+            this.wasPressTooShort ? 'strikeShort' : 'strikeLate',
+          );
         }
         return;
       }

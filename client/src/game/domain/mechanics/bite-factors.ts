@@ -38,13 +38,16 @@ const LURE_TYPES = new Map<string, LureTypeType | undefined>(
   SHOP_HOOKS.map((hook) => [hook.id, hook.lureType]),
 );
 
+export const getLureType = (lureId: string): LureTypeType | undefined =>
+  LURE_TYPES.get(lureId);
+
 export function getLureMultiplier(
   species: IFishSpeciesConfig,
   lureId: string,
 ): number {
   if (!species.isPredator) return 0;
 
-  const lureType = LURE_TYPES.get(lureId);
+  const lureType = getLureType(lureId);
   return (lureType && species.lureMultipliers?.[lureType]) ?? 1;
 }
 

@@ -54,6 +54,7 @@ export type SceneHintType =
   | 'place'
   | 'strikeLate'
   | 'strikeWeak'
+  | 'strikeShort'
   | 'lureDepth'
   | 'lureFaster'
   | 'lureSlower'

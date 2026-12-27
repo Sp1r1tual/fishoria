@@ -436,7 +436,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             }
             const msgId = `hints.${hint}`;
             // Every time: else the player reels on and thinks the fish is there.
-            if (hint === 'strikeLate' || hint === 'strikeWeak') {
+            if (hint.startsWith('strike')) {
               dispatch(
                 addToast({ type: 'warning', message: tRef.current(msgId) }),
               );

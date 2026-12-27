@@ -389,6 +389,7 @@ describe('a lure over the bottom', () => {
         canvasWidth: W,
         canvasHeight: H,
         playerReeling: isReeling,
+        pullSec: time % (pullSec + pauseSec),
         deltaTime: STEP,
         hookConfig,
         retrieveSpeed: speed,
@@ -428,6 +429,11 @@ describe('a lure over the bottom', () => {
   it('does not plough a bottom that rises to the shore', () => {
     const { onBottom } = lead([100, 0], { groundM: 12, riseMPerSec: 0.4 });
     expect(onBottom).toBeLessThan(0.05);
+  });
+
+  it('crawls along the bottom on long slow pulls only', () => {
+    expect(lead([8, 0.5], { speed: 'slow' }).onBottom).toBeGreaterThan(0.6);
+    expect(lead([8, 0.5], { speed: 'normal' }).onBottom).toBeLessThan(0.1);
   });
 
   it('seldom catches while hopping, often after lying on the bottom', () => {

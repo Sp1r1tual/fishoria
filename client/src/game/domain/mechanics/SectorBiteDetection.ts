@@ -1,15 +1,16 @@
-import type { RetrieveSpeedType } from '@/common/types';
+import type { IRetrieveStyle, RetrieveSpeedType } from '@/common/types';
 import type { SectorSystem } from '@/game/engine/systems/SectorSystem';
 
 import {
-  getRetrieveStyle,
-  getSpeedFit,
+  getRetrieveStyles,
+  getStyleFit,
   LureFollower,
   type LostInterestType,
 } from './LureFollower';
 import {
   getBiteChance,
   getBiteFactors,
+  getLureType,
   getPlaceScore,
   type IBiteConditions,
 } from './bite-factors';
@@ -31,6 +32,7 @@ interface ISectorBiteParams extends IBiteConditions {
   isMoving: boolean;
   /** The lure sinks or floats up while the reel stands. */
   isDrifting?: boolean;
+  isTwitching?: boolean;
   retrieveSpeed?: RetrieveSpeedType;
   getPreferredDepthRange: (speciesId: string) => { min: number; max: number };
   waitingSec?: number;
@@ -121,6 +123,8 @@ function followLure(
     deltaTime: params.deltaTime,
     isMoving: params.isMoving,
     speed: params.retrieveSpeed ?? 'normal',
+    lureType: getLureType(params.baitType),
+    isOnBottom: params.isOnBottom,
     isInReach:
       getPlaceScore(
         FISH_SPECIES[speciesId],
@@ -135,20 +139,36 @@ function followLure(
   return nothing(follower);
 }
 
+/** How readily fish of this taste come to the lure as it moves now. */
+function getAppeal(style: IRetrieveStyle, params: ISectorBiteParams): number {
+  const { isMoving, isOnBottom, isTwitching } = params;
+  if (style.rhythm === 'twitch' && !isTwitching) return 0;
+  if (style.rhythm === 'drag' && !(isMoving && isOnBottom)) return 0;
+
+  const { contact } = LURE_FOLLOW.rhythms[style.rhythm];
+  const fit = isMoving
+    ? getStyleFit(
+        style,
+        params.retrieveSpeed ?? 'normal',
+        getLureType(params.baitType),
+      )
+    : 1;
+  return contact[isMoving ? 'move' : 'pause'] * fit * (style.share ?? 1);
+}
+
 /** Predators notice a lure both on a pull and while it sinks in a pause. */
 function meetLure(
   candidates: ISpeciesChance[],
-  { isMoving, isDrifting, retrieveSpeed, deltaTime }: ISectorBiteParams,
+  params: ISectorBiteParams,
 ): ISectorBiteResult {
+  const { isMoving, isDrifting, deltaTime } = params;
   if (candidates.length === 0) return { ...nothing(), isSilent: true };
   if (!isMoving && !isDrifting) return nothing();
 
   for (const { id, chance } of candidates) {
-    const style = getRetrieveStyle(id);
-    const { contact } = LURE_FOLLOW.rhythms[style.rhythm];
-    const appeal = isMoving
-      ? contact.move * getSpeedFit(style, retrieveSpeed ?? 'normal')
-      : contact.pause;
+    const appeal = Math.max(
+      ...getRetrieveStyles(id).map((style) => getAppeal(style, params)),
+    );
     if (Math.random() >= chance * appeal * deltaTime) continue;
 
     const { base, aggression } = LURE_FOLLOW.strikeAtOnce;

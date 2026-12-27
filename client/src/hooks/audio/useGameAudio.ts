@@ -34,6 +34,22 @@ const SFX_LEVELS: Partial<Record<SfxKey, number>> = {
   purchase: 0.6,
 };
 
+/**
+ * The reel is what a fight sounds like: it grows with the tension. A lure led
+ * in still water turns it quietly, and a fish that takes line drowns it out.
+ */
+const REEL_LEVELS = {
+  retrieve: 0.4,
+  winding: { calm: 0.6, full: 1 },
+  windingOnRun: 0.6,
+  unwinding: { calm: 0.7, full: 1 },
+};
+
+const getLevel = (
+  { calm, full }: { calm: number; full: number },
+  tension: number,
+) => calm + (full - calm) * Math.min(1, tension);
+
 const UNWINDING_DELAY_MS = 80;
 type LoopKey = 'winding' | 'unwinding';
 
@@ -106,9 +122,9 @@ export function useGameAudio(manageAmbient = true) {
     playOneShot(SFX_URLS[key], SFX_LEVELS[key]);
   }, []);
 
-  const startLoop = useCallback((key: LoopKey) => {
+  const startLoop = useCallback((key: LoopKey, level: number) => {
     if (activeLoops[key]) return;
-    const loop = startAudioLoop(SFX_URLS[key]);
+    const loop = startAudioLoop(SFX_URLS[key], level);
     if (loop) activeLoops[key] = loop;
   }, []);
 
@@ -129,7 +145,7 @@ export function useGameAudio(manageAmbient = true) {
     if (activeLoops.unwinding || unwindingTimeoutRef.current !== null) return;
     unwindingTimeoutRef.current = window.setTimeout(() => {
       unwindingTimeoutRef.current = null;
-      startLoop('unwinding');
+      startLoop('unwinding', REEL_LEVELS.unwinding.calm);
     }, UNWINDING_DELAY_MS);
   }, [startLoop]);
 
@@ -179,8 +195,14 @@ export function useGameAudio(manageAmbient = true) {
 
       if (!isReelingInFish && !isRetrievingLure) return;
 
-      if (playerReeling) startLoop('winding');
-      else stopLoop('winding');
+      if (!playerReeling) {
+        stopLoop('winding');
+        return;
+      }
+      startLoop(
+        'winding',
+        isReelingInFish ? REEL_LEVELS.winding.calm : REEL_LEVELS.retrieve,
+      );
     },
     [startLoop, stopLoop],
   );
@@ -209,6 +231,13 @@ export function useGameAudio(manageAmbient = true) {
       if (currentPhaseRef.current === 'reeling') {
         activeLoops.winding?.setRate(1.12 - tension * 0.42);
         activeLoops.unwinding?.setRate(0.85 + tension * 0.55);
+        activeLoops.winding?.setLevel(
+          getLevel(REEL_LEVELS.winding, tension) *
+            (isFishPulling ? REEL_LEVELS.windingOnRun : 1),
+        );
+        activeLoops.unwinding?.setLevel(
+          getLevel(REEL_LEVELS.unwinding, tension),
+        );
       }
     },
     [scheduleUnwinding, stopUnwinding],

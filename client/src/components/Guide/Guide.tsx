@@ -6,6 +6,7 @@ import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
 import { WoodySelect } from '../UI/WoodySelect/WoodySelect';
 
+import type { IRetrieveStyle } from '@/common/types';
 import { FISH_SPECIES, LAKES } from '@/common/configs/game';
 import { getBaitName } from '@/common/utils/bait.util';
 
@@ -23,6 +24,12 @@ export function Guide() {
     return LAKES.filter((lake) =>
       lake.fishSpawns.species?.some((s) => s.speciesId === fishId),
     ).map((lake) => t(`lakes.${lake.id}.name`));
+  };
+
+  const describeRetrieve = ({ rhythm, speed, share = 1 }: IRetrieveStyle) => {
+    const name = t(`guide.rhythms.${rhythm}`);
+    const text = `${name}, ${t(`guide.speeds.${speed}`)}`;
+    return share < 1 ? t('guide.sometimes', { text }) : text;
   };
 
   const filteredFish = allFish.filter((fish) => {
@@ -104,6 +111,12 @@ export function Guide() {
                       .map((b) => getBaitName(t, b))
                       .join(', ') || t('guide.any')}
                   </p>
+                  {fish.retrieves && (
+                    <p>
+                      <strong>{t('guide.retrieve')}:</strong>{' '}
+                      {fish.retrieves.map(describeRetrieve).join('; ')}
+                    </p>
+                  )}
                   <p>
                     <strong>{t('guide.favoredMix')}:</strong>{' '}
                     {fish.preferredGroundbait !== 'none'

@@ -221,6 +221,9 @@ export const SNAG = {
   spinningDecayRate: 1,
   spinningMaxRestSec: 10,
 
+  /** The same for a lure that crawls along the bottom, per second. */
+  spinningDragRisk: 0.004,
+
   floatOnBottomSnagChance: 0.04,
   feederOnBottomSnagChance: 0.08,
 } as const;
@@ -246,6 +249,9 @@ export const SPINNING_LURE = {
   liftSpeed: 0.6,
   hopHeightM: 0.35,
   generalRiseSpeed: 0.12,
+
+  /** A long slow pull lets the lure down again, and it crawls. */
+  dragAfterSec: 1.2,
 
   minDepth: 0.1,
 

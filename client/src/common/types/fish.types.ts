@@ -14,12 +14,14 @@ export interface IActivityByTimeOfDay {
   night: number;
 }
 
-export type LureRhythmType = 'steady' | 'stopGo' | 'jig';
+export type LureRhythmType = 'steady' | 'stopGo' | 'jig' | 'twitch' | 'drag';
 
 /** How a predator likes the lure to be led. */
 export interface IRetrieveStyle {
   rhythm: LureRhythmType;
   speed: import('./game.types').RetrieveSpeedType;
+  /** How many of the fish like it; all of them by default. */
+  share?: number;
 }
 
 /**
@@ -57,7 +59,8 @@ export interface IFishSpeciesConfig {
   layer?: WaterLayerType;
   isPredator?: boolean;
   priceMultiplier: number;
-  retrieve?: IRetrieveStyle;
+  /** The main one first. */
+  retrieves?: IRetrieveStyle[];
   lureMultipliers?: Partial<
     Record<import('./gear.types').LureTypeType, number>
   >;

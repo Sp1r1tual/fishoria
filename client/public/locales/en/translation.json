@@ -167,6 +167,20 @@
     "weightRange": "Weight Range",
     "favoredBaits": "Favored Baits",
     "favoredMix": "Favored Groundbait",
+    "retrieve": "Lure Retrieve",
+    "rhythms": {
+      "steady": "steady (long pulls, almost no pauses)",
+      "stopGo": "stop and go (pull for 1–2 s, wait for 1 s)",
+      "jig": "jig (a short pull, a pause of 1–2 s)",
+      "twitch": "twitching (short jerks one after another, best with a wobbler)",
+      "drag": "dragging (a long pull along the bottom with a vibrotail or a spoon)"
+    },
+    "speeds": {
+      "slow": "slow speed",
+      "normal": "normal speed",
+      "fast": "high speed"
+    },
+    "sometimes": "sometimes {{text}}",
     "any": "Any",
     "habitats": "Habitats",
     "noPreference": "None"
@@ -296,11 +310,11 @@
           },
           {
             "q": "What retrieve does each predator like?",
-            "a": "Pike and trout like stop and go: pull for a second or two, wait for a second; horse mackerel likes the same but faster, and chub and grayling slower. Perch, zander, catfish, eel, hake and beluga pick up what falls: a short pull and a long pause, and zander, catfish, eel and beluga want a slow speed. Asp, bonito and garfish chase what flees: reel fast and almost without stops. Spiny dogfish likes a steady retrieve too, but at a normal speed, and Danube salmon at a slow one."
+            "a": "Pike and trout like stop and go: pull for a second or two, wait for a second; horse mackerel likes the same but faster, and chub and grayling slower. Perch, zander, catfish, eel, hake and beluga pick up what falls: a short pull and a long pause, and zander, catfish, eel and beluga want a slow speed. Asp, bonito and garfish chase what flees: reel fast and almost without stops. Spiny dogfish likes a steady retrieve too, but at a normal speed, and Danube salmon at a slow one. Trout, perch and some pike also take a twitched wobbler: short jerks one after another, up to half a second each. Catfish and eel do not mind dragging: at the slow speed pull a vibrotail or a spoon for long, without stops, and it crawls along the bottom, though it catches there more often. The retrieve of every fish is in the fish guide."
           },
           {
             "q": "How do I strike with a spinning rod?",
-            "a": "A predator holds the lure for about a second. As soon as the rod jerks, press the reel; if it was already turning, let go and press again. The quicker you strike, the surer the hook sits, and without a strike a fish hooks itself only rarely, on a tight line. If you were late, do not recast: the predator may strike again."
+            "a": "A predator holds the lure for about a second. As soon as the rod jerks, press the reel; if it was already turning, let go and press again. When twitching, do not go on tapping but press and hold: a short jerk does not set the hook. A press at the very moment of the strike does not count either, it is still a part of the retrieve. The quicker you strike, the surer the hook sits, and without a strike a fish hooks itself only rarely, on a tight line. If you were late, do not recast: the predator may strike again."
           },
           {
             "q": "How do lures affect predator catches?",
@@ -1513,6 +1527,7 @@
     "lureDepth": "The lure works at the wrong depth. Let it sink or rise to the predator.",
     "lureFaster": "The predator turned back: the lure was too slow. Try a higher retrieval speed.",
     "lureSlower": "The predator turned back: the lure was too fast. Try a lower retrieval speed.",
+    "strikeShort": "Pressed, but not held! When the rod jerks, press the reel and hold it.",
     "lureLongReel": "The predator turned back: it wanted pauses. Pull shorter and stop now and then.",
     "lureLongPause": "The predator turned back: the pause was too long. Move the lure sooner.",
     "lureHasty": "The fuss scared the predator off. Make the pulls and the pauses longer."
@@ -1520,7 +1535,7 @@
   "rudko": {
     "cast": "Tap the water to cast. I am hungry!",
     "wait": "Quiet… Press the reel as soon as the float goes under.",
-    "waitLure": "Move the lure: press the reel and let go. The rod jerked? Press again!",
+    "waitLure": "Move the lure: press the reel and let go. The rod jerked? Press again and hold!",
     "early": "Too soon! Cast again and wait until the float goes under.",
     "bite": "Lunch is biting! Press the reel and hold it!",
     "hold": "Got it! Hold the reel, do not let go!",
