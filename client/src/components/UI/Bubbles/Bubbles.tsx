@@ -22,18 +22,13 @@ const generateBubbles = (count: number): Bubble[] =>
 
 interface BubblesProps {
   count?: number;
-  isFixed?: boolean;
 }
 
-export const Bubbles = ({ count = 18, isFixed = false }: BubblesProps) => {
+export const Bubbles = ({ count = 18 }: BubblesProps) => {
   const [bubbles] = useState<Bubble[]>(() => generateBubbles(count));
 
   return (
-    <div
-      className={`${styles.bubbles} ${isFixed ? styles.fixed : ''}`}
-      aria-hidden="true"
-      role="presentation"
-    >
+    <div className={styles.bubbles} aria-hidden="true" role="presentation">
       {bubbles.map((b, i) => (
         <span
           key={i}

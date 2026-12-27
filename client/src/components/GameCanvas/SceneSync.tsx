@@ -8,7 +8,6 @@ import { usePlayerQuery } from '@/queries/player.queries';
 
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 import {
-  BAITS,
   SHOP_HOOKS,
   SHOP_RODS,
   SHOP_REELS,
@@ -109,10 +108,6 @@ export function SceneSync({ sceneRef }: ISceneSyncProps) {
     sceneRef.current.syncWithState({
       lakeId: currentLakeId,
       activeBait: activeBait as BaitTypeType,
-      baitName: isLure
-        ? SHOP_HOOKS.find((h) => h.id === activeBait)?.name || activeBait
-        : (BAITS as Record<string, { name: string }>)[activeBait]?.name ||
-          activeBait,
       hasBait: bCount > 0,
       baseDepth,
       rodConfig,

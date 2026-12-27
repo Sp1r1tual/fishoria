@@ -61,10 +61,10 @@ describe('the clock of the world', () => {
     expect(TimeManager.getGameTimeHours()).toBe(before);
   });
 
-  it('gives the groundbait the 12 minutes the help promises', () => {
+  it('gives the groundbait the 16 minutes the help promises', () => {
     const minutes =
       (GROUNDBAIT_DURATION_HOURS * 60) / TIME_SYSTEM.gameTimeSpeedMultiplier;
-    expect(minutes).toBeCloseTo(12, 0);
+    expect(minutes).toBeCloseTo(16, 0);
   });
 
   it('goes on evenly for the groundbait when a moderator moves it', () => {

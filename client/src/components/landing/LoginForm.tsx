@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
-import { useSearchParams } from 'react-router';
 
 import type { ILoginData, ILoginResponse } from '@/common/types';
 
@@ -17,8 +16,12 @@ import { ResendActivation } from './ResendActivation';
 
 import styles from './AuthForm.module.css';
 
+/** The page was opened by the link of the activation letter. */
+export type LinkResultType = 'activated' | 'activationError';
+
 interface LoginFormProps {
   email: string;
+  linkResult: LinkResultType | null;
   onBack: () => void;
   onForgotPassword: (email: string) => void;
   onRegister: () => void;
@@ -27,13 +30,13 @@ interface LoginFormProps {
 
 export const LoginForm = ({
   email,
+  linkResult,
   onBack,
   onForgotPassword,
   onRegister,
   onSuccess,
 }: LoginFormProps) => {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
 
   const {
     register,
@@ -61,10 +64,10 @@ export const LoginForm = ({
         </p>
       }
     >
-      {isIdle && searchParams.get('activated') === 'true' && (
+      {isIdle && linkResult === 'activated' && (
         <AuthNotice type="success">{t('landing.auth.activated')}</AuthNotice>
       )}
-      {isIdle && searchParams.get('activationError') === 'true' && (
+      {isIdle && linkResult === 'activationError' && (
         <AuthNotice type="error">
           {t('landing.auth.errors.invalidActivationLink')}
         </AuthNotice>

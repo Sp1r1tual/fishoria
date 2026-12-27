@@ -49,6 +49,11 @@
   flex-direction: column;
 }
 
+/* On a phone on its side the notch is there. */
+.withBackdrop .content {
+  padding: 0 var(--safe-right) 0 var(--safe-left);
+}
+
 .withTopBar {
   padding: var(--safe-top) var(--safe-right) 0 var(--safe-left);
 }

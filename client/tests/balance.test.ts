@@ -10,7 +10,11 @@ import {
   GROUNDBAITS,
   LAKES,
   SHOP_HOOKS,
+  SHOP_LINES,
+  SHOP_REELS,
+  SHOP_RODS,
 } from '@/common/configs/game';
+import { getMedal } from '@/common/utils/fish.utils';
 import { isLakeUnlocked } from '@/common/utils/lake.util';
 import { Fish } from '@/game/domain/fish/Fish';
 import {
@@ -105,7 +109,7 @@ describe('fish balance', () => {
   it.each(Object.values(FISH_SPECIES))(
     '$id: a usual catch is worth more than its bait',
     ({ weightRange: { min, max }, priceMultiplier, preferredBaits }) => {
-      const usualShare = 1 / (CATCH_RESULT.weightDistributionPower + 1);
+      const usualShare = 1 / CATCH_RESULT.bigFishRarity;
       const weight = min + (max - min) * usualShare;
       const value = weight * ECONOMY.baseFishPricePerKg * priceMultiplier;
       const bait = Math.min(...preferredBaits.map((id) => BAITS[id].price));
@@ -183,6 +187,63 @@ describe('fish balance', () => {
     expect(Math.max(...weights)).toBeLessThanOrEqual(5);
     const tooHeavy = weights.filter((kg) => kg > 3 * 1.3).length;
     expect(tooHeavy / weights.length).toBeLessThan(0.18);
+  });
+
+  it('gives a medal to few fish, and gold to hardly any', () => {
+    const got = { bronze: 0, silver: 0, gold: 0 };
+    const total = 20000;
+    const { min, max } = FISH_SPECIES.carp.weightRange;
+    for (let i = 0; i < total; i++) {
+      const fish = new Fish(FISH_SPECIES.carp, 0, 0);
+      fish.generateWeight();
+      expect(fish.weight).toBeGreaterThanOrEqual(min);
+      expect(fish.weight).toBeLessThanOrEqual(max);
+      const medal = getMedal('carp', fish.weight);
+      if (medal) got[medal]++;
+    }
+    const share = (count: number) => count / total;
+    expect(share(got.bronze + got.silver + got.gold)).toBeLessThan(0.23);
+    expect(share(got.silver + got.gold)).toBeLessThan(0.09);
+    expect(share(got.gold)).toBeLessThan(0.02);
+    expect(got.gold).toBeGreaterThan(0);
+  });
+
+  it.each([
+    SHOP_RODS.filter((rod) => rod.rodCategory === 'float'),
+    SHOP_RODS.filter((rod) => rod.rodCategory === 'spinning'),
+    SHOP_REELS,
+    SHOP_LINES,
+    ...(['float', 'feeder', 'spinning'] as const).map((type) =>
+      SHOP_HOOKS.filter((hook) => hook.rigType === type),
+    ),
+  ])('asks more for stronger tackle than for $id', (...items) => {
+    const byStrength = [...items].sort((a, b) => a.maxWeight - b.maxWeight);
+    const prices = byStrength.map((item) => item.price);
+    expect(prices).toEqual([...new Set(prices)].sort((a, b) => a - b));
+  });
+
+  it('has something for a lure far from the shore of every lake', () => {
+    for (const lake of LAKES) {
+      const depthSystem = new DepthSystem(lake.depthMap);
+      const sectors = new SectorSystem(
+        lake.fishSpawns,
+        lake.allowedCastArea,
+        (nx, ny) => getDepthInArea(depthSystem, getWaterArea(lake), nx, ny),
+        1280,
+        720,
+      );
+      const far = sectors
+        .getGrid()
+        .flat()
+        .filter((s) => s !== null && s.ny > 0.6 && s.ny < 0.8);
+      const predators = far.map((sector) =>
+        Object.entries(sector?.availability ?? {})
+          .filter(([id]) => FISH_SPECIES[id].isPredator)
+          .reduce((sum, [, chance]) => sum + chance, 0),
+      );
+      const mean = predators.reduce((a, b) => a + b, 0) / predators.length;
+      expect(mean, lake.id).toBeGreaterThan(0.03);
+    }
   });
 
   describe('waiting for a bite', () => {

@@ -79,10 +79,7 @@ export function BaitPicker({
       equipMutation.mutate({ targetType: 'bait', targetId: bait });
     }
 
-    const name = isSpinningRod
-      ? SHOP_HOOKS.find((h) => h.id === id)?.name
-      : BAITS[bait]?.name;
-    sceneRef.current?.setActiveBait(bait, name ?? id, true);
+    sceneRef.current?.setActiveBait(bait, true);
   };
 
   return (

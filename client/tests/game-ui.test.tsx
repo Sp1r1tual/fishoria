@@ -15,6 +15,7 @@ import type { IPlayerProfile, IUser, UserRole } from '@/common/types';
 import { getBaitName, isLure } from '@/common/utils/bait.util';
 import { NotFound } from '@/components/errors/NotFound';
 import { LossSync } from '@/components/GameCanvas/LossSync';
+import { PortraitOverlay } from '@/components/GameCanvas/PortraitOverlay';
 import { Gear } from '@/components/Gear/Gear';
 import { ActionControl } from '@/components/HUD/ActionControl/ActionControl';
 import { DebugTerminal } from '@/components/HUD/DebugTerminal/DebugTerminal';
@@ -40,6 +41,7 @@ import {
 } from '@/store/slices/gameSlice';
 import { clearAuth, setUser } from '@/store/slices/authSlice';
 import { updateSettings } from '@/store/slices/settingsSlice';
+import { navigateTo } from '@/store/slices/uiSlice';
 
 import uk from '../public/locales/uk/translation.json';
 import {
@@ -469,6 +471,38 @@ describe('windows of the menu', () => {
     click(button(uk.fullscreen.enter));
     expect(requestFullscreen).toHaveBeenCalledOnce();
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('turns the screen of a phone, or says how to and lets go back', async () => {
+    const lock = vi.fn(() => Promise.reject(new Error('not supported')));
+    const requestFullscreen = vi.fn(() => Promise.resolve());
+    document.documentElement.requestFullscreen = requestFullscreen;
+    const setBrowser = (canTurn: boolean) => {
+      Object.defineProperty(document, 'fullscreenEnabled', {
+        value: canTurn,
+        configurable: true,
+      });
+      Object.defineProperty(window.screen, 'orientation', {
+        value: canTurn ? { lock } : {},
+        configurable: true,
+      });
+    };
+
+    setBrowser(true);
+    renderApp(<PortraitOverlay t={i18n.t} />, { player });
+    expect(document.body.textContent).not.toContain(uk.portrait.locked);
+    await act(async () => button(uk.portrait.turn).click());
+    expect(requestFullscreen).toHaveBeenCalledOnce();
+    expect(lock).toHaveBeenCalledWith('landscape');
+    expect(document.body.textContent).toContain(uk.portrait.locked);
+
+    act(() => {
+      store.dispatch(setCurrentLake('forest_lake'));
+      store.dispatch(navigateTo('game'));
+    });
+    click(button(uk.nav.back));
+    expect(store.getState().ui.screen).toBe('mainMenu');
+    expect(store.getState().game.currentLakeId).toBeNull();
   });
 
   it('says on the repair kit what it does', () => {

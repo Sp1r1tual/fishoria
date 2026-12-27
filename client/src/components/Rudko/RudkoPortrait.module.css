@@ -1,0 +1,287 @@
+/*
+ * Only `transform` and `opacity` move here: the browser shifts ready pictures
+ * and paints nothing anew, so the game keeps its frames on a phone.
+ */
+.cat {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 210 / 212;
+  /* The time of one turn of the head there and back. */
+  --pace: 7.2s;
+  transition: opacity 0.3s ease-out;
+}
+
+.hidden {
+  opacity: 0;
+}
+
+.cat div {
+  position: absolute;
+  inset: 0;
+}
+
+.cat img,
+.pupil {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+}
+
+/* The face is a little to the left of the middle: the tail takes the rest. */
+.mirror {
+  transform: scaleX(-1);
+  transform-origin: 47.62% 50%;
+}
+
+.pawLeft {
+  transform: translateX(-26.2%);
+}
+
+.pupil {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #050302 82%, rgba(5, 3, 2, 0));
+  transform: scaleX(0.45);
+  transition: transform 0.25s ease-out;
+}
+
+.body {
+  transform-origin: 47.62% 100%;
+  animation: breathe 3.6s ease-in-out infinite;
+}
+
+.head {
+  transform-origin: 47.62% 70.8%;
+  transition: transform 0.35s ease-out;
+  animation: sway var(--pace) ease-in-out infinite;
+}
+
+.eyes,
+.face,
+.hat {
+  animation: turn var(--pace) ease-in-out infinite;
+}
+
+.eyes {
+  --turn: 0.35%;
+}
+
+.face {
+  --turn: 0.75%;
+}
+
+.hat {
+  --turn: -0.3%;
+}
+
+.eyelid {
+  transition: transform 0.25s ease-out;
+  animation: blink 5.3s infinite;
+}
+
+.tail {
+  transform-origin: 69.5% 97%;
+  animation: tail 4.4s ease-in-out infinite;
+}
+
+.earLeft,
+.earRight {
+  transform-origin: 27% 37%;
+  animation: ear 6.1s infinite;
+}
+
+.earRight {
+  animation-duration: 8.3s;
+}
+
+.paw {
+  transform-origin: 61% 100%;
+}
+
+.fish,
+.frown {
+  opacity: 0;
+}
+
+.alert {
+  --pace: 0.7s;
+  animation: hop 0.45s ease-out;
+}
+
+.alert .head {
+  animation: eager var(--pace) ease-in-out infinite;
+}
+
+.alert .pupil {
+  transform: scaleX(1);
+}
+
+.alert .eyelid {
+  animation: none;
+  transform: translateY(-2%);
+}
+
+.alert .tail {
+  animation-duration: 0.9s;
+}
+
+.alert .paw {
+  animation: tap 0.45s ease-in-out infinite;
+}
+
+.sad .head {
+  animation: none;
+  transform: translateY(2.5%) rotate(-5deg);
+}
+
+.sad .eyes,
+.sad .face,
+.sad .hat {
+  animation: none;
+}
+
+.sad .pupil {
+  transform: scaleX(0.75);
+}
+
+.sad .eyelid {
+  animation: none;
+  transform: translateY(2.5%);
+}
+
+.sad .frown {
+  opacity: 1;
+}
+
+.sad .smile {
+  opacity: 0;
+}
+
+.sad .earLeft,
+.sad .earRight {
+  animation: none;
+  transform: rotate(-9deg);
+}
+
+.sad .tail {
+  animation-duration: 7s;
+}
+
+.happy {
+  --pace: 1.1s;
+}
+
+.happy .head {
+  animation: joy var(--pace) ease-in-out infinite;
+}
+
+.happy .eyelid {
+  animation: none;
+  transform: translateY(5.7%);
+}
+
+.happy .fish {
+  opacity: 1;
+}
+
+.happy .smile {
+  opacity: 0;
+}
+
+.happy .tail {
+  animation-duration: 1.4s;
+}
+
+@keyframes breathe {
+  50% {
+    transform: scale(1.012, 1.02);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: translateY(-0.7%) rotate(2deg);
+  }
+}
+
+@keyframes turn {
+  0%,
+  100% {
+    transform: translateX(calc(var(--turn) * -1));
+  }
+  50% {
+    transform: translateX(var(--turn));
+  }
+}
+
+@keyframes eager {
+  50% {
+    transform: translateY(-1.8%) rotate(3deg);
+  }
+}
+
+@keyframes joy {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-1.4%) rotate(5deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  94%,
+  100% {
+    transform: none;
+  }
+  97% {
+    transform: translateY(6.4%);
+  }
+}
+
+@keyframes tail {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes ear {
+  0%,
+  90%,
+  94%,
+  100% {
+    transform: none;
+  }
+  92%,
+  96% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes tap {
+  50% {
+    transform: translateY(-1.9%);
+  }
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-6.6%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat,
+  .cat * {
+    animation: none !important;
+  }
+}

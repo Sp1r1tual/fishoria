@@ -1,7 +1,5 @@
 import { useRef } from 'react';
 
-import { Bubbles } from '@/components/UI/Bubbles/Bubbles';
-
 import { useUnderwater } from '@/hooks/ui/useUnderwater';
 
 import styles from './DeepWater.module.css';
@@ -15,7 +13,6 @@ export const DeepWater = () => {
   return (
     <div ref={waterRef} className={styles.water} aria-hidden="true">
       <div ref={sceneRef} className={styles.scene} />
-      <Bubbles count={24} isFixed />
     </div>
   );
 };

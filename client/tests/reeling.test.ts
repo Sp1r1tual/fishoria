@@ -130,6 +130,7 @@ describe('LakeScene when the tackle is lost', () => {
       castDistanceM: 30,
       playerReeling: true,
       syncEnvironmentDepth: vi.fn(),
+      bgRenderer: { addWave: vi.fn() },
     });
     return { scene, callbacks };
   };

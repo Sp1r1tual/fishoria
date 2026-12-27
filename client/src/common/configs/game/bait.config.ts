@@ -56,7 +56,7 @@ export const BAITS: Record<string, IBaitConfig> = {
     id: 'live_bait',
     name: 'Live Bait',
     description: 'Small fish, attracts predators like pike.',
-    price: 10,
+    price: 6,
     icon: liveBaitIcon,
   },
 };

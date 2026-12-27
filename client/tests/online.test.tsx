@@ -4,12 +4,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IFishCatch } from '@/common/types';
 import { FISH_SPECIES } from '@/common/configs/game';
 import { CatchSync } from '@/components/GameCanvas/CatchSync';
+import { ExitConfirm } from '@/components/HUD/ExitConfirm';
 import { GameChat } from '@/components/HUD/GameChat/GameChat';
 import { LakeSelect } from '@/components/LakeSelect/LakeSelect';
 import { useGlobalSockets } from '@/hooks/core/useGlobalSockets';
 import { clearAuth, setUser } from '@/store/slices/authSlice';
-import { resetGame, setCatch, setCurrentLake } from '@/store/slices/gameSlice';
 import {
+  resetGame,
+  setCatch,
+  setCurrentLake,
+  setPhase,
+} from '@/store/slices/gameSlice';
+import {
+  addChatMessage,
   resetOnline,
   setConnectionStatus,
   setRoomState,
@@ -245,5 +252,67 @@ describe('a player whose server is asleep', () => {
 
     land(4);
     expect(net.sent).toHaveLength(2);
+  });
+});
+
+describe('a player with a phone', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('closes the chat with a double tap and hits nothing under it', () => {
+    vi.useFakeTimers();
+    const phone = window.matchMedia('all');
+    vi.spyOn(phone, 'matches', 'get').mockReturnValue(true);
+    vi.spyOn(window, 'matchMedia').mockReturnValue(phone);
+    const shield = () => document.querySelector<HTMLElement>('[class*=shield]');
+    const panel = () => find('section').className;
+
+    renderApp(<GameChat />, {});
+    act(
+      () =>
+        void store.dispatch(
+          addChatMessage({
+            id: `msg_${Date.now()}_other`,
+            type: 'chat',
+            user: 'Perch',
+            userId: 'other',
+            isModerator: false,
+            text: 'evening',
+            timestamp: new Date().toISOString(),
+          }),
+        ),
+    );
+    expect(shield()).toBeNull();
+
+    act(() => button('Perch').click());
+    expect(panel()).toContain('open');
+    expect(find('[role=log]').textContent).toContain('evening');
+
+    act(() => button(uk.nav.close).click());
+    expect(panel()).not.toContain('open');
+    act(() => shield()?.click());
+    expect(panel()).not.toContain('open');
+
+    act(() => void vi.advanceTimersByTime(600));
+    expect(shield()).toBeNull();
+  });
+
+  it('is told what will be lost before leaving the lake', () => {
+    const onConfirm = vi.fn();
+    renderApp(<ExitConfirm onConfirm={onConfirm} onCancel={vi.fn()} />, {});
+    const text = () => find('[role=dialog]').textContent;
+    expect(text()).toContain(uk.hud.exit.menu);
+
+    act(() => void store.dispatch(setPhase('waiting')));
+    expect(text()).toContain(uk.hud.exit.cast);
+
+    act(() => void store.dispatch(setPhase('reeling')));
+    expect(text()).toContain(uk.hud.exit.fish);
+    expect(onConfirm).not.toHaveBeenCalled();
+
+    act(() => button(uk.hud.exit.confirm).click());
+    expect(onConfirm).toHaveBeenCalledOnce();
   });
 });

@@ -281,8 +281,8 @@ describe('texts', () => {
 
   it('gives a medal from a quarter of the biggest weight on', () => {
     const { max } = FISH_SPECIES.perch.weightRange;
-    expect(getMedal('perch', max * 0.24)).toBeUndefined();
-    expect(getMedal('perch', max * 0.25)).toBe('bronze');
+    expect(getMedal('perch', max * 0.34)).toBeUndefined();
+    expect(getMedal('perch', max * 0.35)).toBe('bronze');
     expect(getMedal('perch', max * 0.5)).toBe('silver');
     expect(getMedal('perch', max * 0.75)).toBe('gold');
     expect(getMedal('unknown_fish', 100)).toBeUndefined();

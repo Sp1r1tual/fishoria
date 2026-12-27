@@ -1,0 +1,23 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Rudko</title>
+<!--
+  Paints the pictures of src/assets/rudko. Serve this folder with any static
+  server, open the page and press a picture to save it. The place of each one
+  is written under it, for the boxes in RudkoPortrait.tsx.
+-->
+<body style="background: #456; color: #fff; font: 16px sans-serif">
+  <script type="module">
+    import { exportAll } from './paint.js';
+
+    for (const [name, { canvas, box }] of Object.entries(exportAll())) {
+      const link = document.createElement('a');
+      link.download = `${name}.webp`;
+      link.href = canvas.toDataURL('image/webp', 0.86);
+      link.append(canvas);
+      const place = document.createElement('p');
+      place.textContent = `${name}: ${box.join(', ')}`;
+      document.body.append(link, place);
+    }
+  </script>
+</body>

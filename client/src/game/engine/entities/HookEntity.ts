@@ -1,122 +1,37 @@
-import { Container, Graphics, Text, TextStyle } from 'pixi.js';
+import { Graphics, type Container } from 'pixi.js';
 
-interface IHookRenderState {
-  x: number;
-  y: number;
-  baitName: string;
-  isCast: boolean;
-  phase: string;
-  scale?: number;
-  rigType?: string;
-}
+const DIMPLE = { width: 6, height: 2.3 };
 
+/** The place where the line goes under the water: it draws the surface in. */
 export class HookEntity {
-  private container: Container;
-  private gfx: Graphics;
-  private baitLabel: Text;
-  x = 0;
-  y = 0;
-  baitName = 'Worm';
-  isCast = false;
-  scale = 1.0;
-  rigType = 'float';
+  private readonly dimple = new Graphics({ visible: false });
 
   constructor(parent: Container) {
-    this.container = new Container();
-    this.gfx = new Graphics();
-    this.baitLabel = new Text({
-      text: '',
-      style: new TextStyle({ fontSize: 10, fill: 0xffffff }),
-    });
-    this.baitLabel.anchor.set(0.5, 1.5);
-    this.container.addChild(this.gfx);
-    this.container.addChild(this.baitLabel);
-    parent.addChild(this.container);
-    this.container.visible = false;
+    const { width, height } = DIMPLE;
+    this.dimple
+      .ellipse(0, 0, width, height)
+      .fill({ color: 0x0b1a22, alpha: 0.4 })
+      .ellipse(0, height * 0.5, width * 0.86, height * 0.7)
+      .stroke({ color: 0xffffff, width: 1, alpha: 0.75 })
+      .ellipse(0, 0, width * 1.9, height * 1.9)
+      .stroke({ color: 0xffffff, width: 0.7, alpha: 0.28 })
+      .circle(0, -0.4, 1.2)
+      .fill({ color: 0xffffff, alpha: 0.95 });
+    parent.addChild(this.dimple);
   }
 
-  update(state: IHookRenderState): void {
-    const {
-      x,
-      y,
-      baitName,
-      isCast,
-      phase,
-      scale = 1.0,
-      rigType = 'float',
-    } = state;
-
-    this.x = x;
-    this.y = y;
-    this.baitName = baitName;
-    this.isCast = isCast;
-    this.scale = scale;
-    this.rigType = rigType;
-    this.container.visible = isCast;
-    this.baitLabel.visible = false;
-    this.container.x = x;
-    this.container.y = y;
-    this.drawHook(phase);
-  }
-
-  private drawHook(phase: string): void {
-    this.gfx.clear();
-
-    if (
-      this.isCast &&
-      this.rigType === 'feeder' &&
-      phase !== 'reeling' &&
-      phase !== 'caught' &&
-      phase !== 'broken'
-    ) {
-      this.gfx.circle(0, 0, 3.5 * this.scale);
-      this.gfx.fill({ color: 0xffffff });
-      this.gfx.circle(-1 * this.scale, -1 * this.scale, 1.2 * this.scale);
-      this.gfx.fill({ color: 0xcccccc, alpha: 0.6 });
-    }
-
-    if (
-      this.isCast &&
-      this.rigType === 'spinning' &&
-      phase !== 'caught' &&
-      phase !== 'broken'
-    ) {
-      const depthOffset = 0;
-
-      this.gfx.circle(0, depthOffset, 3 * this.scale);
-      this.gfx.fill({ color: 0xcccccc, alpha: 0.8 });
-      this.gfx.stroke({ width: 0.5 * this.scale, color: 0xffffff });
-    }
-
-    if (phase === 'reeling' || phase === 'caught') {
-      this.gfx.circle(0, 0, 3 * this.scale);
-      this.gfx.fill({ color: 0xffffff, alpha: 1.0 });
-      this.gfx.stroke({ width: 1 * this.scale, color: 0xaaaaaa });
-    } else if (!this.isCast) {
-      if (this.rigType === 'feeder') {
-        this.gfx.circle(0, 0, 3 * this.scale);
-        this.gfx.fill({ color: 0xdddddd });
-        this.gfx.stroke({ width: 0.5 * this.scale, color: 0x999999 });
-      } else {
-        this.gfx.circle(0, 0, 4.5 * this.scale);
-        this.gfx.fill({ color: 0xffffff });
-        this.gfx.stroke({ width: 0.5 * this.scale, color: 0x999999 });
-
-        this.gfx.moveTo(0, 4.5 * this.scale);
-        this.gfx.lineTo(0, 10 * this.scale);
-        this.gfx.arc(
-          5 * this.scale,
-          10 * this.scale,
-          5 * this.scale,
-          Math.PI,
-          0,
-        );
-        this.gfx.stroke({ width: 1.5 * this.scale, color: 0xc0c0c0 });
-      }
-    }
+  update(
+    place: { x: number; y: number; scale: number } | null,
+    tint: number,
+  ): void {
+    this.dimple.visible = place !== null;
+    if (!place) return;
+    this.dimple.position.set(place.x, place.y);
+    this.dimple.scale.set(place.scale);
+    this.dimple.tint = tint;
   }
 
   destroy(): void {
-    this.container.destroy({ children: true });
+    this.dimple.destroy();
   }
 }

@@ -105,6 +105,14 @@
   line-height: 1.5;
 }
 
+.portrait-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 260px;
+}
+
 @keyframes rotateHint {
   0%,
   100% {

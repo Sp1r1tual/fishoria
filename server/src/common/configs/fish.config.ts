@@ -194,7 +194,8 @@ export const LAKE_UNLOCK_LEVELS: Record<string, number> = {
   black_sea: 13,
 };
 
-export const TROPHY_WEIGHT_RATIO = 0.75;
+/** Mirrors the bronze medal of the client: the game calls it a trophy too. */
+export const TROPHY_WEIGHT_RATIO = 0.35;
 
 /** Mirrors client CATCH_RESULT length formula: weight * lengthPerKg + jitter. */
 export const CATCH_LENGTH = {

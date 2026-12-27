@@ -14,7 +14,7 @@ import { AuthNotice } from './AuthNotice';
 import { ForgotPasswordForm } from './ForgotPasswordForm';
 import { GoogleButton } from './GoogleButton';
 import { LegalNotice } from './LegalNotice';
-import { LoginForm } from './LoginForm';
+import { LoginForm, type LinkResultType } from './LoginForm';
 import { MailSent } from './MailSent';
 import { RegisterForm } from './RegisterForm';
 
@@ -24,6 +24,15 @@ interface AuthBoxProps {
   mode: AuthModeType;
   onModeChange: (mode: AuthModeType) => void;
 }
+
+/** What the page was opened with, by a letter or by Google. */
+const LINK_PARAMS = ['error', 'activated', 'activationError'] as const;
+
+const readLinkResult = (params: URLSearchParams): LinkResultType | null => {
+  if (params.get('activated') === 'true') return 'activated';
+  if (params.get('activationError') === 'true') return 'activationError';
+  return null;
+};
 
 const focusForm = (box: HTMLElement | null) => {
   const canType = window.matchMedia('(pointer: fine)').matches;
@@ -45,11 +54,24 @@ export const AuthBox = ({ mode, onModeChange }: AuthBoxProps) => {
   const [email, setEmail] = useState('');
   const [letter, setLetter] = useState<'activation' | 'reset'>('activation');
 
-  const [googleError] = useState(() => searchParams.get('error'));
+  // Said once: neither a reload nor a way back to the form repeats it.
+  const [googleError, setGoogleError] = useState(() =>
+    searchParams.get('error'),
+  );
+  const [linkResult, setLinkResult] = useState(() =>
+    readLinkResult(searchParams),
+  );
+  const [noticeMode, setNoticeMode] = useState(mode);
+  if (noticeMode !== mode) {
+    setNoticeMode(mode);
+    setGoogleError(null);
+    setLinkResult(null);
+  }
+
   useEffect(() => {
-    if (!searchParams.has('error')) return;
+    if (!LINK_PARAMS.some((name) => searchParams.has(name))) return;
     const rest = new URLSearchParams(searchParams);
-    rest.delete('error');
+    LINK_PARAMS.forEach((name) => rest.delete(name));
     setSearchParams(rest, { replace: true });
   }, [searchParams, setSearchParams]);
 
@@ -114,6 +136,7 @@ export const AuthBox = ({ mode, onModeChange }: AuthBoxProps) => {
       {mode === 'login' && (
         <LoginForm
           email={email}
+          linkResult={linkResult}
           onBack={() => onModeChange('selection')}
           onForgotPassword={(address) => {
             setEmail(address);

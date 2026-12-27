@@ -31,6 +31,7 @@ export const LandingSection = ({
         isVisible ? styles.visible : ''
       }`}
       aria-labelledby={titleId}
+      data-over-water={isScreen || undefined}
     >
       <div className={styles.head}>
         <h2 id={titleId} className={styles.title}>

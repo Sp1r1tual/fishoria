@@ -5,17 +5,17 @@ import { DefaultButton } from '@/components/UI/buttons/DefaultButton/DefaultButt
 import styles from './LastCast.module.css';
 
 interface LastCastProps {
-  onPlay: () => void;
+  onRegister: () => void;
 }
 
-export const LastCast = ({ onPlay }: LastCastProps) => {
+export const LastCast = ({ onRegister }: LastCastProps) => {
   const { t } = useTranslation();
 
   return (
     <section className={styles.cast} aria-labelledby="last-cast">
       <h2 id="last-cast">{t('landing.lastCast.title')}</h2>
       <p>{t('landing.lastCast.text')}</p>
-      <DefaultButton size="lg" playSound={false} onClick={onPlay}>
+      <DefaultButton size="lg" playSound={false} onClick={onRegister}>
         {t('landing.lastCast.button')}
       </DefaultButton>
     </section>

@@ -358,7 +358,7 @@
         "items": [
           {
             "q": "How does Groundbait work?",
-            "a": "Pick a mix in the Groundbait slot and press Throw Mix under the clock. One portion works on this lake for 6 game hours (12 minutes) and brings the fish that favor it to your hook noticeably more often. The Fishing Guide shows who likes what."
+            "a": "Pick a mix in the Groundbait slot and press Throw Mix under the clock. One portion works on this lake for 8 game hours (16 minutes) and brings the fish that favor it to your hook noticeably more often. The Fishing Guide shows who likes what."
           },
           {
             "q": "When to use Vanillin Mix?",
@@ -427,7 +427,6 @@
     "waiting": "Waiting...",
     "bite": "Bite!",
     "reeling": "Reeling!",
-    "escaped": "Escaped!",
     "broken": "Broken!",
     "caught": "Caught!",
     "depth": "Depth",
@@ -475,6 +474,14 @@
     },
     "titles": {
       "goHome": "Exit"
+    },
+    "exit": {
+      "title": "Leave the lake?",
+      "fish": "A fish is on the hook! If you leave now, it will get away.",
+      "cast": "Your tackle will be pulled out of the water.",
+      "menu": "You will go back to the menu.",
+      "confirm": "Leave",
+      "stay": "Stay"
     },
     "online": "Players online"
   },
@@ -614,7 +621,10 @@
   },
   "portrait": {
     "rotate": "Please rotate device",
-    "hint": "The game works only in landscape mode"
+    "hint": "The game works only in landscape mode",
+    "turn": "Rotate the screen",
+    "locked": "Does not rotate? Turn on auto-rotate in the settings of your phone.",
+    "lockedIos": "Does not rotate? Open Control Center and turn off the orientation lock."
   },
   "footer": {
     "privacy": "Privacy",
@@ -814,27 +824,27 @@
   "lakes": {
     "forest_lake": {
       "name": "Forest Lake",
-      "description": "A cozy lake surrounded by ancient trees. Varied depth, rich vegetation."
+      "description": "The first water, with an uneven bottom. Mostly small and medium fish: perch, roach, crucian carp."
     },
     "fish_farm": {
       "name": "Fish Farm",
-      "description": "Artificial reservoir for breeding. Even bottom, clear water, high fish density."
+      "description": "An artificial water with no current and a high density of fish: carp, grass carp, zander and catfish."
     },
     "pasture_canal": {
       "name": "Pasture Canal",
-      "description": "A long irrigation canal passing through lush green pastures. Steady current and steep grassy banks."
+      "description": "An irrigation canal among pastures, with a deep channel in the middle. Home to bream, asp and eel."
     },
     "city_lake": {
       "name": "City Lake",
-      "description": "A scenic urban lake located in the heart of a bustling city park. Home to various fish species accustomed to the city noise."
+      "description": "A lake in a city park with carp, bream, tench and silver carp. Litter turns up here more often than elsewhere."
     },
     "mountain_river": {
       "name": "Mountain River",
-      "description": "A crystal clear, fast-flowing mountain river. Its deep pools hidden behind massive boulders are home to cautious and energetic fish."
+      "description": "A fast river with clear water. Home to brown trout, grayling, barbel and Danube salmon."
     },
     "black_sea": {
       "name": "Black Sea",
-      "description": "A vast saltwater expanse. Extremely deep water, powerful waves, and a home to unique and strong marine giants."
+      "description": "The deepest water in the game, down to 12 metres. The only place with spiny dogfish, turbot, bonito and beluga."
     }
   },
   "gear_items": {
@@ -1152,11 +1162,23 @@
     },
     "escape": {
       "title": "Fish got away!",
-      "msg": "The fish got off the hook and took the bait with it."
+      "msg": "The fish got off because the line went slack. Keep the reel pressed while the fish does not pull."
     },
     "strain": {
       "title": "The hook tore out!",
       "msg": "You pulled too hard. When the tension bar turns red, let go of the reel for a moment."
+    },
+    "heavy": {
+      "title": "Too big a fish!",
+      "msg": "The fish is too heavy for your tackle and shook the hook out. It takes a stronger one."
+    },
+    "late": {
+      "title": "You missed the bite!",
+      "msg": "The fish took the bait and left. Press the reel as soon as it bites."
+    },
+    "weak": {
+      "title": "The hook did not hold!",
+      "msg": "You struck in time, but the hook did not set. A better hook fails less often."
     },
     "hook": {
       "title": "Hook lost!",
@@ -1175,6 +1197,8 @@
   },
   "error": {
     "gear_incomplete": "Your equipment is incomplete or broken!",
+    "no_hook": "No hook! Put on another one in your gear or buy it in the shop.",
+    "no_lure": "No lure! Put on another one in your gear or buy it in the shop.",
     "no_bait": "You must select bait first!",
     "low_line": "Low fishing line remaining!",
     "tooManyRequests": "Too many requests. Please try again later.",
@@ -1194,7 +1218,7 @@
     "description": "The Fishoria servers are currently unavailable. Please try again later."
   },
   "meta": {
-    "landing": "Fishoria is an online fishing simulator. Start your journey, catch fish and upgrade your gear directly in your browser.",
+    "landing": "An online fishing simulator in your browser. Float, feeder and spinning, from a forest lake to the Black Sea.",
     "resetPassword": "Reset your Fishoria account password securely.",
     "privacy": "Read the Fishoria Privacy Policy to understand how we handle your personal data.",
     "terms": "Review the Fishoria Terms of Service before playing.",
@@ -1228,19 +1252,19 @@
     "title": "About the game",
     "sections": [
       {
-        "text": "Fishoria is for those who know what a quiet morning is worth, and the moment when the float comes alive at last. Sit with a rod for half an hour, or wait years for your trophy."
+        "text": "Fishoria simulates fishing on fresh waters and the Black Sea. It is developed by Atmosphoria Software and is currently in beta."
       },
       {
         "title": "Float, feeder, spinning",
-        "text": "A float for a quiet backwater, a feeder for a distant hole, a spinning rod for predators. Choose the hook, the bait and the groundbait for the fish you came for."
+        "text": "Float tackle holds the bait at a set depth. A feeder lies on the bottom. A spinning rod is for artificial lures."
       },
       {
         "title": "Working the lure",
-        "text": "The lure swims the way you lead it: steadily, with pauses or just over the bottom. Change the pace to tempt a predator, and keep it clear of the snags."
+        "text": "Spoons and soft lures sink in a pause, a wobbler rises. Pike prefer a retrieve with pauses, asp a fast and steady one."
       },
       {
-        "title": "Alone or in company",
-        "text": "Sit by yourself or fish online: see how many anglers are at the water, have a chat and find out who has caught what."
+        "title": "Online",
+        "text": "On the water you can see how many players are online and who has caught what. There is a chat for talking."
       }
     ]
   },
@@ -1329,46 +1353,46 @@
     "title": "Fishoria – Online Fishing Simulator",
     "hero": {
       "tagline": "A fishing simulator",
-      "subtitle": "Still water, a thin mist and a float about to go under. Set up your tackle, find the hole and wait for your fish.",
+      "subtitle": "Float, feeder and spin fishing. Bites depend on depth, bait, time of day and weather.",
       "ariaLabel": "Game introduction"
     },
     "features": {
-      "title": "Fish never bite for no reason",
-      "lead": "Every one has its own depth, its own hour and its own taste. Learn to read the water, and you will not wait long for a bite.",
+      "title": "Fishing",
+      "lead": "Each species has its own depth, bait and active hours. They decide whether you get a bite.",
       "bite": {
-        "title": "The bite",
-        "text": "The float trembles, slides aside and dives. Strike before the fish drops the bait.",
+        "title": "Bite and strike",
+        "text": "When a fish takes the bait, the float goes under. The strike has to be timely, or the fish lets go.",
         "alt": "The Forest Lake in the morning: the float twitches as a fish bites"
       },
       "fight": {
         "title": "Playing the fish",
-        "text": "A big fish bends the rod double and runs for the deep. Ease off on the run, reel in the pause, and the line will hold.",
+        "text": "The gauge shows line tension. The reel is released during a run and wound in the pauses. Reeling at the limit breaks the tackle.",
         "alt": "The Mountain River: a rod bent under the weight of a fish, with the tension on the gauge"
       },
       "depth": {
-        "title": "Holes and shallows",
-        "text": "Some fish hold near the bottom, others cruise under the surface. The echo sounder shows the holes, the shallows and where to cast.",
+        "title": "The bottom",
+        "text": "The bottom is uneven, and fish keep to different depths. The echo sounder shows a depth map for choosing where to cast.",
         "alt": "The Forest Lake through the echo sounder: three holes and a shallow between them"
       },
       "weather": {
-        "title": "Dawn, night and rain",
-        "text": "Pike feed at dawn, catfish in the dead of night. And in the rain predators bite by day as well.",
-        "alt": "A rainy evening on the City Lake"
+        "title": "Time of day and weather",
+        "text": "A game day lasts about 49 minutes. Pike are active in the morning and evening, catfish at night. Rain improves the bite of most species.",
+        "alt": "Sunset on the Pasture Canal"
       },
       "progress": {
-        "title": "Tackle for your fish",
-        "text": "A light rod for roach, a strong spinning rod for pike. Sell the catch and put the money into a new reel.",
+        "title": "Tackle",
+        "text": "The rod, reel, line and hook each have a load limit. They are matched to the weight of the fish and bought with money from selling the catch.",
         "alt": "The gear of a player: four rods and their condition"
       },
       "trophy": {
-        "title": "Trophies on the wall",
-        "text": "The biggest fish of every species gets its place in the trophy room: its weight on a brass plate, and a medal for the best.",
+        "title": "Trophy room",
+        "text": "The wall holds the heaviest fish you have caught of each species, with its weight. The medal, bronze, silver or gold, depends on the weight.",
         "alt": "The trophy room: a pike of 9.35 kg with a gold medal on the wall"
       }
     },
     "auth": {
-      "title": "Start fishing",
-      "free": "Free, right in your browser",
+      "title": "Account",
+      "free": "Free, with nothing to install",
       "login": "Log in",
       "register": "Sign up",
       "noAccount": "No account yet?",
@@ -1433,7 +1457,7 @@
     "scrollToTop": "Scroll to top",
     "nav": {
       "ariaLabel": "Page sections",
-      "features": "Features",
+      "features": "Fishing",
       "waters": "Waters",
       "about": "About",
       "play": "Play"
@@ -1447,17 +1471,18 @@
       "styles_other": "fishing styles"
     },
     "waters": {
-      "title": "From a forest lake to the sea",
-      "lead": "Every water fishes differently: another depth, another fish, another rig. Start on the forest lake and work your way to the sea.",
+      "title": "Waters",
+      "lead": "Waters differ in depth, bottom and species. Forest Lake is available from level one, and the others open later.",
+      "upTo": "up to {{weight}} kg",
       "choose": "Choose a water",
       "timeOfDay": "Time of day",
       "day": "Day",
       "night": "Night"
     },
     "lastCast": {
-      "title": "Forest Lake is waiting",
-      "text": "There is a free spot on the bank. All that is left is to cast.",
-      "button": "Start fishing"
+      "title": "Free registration",
+      "text": "The game runs in the browser on a computer or a phone. No installation is needed.",
+      "button": "Sign up"
     }
   },
   "validation": {
@@ -1491,6 +1516,22 @@
     "lureLongReel": "The predator turned back: it wanted pauses. Pull shorter and stop now and then.",
     "lureLongPause": "The predator turned back: the pause was too long. Move the lure sooner.",
     "lureHasty": "The fuss scared the predator off. Make the pulls and the pauses longer."
+  },
+  "rudko": {
+    "cast": "Tap the water to cast. I am hungry!",
+    "wait": "Quiet… Press the reel as soon as the float goes under.",
+    "waitLure": "Move the lure: press the reel and let go. The rod jerked? Press again!",
+    "early": "Too soon! Cast again and wait until the float goes under.",
+    "bite": "Lunch is biting! Press the reel and hold it!",
+    "hold": "Got it! Hold the reel, do not let go!",
+    "dontTap": "Do not tap! Press the reel and hold it.",
+    "ease": "The bar is full! Let go for a moment, then press again.",
+    "late": "Lunch swam away… Press the reel as soon as it bites.",
+    "weak": "The hook did not set. It happens! Cast again.",
+    "slack": "It got off… The reel has to stay pressed.",
+    "heavy": "Too big for us! Never mind, cast again.",
+    "strain": "Pulled too hard! When the bar is full, let go for a moment.",
+    "praise": "Our first catch! You can sell fish in the keepnet. And I am waiting for seconds."
   },
   "game": {
     "groundbait_expired": "Groundbait effect has expired!",

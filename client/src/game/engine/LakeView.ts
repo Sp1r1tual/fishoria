@@ -1,13 +1,14 @@
-import { Application, Assets, Container } from 'pixi.js';
+import { Application, Container } from 'pixi.js';
 
 import type { ILakeConfig, TimeOfDayType, WeatherType } from '@/common/types';
 
 import { TimeManager } from '@/game/managers/TimeManager';
 
 import { BirdsEffect } from './effects/BirdsEffect';
-import { WeatherLayer, type IRainLook } from './effects/WeatherLayer';
+import { LakeNature } from './effects/LakeNature';
 import { BackgroundRenderer } from './rendering/BackgroundRenderer';
 import {
+  loadBackground,
   releaseBackgrounds,
   retainBackgrounds,
 } from './rendering/background-textures';
@@ -16,8 +17,14 @@ export interface ILakeViewLook {
   width: number;
   height: number;
   maxFps: number;
-  rain: IRainLook;
+  /** For a canvas that is shown smaller than it is. */
+  rainScale: number;
+  /** Always this hour, whatever the clock of the game. See `setHour`. */
+  hour?: number;
 }
+
+/** In hours per second: the evening passes in front of the eyes. */
+const HOUR_SPEED = 2.6;
 
 export class LakeView {
   private readonly app = new Application();
@@ -25,10 +32,12 @@ export class LakeView {
   private readonly look: ILakeViewLook;
   private readonly pictures: string[];
   private background: BackgroundRenderer | null = null;
-  private weatherLayer: WeatherLayer | null = null;
+  private nature: LakeNature | null = null;
   private birds: BirdsEffect | null = null;
   private weather: WeatherType;
-  private timeOfDay: TimeOfDayType = TimeManager.getTimeOfDay();
+  private timeOfDay: TimeOfDayType;
+  private hour: number | null;
+  private wantedHour = 0;
   private isVisible = true;
   private isDestroyed = false;
 
@@ -36,6 +45,9 @@ export class LakeView {
     this.config = config;
     this.look = look;
     this.weather = weather;
+    this.hour = look.hour ?? null;
+    this.wantedHour = look.hour ?? 0;
+    this.timeOfDay = TimeManager.getTimeOfDayAt(Math.floor(this.passTime(0)));
     this.pictures = [
       ...new Set(
         Object.values(config.timeOfDayConfig).map((time) => time.bgImageUrl),
@@ -56,7 +68,7 @@ export class LakeView {
           preference: 'webgl',
           autoStart: false,
         }),
-        Assets.load(this.picture),
+        loadBackground(this.picture),
       ]);
     } catch (error) {
       this.isDestroyed = true;
@@ -69,16 +81,23 @@ export class LakeView {
     }
 
     const layer = new Container();
-    app.stage.addChild(layer);
+    const air = new Container();
+    app.stage.addChild(layer, air);
     this.background = new BackgroundRenderer(layer, this.config);
-    this.background.setBackgroundTexture(this.picture);
-    this.weatherLayer = new WeatherLayer(app.stage, app, this.look.rain);
-    this.weatherLayer.setWeather(this.weather);
+    this.background.setPicture(this.timeOfDay);
+    this.nature = new LakeNature(
+      { far: layer, near: air },
+      this.background,
+      this.config.environment,
+      this.look.width,
+      this.look.rainScale,
+    );
     this.birds = new BirdsEffect(
       layer,
       this.background.reflections,
       this.config.environment.birds ?? [],
       (x, y) => this.background?.addWave(x, y, 0.3),
+      (x, y) => this.background?.getBrightness(x, y) ?? 0,
     );
     this.draw();
 
@@ -91,8 +110,20 @@ export class LakeView {
   setWeather(weather: WeatherType): void {
     if (weather === this.weather) return;
     this.weather = weather;
-    this.weatherLayer?.setWeather(weather);
     this.draw();
+  }
+
+  /** The time goes on to this hour, never back. */
+  setHour(hour: number): void {
+    this.wantedHour = hour;
+  }
+
+  /** Something has touched the water; the place is in shares of the view. */
+  touch(x: number, y: number, strength: number): void {
+    const { width, height } = this.look;
+    const { background } = this;
+    if (!background || y * height <= background.shoreY) return;
+    background.addWave(x * width, y * height, strength);
   }
 
   setVisible(isVisible: boolean): void {
@@ -108,33 +139,46 @@ export class LakeView {
     if (this.background) this.release();
   }
 
+  /** Returns the hour that is shown now. */
+  private passTime(dt: number): number {
+    if (this.hour === null) {
+      const now = TimeManager.getTime('game');
+      return now.getUTCHours() + now.getUTCMinutes() / 60;
+    }
+    const left = (this.wantedHour - this.hour + 24) % 24;
+    this.hour = (this.hour + Math.min(left, HOUR_SPEED * dt)) % 24;
+    return this.hour;
+  }
+
   private get picture(): string {
     return this.config.timeOfDayConfig[this.timeOfDay].bgImageUrl;
   }
 
   private draw(): void {
+    const { width, height } = this.look;
     this.background?.drawBackground(
-      this.look.width,
-      this.look.height,
+      width,
+      height,
       this.timeOfDay,
       this.weather,
     );
+    this.nature?.resize(width, height);
   }
 
   private update(dt: number): void {
     const { background } = this;
     if (!background) return;
 
-    const timeOfDay = TimeManager.getTimeOfDay();
+    const hour = this.passTime(dt);
+    const timeOfDay = TimeManager.getTimeOfDayAt(Math.floor(hour));
     if (timeOfDay !== this.timeOfDay) {
       this.timeOfDay = timeOfDay;
-      background.setBackgroundTexture(this.picture);
+      background.setPicture(timeOfDay);
       this.draw();
     }
 
-    const now = TimeManager.getTime('game');
-    background.update(dt, now.getUTCHours() + now.getUTCMinutes() / 60);
-    this.weatherLayer?.update(dt, timeOfDay);
+    background.update(dt, hour);
+    this.nature?.update(dt, hour, this.weather);
     this.birds?.update(
       dt,
       {
@@ -143,13 +187,14 @@ export class LakeView {
         shoreY: background.shoreY,
       },
       this.weather !== 'rain' && timeOfDay !== 'night',
-      background.sceneTint,
+      background.rodTint,
     );
+    background.beforeRender(this.app.renderer);
   }
 
   private release(): void {
     this.birds?.destroy();
-    this.weatherLayer?.destroy();
+    this.nature?.destroy();
     this.background?.destroy();
     this.background = null;
     if (this.app.renderer) {

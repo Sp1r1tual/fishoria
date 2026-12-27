@@ -15,17 +15,19 @@
   object-fit: cover;
 }
 
-.still span,
-.grey::after {
+.cloudy img {
+  filter: saturate(0.82);
+}
+
+.rain img {
+  filter: saturate(0.64);
+}
+
+.still span {
   position: absolute;
   inset: 0;
 }
 
-.still span {
+.light {
   mix-blend-mode: multiply;
-}
-
-.grey::after {
-  content: '';
-  background: rgba(15, 23, 42, 0.07);
 }

@@ -89,6 +89,16 @@ describe('WaterWaves after a cast', () => {
     ]);
   });
 
+  it('knows how far its first ring has gone', () => {
+    const waves = new WaterWaves();
+    waves.add(100, 400, 1);
+    waves.update(0.5);
+    const young = waves.kinds[2];
+    waves.update(1);
+    expect(young).toBeGreaterThan(20);
+    expect(waves.kinds[2]).toBeGreaterThan(young * 2);
+  });
+
   it('a splash makes larger rings than a touch', () => {
     const waves = new WaterWaves();
     waves.add(100, 400, 0.1);
@@ -118,6 +128,7 @@ describe('FloatEntity', () => {
         { ...PLACE, scale: SCALE, ...calm, timeSinceCast, time, ...change },
         STEP,
         0xffffff,
+        0,
       );
       return { ...float.knot };
     });
@@ -154,7 +165,7 @@ describe('FloatEntity', () => {
     const isSeen = () =>
       [over, water].map(({ children }) => children[0].visible);
     expect(isSeen()).toEqual([true, true]);
-    float.update(null, STEP, 0xffffff);
+    float.update(null, STEP, 0xffffff, 0);
     expect(isSeen()).toEqual([false, false]);
   });
 });

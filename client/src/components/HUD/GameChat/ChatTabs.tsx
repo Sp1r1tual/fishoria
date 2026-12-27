@@ -12,6 +12,7 @@ const TABS: ChatTabType[] = ['events', 'messages'];
 interface IChatTabsProps {
   tab: ChatTabType;
   isOpen: boolean;
+  isPanel: boolean;
   unread: Record<ChatTabType, number>;
   status: ConnectionStatusType;
   onlineCount: number;
@@ -22,6 +23,7 @@ interface IChatTabsProps {
 export function ChatTabs({
   tab,
   isOpen,
+  isPanel,
   unread,
   status,
   onlineCount,
@@ -29,9 +31,10 @@ export function ChatTabs({
   onToggle,
 }: IChatTabsProps) {
   const { t } = useTranslation();
-  const toggleLabel = t(
-    isOpen ? 'hud.chat.actions.minimize' : 'hud.chat.actions.expand',
-  );
+  const expandLabel = isOpen
+    ? 'hud.chat.actions.minimize'
+    : 'hud.chat.actions.expand';
+  const toggleLabel = t(isPanel ? 'nav.close' : expandLabel);
 
   return (
     <header className={styles.header}>
@@ -59,12 +62,12 @@ export function ChatTabs({
         type="button"
         className={styles.toggle}
         onClick={onToggle}
-        aria-expanded={isOpen}
+        aria-expanded={isPanel ? undefined : isOpen}
         aria-label={toggleLabel}
         title={toggleLabel}
       >
         <LineIcon size={16} strokeWidth={2.5}>
-          <path d="m6 9 6 6 6-6" />
+          <path d={isPanel ? 'M6 6l12 12M18 6 6 18' : 'm6 9 6 6 6-6'} />
         </LineIcon>
       </button>
     </header>

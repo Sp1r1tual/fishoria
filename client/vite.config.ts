@@ -14,33 +14,25 @@ export default defineConfig({
     license: { fileName: 'licenses.md' },
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('pixi.js') || id.includes('@pixi')) {
-              return 'pixi';
-            }
-            // Exact package names: a substring check for 'react' would also
-            // pull react-markdown and friends into this eager chunk.
-            if (
-              /\/node_modules\/(react|react-dom|react-router|scheduler)\//.test(
-                id,
-              )
-            ) {
-              return 'vendor';
-            }
-            if (
-              id.includes('@reduxjs') ||
-              id.includes('@tanstack/react-query')
-            ) {
-              return 'state';
-            }
-            if (id.includes('i18next')) {
-              return 'i18n';
-            }
-            if (id.includes('socket.io-client')) {
-              return 'utils';
-            }
-          }
+        codeSplitting: {
+          // A group takes the dependencies of its modules as well, and the
+          // first one that wants a module gets it. So `vendor` comes first:
+          // the helper of every lazy page is in it. In the pixi chunk it made
+          // the landing load the whole engine.
+          groups: [
+            {
+              name: 'vendor',
+              test: /vite\/preload-helper|[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+              priority: 1,
+            },
+            { name: 'pixi', test: /[\\/]node_modules[\\/].*pixi/ },
+            {
+              name: 'state',
+              test: /[\\/]node_modules[\\/](@reduxjs|@tanstack[\\/]react-query)[\\/]/,
+            },
+            { name: 'i18n', test: /[\\/]node_modules[\\/].*i18next/ },
+            { name: 'utils', test: /[\\/]node_modules[\\/]socket\.io-client/ },
+          ],
         },
       },
     },

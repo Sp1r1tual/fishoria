@@ -2,16 +2,19 @@
 .water {
   position: absolute;
   inset: var(--surface, 0px) 0 0;
-  /* The scene and the bubbles are as big as the screen, so only this keeps
-     them under water. A bit above the line it goes on: there the view over the
+  /* The scene goes around the screen, so only this keeps it under water. A bit above the line it goes on: there the view over the
      water fades out, and the light comes from under it without a seam. */
   clip-path: inset(-42vh 0 0);
   pointer-events: none;
 }
 
+/* `SCENE_SCREENS` in the script. Not `dvh`: the fish must not jump when a phone
+   hides its toolbar. */
 .scene {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 160vh;
+  will-change: transform;
 }
 
 .scene canvas {

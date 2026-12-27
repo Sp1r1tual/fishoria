@@ -48,18 +48,20 @@ export const LandingHeader = ({ onPlay }: LandingHeaderProps) => {
           ))}
         </nav>
 
-        <LanguageSwitch />
-        {/* On the first screen the sign-in card is in sight already. */}
-        {place === 'below' && (
-          <DefaultButton
-            size="sm"
-            playSound={false}
-            className="fade-in"
-            onClick={onPlay}
-          >
-            {t('landing.nav.play')}
-          </DefaultButton>
-        )}
+        <div className={styles.actions}>
+          {/* On the first screen the sign-in card is in sight already. */}
+          {place === 'below' && (
+            <DefaultButton
+              size="sm"
+              playSound={false}
+              className="fade-in"
+              onClick={onPlay}
+            >
+              {t('landing.nav.play')}
+            </DefaultButton>
+          )}
+          <LanguageSwitch />
+        </div>
       </div>
     </header>
   );

@@ -67,6 +67,8 @@ export interface IScene {
     app: import('pixi.js').Application,
   ): Promise<void>;
   update(deltaTime: number): void;
+  /** Only when the frame will be seen: the time goes on without it too. */
+  beforeRender(): void;
   resize(width: number, height: number): void;
   destroy(): void;
 }
@@ -126,6 +128,7 @@ export type GameUiEventMap = {
   snagEnd: boolean;
   retrieveSpeed: RetrieveSpeedType;
   phase: GamePhaseType;
+  escaped: import('./mechanics.types').EscapeReasonType;
   timeUpdate: { hour: number; mode: 'real' | 'game' };
   playerReeling: boolean;
 };

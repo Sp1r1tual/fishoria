@@ -1,11 +1,5 @@
 import type { IPlayerProfile, IOwnedGearItem } from '../types';
-import {
-  BAITS,
-  SHOP_HOOKS,
-  SHOP_LINES,
-  SHOP_REELS,
-  SHOP_RODS,
-} from '../configs/game';
+import { SHOP_HOOKS, SHOP_LINES, SHOP_REELS, SHOP_RODS } from '../configs/game';
 
 const preserveValidGearSelection = (
   localUid: string | null,
@@ -100,14 +94,10 @@ export const resolveActiveBait = (player: IPlayerProfile) => {
   const id = player.activeBait || 'worm';
   const isLure = id.startsWith('lure_');
 
-  const name = isLure
-    ? SHOP_HOOKS.find((h) => h.id === id)?.name || 'Lure'
-    : BAITS[id]?.name || 'Bait';
-
   const isAvailable = isLure
     ? player.gearItems.some((g: IOwnedGearItem) => g.itemId === id)
     : (player.consumables.find((c) => c.itemId === id && c.itemType === 'bait')
         ?.quantity ?? 0) > 0;
 
-  return { id, isLure, name, isAvailable };
+  return { id, isLure, isAvailable };
 };

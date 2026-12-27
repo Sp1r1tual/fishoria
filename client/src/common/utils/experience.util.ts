@@ -3,7 +3,7 @@ import { getPercent } from './percent.util';
 import { FISH_SPECIES } from '@/common/configs/game/fish.config';
 
 export const getXpNeededForLevel = (level: number): number => {
-  return Math.floor(100 * Math.pow(level, 1.5));
+  return Math.floor(100 * Math.pow(level, 1.7));
 };
 
 export const getXpProgress = (level: number, xp: number) => {

@@ -39,7 +39,7 @@
   color: #c3d5e3;
   font-size: 1.125rem;
   line-height: 1.6;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 @media (max-width: 860px) {

@@ -23,7 +23,9 @@ const press = (code: string, init: KeyboardEventInit = {}) => {
 describe('InputHandler', () => {
   let phase: GamePhaseType;
   let handler: InputHandler;
+  let canvas: HTMLCanvasElement;
   const on = {
+    cast: vi.fn(),
     hook: vi.fn(),
     reelStart: vi.fn(),
     reelStop: vi.fn(),
@@ -35,10 +37,13 @@ describe('InputHandler', () => {
   beforeEach(() => {
     Object.values(on).forEach((fn) => fn.mockReset());
     phase = 'reeling';
+    canvas = document.createElement('canvas');
     handler = new InputHandler(
-      document.createElement('canvas'),
-      {} as ConstructorParameters<typeof InputHandler>[1],
-      vi.fn(),
+      canvas,
+      { renderer: { width: 100, height: 100 } } as ConstructorParameters<
+        typeof InputHandler
+      >[1],
+      on.cast,
       on.hook,
       on.reelStart,
       on.reelStop,
@@ -55,6 +60,17 @@ describe('InputHandler', () => {
   afterEach(() => {
     handler.destroy();
     document.body.innerHTML = '';
+  });
+
+  it.each<[GamePhaseType, number]>([
+    ['idle', 1],
+    ['waiting', 1],
+    ['bite', 0],
+    ['reeling', 0],
+  ])('a tap on the water in the phase "%s" casts %i times', (now, casts) => {
+    phase = now;
+    canvas.dispatchEvent(new PointerEvent('pointerup'));
+    expect(on.cast).toHaveBeenCalledTimes(casts);
   });
 
   it('hooks the fish and starts reeling on a bite', () => {

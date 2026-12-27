@@ -36,11 +36,20 @@ import { GameEvents } from '@/game/engine/GameEvents';
 
 import { getLakeById, GAME_CHANCES } from '@/common/configs/game';
 import { getSafeAreaInsets } from '@/common/utils/device.util';
+import { hasCaughtFish } from '@/common/utils/lake-stats.util';
 import { showBiteNotification } from '@/common/notifications/bite-notification';
 import {
   resolveActiveBait,
   resolveEquippedGear,
 } from '@/common/utils/gear.util';
+
+const LOSS_BY_ESCAPE = {
+  slack: 'escape',
+  strain: 'strain',
+  heavy: 'heavy',
+  late: 'late',
+  weak: 'weak',
+} as const;
 
 function applyPlayerToScene(scene: LakeScene, player: IPlayerProfile): void {
   const gear = resolveEquippedGear(player);
@@ -48,7 +57,7 @@ function applyPlayerToScene(scene: LakeScene, player: IPlayerProfile): void {
   scene.setAvailableLineLength(gear.lineMeters);
 
   const bait = resolveActiveBait(player);
-  scene.setActiveBait(bait.id as BaitTypeType, bait.name, bait.isAvailable);
+  scene.setActiveBait(bait.id as BaitTypeType, bait.isAvailable);
 }
 
 interface UseGameSceneOptions {
@@ -146,6 +155,11 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
       return { activeBait, isLure, hookName, baitName };
     };
+
+    // Rudko explains everything until the first fish: the usual messages about
+    // the same would only be in the way.
+    const isTaught = () =>
+      !!playerRef.current && !hasCaughtFish(playerRef.current);
 
     async function start() {
       if (!containerRef.current || !currentLakeId || !playerRef.current) return;
@@ -320,16 +334,15 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
                 wasHooked: !!wasHooked,
               });
               const isItemLost = isHookLost || isBaitLost;
+              const reason = LOSS_BY_ESCAPE[escapeReason ?? 'slack'];
+              GameEvents.emit('escaped', escapeReason ?? 'slack');
 
-              if (!isItemLost) {
+              if (!isItemLost && !isTaught()) {
                 dispatch(
                   addToast({
-                    message: tRef.current(
-                      escapeReason === 'strain'
-                        ? 'loss.strain.msg'
-                        : 'hud.escaped',
-                    ),
+                    message: tRef.current(`loss.${reason}.msg`),
                     type: 'warning',
+                    duration: 5000,
                   }),
                 );
               }
@@ -346,12 +359,10 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
                   reelDamage: reelDamageRef.current,
                 });
 
-                if (isItemLost) {
-                  const escape =
-                    escapeReason === 'strain' ? 'strain' : 'escape';
+                if (isHookLost || (isBaitLost && !isTaught())) {
                   dispatch(
                     setLossEvent({
-                      reason: isHookLost ? 'hook' : escape,
+                      reason: isHookLost ? 'hook' : reason,
                       itemNames: isHookLost
                         ? isLure
                           ? [hookName]
@@ -421,7 +432,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           onHint: (hint) => {
             if (hint === 'run') {
               navigator.vibrate?.(60);
-              if ((playerRef.current?.level ?? 1) > 5) return;
+              if ((playerRef.current?.level ?? 1) > 5 || isTaught()) return;
             }
             const msgId = `hints.${hint}`;
             // Every time: else the player reels on and thinks the fish is there.
@@ -436,11 +447,18 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             dispatch(addToast({ type: 'info', message: tRef.current(msgId) }));
           },
           onCastError: (msgId) => {
-            if (shownWarningsRef.current.has(msgId)) return;
-            shownWarningsRef.current.add(msgId);
-            dispatch(
-              addToast({ type: 'warning', message: tRef.current(msgId) }),
-            );
+            // The cast goes on with a short line: once is enough.
+            if (msgId === 'error.low_line') {
+              if (shownWarningsRef.current.has(msgId)) return;
+              shownWarningsRef.current.add(msgId);
+              dispatch(
+                addToast({ type: 'warning', message: tRef.current(msgId) }),
+              );
+              return;
+            }
+            // Else nothing is cast, and silence looks like a broken game. Of
+            // equal errors only one is on the screen at a time.
+            dispatch(addToast({ type: 'error', message: tRef.current(msgId) }));
           },
           onResetCast: (prevPhase) => {
             if (

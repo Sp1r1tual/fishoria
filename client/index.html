@@ -163,6 +163,18 @@
         opacity: 0;
         visibility: hidden;
       }
+      /* A legal page opens at once: the loader is only for a slow network. */
+      #initial-loader.loader-late {
+        animation: loader-late 0.3s 1.2s backwards;
+      }
+      #initial-loader.loader-late.loader-hidden {
+        display: none;
+      }
+      @keyframes loader-late {
+        from {
+          opacity: 0;
+        }
+      }
       .loader-content {
         position: relative;
         box-sizing: border-box;
@@ -355,43 +367,41 @@
     <!-- For search engines. `inert`: Tab and screen readers must not end up in
          it while the player is in the app. -->
     <div class="seo-content" inert>
-      <h1>Fishoria – The Most Immersive Online Fishing Simulator</h1>
+      <h1>Fishoria – Online Fishing Simulator</h1>
       <p>
-        Experience the thrill of the catch with Fishoria, a state-of-the-art
-        online fishing simulator accessible directly in your web browser. No
-        downloads required – just jump in and start your fishing adventure
-        today. Fishoria is an online fishing simulator. Catch fish, explore
-        reservoirs and upgrade your equipment directly in your browser. Join
-        thousands of players in the most immersive browser fishing experience.
+        Fishoria is a free fishing simulator that runs in your web browser, with
+        nothing to download. Bites depend on depth, bait, time of day and
+        weather. The waters range from a forest lake to the Black Sea.
       </p>
 
-      <h2>Why Choose Fishoria for Your Fishing Adventure?</h2>
+      <h2>What Is in the Game</h2>
       <ul>
         <li>
-          <strong>Realistic Fishing Mechanics:</strong> Our advanced physics
-          engine simulates every tug and pull, making the battle with the fish
-          feel authentic.
+          <strong>Float, Feeder and Spinning:</strong> Every style of fishing
+          has its own rods, rigs, baits and lures.
         </li>
         <li>
-          <strong>Vast Selection of Gear:</strong> From spinning rods to feeder
-          reels, customize your setup with hundreds of equipment combinations.
+          <strong>Fish with Their Own Habits:</strong> Each species has its
+          depth, its active hours and its preferred bait.
         </li>
         <li>
-          <strong>Dynamic Weather and Time:</strong> Fish activity changes based
-          on the time of day and realistic weather patterns – from sunny
-          mornings to stormy nights.
+          <strong>Weather and Time of Day:</strong> Fish bite differently at
+          dawn, at noon and at night, under a clear sky and in the rain.
         </li>
         <li>
-          <strong>Beautiful Reservoirs:</strong> Explore a variety of fishing
-          spots, each with its own unique ecosystem and secret monster fish.
+          <strong>Different Waters:</strong> A forest lake, a canal, a city
+          lake, a fish farm, a mountain river and the sea, each with its own
+          fish and depths.
+        </li>
+        <li>
+          <strong>Trophies:</strong> The biggest fish of every species hangs in
+          your trophy room.
         </li>
       </ul>
 
       <p>
-        Join a community of dedicated anglers. Whether you prefer a quiet
-        afternoon at a forest lake or a challenging night session at a
-        reservoir, Fishoria offers the most complete browser-based fishing
-        experience.
+        Fish alone or in company: see how many anglers are at the water, and
+        chat with them.
       </p>
 
       <nav>
@@ -407,6 +417,10 @@
       (function () {
         const loader = document.getElementById('initial-loader');
         const foot = loader.querySelector('.loader-foot');
+
+        if (/^\/(privacy|terms)\/?$/.test(location.pathname)) {
+          loader.classList.add('loader-late');
+        }
 
         // The next loading screen counts the glint on the name from the same
         // moment (alignLoaderAnimations), so it does not jump.

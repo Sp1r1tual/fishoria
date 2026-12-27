@@ -1,0 +1,96 @@
+/* He sits on the board of the HUD, and taps go through him to the water. */
+.coach {
+  position: absolute;
+  right: calc(24px + var(--safe-right));
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  pointer-events: none;
+  animation: arrive 0.5s ease-out;
+}
+
+/* Beside the scale of the depth of a lure. */
+.aside {
+  right: calc(88px + var(--safe-right));
+}
+
+.cat {
+  width: 150px;
+}
+
+.bubble {
+  position: relative;
+  max-width: 250px;
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-md);
+  background: rgba(15, 23, 42, 0.92);
+  box-shadow: var(--shadow-sm);
+  color: var(--clr-text);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.35;
+  animation: speak 0.25s ease-out;
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  top: 24px;
+  right: -7px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--window-border);
+  border-width: 1px 1px 0 0;
+  background: rgb(15, 23, 42);
+  transform: rotate(45deg);
+}
+
+@media (max-width: 1080px) {
+  .coach {
+    right: calc(12px + var(--safe-right));
+    gap: 11px;
+  }
+
+  .aside {
+    right: calc(62px + var(--safe-right));
+  }
+
+  .cat {
+    width: 98px;
+  }
+
+  .bubble {
+    max-width: 210px;
+    margin-top: 6px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+  }
+
+  .bubble::after {
+    top: 15px;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes speak {
+  from {
+    transform: translateX(8px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coach,
+  .bubble {
+    animation: none;
+  }
+}

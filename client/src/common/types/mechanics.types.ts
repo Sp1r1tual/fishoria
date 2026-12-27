@@ -2,7 +2,8 @@ import type { IFishSpeciesConfig, RigTypeType } from './index';
 
 export type GearPartType = 'rod' | 'reel' | 'line' | 'hook';
 
-export type EscapeReasonType = 'slack' | 'strain';
+/** The first three are of a hooked fish, the rest of a missed bite. */
+export type EscapeReasonType = 'slack' | 'strain' | 'heavy' | 'late' | 'weak';
 
 export interface ITensionState {
   value: number;

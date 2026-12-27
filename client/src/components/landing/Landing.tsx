@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import type { AuthModeType } from '@/common/types';
 
+import { useHashScroll } from '@/hooks/ui/useHashScroll';
 import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
-import { useResetScrollOnMount } from '@/hooks/ui/useResetScrollOnMount';
 
 import { LandingLayout } from '@/layouts/LandingLayout';
 
@@ -40,10 +40,15 @@ export const Landing = () => {
   const isOneColumn = useMediaQuery('(max-width: 960px)');
   const isFormOnly = isOneColumn && authMode !== 'selection';
 
-  useResetScrollOnMount();
+  useHashScroll();
 
   const handlePlay = () => {
     if (authMode === 'selection') setAuthMode('register');
+    window.scrollTo({ top: 0 });
+  };
+
+  const handleRegister = () => {
+    setAuthMode('register');
     window.scrollTo({ top: 0 });
   };
 
@@ -90,7 +95,7 @@ export const Landing = () => {
         </LandingSection>
 
         <div className={styles.end}>
-          <LastCast onPlay={handlePlay} />
+          <LastCast onRegister={handleRegister} />
           <StudioLogo />
         </div>
       </main>

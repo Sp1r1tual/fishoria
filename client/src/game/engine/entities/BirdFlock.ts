@@ -64,7 +64,7 @@ const HABITS: Record<BirdType, IBirdHabits> = {
   },
   swallow: {
     size: 24,
-    speed: 210,
+    speed: 178,
     flapsPerSec: 6.5,
     flapSec: [0.35, 0.9],
     glideSec: [0.4, 1],
@@ -88,6 +88,9 @@ const REFERENCE_HEIGHT = 560;
 const CLIMB_SLOPE = 0.14;
 const OPENING_PHASE = { from: 0.2, to: 0.32 };
 const OPENING_SEC = 0.09;
+/** A stroke of the wings lifts the body, in its lengths. */
+const BOB = 0.06;
+const LIFT_PER_SEC = 30;
 
 export interface IBirdScene {
   width: number;
@@ -106,7 +109,12 @@ export interface IBird {
 interface IFlockBird extends IBird {
   behind: number;
   above: number;
+  /** Its way without the lift of every stroke. */
+  pathY: number;
+  lift: number;
   seed: number;
+  /** No two birds beat their wings at the same pace. */
+  pace: number;
   dipX: number;
   skims: boolean;
   hasSkimmed: boolean;
@@ -173,7 +181,10 @@ export class BirdFlock {
       pitch: 0,
       frame: 0,
       ...this.getPlace(i),
+      pathY: 0,
+      lift: 0,
       seed: Math.random() * 100,
+      pace: randomIn([0.9, 1.12]),
       dipX: dipX + (Math.random() - 0.5) * width * 0.16,
       skims: this.isLow && Math.random() < habits.skimChance,
       hasSkimmed: false,
@@ -183,7 +194,10 @@ export class BirdFlock {
       timeLeft: randomIn(habits.flapSec) * Math.random(),
     }));
     this.birds = this.flock;
-    this.flock.forEach((bird) => Object.assign(bird, this.getPosition(bird)));
+    for (const bird of this.flock) {
+      Object.assign(bird, this.getPosition(bird));
+      bird.pathY = bird.y;
+    }
   }
 
   private getPlace(index: number): { behind: number; above: number } {
@@ -237,7 +251,7 @@ export class BirdFlock {
 
     for (const bird of this.flock) {
       const { x, y } = this.getPosition(bird);
-      const slope = (y - bird.y) / Math.max(0.01, Math.abs(x - bird.x));
+      const slope = (y - bird.pathY) / Math.max(0.01, Math.abs(x - bird.x));
       const nose = Math.atan(slope) * 0.75;
       bird.pitch += (nose - bird.pitch) * (1 - Math.exp(-dt * 7));
 
@@ -247,8 +261,13 @@ export class BirdFlock {
         onSkim(x, bird.groundY);
       }
       bird.x = x;
-      bird.y = y;
+      bird.pathY = y;
       this.flap(bird, dt, slope);
+      const lift = bird.isGliding
+        ? 0
+        : Math.sin(bird.phase * Math.PI * 2 - 0.6) * BOB * this.length;
+      bird.lift += (lift - bird.lift) * (1 - Math.exp(-dt * LIFT_PER_SEC));
+      bird.y = y + bird.lift;
     }
   }
 
@@ -265,7 +284,9 @@ export class BirdFlock {
         bird.timeLeft = randomIn(flapSec);
       }
     } else {
-      bird.phase = (bird.phase + flapsPerSec * (isClimbing ? 1.2 : 1) * dt) % 1;
+      bird.phase =
+        (bird.phase + flapsPerSec * bird.pace * (isClimbing ? 1.2 : 1) * dt) %
+        1;
       const canOpen =
         bird.phase > OPENING_PHASE.from && bird.phase < OPENING_PHASE.to;
       if (bird.timeLeft <= 0 && canOpen && !isClimbing) {

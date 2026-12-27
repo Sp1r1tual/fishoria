@@ -19,6 +19,22 @@ export const paint = (color: number, light = 1, alpha = 1): string => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
+/** The first colour goes over into the next ones, one by one. */
+export const mixPaint = (
+  colors: readonly number[],
+  shares: readonly number[],
+  light = 1,
+): string => {
+  const mixed = shares.reduce<RgbType>((sum, share, i) => {
+    const next = toRgb(colors[i + 1]);
+    return sum.map(
+      (channel, k) => channel + (next[k] - channel) * share,
+    ) as RgbType;
+  }, toRgb(colors[0]));
+  const [r, g, b] = mixed.map((channel) => Math.min(255, channel * light));
+  return `rgb(${r}, ${g}, ${b})`;
+};
+
 export const smoothstep = (from: number, to: number, x: number): number => {
   const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
   return t * t * (3 - 2 * t);

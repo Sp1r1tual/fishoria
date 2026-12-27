@@ -2,7 +2,13 @@ import type { Texture } from 'pixi.js';
 
 import type { BirdType } from '@/common/types';
 
-import { createSpriteSheet, paint, sample, smoothstep } from './sprite-sheet';
+import {
+  createSpriteSheet,
+  mixPaint,
+  paint,
+  sample,
+  smoothstep,
+} from './sprite-sheet';
 
 export const FLAP_FRAMES = 14;
 export const GLIDE_FRAMES = [14, 15] as const;
@@ -14,7 +20,11 @@ export const BIRD_LENGTH = 58;
 
 const YAW = 0.42;
 const PITCH = 0.34;
-const WING_STEPS = 14;
+const WING_STEPS = 16;
+/** The wing is painted so many times on the way it goes within one frame. */
+const BLUR_STEPS = 7;
+/** Colours of feathers go over into each other, in lengths of a bird. */
+const SOFT_EDGE = 0.018;
 const WRIST = { from: 0.28, to: 0.56 };
 
 const DEG = Math.PI / 180;
@@ -44,6 +54,8 @@ interface IBirdLook {
     bar?: { from: number; to: number; color: number };
   };
   stroke: { arm: readonly [number, number]; hand: readonly [number, number] };
+  /** How many frames the wing goes through before the eye sees it. */
+  blur: number;
 }
 
 const LOOKS: Record<BirdType, IBirdLook> = {
@@ -57,22 +69,23 @@ const LOOKS: Record<BirdType, IBirdLook> = {
       [0.42, 0.085, -0.02],
       [0.48, 0.045, 0],
     ],
-    back: 0xe9eef2,
-    belly: 0xffffff,
-    patches: [{ from: -0.2, to: 0.16, color: 0xc3ccd4 }],
-    beak: { length: 0.09, thickness: 0.032, color: 0xe8a72c },
+    back: 0xe2e6e8,
+    belly: 0xf2f2ee,
+    patches: [{ from: -0.2, to: 0.16, color: 0xb4bcc3 }],
+    beak: { length: 0.08, thickness: 0.028, color: 0xc99a4c },
     tail: { length: 0.16, width: 0.1, fork: 0, color: 0xffffff },
     wing: {
       x: 0.1,
       length: 1.12,
       chord: [0.2, 0.2, 0.19, 0.165, 0.12, 0.07, 0.01],
       sweep: [-0.12, 0.42],
-      top: 0xb7c2cc,
-      flight: 0xd3dbe2,
-      under: 0xf2f5f7,
-      tip: { from: 0.78, color: 0x20262c },
+      top: 0xa9b3bb,
+      flight: 0xc6cdd2,
+      under: 0xe4e6e5,
+      tip: { from: 0.8, color: 0x2c3136 },
     },
     stroke: { arm: [10, 30], hand: [-2, 36] },
+    blur: 0.7,
   },
   duck: {
     body: [
@@ -85,28 +98,29 @@ const LOOKS: Record<BirdType, IBirdLook> = {
       [0.42, 0.088, 0],
       [0.49, 0.06, 0.01],
     ],
-    back: 0x8b7f72,
-    belly: 0xd9d3c8,
+    back: 0x9a8f80,
+    belly: 0xd8d1c4,
     patches: [
-      { from: -0.5, to: -0.27, color: 0x2a2622 },
-      { from: 0.06, to: 0.25, color: 0x6b3f28 },
-      { from: 0.25, to: 0.285, color: 0xf4f1ea },
-      { from: 0.285, to: 0.6, color: 0x1d5a3c },
+      { from: -0.5, to: -0.27, color: 0x4a433b },
+      { from: 0.07, to: 0.25, color: 0x7a5740 },
+      { from: 0.255, to: 0.28, color: 0xcfc9bc },
+      { from: 0.285, to: 0.6, color: 0x35694f },
     ],
-    beak: { length: 0.09, thickness: 0.035, color: 0xd9b23c },
-    tail: { length: 0.12, width: 0.08, fork: 0, color: 0xe7e1d6 },
+    beak: { length: 0.08, thickness: 0.03, color: 0x9c8a4e },
+    tail: { length: 0.12, width: 0.08, fork: 0, color: 0xc9c2b4 },
     wing: {
       x: 0.05,
       length: 0.76,
       chord: [0.27, 0.28, 0.26, 0.21, 0.15, 0.09, 0.01],
       sweep: [-0.05, 0.4],
-      top: 0x85786a,
-      flight: 0x6b6056,
-      under: 0xe6e1d8,
-      tip: { from: 0.8, color: 0x4a423a },
-      bar: { from: 0.08, to: 0.42, color: 0x2f55b8 },
+      top: 0x9c9082,
+      flight: 0x82776a,
+      under: 0xdfd9cd,
+      tip: { from: 0.8, color: 0x655c51 },
+      bar: { from: 0.1, to: 0.4, color: 0x3a4a78 },
     },
     stroke: { arm: [6, 42], hand: [2, 50] },
+    blur: 1.3,
   },
   pigeon: {
     body: [
@@ -118,18 +132,18 @@ const LOOKS: Record<BirdType, IBirdLook> = {
       [0.35, 0.095, -0.01],
       [0.41, 0.05, 0.01],
     ],
-    back: 0x74849a,
-    belly: 0x92a0b3,
+    back: 0x93a0ae,
+    belly: 0xb0bac4,
     patches: [
-      { from: 0.19, to: 0.28, color: 0x55736f },
-      { from: 0.28, to: 0.6, color: 0x55647a },
+      { from: 0.19, to: 0.28, color: 0x6f8a84 },
+      { from: 0.28, to: 0.6, color: 0x6f7d8c },
     ],
     beak: { length: 0.06, thickness: 0.026, color: 0x3b3a3e },
     tail: {
       length: 0.2,
       width: 0.13,
       fork: 0,
-      color: 0x73829a,
+      color: 0x8e9ba8,
       band: 0x2f343c,
     },
     wing: {
@@ -137,13 +151,14 @@ const LOOKS: Record<BirdType, IBirdLook> = {
       length: 0.8,
       chord: [0.29, 0.3, 0.28, 0.23, 0.16, 0.09, 0.01],
       sweep: [-0.1, 0.46],
-      top: 0x94a2b4,
-      flight: 0x6d7b8e,
-      under: 0x98a5b6,
+      top: 0xb0bbc6,
+      flight: 0x8b98a5,
+      under: 0xc3ccd4,
       tip: { from: 0.82, color: 0x3a4048 },
       bar: { from: 0.05, to: 0.5, color: 0x2f343c },
     },
     stroke: { arm: [14, 48], hand: [10, 54] },
+    blur: 1.3,
   },
   swallow: {
     body: [
@@ -154,22 +169,23 @@ const LOOKS: Record<BirdType, IBirdLook> = {
       [0.29, 0.078, -0.045],
       [0.37, 0.04, -0.01],
     ],
-    back: 0x22335f,
-    belly: 0xf3e4cf,
-    patches: [{ from: 0.27, to: 0.5, color: 0x8c3a1f }],
+    back: 0x4a5c86,
+    belly: 0xf0e5d3,
+    patches: [{ from: 0.27, to: 0.5, color: 0x9a553a }],
     beak: { length: 0.035, thickness: 0.022, color: 0x1a1a1e },
-    tail: { length: 0.3, width: 0.1, fork: 0.75, color: 0x1d2a4c },
+    tail: { length: 0.3, width: 0.1, fork: 0.75, color: 0x3f4d70 },
     wing: {
       x: 0.12,
       length: 0.92,
       chord: [0.17, 0.17, 0.155, 0.125, 0.09, 0.05, 0.005],
       sweep: [0.02, 0.86],
-      top: 0x263a6e,
-      flight: 0x1c2645,
-      under: 0x625e63,
-      tip: { from: 0.7, color: 0x161d33 },
+      top: 0x516392,
+      flight: 0x44527a,
+      under: 0x9a9698,
+      tip: { from: 0.7, color: 0x35405e },
     },
     stroke: { arm: [8, 38], hand: [2, 42] },
+    blur: 1.3,
   },
 };
 
@@ -191,7 +207,8 @@ const getPose = ({ stroke }: IBirdLook, frame: number): IWingPose => {
   const pose = {
     arm: (arm + armSwing * Math.cos(phase)) * DEG,
     hand: (hand + handSwing * Math.cos(phase - 0.65)) * DEG,
-    fold: phase > Math.PI ? Math.sin(phase - Math.PI) ** 2 : 0,
+    // Half of the way up the wing is folded.
+    fold: Math.max(0, -Math.sin(phase)) ** 2,
   };
   if (!isOpening) return pose;
   return {
@@ -258,41 +275,110 @@ const getRibs = ({ wing }: IBirdLook, pose: IWingPose): IRib[] => {
   return ribs;
 };
 
-const drawWing = (
+/** From the front edge of the wing to the back one, side by side. */
+const BANDS = [
+  { from: 0, to: 0.32, part: 'top', light: 1.06 },
+  { from: 0.32, to: 0.64, part: 'top', light: 0.94 },
+  { from: 0.64, to: 1, part: 'flight', light: 0.88 },
+] as const;
+const COLOR_STOPS = 6;
+
+/** One pass over the wing: from the shoulder to the tip. */
+const paintWing = (
   ctx: CanvasRenderingContext2D,
-  look: IBirdLook,
-  pose: IWingPose,
+  { wing }: IBirdLook,
+  ribs: IRib[],
   side: 1 | -1,
 ): void => {
-  const { wing } = look;
-  const ribs = getRibs(look, pose);
   const at = ({ x, y, z, chord }: IRib, depth: number) =>
     project(x + chord * (0.35 - depth), y - chord * depth * 0.12, side * z);
+  const front = ribs.map((rib) => at(rib, 0));
+  const back = ribs.map((rib) => at(rib, 1));
 
-  for (let i = 0; i < WING_STEPS; i++) {
-    const place = (i + 0.5) / WING_STEPS;
-    const piece = (from: number, to: number) => [
-      at(ribs[i], from),
-      at(ribs[i + 1], from),
-      at(ribs[i + 1], to),
-      at(ribs[i], to),
-    ];
+  const [startX, startY] = front[0];
+  const [endX, endY] = front[WING_STEPS];
+  const reach = (endX - startX) ** 2 + (endY - startY) ** 2 || 1;
+  let last = 0;
+  const stops = Array.from({ length: COLOR_STOPS }, (_, k) => {
+    const i = Math.round((k / (COLOR_STOPS - 1)) * (WING_STEPS - 1));
+    const [a, b, d] = [front[i], front[i + 1], back[i]];
+    const [spanX, spanY] = [b[0] - a[0], b[1] - a[1]];
+    const [chordX, chordY] = [d[0] - a[0], d[1] - a[1]];
+    const size = Math.hypot(spanX, spanY) * Math.hypot(chordX, chordY) || 1;
+    const turn = ((spanX * chordY - spanY * chordX) * side) / size;
+    const along =
+      ((a[0] - startX) * (endX - startX) + (a[1] - startY) * (endY - startY)) /
+      reach;
+    last = Math.max(last, Math.min(1, along));
+    return {
+      along: last,
+      // Seen from above, from below or almost from its edge.
+      above: smoothstep(-0.25, 0.25, turn),
+      dark: smoothstep(
+        wing.tip.from - 0.16,
+        wing.tip.from + 0.06,
+        i / (WING_STEPS - 1),
+      ),
+    };
+  });
 
-    const [a, b, , d] = piece(0, 1);
-    const turn = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]);
-    const isTop = turn * side > 0;
-    const isTip = place > wing.tip.from;
-    const light = (isTop ? 1 : 0.8) * (side > 0 ? 1 : 0.86);
-
-    const front = isTip ? wing.tip.color : isTop ? wing.top : wing.under;
-    const back = isTip ? wing.tip.color : isTop ? wing.flight : wing.under;
-    fillShape(ctx, piece(0.5, 1), paint(back, light * 0.93));
-    fillShape(ctx, piece(0, 0.55), paint(front, light));
-
-    const { bar } = wing;
-    if (bar && isTop && place > bar.from && place < bar.to)
-      fillShape(ctx, piece(0.62, 0.84), paint(bar.color, light));
+  for (const { from, to, part, light } of BANDS) {
+    const color = ctx.createLinearGradient(startX, startY, endX, endY);
+    for (const { along, above, dark } of stops) {
+      const shade = light * (0.84 + 0.2 * above) * (side > 0 ? 1 : 0.84);
+      color.addColorStop(
+        along,
+        mixPaint(
+          [wing.under, wing[part], wing.tip.color],
+          [above, dark],
+          shade,
+        ),
+      );
+    }
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ribs.forEach((rib) => ctx.lineTo(...at(rib, from)));
+    for (let i = WING_STEPS; i >= 0; i--) {
+      // The feathers of the hand stand a little apart.
+      const isShort = to === 1 && i % 2 === 1 && i / WING_STEPS > WRIST.from;
+      ctx.lineTo(...at(ribs[i], isShort ? 0.9 : to));
+    }
+    ctx.fill();
   }
+
+  const { bar } = wing;
+  if (!bar || stops[1].above < 0.5) return;
+  const inBar = ribs.filter((_, i) => {
+    const place = i / WING_STEPS;
+    return place > bar.from && place < bar.to;
+  });
+  ctx.fillStyle = paint(bar.color, 0.9);
+  ctx.beginPath();
+  inBar.forEach((rib) => ctx.lineTo(...at(rib, 0.68)));
+  inBar.reverse().forEach((rib) => ctx.lineTo(...at(rib, 0.84)));
+  ctx.fill();
+};
+
+/** A fast wing is seen in all the places it goes through at once. */
+const drawWing = (
+  ctx: CanvasRenderingContext2D,
+  layer: CanvasRenderingContext2D,
+  look: IBirdLook,
+  frame: number,
+  side: 1 | -1,
+): void => {
+  if (frame >= FLAP_FRAMES) {
+    paintWing(ctx, look, getRibs(look, getPose(look, frame)), side);
+    return;
+  }
+  layer.clearRect(0, 0, CELL, CELL);
+  layer.globalCompositeOperation = 'lighter';
+  layer.globalAlpha = 1 / BLUR_STEPS;
+  for (let i = 0; i < BLUR_STEPS; i++) {
+    const shift = (i / (BLUR_STEPS - 1) - 0.5) * look.blur;
+    paintWing(layer, look, getRibs(look, getPose(look, frame + shift)), side);
+  }
+  ctx.drawImage(layer.canvas, 0, 0);
 };
 
 const drawTail = (
@@ -366,37 +452,49 @@ const drawBody = (ctx: CanvasRenderingContext2D, look: IBirdLook): void => {
   ctx.fillRect(0, 0, CELL, CELL);
 
   for (const { from, to, color } of look.patches) {
-    const [left] = project(from, 0, 0);
-    const [right] = project(to, 0, 0);
-    ctx.fillStyle = paint(color);
+    const [left] = project(from - SOFT_EDGE, 0, 0);
+    const [right] = project(to + SOFT_EDGE, 0, 0);
+    const soft = (2 * SOFT_EDGE) / (to - from + 2 * SOFT_EDGE);
+    const patch = ctx.createLinearGradient(left, 0, right, 0);
+    patch.addColorStop(0, paint(color, 1, 0));
+    patch.addColorStop(Math.min(0.5, soft), paint(color));
+    patch.addColorStop(Math.max(0.5, 1 - soft), paint(color));
+    patch.addColorStop(1, paint(color, 1, 0));
+    ctx.fillStyle = patch;
     ctx.fillRect(left, 0, right - left, CELL);
   }
 
   const shade = ctx.createLinearGradient(0, top, 0, bottom);
-  shade.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-  shade.addColorStop(0.4, 'rgba(255, 255, 255, 0)');
-  shade.addColorStop(0.55, 'rgba(20, 28, 45, 0)');
-  shade.addColorStop(1, 'rgba(20, 28, 45, 0.42)');
+  shade.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
+  shade.addColorStop(0.35, 'rgba(255, 255, 255, 0)');
+  shade.addColorStop(0.45, 'rgba(20, 26, 38, 0.06)');
+  shade.addColorStop(1, 'rgba(20, 26, 38, 0.34)');
   ctx.fillStyle = shade;
   ctx.fillRect(0, 0, CELL, CELL);
   ctx.restore();
 
   const [eyeX, eyeY] = project(headX - 0.07, beakY + 0.022, 0);
   ctx.beginPath();
-  ctx.arc(eyeX, eyeY, 1.1, 0, Math.PI * 2);
+  ctx.arc(eyeX, eyeY, 0.8, 0, Math.PI * 2);
   ctx.fillStyle = '#0d0d10';
   ctx.fill();
 };
 
-export const createBirdTextures = (type: BirdType): Texture[] =>
-  createSpriteSheet(
+export const createBirdTextures = (type: BirdType): Texture[] => {
+  const canvas = document.createElement('canvas');
+  canvas.width = CELL;
+  canvas.height = CELL;
+  const layer = canvas.getContext('2d');
+  if (!layer) throw new Error('Could not get 2d context');
+
+  return createSpriteSheet(
     { cell: CELL, columns: COLUMNS, frames: FRAMES },
     (ctx, frame) => {
       const look = LOOKS[type];
-      const pose = getPose(look, frame);
-      drawWing(ctx, look, pose, -1);
+      drawWing(ctx, layer, look, frame, -1);
       drawTail(ctx, look);
       drawBody(ctx, look);
-      drawWing(ctx, look, pose, 1);
+      drawWing(ctx, layer, look, frame, 1);
     },
   );
+};

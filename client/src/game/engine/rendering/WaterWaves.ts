@@ -2,6 +2,9 @@ export const MAX_WAVES = 12;
 
 const LIFE_SEC = { base: 1.2, perStrength: 4.6 };
 const SIZE = { base: 0.8, perStrength: 1 };
+/** How fast the first ring runs, and how wide it is: the shader has the same. */
+const SPEED = 56;
+const EDGE = 8;
 const JOIN_DISTANCE = 14;
 const JOIN_SEC = 0.35;
 
@@ -24,7 +27,7 @@ export class WaterWaves {
   private waves: IWave[] = [];
   /** x, y, age, power of every wave: goes to the shader as it is. */
   readonly data = new Float32Array(MAX_WAVES * 4);
-  /** Size and turn of every wave, then two empty places. */
+  /** Size, turn and reach of every wave, then an empty place. */
   readonly kinds = new Float32Array(MAX_WAVES * 4);
 
   add(x: number, y: number, strength: number, delay = 0): void {
@@ -66,8 +69,9 @@ export class WaterWaves {
       .forEach((wave, i) => {
         const { x, y, age, strength, turn } = wave;
         const size = SIZE.base + SIZE.perStrength * strength;
+        const reach = SPEED * age * Math.sqrt(size) + EDGE * size;
         this.data.set([x, y, age, getPower(wave)], i * 4);
-        this.kinds.set([size, turn], i * 4);
+        this.kinds.set([size, turn, reach], i * 4);
       });
   }
 }

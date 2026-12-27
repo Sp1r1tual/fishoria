@@ -1,6 +1,9 @@
-import { Container, Graphics, MeshSimple, Texture } from 'pixi.js';
+import { Container, MeshSimple, Texture } from 'pixi.js';
 
+import { toLight } from '../rendering/effect-mesh';
+import { LineRibbon, type BrightnessType } from '../rendering/LineRibbon';
 import {
+  createRodShadeTexture,
   createRodTexture,
   getHandleLength,
   getReelSeat,
@@ -9,28 +12,47 @@ import {
   ROD_LENGTH,
 } from '../rendering/rod-textures';
 import { createStripIndices } from '../rendering/strip';
+import { LineRope } from './LineRope';
 
 const LINE_WARN_TENSION = 0.55;
 const LINE_CRITICAL_TENSION = 0.8;
-const LINE_COLOR = 0x86;
+/** Thinner towards the water: it goes away from the eyes. */
+const LINE_WIDTH = { rod: 0.95, tip: 1.4, water: 0.8 };
+const GUIDE_SAG = 0.35;
+/** The tip is over the water between the shore, 1, and the float, 0. */
+const TIP_OVER_WATER = 0.34;
+const MAX_LINE_POINTS = 32;
 
-const getLineColor = (danger: number): number => {
-  const red = Math.round(LINE_COLOR + (0xff - LINE_COLOR) * danger);
-  const rest = Math.round(LINE_COLOR * (1 - danger));
-  return (red << 16) | (rest << 8) | rest;
-};
+/** The line shines a little even at night: its sag has to be seen. */
+const towardsWhite = (tint: number): number =>
+  ((tint >> 1) & 0x7f7f7f) + 0x808080;
 
 const BLANK_PIECES = 20;
 const ROWS = BLANK_PIECES + 2;
 
-export class RodEntity {
-  private readonly mesh = new MeshSimple({
+const createStrip = () =>
+  new MeshSimple({
     texture: Texture.EMPTY,
     vertices: new Float32Array(ROWS * 4),
     uvs: new Float32Array(ROWS * 4),
     indices: createStripIndices(ROWS),
   });
-  private lineGfx: Graphics;
+
+interface IRodCallbacks {
+  getBrightness: BrightnessType;
+  /** A drop falls off the line. */
+  onDrip: (x: number, y: number, fall: number) => void;
+}
+
+export class RodEntity {
+  private readonly view = new Container();
+  /** A soft shade around the rod parts it from what is behind it. */
+  private readonly shade = createStrip();
+  private readonly mesh = createStrip();
+  private readonly guideLine: LineRibbon;
+  private readonly castLine: LineRibbon;
+  private readonly rope: LineRope;
+  private readonly getBrightness: BrightnessType;
   private rodId: string | null = null;
   private handleLength = 0;
   private linePlaces: { at: number; offset: number }[] = [];
@@ -46,10 +68,14 @@ export class RodEntity {
   isCast = false;
   scale = 1.0;
 
-  constructor(parent: Container) {
-    this.lineGfx = new Graphics();
-    parent.addChild(this.lineGfx);
-    parent.addChild(this.mesh);
+  constructor(parent: Container, { getBrightness, onDrip }: IRodCallbacks) {
+    this.getBrightness = getBrightness;
+    this.rope = new LineRope(onDrip);
+    this.castLine = new LineRibbon(this.view, MAX_LINE_POINTS);
+    this.view.addChild(this.shade);
+    this.guideLine = new LineRibbon(this.view, MAX_LINE_POINTS);
+    this.view.addChild(this.mesh);
+    parent.addChild(this.view);
   }
 
   setModel(rodId: string): void {
@@ -59,11 +85,16 @@ export class RodEntity {
     this.linePlaces = [getReelSeat(rodId), ...getRodGuides(rodId)];
     this.guidePoints = this.linePlaces.map(() => ({ x: 0, y: 0 }));
 
-    const previous = this.mesh.texture;
-    this.mesh.texture = createRodTexture(rodId);
+    this.paint(this.mesh, createRodTexture(rodId));
+    this.paint(this.shade, createRodShadeTexture(rodId));
+  }
+
+  private paint(strip: MeshSimple, texture: Texture): void {
+    const previous = strip.texture;
+    strip.texture = texture;
     if (previous !== Texture.EMPTY) previous.destroy(true);
 
-    const uvs = this.mesh.geometry.getBuffer('aUV');
+    const uvs = strip.geometry.getBuffer('aUV');
     for (let row = 0; row < ROWS; row++) {
       const along = this.getRowPlace(row) / ROD_LENGTH;
       uvs.data.set([along, 0, along, 1], row * 4);
@@ -71,16 +102,17 @@ export class RodEntity {
     uvs.update();
   }
 
-  setVisible(visible: boolean): void {
-    this.mesh.visible = visible;
-    this.lineGfx.visible = visible;
+  setVisible(isVisible: boolean): void {
+    this.view.visible = isVisible;
   }
 
   setTint(tint: number): void {
     this.mesh.tint = tint;
+    this.lineLight = toLight(towardsWhite(tint));
   }
 
   update(
+    dt: number,
     baseX: number,
     baseY: number,
     aimX: number,
@@ -105,11 +137,15 @@ export class RodEntity {
 
     if (!this.rodId) return;
     this.bendRod();
-    this.drawLine();
+    this.drawLine(dt);
   }
 
   private guidePoints: { x: number; y: number }[] = [];
-  private internalPoints: { x: number; y: number }[] = [];
+  private readonly guided = Array.from({ length: MAX_LINE_POINTS }, () => ({
+    x: 0,
+    y: 0,
+  }));
+  private lineLight: [number, number, number] = [1, 1, 1];
 
   public get tipX(): number {
     const dx = this.aimX - this.baseX;
@@ -158,7 +194,8 @@ export class RodEntity {
 
     const slopeX = dx + bendSlope;
     const length = Math.sqrt(slopeX * slopeX + dy * dy) || 1;
-    const side = (offset * this.scale * dir) / length;
+    // On a small screen a rod would be thinner than the eye can follow.
+    const side = (offset * Math.sqrt(this.scale) * dir) / length;
     out.x = this.baseX + dx * along + bend - dy * side;
     out.y = this.baseY + dy * along + slopeX * side;
   }
@@ -167,6 +204,7 @@ export class RodEntity {
 
   private bendRod(): void {
     const positions = this.mesh.geometry.getBuffer('aPosition');
+    const shades = this.shade.geometry.getBuffer('aPosition');
     const { edge } = this;
     for (let row = 0; row < ROWS; row++) {
       const at = this.getRowPlace(row);
@@ -176,14 +214,14 @@ export class RodEntity {
         positions.data[row * 4 + i * 2 + 1] = edge.y;
       });
     }
+    shades.data.set(positions.data);
 
     this.linePlaces.forEach(({ at, offset }, i) =>
       this.placeOnRod(at, offset, this.guidePoints[i]),
     );
   }
 
-  private drawLine(): void {
-    this.lineGfx.clear();
+  private drawLine(dt: number): void {
     const danger = Math.max(
       0,
       Math.min(
@@ -192,85 +230,58 @@ export class RodEntity {
           (LINE_CRITICAL_TENSION - LINE_WARN_TENSION),
       ),
     );
-    const color = getLineColor(danger);
+    this.guideLine.setLook(this.lineLight, danger);
+    this.castLine.setLook(this.lineLight, danger);
 
-    this.lineGfx.moveTo(this.guidePoints[0].x, this.guidePoints[0].y);
-
-    for (let i = 1; i < this.guidePoints.length; i++) {
-      const p1 = this.guidePoints[i - 1];
-      const p2 = this.guidePoints[i];
-      const mx = (p1.x + p2.x) / 2;
-      const span = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-      const my = (p1.y + p2.y) / 2 + this.lineSlack * 0.35 * span;
-      this.lineGfx.quadraticCurveTo(mx, my, p2.x, p2.y);
-    }
-
-    if (this.isCast) {
-      const tip = this.guidePoints[this.guidePoints.length - 1];
-      const dx = this.hookX - tip.x;
-      const dy = this.hookY - tip.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      if (dist > 1) {
-        const finalSlack = this.lineSlack * 90 * this.scale;
-
-        this.lineGfx.moveTo(tip.x, tip.y);
-
-        const segments = 12;
-        while (this.internalPoints.length < segments) {
-          this.internalPoints.push({ x: 0, y: 0 });
-        }
-
-        for (let i = 1; i <= segments; i++) {
-          const t = i / segments;
-          let px = tip.x + dx * t;
-          let py = tip.y + dy * t;
-          const sag = Math.sin(t * Math.PI) * finalSlack;
-
-          let nx = -dy / dist;
-          let ny = dx / dist;
-          if (ny < 0) {
-            nx = -nx;
-            ny = -ny;
-          }
-
-          px += nx * sag;
-          py += ny * sag;
-
-          const p = this.internalPoints[i - 1];
-          p.x = px;
-          p.y = py;
-        }
-
-        for (let i = 1; i < segments; i++) {
-          const p0 = this.internalPoints[i - 1];
-          const p1 = this.internalPoints[i];
-          const mx = (p0.x + p1.x) / 2;
-          const my = (p0.y + p1.y) / 2;
-          this.lineGfx.quadraticCurveTo(p0.x, p0.y, mx, my);
-        }
-        this.lineGfx.lineTo(this.hookX, this.hookY);
+    const width = Math.sqrt(this.scale);
+    const { guidePoints, guided } = this;
+    // Two points for every stretch between the rings: its end and its sag.
+    let count = 0;
+    guidePoints.forEach((point, i) => {
+      if (i > 0) {
+        const last = guidePoints[i - 1];
+        const span = Math.hypot(point.x - last.x, point.y - last.y);
+        const middle = guided[count++];
+        middle.x = (last.x + point.x) / 2;
+        middle.y =
+          (last.y + point.y) / 2 + (this.lineSlack * GUIDE_SAG * span) / 2;
       }
-    }
-
-    const baseWidth = 1.2;
-    const lineWidth = baseWidth * this.scale;
-    const finalAlpha = 0.85 + 0.1 * danger;
-
-    this.lineGfx.stroke({
-      width: lineWidth,
-      color,
-      alpha: finalAlpha,
-      cap: 'round',
-      join: 'round',
+      Object.assign(guided[count++], point);
     });
+    this.guideLine.draw(
+      guided.slice(0, count),
+      [LINE_WIDTH.rod * width, LINE_WIDTH.rod * width],
+      this.getBrightness,
+    );
+
+    this.castLine.setVisible(this.isCast);
+    if (!this.isCast) {
+      this.rope.clear();
+      return;
+    }
+    this.rope.update(dt, {
+      tip: guidePoints[guidePoints.length - 1],
+      knot: { x: this.hookX, y: this.hookY },
+      nearY: this.hookY + (this.baseY - this.hookY) * TIP_OVER_WATER,
+      slack: this.lineSlack,
+      scale: this.scale,
+    });
+    this.castLine.draw(
+      this.rope.points,
+      [LINE_WIDTH.tip * width, LINE_WIDTH.water * width],
+      this.getBrightness,
+    );
   }
 
   destroy(): void {
-    const { texture, geometry } = this.mesh;
-    this.mesh.destroy();
-    geometry.destroy(true);
-    if (texture !== Texture.EMPTY) texture.destroy(true);
-    this.lineGfx.destroy();
+    for (const strip of [this.mesh, this.shade]) {
+      const { texture, geometry } = strip;
+      strip.destroy();
+      geometry.destroy(true);
+      if (texture !== Texture.EMPTY) texture.destroy(true);
+    }
+    this.guideLine.destroy();
+    this.castLine.destroy();
+    this.view.destroy();
   }
 }

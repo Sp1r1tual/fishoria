@@ -10,14 +10,19 @@ export const GEAR_WEAR = {
 } as const;
 
 export const CATCH_RESULT = {
-  weightDistributionPower: 2.2,
+  /**
+   * How quickly fish get rarer towards the biggest weight of the species. With
+   * 6 every fifth has a medal, one of 15 a silver or a gold one and one of 90
+   * a gold one. The price of a kilogram is made for it.
+   */
+  bigFishRarity: 6,
 
   /**
    * Share of the biggest weight of the species from which a fish gets its
-   * medal; a lighter one gets none. The server counts gold as a trophy.
+   * medal; a lighter one gets none. Any medal is a trophy for the server.
    */
   medals: {
-    bronze: 0.25,
+    bronze: 0.35,
     silver: 0.5,
     gold: 0.75,
   },
@@ -60,7 +65,7 @@ export const EXPERIENCE = {
 } as const;
 
 export const ECONOMY = {
-  baseFishPricePerKg: 7,
+  baseFishPricePerKg: 11,
 } as const;
 
 export const GAME_CHANCES = {

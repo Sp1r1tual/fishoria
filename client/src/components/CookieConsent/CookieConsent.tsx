@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
-import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
+import { DefaultButton } from '@/components/UI/buttons/DefaultButton/DefaultButton';
 
 import styles from './CookieConsent.module.css';
 
@@ -45,23 +45,22 @@ export function CookieConsent() {
       aria-label={t('cookie.title')}
     >
       <p className={styles['cookie-consent__text']}>
-        <span aria-hidden="true">🍪</span>{' '}
         <Trans
           t={t}
           i18nKey="cookie.description"
           components={{ privacy: <Link to="/privacy" /> }}
         />
       </p>
-      <WoodyButton
-        variant="green"
+      <DefaultButton
         size="sm"
         type="button"
         onClick={() => {
           localStorage.setItem(CONSENT_KEY, 'true');
           setIsVisible(false);
         }}
-        label={t('cookie.accept')}
-      />
+      >
+        {t('cookie.accept')}
+      </DefaultButton>
     </section>
   );
 }

@@ -222,7 +222,7 @@ describe('fight', () => {
       'a %s kg fish never breaks anything on a free line',
       (kg) => {
         const { share } = repeat(20, () => fight(kg, neverReel, { rig }));
-        expect(share('slack')).toBe(1);
+        expect(share('slack') + share('heavy')).toBeCloseTo(1);
       },
     );
 

@@ -18,6 +18,8 @@ export const STARTER_GEAR_ITEMS = [
   { itemType: 'reel', itemId: 'reel_handmade', condition: 100 },
   { itemType: 'line', itemId: 'line_thread', meters: 300 },
   { itemType: 'hook', itemId: 'hook_rusted' },
+  { itemType: 'hook', itemId: 'hook_rusted' },
+  { itemType: 'hook', itemId: 'hook_rusted' },
   { itemType: 'hook', itemId: 'lure_vibrotail' },
   { itemType: 'repair_kit', itemId: 'repair_kit', condition: 100 },
 ];

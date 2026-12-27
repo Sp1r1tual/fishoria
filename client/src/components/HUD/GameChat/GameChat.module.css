@@ -369,48 +369,37 @@
   }
 }
 
+/* The panel of a phone: the list takes all the height that is left. */
 @media (max-width: 1000px) {
-  .chat {
-    flex-basis: 230px;
-    font-size: 0.72rem;
-  }
-
-  .open {
-    flex-shrink: 0;
-  }
-
   .header {
-    height: 30px;
-  }
-
-  .online {
-    padding: 0 6px;
+    flex-shrink: 0;
+    height: 40px;
   }
 
   .toggle {
-    width: 32px;
+    width: 44px;
+  }
+
+  .window {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
   }
 
   .list {
-    gap: 3px;
-    height: 104px;
-    padding: 6px 8px;
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    padding: 7px 10px;
+  }
+
+  .form {
+    flex-shrink: 0;
   }
 
   .delete {
     width: 24px;
     margin-block: -2px;
-  }
-}
-
-@media (max-width: 760px) {
-  .chat:not(.open) .online {
-    display: none;
-  }
-}
-
-@media (max-height: 340px) {
-  .list {
-    height: 74px;
   }
 }

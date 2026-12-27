@@ -27,6 +27,8 @@
   min-height: calc(100vh - var(--top-bar));
   min-height: calc(100svh - var(--top-bar) - var(--safe-top));
   padding: 16px 0 calc(var(--top-bar) + 16px);
+  /* The link to it goes to the very top, over the header too. */
+  scroll-margin-top: 100vh;
 }
 
 .hero > :nth-child(1) {

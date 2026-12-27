@@ -73,9 +73,9 @@ export const FISH_SPECIES: Record<string, IFishSpeciesConfig> = {
       'Apex freshwater predator. Prefers ambush hunting in deeper, cooler water.',
     weightRange: { min: 0.5, max: 10 },
     activityByTimeOfDay: {
-      morning: 1.2,
+      morning: 1.1,
       day: 0.85,
-      evening: 1.1,
+      evening: 1.2,
       night: 0.35,
     },
     activityByWeather: { clear: 0.9, cloudy: 1.2, rain: 1.3 },

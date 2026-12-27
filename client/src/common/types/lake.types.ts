@@ -45,9 +45,28 @@ export interface ITimeOfDayLakeConfig {
 
 export type BirdType = 'gull' | 'duck' | 'pigeon' | 'swallow';
 
+/** All of it in shares of the picture. */
+export interface ISkyConfig {
+  /** Over what place of the shore the sun goes down. */
+  sunX: number;
+  /** The highest things on the shore, at even steps from left to right. */
+  skyline: readonly number[];
+  /** The place and the brightness of each, one after another. */
+  stars: readonly number[];
+}
+
+/** What the wind carries over the water by day. */
+export type DriftType = 'leaves' | 'fluff';
+
 export interface IEnvironmentConfig {
   waterBoundaryY: number;
   waterRippleScale?: number;
+  sky: ISkyConfig;
+  /** How many of them there are at night, 0–1. */
+  fireflies?: number;
+  drift?: DriftType;
+  /** At night this sea shines where it is touched. */
+  hasSeaGlow?: boolean;
   birds?: readonly BirdType[];
 }
 

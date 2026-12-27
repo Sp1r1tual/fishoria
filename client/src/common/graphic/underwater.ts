@@ -10,13 +10,7 @@ void main() {
   gl_Position = vec4(vec2(gl_VertexID % 2, gl_VertexID / 2) * 4.0 - 1.0, 0, 1);
 }`;
 
-/** Shafts of light from a sun over the water: each drifts and fades alone. */
-const LIGHT = `#version 300 es
-precision highp float;
-uniform vec2 size;
-uniform float scale, surface, time;
-out vec4 color;
-
+const NOISE = `
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -30,7 +24,16 @@ float noise(vec2 p) {
     mix(hash(i), hash(i + vec2(1, 0)), f.x),
     mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x),
     f.y);
-}
+}`;
+
+/** Shafts of light from a sun over the water: each drifts and fades alone. */
+const LIGHT = `#version 300 es
+precision highp float;
+uniform vec2 size;
+uniform float scale, screen, surface, time;
+out vec4 color;
+
+${NOISE}
 
 /** The light across the shafts: it drifts to one side and changes slowly. */
 float across(float a, float often, float drift) {
@@ -39,11 +42,11 @@ float across(float a, float often, float drift) {
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, size.y * scale - gl_FragCoord.y) / scale;
-  float depth = (p.y - surface) / size.y;
+  float depth = (p.y - surface) / screen;
   float under = max(depth, 0.0);
 
   // All the shafts come from one place over the water.
-  vec2 way = p - vec2(size.x * 0.36, surface - size.y * 0.78);
+  vec2 way = p - vec2(size.x * 0.36, surface - screen * 0.78);
   float a = atan(way.x, way.y);
 
   float wide = smoothstep(0.3, 0.92, across(a, 6.0, 0.03));
@@ -55,12 +58,40 @@ void main() {
   float shafts = wide * (0.22 + 1.5 * middle * (0.35 + fine)) + 0.5 * middle * fine;
 
   float reach = 0.4 + 0.8 * across(a, 14.0, 0.02);
-  float start = smoothstep(-0.4, 0.22, depth);
+  float start = smoothstep(0.0, 0.42, depth);
   float glow = exp(-under * 1.7) * exp(-a * a * 2.2);
 
   float light = start * (shafts * exp(-under / reach) * 0.42 + glow * 0.14);
   light = clamp(light + (hash(gl_FragCoord.xy + fract(time)) - 0.5) / 140.0, 0.0, 0.6);
   color = vec4(vec3(0.44, 0.78, 0.88) * light, light * 0.55);
+}`;
+
+/** The net of light that waves throw on the stones of the bottom. */
+const CAUSTICS = `#version 300 es
+precision highp float;
+uniform vec2 size;
+uniform float scale, floorTop, floorBottom, time;
+out vec4 color;
+${NOISE}
+
+float web(vec2 p) {
+  p += 0.45 * vec2(noise(p * 1.3 + time * 0.32), noise(p * 1.3 - time * 0.27 + 9.0));
+  float a = abs(noise(p + vec2(time * 0.11, 0.0)) - 0.5);
+  float b = abs(noise(p * 1.7 - vec2(3.0, time * 0.14)) - 0.5);
+  return pow(1.0 - 2.0 * min(a, b), 14.0);
+}
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, size.y * scale - gl_FragCoord.y) / scale;
+  float near = (p.y - floorTop) / (floorBottom - floorTop);
+  if (near < 0.0 || near > 1.0) discard;
+  // The bottom goes away from the eye.
+  float far = 1.0 / (near + 0.22);
+  vec2 place = vec2((p.x - size.x * 0.5) / 150.0 * far, far * 5.5);
+  float patches = smoothstep(0.35, 0.75, noise(place * 0.35 + time * 0.03));
+  float light = web(place) * (0.35 + 0.65 * patches);
+  light *= smoothstep(0.0, 0.3, near) * (1.0 - smoothstep(0.46, 0.84, near));
+  color = vec4(vec3(0.5, 0.86, 0.8) * light * 0.3, light * 0.09);
 }`;
 
 const FISH_VERTEX = `#version 300 es
@@ -86,10 +117,57 @@ void main() {
   color = vec4(mix(fish.rgb * light, water * fish.a, haze), fish.a);
 }`;
 
+/** Bubbles of a piece of water two screens high; the pieces repeat. */
+const BUBBLES = 44;
+
+const BUBBLE_VERTEX = `#version 300 es
+uniform vec2 size;
+uniform float scale, screen, surface, time;
+uniform int first, many;
+out float shown;
+out float pixels;
+void main() {
+  int id = gl_VertexID % ${BUBBLES};
+  float piece = float(gl_VertexID / ${BUBBLES} + first);
+  vec4 chance = fract(sin(float(id + 1) * vec4(12.99, 78.23, 37.72, 93.99)) * 4375.85);
+  float rise = time * mix(0.022, 0.046, chance.z);
+  vec2 place = vec2(
+    chance.x * size.x + sin(time * 0.5 + chance.w * 6.28) * 9.0,
+    surface + (piece + fract(chance.y - rise)) * screen * 2.0);
+  shown = id < many ? smoothstep(surface, surface + 90.0, place.y) : 0.0;
+  pixels = mix(6.0, 18.0, chance.w) * scale;
+  gl_PointSize = pixels;
+  gl_Position = vec4(place / size * vec2(2, -2) + vec2(-1, 1), 0, 1);
+}`;
+
+const BUBBLE_FRAGMENT = `#version 300 es
+precision highp float;
+in float shown;
+in float pixels;
+out vec4 color;
+void main() {
+  float edge = length(gl_PointCoord - 0.5) * 2.0;
+  float glint = distance(gl_PointCoord, vec2(0.34, 0.3));
+  vec4 rim = vec4(0.59, 0.88, 1, 1) * mix(0.07, 0.3, smoothstep(0.55, 1.0, edge));
+  vec4 bubble = mix(vec4(0.55), rim, smoothstep(0.07, 0.22, glint));
+  color = bubble * shown * 0.8 * (1.0 - smoothstep(1.0 - 3.0 / pixels, 1.0, edge));
+}`;
+
+interface IWaterLevels {
+  surface: number;
+  /** The fish of the open water stay over it. */
+  end: number;
+  bottom: number;
+  /** How high the stones are seen over `bottom`; 0 when there are none. */
+  floor: number;
+}
+
 interface IShoal {
   picture: string;
-  /** In screens under the surface; a negative one is in px over the bottom. */
-  depth: number;
+  /** In screens under the surface. */
+  depth?: number;
+  /** Or in px over the bottom. */
+  overBottom?: number;
   length: number;
   /** In px per second. */
   speed: number;
@@ -105,7 +183,7 @@ const ALONE = [[0, 0]] as const;
 const SHOALS: readonly IShoal[] = [
   {
     picture: pike,
-    depth: 0.02,
+    depth: 0.12,
     length: 300,
     speed: 34,
     haze: 0.6,
@@ -143,7 +221,7 @@ const SHOALS: readonly IShoal[] = [
   },
   {
     picture: roach,
-    depth: -560,
+    overBottom: 560,
     length: 92,
     speed: 36,
     haze: 0.62,
@@ -158,7 +236,7 @@ const SHOALS: readonly IShoal[] = [
   },
   {
     picture: catfish,
-    depth: -325,
+    overBottom: 325,
     length: 400,
     speed: 21,
     haze: 0.42,
@@ -169,6 +247,8 @@ const SHOALS: readonly IShoal[] = [
 
 const SEGMENTS = 22;
 const FLOATS = 5;
+/** From the middle of a shoal to `end`, with the fade of the landscape. */
+const END_MARGIN = 230;
 
 const compile = (gl: WebGL2RenderingContext, sources: [string, string]) => {
   const program = gl.createProgram();
@@ -203,6 +283,7 @@ const load = (gl: WebGL2RenderingContext, src: string) => {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     state.ratio = image.naturalHeight / image.naturalWidth;
   };
+  image.fetchPriority = 'low';
   image.src = src;
   return state;
 };
@@ -214,8 +295,23 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
 
   const light = compile(gl, [FULL_SCREEN, LIGHT]);
   const body = compile(gl, [FISH_VERTEX, FISH_FRAGMENT]);
+  const caustics = compile(gl, [FULL_SCREEN, CAUSTICS]);
+  const causticsSize = caustics.uniform('size');
+  const causticsScale = caustics.uniform('scale');
+  const causticsTop = caustics.uniform('floorTop');
+  const causticsBottom = caustics.uniform('floorBottom');
+  const causticsTime = caustics.uniform('time');
+  const bubble = compile(gl, [BUBBLE_VERTEX, BUBBLE_FRAGMENT]);
+  const bubbleSize = bubble.uniform('size');
+  const bubbleScale = bubble.uniform('scale');
+  const bubbleScreen = bubble.uniform('screen');
+  const bubbleSurface = bubble.uniform('surface');
+  const bubbleTime = bubble.uniform('time');
+  const bubbleFirst = bubble.uniform('first');
+  const bubbleMany = bubble.uniform('many');
   const lightSize = light.uniform('size');
   const lightScale = light.uniform('scale');
+  const lightScreen = light.uniform('screen');
   const lightSurface = light.uniform('surface');
   const lightTime = light.uniform('time');
   const bodySize = body.uniform('size');
@@ -245,6 +341,7 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
 
   let width = 0;
   let height = 0;
+  let screen = 1;
   let scale = 1;
   let time = 0;
 
@@ -277,8 +374,7 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
   const drawFish = (
     fish: (typeof swimmers)[number],
     index: number,
-    surface: number,
-    bottom: number,
+    { surface, end, bottom }: IWaterLevels,
   ) => {
     const picture = pictures.get(fish.picture);
     if (!picture?.ratio) return;
@@ -290,14 +386,11 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
       (1 - ((index * 0.37) % 0.22));
     const wander = time * 0.4 + index * 2.1 + fish.length;
     const level =
-      fish.depth < 0 ? bottom + fish.depth : surface + fish.depth * height;
-    // The fish are farther than the page and move past slower.
+      fish.overBottom === undefined
+        ? Math.min(surface + (fish.depth ?? 0) * screen, end - END_MARGIN)
+        : bottom - fish.overBottom;
     const y =
-      height / 2 +
-      (level - height / 2) * (fish.depth < 0 ? 1 : 0.9) +
-      fish.lift +
-      placeY * length +
-      Math.sin(wander) * length * 0.07;
+      level + fish.lift + placeY * length + Math.sin(wander) * length * 0.07;
     if (y < -length || y > height + length) return;
 
     const x =
@@ -322,7 +415,7 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
       }
     }
 
-    const deep = Math.min(1, Math.max(0, (level - surface) / height / 1.5));
+    const deep = Math.min(1, Math.max(0, (level - surface) / screen / 1.5));
     gl.uniform3f(
       bodyWater,
       0.05 - 0.025 * deep,
@@ -335,8 +428,43 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2);
   };
 
+  const drawCaustics = ({ bottom, floor }: IWaterLevels) => {
+    if (!floor || bottom - floor > height) return;
+    gl.useProgram(caustics.program);
+    gl.bindVertexArray(empty);
+    gl.uniform2f(causticsSize, width, height);
+    gl.uniform1f(causticsScale, scale);
+    gl.uniform1f(causticsTop, bottom - floor);
+    gl.uniform1f(causticsBottom, bottom);
+    gl.uniform1f(causticsTime, time);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  const drawBubbles = ({ surface, bottom }: IWaterLevels) => {
+    // On a phone on its side they would crowd in a low piece.
+    const pace = Math.max(screen, 700);
+    const piece = pace * 2;
+    const first = Math.max(0, Math.floor(-surface / piece));
+    const last = Math.floor((Math.min(height, bottom) - surface) / piece);
+    if (last < first) return;
+
+    gl.useProgram(bubble.program);
+    gl.bindVertexArray(empty);
+    gl.uniform2f(bubbleSize, width, height);
+    gl.uniform1f(bubbleScale, scale);
+    gl.uniform1f(bubbleScreen, pace);
+    gl.uniform1f(bubbleSurface, surface);
+    gl.uniform1f(bubbleTime, time);
+    gl.uniform1i(bubbleFirst, first);
+    // The same water, however narrow the screen is.
+    gl.uniform1i(bubbleMany, BUBBLES * Math.min(1, 0.25 + width / 1600));
+    gl.drawArrays(gl.POINTS, 0, (last - first + 1) * BUBBLES);
+  };
+
   return {
-    resize(newWidth: number, newHeight: number) {
+    /** The canvas is higher than the screen: see `useUnderwater`. */
+    resize(newWidth: number, newHeight: number, newScreen: number) {
+      screen = newScreen;
       width = newWidth;
       height = newHeight;
       scale = Math.min(window.devicePixelRatio || 1, 1.5, 1800 / width);
@@ -345,8 +473,9 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
 
-    /** `surface` and `bottom` of the water, in px from the top of the screen. */
-    draw(deltaTime: number, surface: number, bottom: number) {
+    /** The levels are in px from the top of the canvas. */
+    draw(deltaTime: number, levels: IWaterLevels) {
+      const { surface } = levels;
       if (!width || gl.isContextLost()) return;
       time += deltaTime;
       swim(deltaTime);
@@ -354,19 +483,23 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
+      drawCaustics(levels);
+
       gl.useProgram(body.program);
       gl.bindVertexArray(strip);
       gl.uniform2f(bodySize, width, height);
       for (const fish of swimmers) {
-        fish.places.forEach((_, i) => drawFish(fish, i, surface, bottom));
+        fish.places.forEach((_, i) => drawFish(fish, i, levels));
       }
+      drawBubbles(levels);
 
       // Deeper than this the light does not come.
-      if (surface < -3 * height) return;
+      if (surface < -3 * screen) return;
       gl.useProgram(light.program);
       gl.bindVertexArray(empty);
       gl.uniform2f(lightSize, width, height);
       gl.uniform1f(lightScale, scale);
+      gl.uniform1f(lightScreen, screen);
       gl.uniform1f(lightSurface, surface);
       gl.uniform1f(lightTime, time);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

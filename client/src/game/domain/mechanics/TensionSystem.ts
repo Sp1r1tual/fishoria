@@ -172,12 +172,13 @@ export class TensionSystem {
       ),
     );
 
-    if (escapeProgress >= TENSION.escapeThreshold || isShakenOut(params)) {
+    const isTooHeavy = isShakenOut(params);
+    if (escapeProgress >= TENSION.escapeThreshold || isTooHeavy) {
       return {
         ...current,
         value: 0,
         isEscaped: true,
-        escapeReason: 'slack',
+        escapeReason: isTooHeavy ? 'heavy' : 'slack',
         escapeProgress,
       };
     }

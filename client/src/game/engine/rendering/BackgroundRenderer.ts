@@ -1,95 +1,76 @@
-import {
-  Assets,
-  Container,
-  Graphics,
-  Rectangle,
-  Sprite,
-  Texture,
-} from 'pixi.js';
+import { Container, Graphics, Texture, type Renderer } from 'pixi.js';
 
 import type { ILakeConfig, TimeOfDayType, WeatherType } from '@/common/types';
 
-import { MorningMist } from './MorningMist';
+import {
+  getBackground,
+  getLightMap,
+  loadBackground,
+  type ILightMap,
+} from './background-textures';
+import { LakePicture } from './LakePicture';
+import { getMistStrength, MorningMist } from './MorningMist';
 import { SceneLight } from './SceneLight';
-import { WaterFilter } from './WaterFilter';
+import { WaterMirror } from './WaterMirror';
 
 const PICTURE_FADE_SEC = 5;
+const UNKNOWN_BRIGHTNESS = 0.3;
 
 const getMirrorAlpha = (rippleScale: number): number =>
   Math.max(0.08, 0.42 - (rippleScale - 6) * 0.17);
 
-const toWaterX = (x: number): number => (x <= 0.02 ? 0 : x >= 0.98 ? 1 : x);
-
 export class BackgroundRenderer {
-  readonly underwater = new Container();
-  readonly reflections = new Container();
   shoreY = 0;
-  private bgSprite: Sprite;
-  private waterGfx: Graphics;
-  private obstacleGfx: Graphics;
-  private config: ILakeConfig;
-  private light = new SceneLight();
-  private width = 0;
-  private height = 0;
+  private screen = { width: 1, height: 1 };
+  private readonly config: ILakeConfig;
+  private readonly waterGfx = new Graphics({ visible: false });
+  private readonly obstacleGfx = new Graphics({ visible: false });
+  private readonly mirror = new WaterMirror();
+  private readonly picture: LakePicture;
+  private readonly light = new SceneLight();
+  private readonly mist: MorningMist;
+  private texture = Texture.EMPTY;
+  private lightMap: ILightMap | null = null;
+  private oldLightMap: ILightMap | null = null;
+  private oldShare = 0;
   private wantedUrl: string | null = null;
-  private isDestroyed = false;
-
-  private waterContainer: Container;
-  private waterBgSprite: Sprite;
-  private oldBgSprite: Sprite;
-  private oldWaterSprite: Sprite;
-  private waterMaskGfx: Graphics;
-  private waterFilter: WaterFilter;
-  private mist: MorningMist;
+  private isNight = false;
+  private wasNight = false;
   private weather: WeatherType = 'clear';
+  private isDestroyed = false;
 
   constructor(bgLayer: Container, config: ILakeConfig) {
     this.config = config;
-    this.bgSprite = new Sprite();
-    this.waterContainer = new Container();
-    this.waterBgSprite = new Sprite();
-    this.oldBgSprite = new Sprite();
-    this.oldWaterSprite = new Sprite();
-    this.oldBgSprite.visible = false;
-    this.oldWaterSprite.visible = false;
-    this.waterGfx = new Graphics();
-    this.waterMaskGfx = new Graphics();
-    this.obstacleGfx = new Graphics();
-    this.waterGfx.visible = false;
-    this.obstacleGfx.visible = false;
-
-    this.waterContainer.mask = this.waterMaskGfx;
-    this.waterContainer.addChild(this.waterBgSprite);
-    this.waterContainer.addChild(this.oldWaterSprite);
-    this.waterContainer.addChild(this.underwater);
-    this.waterContainer.addChild(this.reflections);
-
-    bgLayer.addChild(this.bgSprite);
-    bgLayer.addChild(this.oldBgSprite);
-    bgLayer.addChild(this.waterContainer);
-    bgLayer.addChild(this.waterGfx);
-    bgLayer.addChild(this.waterMaskGfx);
-    bgLayer.addChild(this.obstacleGfx);
-
-    const rippleScale = this.config.environment.waterRippleScale ?? 6;
-    this.reflections.alpha = getMirrorAlpha(rippleScale);
-    this.waterFilter = new WaterFilter(rippleScale);
-    this.waterContainer.filters = [this.waterFilter];
+    this.picture = new LakePicture(bgLayer, config, this.mirror);
+    bgLayer.addChild(this.waterGfx, this.obstacleGfx);
+    this.reflections.alpha = getMirrorAlpha(
+      config.environment.waterRippleScale ?? 6,
+    );
     this.mist = new MorningMist(bgLayer);
   }
 
-  addWave(x: number, y: number, strength: number, delay = 0): void {
-    this.waterFilter.waves.add(x, y, strength, delay);
+  get underwater(): Container {
+    return this.mirror.underwater;
   }
 
-  setBackgroundTexture(url: string): void {
+  get reflections(): Container {
+    return this.mirror.reflections;
+  }
+
+  addWave(x: number, y: number, strength: number, delay = 0): void {
+    this.picture.waves.add(x, y, strength, delay);
+  }
+
+  setPicture(timeOfDay: TimeOfDayType): void {
+    const url = this.config.timeOfDayConfig[timeOfDay].bgImageUrl;
     this.wantedUrl = url;
 
-    if (!Assets.cache.has(url)) {
-      Assets.load(url)
+    const texture = getBackground(url);
+    if (!texture) {
+      loadBackground(url)
         .then(() => {
           if (!this.isDestroyed && this.wantedUrl === url) {
-            this.setBackgroundTexture(url);
+            this.setPicture(timeOfDay);
           }
         })
         .catch((error) =>
@@ -97,33 +78,17 @@ export class BackgroundRenderer {
         );
       return;
     }
+    if (texture === this.texture) return;
 
-    const tex: Texture = Assets.get(url);
-    const old = this.bgSprite.texture;
-    if (tex === old) return;
-
-    if (old !== Texture.EMPTY) {
-      for (const sprite of [this.oldBgSprite, this.oldWaterSprite]) {
-        sprite.texture = old;
-        sprite.alpha = 1;
-        sprite.visible = true;
-      }
-    }
-    this.bgSprite.texture = tex;
-    this.waterBgSprite.texture = tex;
-    this.fitPictures();
-  }
-
-  private fitPictures(): void {
-    if (!this.width || !this.height) return;
-    for (const sprite of [
-      this.bgSprite,
-      this.waterBgSprite,
-      this.oldBgSprite,
-      this.oldWaterSprite,
-    ]) {
-      sprite.setSize(this.width, this.height);
-    }
+    const old = this.texture;
+    this.oldShare = old === Texture.EMPTY ? 0 : 1;
+    this.texture = texture;
+    this.oldLightMap = this.lightMap;
+    this.lightMap = getLightMap(texture);
+    this.wasNight = this.isNight;
+    this.isNight = timeOfDay === 'night';
+    this.light.changePicture();
+    this.picture.setPictures(texture, old);
   }
 
   drawBackground(
@@ -132,78 +97,111 @@ export class BackgroundRenderer {
     timeOfDay: TimeOfDayType,
     weather: WeatherType = 'clear',
   ): void {
-    const tod = this.config.timeOfDayConfig[timeOfDay];
-    this.width = W;
-    this.height = H;
-    this.fitPictures();
-
     this.weather = weather;
-    this.light.set(timeOfDay, weather);
-    this.applyLight();
-    this.waterFilter.setConditions(timeOfDay, weather);
 
     this.waterGfx.clear();
-    this.waterMaskGfx.clear();
     const area = this.config.allowedCastArea;
     let waterY = Math.round(this.config.environment.waterBoundaryY * H);
     if (area.type === 'polygon' && area.points) {
       this.waterGfx.poly(area.points.flatMap((p) => [p.x * W, p.y * H]));
-      this.waterMaskGfx.poly(
-        area.points.flatMap((p) => [toWaterX(p.x) * W, p.y * H]),
-      );
       waterY = Math.floor(Math.min(...area.points.map((p) => p.y)) * H);
     } else {
-      const waterH = H - waterY;
-      this.waterGfx.rect(0, waterY, W, waterH);
-      this.waterMaskGfx.rect(0, waterY, W, waterH);
+      this.waterGfx.rect(0, waterY, W, H - waterY);
     }
+    this.waterGfx.fill({
+      color: this.config.timeOfDayConfig[timeOfDay].waterColor,
+      alpha: weather === 'rain' ? 0.5 : weather === 'cloudy' ? 0.4 : 0.3,
+    });
 
-    this.waterMaskGfx.fill({ color: 0xffffff, alpha: 1 });
-
-    const waterAlpha =
-      weather === 'rain' ? 0.5 : weather === 'cloudy' ? 0.4 : 0.3;
-    this.waterGfx.fill({ color: tod.waterColor, alpha: waterAlpha });
-
-    this.waterContainer.filterArea = new Rectangle(0, waterY, W, H - waterY);
-    this.waterFilter.setArea(waterY, W, H - waterY);
+    this.picture.resize(W, H, waterY);
+    this.mirror.resize(W, H, waterY);
     this.mist.resize(W, H, waterY);
     this.shoreY = waterY;
+    this.screen = { width: W, height: H };
   }
 
-  private applyLight(): void {
-    const tint = this.light.sceneTint;
-    this.bgSprite.tint = tint;
-    this.waterBgSprite.tint = tint;
-    this.oldBgSprite.tint = tint;
-    this.oldWaterSprite.tint = tint;
+  /** The picture that is shown now. */
+  get shownPicture(): Texture {
+    return this.texture;
   }
 
+  /** How much of the night picture is seen, 0–1. */
+  get nightShare(): number {
+    if (this.isNight) return 1 - this.oldShare;
+    return this.wasNight ? this.oldShare : 0;
+  }
+
+  /** How bright the sea shines where it is touched, 0–1. */
+  get seaGlow(): number {
+    return this.config.environment.hasSeaGlow ? this.nightShare : 0;
+  }
+
+  /** The light over the picture; the night one is dark as it is. */
   get sceneTint(): number {
-    return this.light.sceneTint;
+    return this.light.getSceneTint(this.oldShare);
   }
 
+  /** The light over everything that is drawn as it looks by day. */
   get rodTint(): number {
     return this.light.rodTint;
   }
 
+  /** How bright the lake is behind a place of the screen, 0–1. */
+  getBrightness(x: number, y: number): number {
+    const read = (map: ILightMap | null): number => {
+      if (!map) return UNKNOWN_BRIGHTNESS;
+      const { columns, rows, values } = map;
+      const across = (x / this.screen.width) * columns - 0.5;
+      const down = (y / this.screen.height) * rows - 0.5;
+      const column = Math.max(0, Math.min(columns - 2, Math.floor(across)));
+      const row = Math.max(0, Math.min(rows - 2, Math.floor(down)));
+      const [h, v] = [across - column, down - row].map((share) =>
+        Math.max(0, Math.min(1, share)),
+      );
+      const i = row * columns + column;
+      return (
+        (values[i] * (1 - h) + values[i + 1] * h) * (1 - v) +
+        (values[i + columns] * (1 - h) + values[i + columns + 1] * h) * v
+      );
+    };
+    const { land } = this.light.look;
+    const light = 0.3 * land[0] + 0.59 * land[1] + 0.11 * land[2];
+    const now = read(this.lightMap);
+    const share = this.oldShare;
+    return (
+      light *
+      (share > 0 ? now * (1 - share) + read(this.oldLightMap) * share : now)
+    );
+  }
+
   private updatePictureFade(dtSeconds: number): void {
-    if (!this.oldBgSprite.visible) return;
-    const alpha = this.oldBgSprite.alpha - dtSeconds / PICTURE_FADE_SEC;
-    for (const sprite of [this.oldBgSprite, this.oldWaterSprite]) {
-      sprite.alpha = Math.max(0, alpha);
-      if (alpha <= 0) {
-        sprite.visible = false;
-        sprite.texture = Texture.EMPTY;
-      }
+    if (this.oldShare === 0) return;
+    this.oldShare = Math.max(0, this.oldShare - dtSeconds / PICTURE_FADE_SEC);
+    if (this.oldShare === 0) {
+      this.picture.setPictures(this.texture, Texture.EMPTY);
     }
   }
 
-  public update(dtSeconds: number, hour: number): void {
-    this.light.update(dtSeconds);
-    this.applyLight();
+  update(dtSeconds: number, hour: number): void {
     this.updatePictureFade(dtSeconds);
-    this.waterFilter.update(dtSeconds, this.light.sceneTint);
+    this.light.update(dtSeconds, hour, this.weather, this.isNight);
+    this.picture.update(dtSeconds, {
+      weather: this.weather,
+      hour,
+      isNight: this.isNight,
+      nightShare: this.nightShare,
+      look: this.light.look,
+      oldLook: this.light.oldLook,
+      oldShare: this.oldShare,
+      seaGlow: this.seaGlow,
+      mist: getMistStrength(hour, this.weather),
+    });
     this.mist.update(dtSeconds, hour, this.weather);
+  }
+
+  /** Right before every frame: there is no use in it for an unseen one. */
+  beforeRender(renderer: Renderer): void {
+    this.picture.setMirrorSeen(this.mirror.draw(renderer));
   }
 
   drawObstacles(W: number, H: number): void {
@@ -228,8 +226,8 @@ export class BackgroundRenderer {
 
   destroy(): void {
     this.isDestroyed = true;
-    this.waterContainer.filters = [];
-    this.waterFilter.destroy();
+    this.picture.destroy();
+    this.mirror.destroy();
     this.mist.destroy();
   }
 }

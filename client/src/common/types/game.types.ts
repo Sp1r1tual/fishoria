@@ -5,7 +5,16 @@ import type {
 } from './index';
 
 export interface ILossEvent {
-  reason: 'tension' | 'bite' | 'escape' | 'strain' | 'hook' | 'snag';
+  reason:
+    | 'tension'
+    | 'bite'
+    | 'escape'
+    | 'strain'
+    | 'heavy'
+    | 'late'
+    | 'weak'
+    | 'hook'
+    | 'snag';
   itemNames: string[];
   lostMeters?: number;
 }

@@ -14,7 +14,7 @@ import {
 import { PLAYER_KEYS } from '@/queries/player.queries';
 
 import { PlayerService } from '@/services/player.service';
-import { isPublicRoute } from '@/common/constants/routes';
+import { isLegalRoute, isPublicRoute } from '@/common/constants/routes';
 
 export const useAuthInitialization = () => {
   const dispatch = useAppDispatch();
@@ -85,6 +85,9 @@ export const useAuthInitialization = () => {
         dispatch(setInitialized());
       }
     };
+
+    // A legal page does not wait for the server. The next page asks it.
+    if (isLegalRoute(location.pathname)) return;
 
     if (!initRef.current) {
       initRef.current = true;

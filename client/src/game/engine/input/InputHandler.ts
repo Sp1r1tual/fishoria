@@ -44,6 +44,7 @@ export class InputHandler {
     this.castClickBound = (e: MouseEvent | PointerEvent | TouchEvent) => {
       const phase = getPhase();
       if (
+        phase === 'bite' ||
         phase === 'reeling' ||
         phase === 'caught' ||
         phase === 'broken' ||

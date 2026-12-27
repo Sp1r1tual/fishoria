@@ -119,8 +119,17 @@
   .hud__top {
     gap: 8px;
   }
+  .hud__top-left {
+    min-width: 153px;
+  }
+  /* Gives way to the open chat. */
   .hud__top-center {
-    flex: 0 1 auto;
+    flex: 0 1 220px;
+    min-width: 0;
+  }
+  .hud__top-right {
+    position: static;
+    min-width: auto;
   }
   .hud__top-right-group {
     gap: 8px;

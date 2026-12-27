@@ -60,8 +60,15 @@ export function useGameChat() {
   };
 
   useEffect(() => {
-    if (!isOpen || !isAtEnd) return;
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
+    const list = listRef.current;
+    if (!list || !isOpen || !isAtEnd) return;
+    // Also when the on-screen keyboard makes the list lower.
+    const observer = new ResizeObserver(() =>
+      list.scrollTo({ top: list.scrollHeight }),
+    );
+    observer.observe(list);
+    list.scrollTo({ top: list.scrollHeight });
+    return () => observer.disconnect();
   }, [lastId, tab, isOpen, isAtEnd]);
 
   const isLastUnread = getTime(lastId) > getTime(readPointers[type]);
@@ -69,6 +76,8 @@ export function useGameChat() {
   useEffect(() => {
     if (isOpen && isAtEnd && lastId && isLastUnread) markAsRead(lastId, type);
   }, [isOpen, isAtEnd, lastId, isLastUnread, type, markAsRead]);
+
+  const unreadMessages = getUnread('messages');
 
   return {
     tab,
@@ -78,10 +87,13 @@ export function useGameChat() {
     firstUnreadId,
     unread: {
       events: getUnread('events').length,
-      messages: getUnread('messages').length,
+      messages: unreadMessages.length,
     },
+    newMessage: unreadMessages.at(-1),
     listRef,
     open,
+    openNew: () => open(unreadMessages.length > 0 ? 'messages' : tab),
+    close: () => setIsOpen(false),
     toggle: () => (isOpen ? setIsOpen(false) : open(tab)),
     goToEnd: () => setIsAtEnd(true),
     handleScroll,

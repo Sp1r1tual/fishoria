@@ -58,7 +58,7 @@ export function LakeInfo({ sceneRef }: ILakeInfoProps) {
       { onError: () => dispatch(setThrownGroundbait(null)) },
     );
     dispatch(setThrownGroundbait(portion));
-    sceneRef.current?.playGroundbaitThrow();
+    sceneRef.current?.playGroundbaitThrow(portion.id);
   };
 
   const timerRef = useRef<HTMLSpanElement>(null);

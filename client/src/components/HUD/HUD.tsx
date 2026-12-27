@@ -14,6 +14,7 @@ import { LevelBar } from '@/components/UI/LevelBar/LevelBar';
 import { DebugLegend } from '@/components/UI/DebugLegend/DebugLegend';
 import { OverloadOverlay } from './OverloadOverlay/OverloadOverlay';
 import { GameChat } from './GameChat/GameChat';
+import { ExitConfirm } from './ExitConfirm';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 import { useExitLake } from '@/hooks/game/useExitLake';
@@ -107,6 +108,8 @@ export function HUD({
   const curLake = currentLakeId ? getLakeById(currentLakeId) : null;
 
   const exitLake = useExitLake(sceneRef);
+
+  const [isExitAsked, setIsExitAsked] = useState(false);
 
   const handleExit = () => {
     exitLake();
@@ -202,7 +205,7 @@ export function HUD({
                   variant="glass"
                   size="sm"
                   isSquare={true}
-                  onClick={handleExit}
+                  onClick={isLoading ? handleExit : () => setIsExitAsked(true)}
                   title={t('hud.titles.goHome')}
                   icon={
                     <LineIcon
@@ -220,6 +223,13 @@ export function HUD({
             </div>
           </div>
         </div>
+      )}
+
+      {isExitAsked && (
+        <ExitConfirm
+          onConfirm={handleExit}
+          onCancel={() => setIsExitAsked(false)}
+        />
       )}
 
       {showBottom && (

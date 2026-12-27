@@ -1,45 +1,39 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 
-import { getSceneLight } from '@/game/engine/rendering/SceneLight';
-import { TimeManager } from '@/game/managers/TimeManager';
+import { useLakeView } from '@/hooks/ui/useLakeView';
 
-import day from '@/assets/landing/hero_day.webp';
-import dayLarge from '@/assets/landing/hero_day_large.webp';
-import dayMobile from '@/assets/landing/hero_day_mobile.webp';
-import night from '@/assets/landing/hero_night.webp';
-import nightLarge from '@/assets/landing/hero_night_large.webp';
-import nightMobile from '@/assets/landing/hero_night_mobile.webp';
+import { MOBILE_VIEW, SHORE_LAKE, SHORE_VIEW } from './shore-views';
 
 import styles from './Shore.module.css';
 
-const VIEWS = {
-  day: { mobile: dayMobile, wide: day, large: dayLarge },
-  night: { mobile: nightMobile, wide: night, large: nightLarge },
-};
+const NOON = 13;
+/** On a big screen it must be as sharp as the picture. */
+const MAX_WIDTH = window.innerWidth > 960 ? 2300 : 1700;
 
-/** The view over the water, lit as it is in the game right now. */
+/** The view over the water. It is always day here, whatever the game clock. */
 export const Shore = () => {
-  const [timeOfDay] = useState(() => TimeManager.getTimeOfDay());
-  const { mobile, wide, large } =
-    VIEWS[timeOfDay === 'night' ? 'night' : 'day'];
-  const light = getSceneLight(timeOfDay, 'clear').map(Math.round);
+  const viewRef = useRef<HTMLDivElement>(null);
+  useLakeView(viewRef, {
+    lake: SHORE_LAKE,
+    hour: NOON,
+    maxWidth: MAX_WIDTH,
+    className: styles.live,
+  });
 
   return (
     <div className={styles.shore} aria-hidden="true">
-      <picture>
-        <source media="(max-aspect-ratio: 3/4)" srcSet={mobile} />
-        <img
-          src={wide}
-          srcSet={`${wide} 2048w, ${large} 2624w`}
-          sizes="max(100vw, 151vh)"
-          alt=""
-          fetchPriority="high"
-        />
-      </picture>
-      <span
-        className={styles.light}
-        style={{ background: `rgb(${light.join(' ')})` }}
-      />
+      <div ref={viewRef} className={styles.view}>
+        <picture>
+          <source media={MOBILE_VIEW} srcSet={SHORE_VIEW.mobile} />
+          <img
+            src={SHORE_VIEW.wide}
+            srcSet={SHORE_VIEW.srcSet}
+            sizes={SHORE_VIEW.sizes}
+            alt=""
+            fetchPriority="high"
+          />
+        </picture>
+      </div>
       <span className={styles.shade} />
     </div>
   );

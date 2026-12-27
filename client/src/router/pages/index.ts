@@ -1,5 +1,9 @@
-export const LandingPage = () =>
-  import('./LandingPage').then((m) => ({ Component: m.LandingPage }));
+import { preloadShore } from '@/components/landing/shore-views';
+
+export const LandingPage = () => {
+  preloadShore();
+  return import('./LandingPage').then((m) => ({ Component: m.LandingPage }));
+};
 
 export const ShopPage = () =>
   import('./ShopPage').then((m) => ({ Component: m.ShopPage }));

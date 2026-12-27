@@ -9,10 +9,6 @@
   overflow: hidden;
 }
 
-.fixed {
-  position: fixed;
-}
-
 .bubbles span {
   position: absolute;
   bottom: 0;

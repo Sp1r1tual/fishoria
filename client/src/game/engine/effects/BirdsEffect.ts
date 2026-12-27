@@ -11,12 +11,19 @@ import {
   type IBirdScene,
 } from '../entities/BirdFlock';
 import { createBirdTextures } from '../rendering/bird-textures';
-import { destroySpriteSheet } from '../rendering/sprite-sheet';
+import { destroySpriteSheet, smoothstep } from '../rendering/sprite-sheet';
 
 const FIRST_PAUSE_SEC = [3, 9] as const;
 const PAUSE_SEC = [10, 26] as const;
 const MAIN_KIND_CHANCE = 0.7;
-const FAR_ALPHA = 0.7;
+const FAR_ALPHA = 0.94;
+
+/** Before a bright sky a bird is a little darker, or it would melt there. */
+const AGAINST_SKY = { from: 0.55, to: 0.8, light: 0.84 };
+
+/** A little nearer to the full light: they fly high, and it is lighter there. */
+const getHighTint = (tint: number): number =>
+  ((tint >> 1) & 0x7f7f7f) + ((tint >> 2) & 0x3f3f3f) + 0x404040;
 
 interface IBirdSprites {
   bird: Sprite;
@@ -30,6 +37,7 @@ export class BirdsEffect {
   private readonly reflections = new Container();
   private readonly sprites: IBirdSprites[];
   private readonly onSkim: (x: number, y: number, scale: number) => void;
+  private readonly getBrightness: (x: number, y: number) => number;
   private flock: BirdFlock | null = null;
   private pause = randomIn(FIRST_PAUSE_SEC);
 
@@ -38,7 +46,9 @@ export class BirdsEffect {
     water: Container,
     kinds: readonly BirdType[],
     onSkim: (x: number, y: number, scale: number) => void,
+    getBrightness: (x: number, y: number) => number,
   ) {
+    this.getBrightness = getBrightness;
     this.kinds = kinds;
     this.onSkim = onSkim;
     for (const kind of kinds) this.textures.set(kind, createBirdTextures(kind));
@@ -68,7 +78,7 @@ export class BirdsEffect {
       this.clear();
       return;
     }
-    this.container.tint = tint;
+    this.container.tint = getHighTint(tint);
     this.reflections.tint = tint;
     flock.birds.forEach((bird, i) => this.draw(this.sprites[i], bird, flock));
   }
@@ -102,6 +112,13 @@ export class BirdsEffect {
     bird.scale.set(scale * direction, scale);
     bird.rotation = pitch * direction;
     bird.alpha = alpha;
+    const against = smoothstep(
+      AGAINST_SKY.from,
+      AGAINST_SKY.to,
+      this.getBrightness(x, y),
+    );
+    const light = Math.round(255 * (1 - (1 - AGAINST_SKY.light) * against));
+    bird.tint = (light << 16) | (light << 8) | light;
 
     reflection.texture = texture;
     reflection.position.set(x, 2 * groundY - y);

@@ -4,6 +4,7 @@ import type { IScene } from '@/common/types';
 
 import { isIOS } from '@/common/utils/device.util';
 
+import { DensityKeeper } from './DensityKeeper';
 import BackgroundTimerWorker from './workers/backgroundTimer.worker?worker';
 
 /**
@@ -30,6 +31,8 @@ export class Game {
   private frameId = 0;
   private frameTimer: ReturnType<typeof setTimeout> | undefined;
   private lastFrameAt = 0;
+  private fullDensity = 1;
+  private readonly density = new DensityKeeper();
   private worker: Worker | null = null;
   private handleVisibilityChange: (() => void) | null = null;
 
@@ -41,7 +44,7 @@ export class Game {
 
     // Phones report a DPR of 3-4: at full density, with antialiasing, the
     // scene draws 9-16x the pixels for little visible gain. iOS keeps 3.
-    const maxResolution = isIOS
+    this.fullDensity = isIOS
       ? Math.min(window.devicePixelRatio || 2, 3)
       : Math.min(window.devicePixelRatio || 1, 2);
 
@@ -50,7 +53,7 @@ export class Game {
       height: H,
       backgroundColor: 0x0d1b2a,
       antialias: true,
-      resolution: maxResolution,
+      resolution: this.fullDensity,
       autoDensity: true,
       roundPixels: false,
       powerPreference: 'high-performance',
@@ -72,6 +75,7 @@ export class Game {
     container.appendChild(this.app.canvas);
 
     this.isReady = true;
+    this.app.ticker.remove(this.app.render, this.app);
     this.applyCover();
     this.requestFrame();
 
@@ -120,10 +124,16 @@ export class Game {
 
   private applyCover(): void {
     if (!this.isReady || this.isDestroyed) return;
-    const { ticker, render } = this.app;
-    ticker.remove(render, this.app);
-    if (!this.isCovered) ticker.add(render, this.app, UPDATE_PRIORITY.LOW);
+    const { ticker } = this.app;
+    ticker.remove(this.renderFrame);
+    if (!this.isCovered)
+      ticker.add(this.renderFrame, null, UPDATE_PRIORITY.LOW);
   }
+
+  private readonly renderFrame = (): void => {
+    this.currentScene?.beforeRender();
+    this.app.render();
+  };
 
   private readonly requestFrame = (): void => {
     this.frameId = requestAnimationFrame(this.runFrame);
@@ -135,10 +145,25 @@ export class Game {
     } else {
       this.requestFrame();
     }
-    if (now - this.lastFrameAt < MIN_FRAME_MS) return;
+    const frameMs = now - this.lastFrameAt;
+    if (frameMs < MIN_FRAME_MS) return;
     this.lastFrameAt = now;
+    if (this.currentScene && !this.isCovered) this.keepUp(frameMs);
     this.app.ticker.update(now);
   };
+
+  /** Right before a frame: the canvas is empty after a change of its size. */
+  private keepUp(frameMs: number): void {
+    if (this.fullDensity <= 1) return;
+    const share = this.density.measure(frameMs);
+    if (share === null) return;
+    const { renderer } = this.app;
+    renderer.resize(
+      renderer.screen.width,
+      renderer.screen.height,
+      Math.max(1, this.fullDensity * share),
+    );
+  }
 
   async loadScene(scene: IScene): Promise<void> {
     if (this.currentScene) {

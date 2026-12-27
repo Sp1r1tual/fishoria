@@ -23,6 +23,7 @@
   color: #c9d8e6;
   font-size: 1.0625rem;
   line-height: 1.7;
+  text-wrap: pretty;
 }
 
 /* The canvas shows the letters now. The colour itself stays: it is read from
@@ -37,6 +38,7 @@
   color: var(--clr-text);
   font-size: 1.25rem;
   line-height: 1.6;
+  text-wrap: balance;
 }
 
 .title {

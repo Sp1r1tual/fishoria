@@ -14,6 +14,11 @@
   text-shadow: 0 4px 32px rgba(2, 20, 40, 0.45);
 }
 
+/* The stem of the F, not its box, is in line with the text under it. */
+.branding:not(.compact) .name {
+  margin-left: -0.05em;
+}
+
 .tagline {
   color: #fff;
   font-size: clamp(1.25rem, 2.2vw, 1.75rem);
@@ -43,9 +48,28 @@
   font-size: 1rem;
 }
 
+@media (min-width: 1920px) and (min-height: 1000px) {
+  .branding:not(.compact) .name {
+    font-size: 8rem;
+  }
+
+  .tagline {
+    font-size: 2rem;
+  }
+
+  .subtitle {
+    max-width: 540px;
+    font-size: 1.25rem;
+  }
+}
+
 @media (max-width: 960px) {
   .branding {
     text-align: center;
+  }
+
+  .branding:not(.compact) .name {
+    margin-left: 0;
   }
 
   .subtitle {

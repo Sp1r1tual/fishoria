@@ -1,4 +1,4 @@
-import { useEffect, Suspense } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import {
   Outlet,
   useLocation,
@@ -17,7 +17,7 @@ import { RouteMetadata } from '@/components/logic/RouteMetadata';
 import { CookieConsent } from '@/components/CookieConsent/CookieConsent';
 import { ToastContainer } from '@/components/UI/Toast/ToastContainer';
 
-import { isPublicRoute } from '@/common/constants/routes';
+import { isLegalRoute, isPublicRoute } from '@/common/constants/routes';
 import { hideInitialLoader } from '@/common/utils/initial-loader.util';
 
 const ScrollResetter = () => {
@@ -82,11 +82,15 @@ export const AuthLayout = () => {
     searchParams,
   ]);
 
-  useEffect(() => {
-    if (isInitialized) hideInitialLoader();
-  }, [isInitialized]);
+  const isReady = isInitialized || isLegalRoute(location.pathname);
+  // Then the first loader is gone already when the player goes on from there.
+  const [isOpenedAsLegal] = useState(isReady);
 
-  if (!isInitialized) return null;
+  useEffect(() => {
+    if (isReady) hideInitialLoader();
+  }, [isReady]);
+
+  if (!isReady) return isOpenedAsLegal ? <GlobalPreloader /> : null;
 
   const wasLoggedOut = sessionStorage.getItem('loggedOut') === 'true';
 

@@ -20,6 +20,9 @@ const LOSS_ICONS: Record<ILossEvent['reason'], string> = {
   bite: biteIcon,
   escape: escapeIcon,
   strain: escapeIcon,
+  heavy: escapeIcon,
+  late: escapeIcon,
+  weak: escapeIcon,
   hook: escapeIcon,
   snag: snagIcon,
 };

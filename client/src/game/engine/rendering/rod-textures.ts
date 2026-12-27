@@ -288,8 +288,10 @@ const drawTube = (
 ): void => {
   const radius = Math.max(fromRadius, toRadius);
   const shade = ctx.createLinearGradient(0, -radius, 0, radius);
-  shade.addColorStop(0, paint(color, 0.55));
-  shade.addColorStop(0.3, paint(color, 1 + gloss));
+  // The sky behind the rod lights its edge.
+  shade.addColorStop(0, paint(color, 1.35));
+  shade.addColorStop(0.13, paint(color, 0.72));
+  shade.addColorStop(0.32, paint(color, 1 + gloss));
   shade.addColorStop(0.52, paint(color));
   shade.addColorStop(1, paint(color, 0.38));
 
@@ -497,4 +499,29 @@ export function createRodTexture(rodId: string): Texture {
       drawHandle(ctx, look);
     },
   );
+}
+
+/** How far the shade goes from the rod, and how it thins out. */
+const SHADE_STEPS = 9;
+const SHADE_REACH = 6.5;
+const SHADE_ALPHA = 0.02;
+
+/** The same rod as a soft shade: a place in both pictures is the same. */
+export function createRodShadeTexture(rodId: string): Texture {
+  const look = getLook(rodId);
+  const places = Array.from({ length: 25 }, (_, i) => (ROD_LENGTH * i) / 24);
+  const getRadius = (at: number) =>
+    at < look.handle.length ? look.handle.radius : getBlankRadius(look, at);
+
+  return paintTexture(ROD_LENGTH, ROD_HALF_WIDTH * 2, (ctx) => {
+    ctx.translate(0, ROD_HALF_WIDTH);
+    ctx.fillStyle = `rgba(6, 12, 20, ${SHADE_ALPHA})`;
+    for (let i = 1; i <= SHADE_STEPS; i++) {
+      const more = SHADE_REACH * Math.pow(i / SHADE_STEPS, 1.4);
+      ctx.beginPath();
+      places.forEach((at) => ctx.lineTo(at, -getRadius(at) - more));
+      places.toReversed().forEach((at) => ctx.lineTo(at, getRadius(at) + more));
+      ctx.fill();
+    }
+  });
 }

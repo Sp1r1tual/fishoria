@@ -50,19 +50,12 @@ export class Fish {
       return;
     }
 
-    const wMin = this.config.weightRange.min;
-    const wMax = Math.min(this.config.weightRange.max, maxOfLake);
-    const range = wMax - wMin;
-
-    let r = Math.pow(Math.random(), CATCH_RESULT.weightDistributionPower);
-
-    const jitter = (Math.random() - 0.5) * 0.02;
-    r = Math.max(0, Math.min(1, r + jitter));
-
-    this.weight = wMin + r * range;
-
-    this.weight += (Math.random() - 0.5) * 0.001;
-    this.weight = Math.max(wMin, Math.min(wMax, this.weight));
+    const { min, max } = this.config.weightRange;
+    const { bigFishRarity } = CATCH_RESULT;
+    const share =
+      -Math.log(1 - Math.random() * (1 - Math.exp(-bigFishRarity))) /
+      bigFishRarity;
+    this.weight = min + share * (Math.min(max, maxOfLake) - min);
   }
 
   setState(state: FishStateType): void {

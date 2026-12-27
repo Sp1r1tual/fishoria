@@ -5,12 +5,13 @@
   overflow: hidden;
   isolation: isolate;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 100%);
 }
 
-.shore img,
-.light,
+.view,
+.view img,
+.live,
 .shade {
   position: absolute;
   inset: 0;
@@ -18,23 +19,30 @@
   height: 100%;
 }
 
-.shore img {
+.view img,
+.live {
   object-fit: cover;
 }
 
-.light {
-  mix-blend-mode: multiply;
+.live {
+  animation: come-alive 1.4s ease-out;
 }
 
-/* Under the header and under the text: they are white, and so are the clouds. */
+@keyframes come-alive {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Only under the header and under the text: it is a clear day. */
 .shade {
   background:
-    linear-gradient(180deg, rgba(3, 22, 42, 0.62), transparent 26%),
-    linear-gradient(
-      90deg,
-      rgba(3, 22, 42, 0.74),
-      rgba(3, 22, 42, 0.46) 42%,
-      rgba(3, 22, 42, 0.08) 74%
+    linear-gradient(180deg, rgba(3, 22, 42, 0.44), transparent 15%),
+    radial-gradient(
+      64% 50% at 6% 60%,
+      rgba(3, 22, 42, 0.72),
+      rgba(3, 22, 42, 0.44) 52%,
+      transparent
     );
 }
 
@@ -42,8 +50,10 @@
   .shade {
     background: linear-gradient(
       180deg,
-      rgba(3, 22, 42, 0.66),
-      rgba(3, 22, 42, 0.5)
+      rgba(3, 22, 42, 0.34),
+      rgba(3, 22, 42, 0.54) 20%,
+      rgba(3, 22, 42, 0.46) 40%,
+      rgba(3, 22, 42, 0.16) 72%
     );
   }
 }

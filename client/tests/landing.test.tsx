@@ -1,6 +1,9 @@
 import { act, useState } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import i18n from 'i18next';
+import { Provider } from 'react-redux';
+import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SUPPORT_EMAIL } from '@/common/constants/links';
@@ -15,11 +18,12 @@ import {
 } from '@/common/utils/auth-rules.util';
 import { CookieConsent } from '@/components/CookieConsent/CookieConsent';
 import { AuthBox } from '@/components/landing/AuthBox';
-import { FEATURES, getPicture } from '@/components/landing/Features.config';
+import { FEATURES, getFiles } from '@/components/landing/Features.config';
 import { Lightbox } from '@/components/landing/Lightbox';
 import { ResetPasswordForm } from '@/components/landing/ResetPasswordForm';
 import { LegalPage } from '@/components/LegalPage/LegalPage';
 import { $mainApi } from '@/http/axios';
+import { AuthLayout } from '@/layouts/AuthLayout';
 import { store } from '@/store/store';
 
 import { PASSWORD_MAX_LENGTH } from '../../server/src/auth/dto/password.constants';
@@ -151,8 +155,8 @@ describe('rules of the forms', () => {
 });
 
 describe('sign-in card', () => {
-  const Card = () => {
-    const [mode, setMode] = useState<AuthModeType>('selection');
+  const Card = ({ start = 'selection' }: { start?: AuthModeType }) => {
+    const [mode, setMode] = useState(start);
     return <AuthBox mode={mode} onModeChange={setMode} />;
   };
 
@@ -247,12 +251,25 @@ describe('sign-in card', () => {
     renderApp(<Card />, { url: `/?error=${keyOf('emailNotActivated')}` });
     expect(find('[role=alert]').textContent).toBe(errors.emailNotActivated);
   });
+
+  it('says once that the account is active', async () => {
+    renderApp(<Card start="login" />, { url: '/?activated=true' });
+    expect(pageText()).toContain(text.auth.activated);
+
+    await press(text.auth.register);
+    await press(text.auth.login);
+    expect(pageText()).not.toContain(text.auth.activated);
+  });
 });
 
 describe('new password', () => {
   const open = async (token = 'token1') => {
     renderApp(<ResetPasswordForm />, { url: `/?token=${token}` });
-    await settle();
+    // The link is checked first, and a busy computer takes its time.
+    await vi.waitFor(async () => {
+      await settle();
+      find('h2');
+    });
   };
 
   it('does not open the form for a dead link', async () => {
@@ -317,12 +334,58 @@ describe.each(['privacy', 'terms'] as const)('legal page: %s', (name) => {
   });
 });
 
+describe('a legal page for a player with a session', () => {
+  afterEach(() => localStorage.removeItem('hasSession'));
+
+  it('does not wait for the server', async () => {
+    localStorage.setItem('hasSession', 'true');
+    const asked: unknown[] = [];
+    $mainApi.defaults.adapter = (config) => {
+      asked.push(config.url);
+      return new Promise(() => {});
+    };
+
+    const router = createMemoryRouter(
+      [
+        {
+          element: <AuthLayout />,
+          children: [
+            { path: '/terms', element: <p>the terms</p> },
+            { path: '/', element: <p>the game</p> },
+          ],
+        },
+      ],
+      { initialEntries: ['/terms'] },
+    );
+    render(
+      <Provider store={store}>
+        <QueryClientProvider client={new QueryClient()}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </Provider>,
+    );
+    await settle();
+    expect(pageText()).toContain('the terms');
+    expect(asked).toEqual([]);
+
+    // The game does wait.
+    await act(() => router.navigate('/'));
+    await settle();
+    expect(pageText()).not.toContain('the game');
+    expect(asked).toHaveLength(1);
+  });
+});
+
 describe('pictures of the features', () => {
   it.each(['uk', 'en'] as const)('are all there: %s', (lang) => {
-    for (const id of FEATURES) {
-      const { small, large } = getPicture(id, lang);
-      expect(small, id).toContain(`${id}_${lang}_small`);
-      expect(large, id).toContain(`${id}_${lang}.`);
+    for (const feature of FEATURES) {
+      const { full, picture, clip } = getFiles(feature, lang);
+      expect(full, feature.id).toContain(`${feature.id}_${lang}.`);
+      expect(picture, feature.id).toContain(feature.id);
+      if (clip) {
+        expect(clip.webm, feature.id).toContain(`${feature.id}.webm`);
+        expect(clip.mp4, feature.id).toContain(`${feature.id}.mp4`);
+      }
     }
   });
 });

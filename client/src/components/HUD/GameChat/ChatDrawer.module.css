@@ -1,0 +1,119 @@
+/* Everything here is placed in `.hud__top`, which is as big as the lake. */
+.button {
+  --chat-width: clamp(230px, 36vw, 290px);
+  position: relative;
+  flex-shrink: 0;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Room for the panel, so that the level bar moves out from under it:
+   72px are this button, the exit and the gap between them. */
+.aside {
+  margin-left: calc(var(--chat-width) - 72px);
+}
+
+.button > button::after {
+  content: '';
+  position: absolute;
+  inset: -5px -3px -5px -5px;
+}
+
+.count {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  z-index: 1;
+  min-width: 17px;
+  padding: 1px 4px;
+  color: #1a1204;
+  font-size: 0.65rem;
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+  background: var(--clr-accent);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.preview {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  max-width: min(240px, 34vw);
+  padding: 6px 11px;
+  overflow: hidden;
+  color: #e8eef6;
+  font: inherit;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(15, 24, 44, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px 4px 12px 12px;
+  cursor: pointer;
+  animation: preview 6s ease forwards;
+}
+
+.preview b {
+  color: #9fd0ff;
+  font-weight: 800;
+}
+
+@keyframes preview {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  5%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.shield {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.panel {
+  --chat-width: clamp(230px, 36vw, 290px);
+  position: absolute;
+  top: var(--visible-top, 0);
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  width: calc(var(--chat-width) + max(12px, var(--safe-right)));
+  max-height: var(--visible-height, 100%);
+  padding-top: var(--safe-top);
+  padding-right: var(--safe-right);
+  color: #e8eef6;
+  font-size: 0.78rem;
+  background: rgba(15, 24, 44, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-left: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: -6px 0 24px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateX(105%);
+  transition:
+    transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0.3s;
+}
+
+.open {
+  pointer-events: auto;
+  visibility: visible;
+  transform: none;
+}

@@ -1,5 +1,7 @@
 import type { ILakeConfig } from '../../types';
 
+import { SKIES } from './skies.config';
+
 import forestDayImg from '@/assets/locations/01_forest_lake_day.webp';
 import forestNightImg from '@/assets/locations/01_forest_lake_night.webp';
 import canalDayImg from '@/assets/locations/02_pasture_canal_day.webp';
@@ -129,6 +131,9 @@ export const LAKES: ILakeConfig[] = [
       waterBoundaryY: 0.55,
       waterRippleScale: 6,
       birds: ['duck', 'swallow'],
+      sky: SKIES.forest_lake,
+      fireflies: 1,
+      drift: 'leaves',
     },
     trashChance: 0.08,
     unlockLevel: 1,
@@ -252,6 +257,9 @@ export const LAKES: ILakeConfig[] = [
       waterBoundaryY: 0.48,
       waterRippleScale: 6,
       birds: ['swallow', 'duck'],
+      sky: SKIES.pasture_canal,
+      fireflies: 0.9,
+      drift: 'fluff',
     },
     trashChance: 0.05,
     unlockLevel: 2,
@@ -290,7 +298,7 @@ export const LAKES: ILakeConfig[] = [
       species: [
         {
           speciesId: 'perch',
-          preferredDepthRange: { min: 0.5, max: 2.5 },
+          preferredDepthRange: { min: 0.5, max: 3.4 },
           baseCatchChance: 0.038,
         },
         {
@@ -330,8 +338,8 @@ export const LAKES: ILakeConfig[] = [
         },
         {
           speciesId: 'chub',
-          preferredDepthRange: { min: 0.8, max: 2.0 },
-          baseCatchChance: 0.036,
+          preferredDepthRange: { min: 0.8, max: 3.2 },
+          baseCatchChance: 0.045,
         },
         {
           speciesId: 'pond_turtle',
@@ -376,6 +384,9 @@ export const LAKES: ILakeConfig[] = [
       waterBoundaryY: 0.55,
       waterRippleScale: 6,
       birds: ['pigeon', 'gull'],
+      sky: SKIES.city_lake,
+      fireflies: 0.35,
+      drift: 'fluff',
     },
     trashChance: 0.12,
     unlockLevel: 4,
@@ -497,6 +508,9 @@ export const LAKES: ILakeConfig[] = [
       waterBoundaryY: 0.46,
       waterRippleScale: 6,
       birds: ['duck', 'gull'],
+      sky: SKIES.fish_farm,
+      fireflies: 0.65,
+      drift: 'fluff',
     },
     trashChance: 0.02,
     unlockLevel: 6,
@@ -624,6 +638,8 @@ export const LAKES: ILakeConfig[] = [
       waterBoundaryY: 0.52,
       waterRippleScale: 7,
       birds: ['swallow', 'duck'],
+      sky: SKIES.mountain_river,
+      fireflies: 0.6,
     },
     trashChance: 0.04,
     unlockLevel: 9,
@@ -677,27 +693,27 @@ export const LAKES: ILakeConfig[] = [
         {
           speciesId: 'red_mullet',
           preferredDepthRange: { min: 2.0, max: 6.0 },
-          baseCatchChance: 0.045,
+          baseCatchChance: 0.03,
         },
         {
           speciesId: 'garfish',
           preferredDepthRange: { min: 0.2, max: 3.5 },
-          baseCatchChance: 0.032,
+          baseCatchChance: 0.028,
         },
         {
           speciesId: 'goby',
           preferredDepthRange: { min: 3.0, max: 12.0 },
-          baseCatchChance: 0.045,
+          baseCatchChance: 0.02,
         },
         {
           speciesId: 'annular_seabream',
           preferredDepthRange: { min: 2.0, max: 7.0 },
-          baseCatchChance: 0.038,
+          baseCatchChance: 0.026,
         },
         {
           speciesId: 'horse_mackerel',
           preferredDepthRange: { min: 1.0, max: 8.0 },
-          baseCatchChance: 0.055,
+          baseCatchChance: 0.036,
         },
         {
           speciesId: 'mullet',
@@ -760,6 +776,8 @@ export const LAKES: ILakeConfig[] = [
       waterBoundaryY: 0.5,
       waterRippleScale: 8,
       birds: ['gull'],
+      sky: SKIES.black_sea,
+      hasSeaGlow: true,
     },
     trashChance: 0.06,
     unlockLevel: 13,
