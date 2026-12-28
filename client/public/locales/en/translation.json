@@ -161,10 +161,7 @@
   },
   "guide": {
     "title": "Fishing Guide",
-    "filterByLake": "Filter by Lake",
     "allLakes": "All Lakes",
-    "description": "Description",
-    "weightRange": "Weight Range",
     "favoredBaits": "Favored Baits",
     "favoredMix": "Favored Groundbait",
     "fight": "On the hook",
@@ -191,6 +188,9 @@
     },
     "sometimes": "sometimes {{text}}",
     "any": "Any",
+    "record": "Your record: {{weight}} kg",
+    "previous": "Previous fish",
+    "next": "Next fish",
     "habitats": "Habitats",
     "noPreference": "None"
   },

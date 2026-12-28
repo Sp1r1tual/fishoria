@@ -161,10 +161,7 @@
   },
   "guide": {
     "title": "Довідник",
-    "filterByLake": "Водойма",
     "allLakes": "Усі водойми",
-    "description": "Опис",
-    "weightRange": "Діапазон ваги",
     "favoredBaits": "Улюблені наживки",
     "favoredMix": "Улюблена прикормка",
     "fight": "На гачку",
@@ -191,6 +188,9 @@
     },
     "sometimes": "інколи {{text}}",
     "any": "Будь-яка",
+    "record": "Ваш рекорд: {{weight}} кг",
+    "previous": "Попередня риба",
+    "next": "Наступна риба",
     "habitats": "Водойми",
     "noPreference": "немає"
   },

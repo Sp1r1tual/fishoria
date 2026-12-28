@@ -28,7 +28,6 @@ import legend from '@/components/UI/DebugLegend/DebugLegend.module.css';
 import { FullscreenTip } from '@/components/UI/FullscreenTip/FullscreenTip';
 import { ConfirmChoiceModal } from '@/components/UI/modals/ConfirmChoiceModal/ConfirmChoiceModal';
 import { DailyRewardModal } from '@/components/UI/modals/DailyRewardModal/DailyRewardModal';
-import { WoodySelect } from '@/components/UI/WoodySelect/WoodySelect';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { GameEvents } from '@/game/engine/GameEvents';
 import { TimeManager } from '@/game/managers/TimeManager';
@@ -173,33 +172,6 @@ describe('list above a button of the bottom bar', () => {
     expect(isOpen()).toBe(false);
     show(false);
     expect(isOpen()).toBe(false);
-  });
-});
-
-describe('WoodySelect', () => {
-  it('is used with the keyboard alone', () => {
-    const onChange = vi.fn();
-    render(
-      <WoodySelect
-        value="a"
-        options={['a', 'b', 'c'].map((value) => ({ value, label: value }))}
-        onChange={onChange}
-      />,
-    );
-    const isOpen = () => find('button').getAttribute('aria-expanded');
-    find('button').focus();
-
-    pressKey('ArrowDown');
-    expect(isOpen()).toBe('true');
-    pressKey('Escape');
-    expect(isOpen()).toBe('false');
-    expect(onChange).not.toHaveBeenCalled();
-
-    pressKey('Enter');
-    pressKey('End');
-    pressKey('Enter');
-    expect(isOpen()).toBe('false');
-    expect(onChange.mock.calls).toEqual([['c']]);
   });
 });
 

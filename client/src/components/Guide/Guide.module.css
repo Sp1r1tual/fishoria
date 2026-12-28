@@ -1,90 +1,485 @@
-.guide__content {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
-}
-
-@media (min-width: 640px) {
-  .guide__content {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.guide__fish-card {
-  padding: 16px;
+.content {
+  --bar-gap: 18px;
   display: flex;
+  flex: 1;
   flex-direction: column;
+  gap: var(--bar-gap);
 }
 
-.guide__fish-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  padding-bottom: 8px;
+/* A leather album on a table of boards. */
+.album {
+  position: relative;
+  margin: 0 4px 14px;
+  padding: 17px 19px 21px;
+  background: url('@/assets/album/leather.webp') 50% 0 / 200px;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 214, 160, 0.4),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.55),
+    0 3px 3px rgba(20, 8, 0, 0.6),
+    4px 16px 24px rgba(20, 8, 0, 0.6);
 }
 
-.guide__fish-icon {
-  font-size: 2rem;
+.album::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  border: 1.5px dashed rgba(236, 200, 144, 0.55);
+  border-radius: 9px;
 }
 
-.guide__fish-name {
-  color: var(--clr-accent);
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: bold;
+.pages {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 4px;
+  /* The edges of the sheets below. */
+  box-shadow:
+    0 2px 0 #cdbb90,
+    0 3px 0 #a28d62,
+    0 5px 0 #d6c59b,
+    0 6px 0 #a28d62,
+    0 9px 8px rgba(20, 8, 0, 0.7);
 }
 
-.guide__fish-details p {
-  margin: 0 0 6px 0;
-  color: #e2e8f0;
+.page {
+  min-width: 0;
+  padding: 26px;
+  color: #3a2713;
+  background: url('@/assets/board/paper.webp') 50% 0 / 512px;
+}
+
+.page_index {
+  border-radius: 4px 0 0 4px;
+  box-shadow:
+    inset -34px 0 34px -24px rgba(74, 42, 12, 0.62),
+    inset 0 0 40px rgba(150, 108, 50, 0.2);
+}
+
+.page_fish {
+  border-radius: 0 4px 4px 0;
+  box-shadow:
+    inset 34px 0 34px -24px rgba(74, 42, 12, 0.62),
+    inset 0 0 40px rgba(150, 108, 50, 0.2);
+}
+
+.photos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 14px 12px;
+}
+
+.photos_big {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.photos_big .photo {
   font-size: 0.9rem;
 }
 
-.guide__fish-details strong {
-  color: #fbbf24;
+.photos_big .photo img {
+  height: 74px;
 }
 
-.guide__fish-title-wrapper {
+.lake {
+  margin-bottom: 24px;
+}
+
+.lake .print {
+  width: 100%;
+  height: 176px;
+}
+
+.lake .print img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+
+.lake figcaption {
+  margin-top: 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lake b {
+  display: block;
+  color: #2f1c0a;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+
+.photo {
+  position: relative;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 4px;
+  min-width: 0;
+  padding: 5px 5px 6px;
+  color: #3a2713;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  background: #fbf5e6;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: 1px 2px 5px rgba(70, 38, 8, 0.45);
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.guide__filter {
-  margin-bottom: 24px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.photo img {
+  width: 100%;
+  height: 52px;
+  padding: 4px;
+  object-fit: contain;
+  background: radial-gradient(circle at 50% 40%, #dce9e2, #a9c4bd);
 }
 
-.guide__filter-label {
+.photo span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.photo[aria-pressed='true'] {
+  background: #fff3c9;
+  box-shadow:
+    0 0 0 2px #b98232,
+    0 0 16px 5px rgba(255, 214, 110, 0.8);
+}
+
+@media (hover: hover) {
+  .photo:not([aria-pressed='true']):hover {
+    box-shadow: 1px 5px 10px rgba(70, 38, 8, 0.5);
+    transform: translateY(-2px);
+  }
+}
+
+.caught {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 20px;
+  height: 20px;
   color: #fff;
-  font-size: 0.95rem;
-  font-weight: 500;
-  white-space: nowrap;
-  padding: 8px 16px;
-  display: flex;
-  align-items: center;
-  margin: 0;
+  font-size: 0.76rem;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 20px;
+  background: #2f7d3b;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(40, 20, 4, 0.6);
 }
 
-@media (max-height: 480px) {
-  .guide__content {
+/* A long list goes on while the page of the fish stays in sight. The height is
+   for the arrows: they must not jump from fish to fish. */
+.leaf {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 730px;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.print {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: min(100%, 390px);
+  height: 212px;
+  background: radial-gradient(ellipse at 50% 38%, #e3eee7, #9dbcb5);
+  border: 9px solid #fbf5e6;
+  box-shadow: 2px 4px 10px rgba(70, 38, 8, 0.5);
+}
+
+/* The black paper corners that hold a photo in an album. */
+.print::before,
+.print::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  pointer-events: none;
+}
+
+.print::before {
+  background:
+    linear-gradient(135deg, #33251a 50%, transparent 50%) 0 0 / 30px 30px
+      no-repeat,
+    linear-gradient(-45deg, #33251a 50%, transparent 50%) 100% 100% / 30px 30px
+      no-repeat;
+}
+
+.print::after {
+  background:
+    linear-gradient(-135deg, #33251a 50%, transparent 50%) 100% 0 / 30px 30px
+      no-repeat,
+    linear-gradient(45deg, #33251a 50%, transparent 50%) 0 100% / 30px 30px
+      no-repeat;
+}
+
+.print img {
+  width: 90%;
+  height: 174px;
+  object-fit: contain;
+  filter: drop-shadow(3px 8px 6px rgba(24, 52, 48, 0.5));
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-top: 24px;
+}
+
+.heading h3 {
+  color: #2f1c0a;
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.heading p {
+  color: #6b4517;
+  font-size: 1.15rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.record {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 26px;
+  color: #1f6a34;
+  font-weight: 800;
+}
+
+.record_none {
+  color: #8a6a44;
+}
+
+.medal {
+  width: 18px;
+}
+
+.description {
+  margin-top: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.facts {
+  margin-top: 12px;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 2px 14px;
+  padding: 8px 0;
+  font-size: 0.96rem;
+  line-height: 1.4;
+  border-top: 1px solid rgba(96, 62, 24, 0.25);
+}
+
+.fact dt {
+  color: #7a4e1a;
+  font-weight: 800;
+}
+
+.fact dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-weight: 600;
+}
+
+.thing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+
+.thing img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.line {
+  width: 100%;
+}
+
+.line::first-letter {
+  text-transform: uppercase;
+}
+
+.turning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  color: #6b4517;
+  font-weight: 800;
+}
+
+.turning button {
+  width: 46px;
+  height: 38px;
+}
+
+.turning svg {
+  width: 20px;
+  height: 20px;
+}
+
+.turning button:first-child svg {
+  transform: rotate(90deg);
+}
+
+.turning button:last-child svg {
+  transform: rotate(-90deg);
+}
+
+@media (max-width: 860px) {
+  .album {
+    margin-inline: 0;
+    padding: 13px 12px 17px;
+  }
+
+  .album::before {
+    inset: 4px;
+  }
+
+  .pages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .page {
+    padding: 16px;
+  }
+
+  .page_index {
+    padding-inline: 0;
+    border-radius: 4px 4px 0 0;
+    box-shadow: inset 0 0 30px rgba(150, 108, 50, 0.2);
+  }
+
+  .page_fish {
+    padding-top: 10px;
+    border-radius: 0 0 4px 4px;
+    box-shadow: inset 0 0 30px rgba(150, 108, 50, 0.2);
+  }
+
+  .lake {
+    display: none;
+  }
+
+  .photos {
+    position: relative;
+    display: flex;
     gap: 10px;
+    padding: 8px 16px 10px;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
-  .guide__filter {
-    margin-bottom: 10px;
+  .photos::-webkit-scrollbar {
+    display: none;
   }
 
-  .guide__fish-card {
-    padding: 12px 14px;
+  .photo {
+    flex: 0 0 88px;
   }
 
-  .guide__fish-details p {
-    margin-bottom: 3px;
-    font-size: 0.82rem;
+  .photos_big .photo {
+    font-size: 0.8rem;
+  }
+
+  .photos_big .photo img {
+    height: 52px;
+  }
+
+  .leaf {
+    position: static;
+    min-height: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .print {
+    height: 176px;
+    border-width: 7px;
+  }
+
+  .print img {
+    height: 146px;
+  }
+
+  .heading {
+    margin-top: 20px;
+  }
+
+  .heading h3 {
+    font-size: 1.4rem;
+  }
+
+  .fact {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 7px 0;
+  }
+}
+
+/* A phone on its side: the photo is beside the text. */
+@media (max-height: 480px) and (min-width: 600px) {
+  .sheet {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    grid-template-columns: 240px minmax(0, 1fr);
+    column-gap: 22px;
+  }
+
+  .print {
+    grid-row: 1 / span 3;
+    align-self: start;
+    height: 160px;
+    margin-top: 8px;
+  }
+
+  .print img {
+    height: 130px;
+  }
+
+  .heading {
+    margin-top: 0;
+  }
+
+  .facts {
+    grid-column: 1 / -1;
   }
 }
