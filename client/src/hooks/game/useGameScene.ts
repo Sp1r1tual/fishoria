@@ -257,7 +257,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             }
           },
           onDepthChange: (depthM) => {
-            GameEvents.emit('depth', depthM);
             if (Math.abs(lastDepth - depthM) > 0.05) {
               lastDepth = depthM;
               dispatch(setDepth(depthM));
@@ -433,11 +432,9 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
           },
           onSnagStart: () => {
             setIsSnagActive(true);
-            GameEvents.emit('snagStart', null);
           },
           onSnagEnd: (success) => {
             setIsSnagActive(false);
-            GameEvents.emit('snagEnd', success);
             if (!success) {
               audioRef.current.onLineBroke();
               const { activeBait, isLure, hookName, baitName } =

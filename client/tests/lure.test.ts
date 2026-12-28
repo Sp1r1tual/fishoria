@@ -236,7 +236,7 @@ describe('a strike at the lure', () => {
       splashEffect: { spawn: vi.fn() },
       bgRenderer: { addWave: vi.fn() },
       syncEnvironmentDepth: vi.fn(),
-      updateCtx: { deltaTime: 0.1 },
+      deltaTime: 0.1,
       phase: 'waiting',
       currentLureDepthM: 1.5,
     });

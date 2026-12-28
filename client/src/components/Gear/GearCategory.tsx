@@ -64,7 +64,7 @@ export function GearCategory({
 
   const translate = (item: IGearItemBase, field: 'name' | 'description') => {
     const key = `${namespace}.${item.id}.${field}`;
-    return i18n.exists(key) ? t(key) : item[field];
+    return i18n.exists(key) ? t(key) : undefined;
   };
 
   if (isInAll && !note && (isUnavailable || items.length === 0)) return null;

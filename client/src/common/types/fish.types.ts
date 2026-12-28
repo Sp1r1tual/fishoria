@@ -64,7 +64,6 @@ export interface ILureRhythm {
 export interface IFishSpeciesConfig {
   id: string;
   name: string;
-  description: string;
   weightRange: { min: number; max: number };
   activityByTimeOfDay: IActivityByTimeOfDay;
   activityByWeather: Record<WeatherType, number>;
@@ -73,7 +72,6 @@ export interface IFishSpeciesConfig {
 
   behavior: IFishBehaviorTraits;
   fightStyle: FightStyleType;
-  color: number;
   imageUrl: string;
   layer?: WaterLayerType;
   isPredator?: boolean;
@@ -83,26 +81,6 @@ export interface IFishSpeciesConfig {
   lureMultipliers?: Partial<
     Record<import('./gear.types').LureTypeType, number>
   >;
-}
-
-export interface IUpdateContext {
-  deltaTime: number;
-  canvasWidth: number;
-  canvasHeight: number;
-  waterBoundaryY: number;
-  baitPosition: { x: number; y: number } | null;
-  baitDepth: number;
-  timeOfDay: string;
-  weather: WeatherType;
-  obstacles: Array<{ x: number; y: number; radius: number }>;
-  playerReeling?: boolean;
-  isAnyFishHooked?: boolean;
-  lakeMaxDepth: number;
-  getDepthAt: (nx: number, ny: number) => number;
-  timeSinceCast: number;
-  baitType?: string;
-  rigType?: string;
-  allowedCastArea?: import('./lake.types').IAllowedCastArea;
 }
 
 export type FishStateType =

@@ -11,8 +11,6 @@ export type BaitTypeType =
 
 export interface IBaitConfig {
   id: string;
-  name: string;
-  description: string;
   price: number;
   icon: string;
 }
@@ -21,8 +19,6 @@ export type GroundbaitTypeType = 'vanillin' | 'peas' | 'dried_blood' | 'none';
 
 export interface IGroundbaitConfig {
   id: string;
-  name: string;
-  description: string;
   price: number;
   icon: string;
   biteMultiplier: number;
@@ -30,8 +26,6 @@ export interface IGroundbaitConfig {
 
 export interface IRodConfig {
   id: string;
-  name: string;
-  description: string;
   price: number;
   maxWeight: number;
   isBroken?: boolean;
@@ -47,8 +41,6 @@ export type LureTypeType = 'vibrotail' | 'spoon' | 'wobbler' | 'none';
 
 export interface IHookConfig {
   id: string;
-  name: string;
-  description: string;
   price: number;
   maxWeight: number;
   quality: number;
@@ -59,8 +51,6 @@ export interface IHookConfig {
 
 export interface ILineConfig {
   id: string;
-  name: string;
-  description: string;
   price: number;
   maxWeight: number;
   totalLength: number;
@@ -69,8 +59,6 @@ export interface ILineConfig {
 
 export interface IReelConfig {
   id: string;
-  name: string;
-  description: string;
   price: number;
   speed: number;
   maxWeight: number;
@@ -80,8 +68,6 @@ export interface IReelConfig {
 
 export interface IGadgetConfig {
   id: string;
-  name: string;
-  description: string;
   price: number;
   icon: string;
 }
@@ -101,8 +87,6 @@ export type GearTypeType =
 export interface IGearItemBase {
   id: string;
   uid?: string;
-  name?: string;
-  description?: string;
   icon?: string;
   price?: number;
   condition?: number;

@@ -5,7 +5,7 @@ import {
   type INewsletterSubscription,
 } from '../services/newsletter.service';
 
-export const NEWSLETTER_KEYS = {
+const NEWSLETTER_KEYS = {
   all: ['newsletter'] as const,
 };
 

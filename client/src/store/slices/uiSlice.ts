@@ -4,7 +4,6 @@ import type { ScreenType, IToast, IPublicPlayerProfile } from '@/common/types';
 
 interface IUiState {
   screen: ScreenType;
-  previousScreen: ScreenType;
   toasts: IToast[];
   gameAssetsLoaded: boolean;
   profileModal: {
@@ -18,7 +17,6 @@ interface IUiState {
 
 const INITIAL_STATE: IUiState = {
   screen: 'mainMenu',
-  previousScreen: 'mainMenu',
   toasts: [],
   gameAssetsLoaded: false,
   profileModal: {
@@ -36,7 +34,6 @@ const uiSlice = createSlice({
   initialState: INITIAL_STATE,
   reducers: {
     navigateTo(state, action: PayloadAction<ScreenType>) {
-      state.previousScreen = state.screen;
       state.screen = action.payload;
     },
 

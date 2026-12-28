@@ -9,7 +9,6 @@
     "hour": "h",
     "kg": "kg",
     "cm": "cm",
-    "coin": "coins",
     "m": "m"
   },
   "mainMenu": {
@@ -20,13 +19,9 @@
     "statistics": "Trophies",
     "equipment": "Equipment",
     "settings": "Settings",
-    "guide": "Guide",
     "quests": "Quests",
     "help": "Help",
-    "saveProgress": "Save Progress",
     "level": "Level {{level}}",
-    "savedSuccess": "Game saved!",
-    "savedError": "Failed to save game!",
     "news": "News",
     "achievements": "Achievements"
   },
@@ -76,11 +71,6 @@
     "selectLanguage": "Interface Language",
     "langEn": "English",
     "langUk": "Українська",
-    "gameplay": "Gameplay",
-    "timeProgression": "Time Progression",
-    "timeGameMode": "Game Time (10m = 30s)",
-    "timeRealMode": "Real Time (1:1)",
-    "timeHint": "Choose how fast time passes in the game world.",
     "audio": "Audio",
     "music": "Music",
     "soundEffects": "Sound Effects",
@@ -110,10 +100,6 @@
     "onlineHint": "Chat at the lakes and news of what other players catch. Offline, you can change the time of day and the weather on the location screen.",
     "sections": {
       "network": "Network"
-    },
-    "serverStatus": {
-      "online": "Server Online",
-      "offline": "Server Offline"
     },
     "volume": "{{name}}: volume"
   },
@@ -151,7 +137,6 @@
     "deleteConfirmMessage": "Are you sure you want to delete “{{name}}”? This cannot be undone.",
     "deleteConfirmBtn": "Delete",
     "table": {
-      "fish": "Fish",
       "weight": "Weight",
       "bait": "Bait",
       "lake": "Reservoir",
@@ -196,8 +181,6 @@
   },
   "quests": {
     "title": "Active Quests",
-    "comingSoon": "Coming Soon",
-    "comingSoonDesc": "The quest system is currently under development. Soon you will be able to complete tasks, earn rewards, and discover secrets of the reservoirs!",
     "completed": "Done",
     "allDone": "All the quests are done. Well done!",
     "claimed": "Claimed",
@@ -451,13 +434,8 @@
     }
   },
   "hud": {
-    "cast": "Cast",
     "reel": "Reel",
-    "waiting": "Waiting...",
-    "bite": "Bite!",
-    "reeling": "Reeling!",
     "broken": "Broken!",
-    "caught": "Caught!",
     "depth": "Depth",
     "retrievalSpeed": "Retrieval Speed",
     "speed": {
@@ -469,13 +447,7 @@
     "bait": "Bait",
     "lure": "Lure",
     "groundbait": "Groundbait",
-    "noRod": "No rod equipped",
-    "noHook": "No hook equipped",
-    "noLine": "No line equipped",
-    "noReel": "No reel equipped",
-    "noBait": "No bait selected",
     "extract": "Extract",
-    "noGear": "No gear available",
     "empty": "Empty",
     "chat": {
       "title": "Chat",
@@ -534,7 +506,6 @@
     "title": "The Shop",
     "yourBalance": "Your Balance",
     "buy": "Buy",
-    "sell": "Sell",
     "qty": "Qty",
     "available": "You have",
     "notEnoughMoney": "Not enough money!",
@@ -578,9 +549,7 @@
     "readMore": "Read more",
     "markAllRead": "All read",
     "noNews": "No news for now.",
-    "unread": "Unread",
     "newBadge": "NEW",
-    "underDevelopment": "This tab is under development",
     "loadError": "Failed to load the news",
     "openImage": "Open the image"
   },
@@ -632,7 +601,6 @@
     "editTitle": "Edit Profile",
     "name": "Name",
     "avatar": "Choose Avatar",
-    "placeholder": "Enter name...",
     "namePlaceholder": "Enter your name",
     "save": "Save Changes",
     "processing": "Saving...",
@@ -649,16 +617,11 @@
       "avatarNoticeLink": "Terms of Service",
       "invalid": "This avatar can't be used. Pick one of ours or upload your own image."
     },
-    "role": "Role",
-    "level": "Level",
     "since": "Playing since {{date}}",
     "caught": "Fish caught",
     "record": "Record: {{fish}}",
     "edit": "Edit profile",
     "ownAvatar": "Your own picture",
-    "online": "Online",
-    "offline": "Offline",
-    "status": "Status",
     "playerProfile": "Player Profile",
     "roles": {
       "PLAYER": "Player",
@@ -1254,13 +1217,10 @@
     "tooManyRequests": "Too many requests. Please try again later.",
     "socket": {
       "connection_error": "Server unavailable or connection error",
-      "timeout": "Server response timeout",
       "auth_error": "Authentication error",
       "limit_reached": "Message limit reached",
-      "internal_error": "A server error occurred. Please try again later",
       "forbidden": "Forbidden resource",
-      "bad_request": "Bad request",
-      "unknown": "A connection error occurred"
+      "bad_request": "Bad request"
     }
   },
   "serverUnavailable": {
@@ -1542,7 +1502,6 @@
     "maxLength": "Maximum {{count}} characters",
     "mismatch": "Passwords do not match"
   },
-  "visual": "Visual",
   "achievements": {
     "title": "Achievements",
     "completed": "Completed",
@@ -1560,10 +1519,10 @@
     "place": "Nobody takes this bait in this spot. Cast somewhere else or change the bait.",
     "strikeLate": "Too late, the predator spat the lure out! Strike as soon as the rod jerks.",
     "strikeWeak": "Not hooked! The lure is still in the water, go on. The quicker the strike, the surer it is.",
+    "strikeShort": "Pressed, but not held! When the rod jerks, press the reel and hold it.",
     "lureDepth": "The lure works at the wrong depth. Let it sink or rise to the predator.",
     "lureFaster": "The predator turned back: the lure was too slow. Try a higher retrieval speed.",
     "lureSlower": "The predator turned back: the lure was too fast. Try a lower retrieval speed.",
-    "strikeShort": "Pressed, but not held! When the rod jerks, press the reel and hold it.",
     "lureLongReel": "The predator turned back: it wanted pauses. Pull shorter and stop now and then.",
     "lureLongPause": "The predator turned back: the pause was too long. Move the lure sooner.",
     "lureHasty": "The fuss scared the predator off. Make the pulls and the pauses longer."
@@ -1634,32 +1593,14 @@
   },
   "common": {
     "status": "Status",
-    "error": "Error",
     "serverUnavailable": "Server currently unavailable",
-    "tagline": "a fishing simulator",
     "retry": "Retry",
     "delete": "Delete",
     "loading": "Loading...",
     "processing": "Processing...",
-    "save": "Save",
     "close": "Close",
-    "discard": "Discard",
     "remove": "Remove",
     "howItWorks": "How it works"
-  },
-  "toasts": {
-    "catch": {
-      "error": "Failed to save catch"
-    },
-    "gear": {
-      "error": "Failed to update gear state"
-    },
-    "inventory": {
-      "equipError": "Failed to equip item",
-      "repairError": "Failed to repair item",
-      "consumeError": "Failed to consume item",
-      "deleteError": "Failed to delete item"
-    }
   },
   "network": {
     "offline": {

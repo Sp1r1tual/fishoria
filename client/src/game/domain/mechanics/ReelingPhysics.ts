@@ -26,7 +26,7 @@ interface IMoveFishParams {
 export const isImmovable = (load: number): boolean =>
   load > 1 + REELING_PHYSICS.immovableOverload;
 
-export function getPullSpeed(
+function getPullSpeed(
   reelSpeed: number,
   load: number,
   stamina: number,

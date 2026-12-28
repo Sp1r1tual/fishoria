@@ -15,7 +15,6 @@ import type {
   ITensionState,
   GamePhaseType,
   ILakeSceneCallbacks,
-  IUpdateContext,
   WeatherType,
   RetrieveSpeedType,
   SceneHintType,
@@ -224,7 +223,7 @@ export class LakeScene implements IScene {
   private lastBiteTimestamp = 0;
   private strikePulsePhase = 0;
 
-  private updateCtx: Partial<IUpdateContext> = {};
+  private deltaTime = 0.016;
   private backgroundUrls: string[] = [];
   private areAllPicturesAsked = false;
 
@@ -469,7 +468,6 @@ export class LakeScene implements IScene {
     this.debugActive = !this.debugActive;
     this.updateLayerVisibility();
     this.callbacks.onDebugToggle?.(this.debugActive);
-    GameEvents.emit('debug', this.debugActive);
   }
 
   isDebugVisible(): boolean {
@@ -535,7 +533,6 @@ export class LakeScene implements IScene {
     this.echoSounderActive = !this.echoSounderActive;
     this.updateLayerVisibility();
     this.callbacks.onEchoSounderToggle?.(this.echoSounderActive);
-    GameEvents.emit('echoSounder', this.echoSounderActive);
   }
 
   isEchoSounderVisible(): boolean {
@@ -957,7 +954,7 @@ export class LakeScene implements IScene {
     this.expireGroundbait();
     this.askOtherPictures();
 
-    this.updateCtx.deltaTime = deltaTime;
+    this.deltaTime = deltaTime;
 
     this.timeSinceCast += deltaTime;
 
@@ -1605,7 +1602,7 @@ export class LakeScene implements IScene {
   private updateBitePhase(): void {
     if (!this.hookedFish) return;
 
-    const dtSec = this.updateCtx.deltaTime ?? 0.016;
+    const dtSec = this.deltaTime;
     const fish = this.hookedFish;
     fish.stateTimer += dtSec;
 
@@ -1876,7 +1873,7 @@ export class LakeScene implements IScene {
     const timeSinceBite = Date.now() - this.lastBiteTimestamp;
     const biteFlash = isSpinning ? 0 : Math.exp(-timeSinceBite / 200) * 0.6;
 
-    const dt = this.updateCtx.deltaTime ?? 0.016;
+    const dt = this.deltaTime;
     const pulseSpeed = 2.0 - this.smoothedInterest * 1.65;
     const freq = (2 * Math.PI) / pulseSpeed;
     this.strikePulsePhase += freq * dt;

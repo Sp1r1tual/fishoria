@@ -79,7 +79,6 @@ export interface IFishCatch extends ICatchBase {
 export interface ITrashCatch extends ICatchBase {
   type: 'trash';
   name: string;
-  description: string;
 }
 
 export type CatchResultType = IFishCatch | ITrashCatch;

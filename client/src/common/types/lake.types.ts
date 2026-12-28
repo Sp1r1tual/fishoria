@@ -107,8 +107,6 @@ export interface IEnvironmentConfig {
 export interface ILakeConfig {
   id: string;
   name: string;
-  description: string;
-  backgroundColor: number;
   depthMap: IDepthMapConfig;
   fishSpawns: IFishSpawnsConfig;
   allowedCastArea: IAllowedCastArea;

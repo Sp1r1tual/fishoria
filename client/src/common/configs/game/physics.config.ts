@@ -117,7 +117,6 @@ export const TENSION = {
   tiredCeiling: { stamina: 0.3, value: 0.8 },
 
   relaxRate: 2.2,
-  releaseRate: 0.9,
   /**
    * What a run adds to the tension the rod already has while the reel is free,
    * and takes away when it ends. A strong fish takes the bar into the red, one

@@ -1,4 +1,4 @@
-export const SCREEN_THRESHOLDS = {
+const SCREEN_THRESHOLDS = {
   MOBILE: 1000,
   TABLET: 1080,
   SMALL_MOBILE: 768,
@@ -8,7 +8,7 @@ export const isMobile = (width: number): boolean =>
   width < SCREEN_THRESHOLDS.MOBILE;
 export const isTablet = (width: number): boolean =>
   width < SCREEN_THRESHOLDS.TABLET;
-export const isSmallMobile = (width: number): boolean =>
+const isSmallMobile = (width: number): boolean =>
   width < SCREEN_THRESHOLDS.SMALL_MOBILE;
 
 export const getRenderScale = (width: number): number =>

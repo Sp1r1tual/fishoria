@@ -1,15 +1,10 @@
 :root {
   --clr-bg: #020617;
-  --clr-surface: rgba(15, 23, 42, 0.65);
-  --clr-surface2: rgba(30, 41, 59, 0.9);
-  --clr-border: rgba(255, 255, 255, 0.1);
   --clr-primary: #2ecc71;
-  --clr-primary-d: #27ae60;
   --clr-accent: #fbbf24;
   --clr-danger: #ef4444;
   --clr-text: #f8fafc;
   --clr-muted: #94a3b8;
-  --clr-water: #1e4a6e;
 
   /* The panels of the pages and the cards inside them. `border-box`: else the
      far end of a gradient comes out under the near border as a line. */
@@ -30,19 +25,14 @@
     )
     border-box;
 
-  --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-xl: 28px;
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 8px 48px rgba(0, 0, 0, 0.6);
-  --shadow-glow-primary: 0 0 20px rgba(62, 207, 142, 0.3);
 
   --font-sans: 'Nunito', sans-serif;
   --font-display: 'Nunito', sans-serif;
-  --font-accent: 'Nunito', sans-serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
   --focus-ring: #fcd34d;
 
@@ -121,8 +111,7 @@ img {
 
 button,
 [role='button'],
-.interactive,
-.clickable {
+.interactive {
   font-family: var(--font-sans);
   cursor: pointer;
   border: none;
@@ -137,8 +126,7 @@ button,
 
 button img,
 [role='button'] img,
-.interactive img,
-.clickable img {
+.interactive img {
   pointer-events: none;
   -webkit-user-drag: none;
   user-select: none;

@@ -10,9 +10,6 @@ export const GROUNDBAIT_DURATION_HOURS = 8;
 export const GROUNDBAITS: Record<string, IGroundbaitConfig> = {
   vanillin: {
     id: 'vanillin',
-    name: 'Vanillin Mix',
-    description:
-      'Sweet aroma that quickly attracts small schooling fish like roach and crucian.',
     price: 15,
     icon: vanillinIcon,
     biteMultiplier: 1.8,
@@ -20,9 +17,6 @@ export const GROUNDBAITS: Record<string, IGroundbaitConfig> = {
 
   peas: {
     id: 'peas',
-    name: 'Crushed Peas',
-    description:
-      'Heavy mix that stays on the bottom. Excellent for carp and grass carp.',
     price: 50,
     icon: peasIcon,
     biteMultiplier: 1.7,
@@ -30,9 +24,6 @@ export const GROUNDBAITS: Record<string, IGroundbaitConfig> = {
 
   dried_blood: {
     id: 'dried_blood',
-    name: 'Dried Blood',
-    description:
-      'Strong trailing scent. Drives predators like perch, pike, and catfish crazy.',
     price: 60,
     icon: bloodIcon,
     biteMultiplier: 1.5,

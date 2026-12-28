@@ -56,7 +56,6 @@ export const TIME_SYSTEM = {
 export const SCENE_TIMING = {
   escapedResetDelay: 700,
   brokenResetDelay: 1000,
-  caughtResetDelay: 1500,
 
   castWaterMargin: 0,
 

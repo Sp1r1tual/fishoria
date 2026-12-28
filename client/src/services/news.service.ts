@@ -16,11 +16,4 @@ export class NewsService {
     });
     return data;
   }
-
-  static async getById(id: string, lang: string = 'en') {
-    const { data } = await $mainApi.get<INews>(`/news/${id}`, {
-      params: { lang },
-    });
-    return data;
-  }
 }

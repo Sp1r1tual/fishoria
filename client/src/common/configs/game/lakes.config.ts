@@ -40,9 +40,6 @@ export const LAKES: ILakeConfig[] = [
   {
     id: 'forest_lake',
     name: 'Forest Lake',
-    description:
-      'A natural secluded lake surrounded by ancient trees. Uneven depths, rich vegetation, diverse wildlife.',
-    backgroundColor: 0x122a1e,
     depthMap: {
       type: 'grid',
       minDepth: 0.5,
@@ -153,9 +150,6 @@ export const LAKES: ILakeConfig[] = [
   {
     id: 'pasture_canal',
     name: 'Pasture Canal',
-    description:
-      'A long irrigation canal passing through lush green pastures. Steady current and steep grassy banks.',
-    backgroundColor: 0x1a3a3a,
     depthMap: {
       type: 'grid',
       minDepth: 0.2,
@@ -282,9 +276,6 @@ export const LAKES: ILakeConfig[] = [
   {
     id: 'city_lake',
     name: 'City Lake',
-    description:
-      'A scenic urban lake located in the heart of a bustling city park. Home to various fish species accustomed to the city noise.',
-    backgroundColor: 0x1f3c3d,
     depthMap: {
       type: 'grid',
       minDepth: 1.0,
@@ -412,9 +403,6 @@ export const LAKES: ILakeConfig[] = [
   {
     id: 'fish_farm',
     name: 'Fish Farm Reservoir',
-    description:
-      'An artificial reservoir managed for fish farming. Flat bottom, clear water, high fish density.',
-    backgroundColor: 0x0d2e4a,
     depthMap: {
       type: 'grid',
       minDepth: 0.3,
@@ -539,9 +527,6 @@ export const LAKES: ILakeConfig[] = [
   {
     id: 'mountain_river',
     name: 'Mountain River',
-    description:
-      'A crystal clear, fast-flowing mountain river. Its deep pools hidden behind massive boulders are home to cautious and energetic fish.',
-    backgroundColor: 0x102f4a,
     depthMap: {
       type: 'grid',
       minDepth: 0.4,
@@ -673,9 +658,6 @@ export const LAKES: ILakeConfig[] = [
   {
     id: 'black_sea',
     name: 'Black Sea',
-    description:
-      'A vast saltwater expance. Extremely deep water, powerful waves, and a home to unique and strong marine giants.',
-    backgroundColor: 0x091c30,
     depthMap: {
       type: 'grid',
       minDepth: 2.0,

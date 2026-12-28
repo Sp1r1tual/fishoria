@@ -128,17 +128,12 @@ export type GameUiEventMap = {
     isFishPulling?: boolean;
     strain?: number;
   };
-  depth: number;
   lureDepth: {
     depth: number;
     groundDepth: number;
     x?: number;
     canvasWidth?: number;
   };
-  debug: boolean;
-  echoSounder: boolean;
-  snagStart: null;
-  snagEnd: boolean;
   retrieveSpeed: RetrieveSpeedType;
   phase: GamePhaseType;
   escaped: import('./mechanics.types').EscapeReasonType;
