@@ -20,9 +20,7 @@ export const HelpQuestion = ({
   isOpen,
   onToggle,
 }: IHelpQuestionProps) => (
-  <article
-    className={`panel-inset ${styles.question} ${isOpen ? styles.open : ''}`}
-  >
+  <article className={`${styles.question} ${isOpen ? styles.open : ''}`}>
     <h3>
       <button
         type="button"

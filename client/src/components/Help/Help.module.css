@@ -4,6 +4,7 @@
   flex: 1;
   flex-direction: column;
   gap: var(--bar-gap);
+  padding: 0;
 }
 
 .top {
@@ -21,16 +22,16 @@
   font-family: var(--font-sans);
   /* Smaller text in a field makes iOS zoom the whole page in. */
   font-size: 1rem;
-  background: rgba(2, 8, 20, 0.6);
-  border: 1px solid rgba(160, 215, 255, 0.25);
-  border-radius: 12px;
+  background: rgba(16, 7, 1, 0.62);
+  border: 1px solid rgba(232, 184, 124, 0.4);
+  border-radius: 8px;
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
 }
 
 .search::placeholder {
-  color: #8296ad;
+  color: #b59a7a;
 }
 
 .search:focus {
@@ -52,12 +53,12 @@
 }
 
 .panel {
-  padding: 20px;
+  padding: 14px 16px 18px;
 }
 
 .count {
   padding: 2px 11px;
-  color: #cbd5e1;
+  color: var(--soft-text);
   font-size: 0.85rem;
   font-weight: 800;
   background: var(--inset-bg);
@@ -67,7 +68,7 @@
 
 .nothing {
   padding: 20px 0;
-  color: #a9b7ca;
+  color: var(--soft-text);
   text-align: center;
 }
 
@@ -79,11 +80,14 @@
 
 .question {
   overflow: hidden;
-  transition: border-color 0.2s ease;
-}
-
-.open {
-  border-color: rgba(251, 191, 36, 0.4);
+  background:
+    linear-gradient(rgba(20, 9, 2, 0.24) 0 0),
+    url('@/assets/trophies/bar.webp') 50% 50% / auto 104px;
+  border-radius: 7px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 178, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 3px 5px rgba(12, 5, 0, 0.5);
 }
 
 .head {
@@ -113,7 +117,7 @@
   height: 44px;
   object-fit: contain;
   border-radius: 8px;
-  filter: drop-shadow(0 2px 4px rgba(3, 10, 24, 0.5));
+  filter: drop-shadow(0 2px 3px rgba(12, 5, 0, 0.6));
 }
 
 .picture[src*='/locations/'],
@@ -127,22 +131,29 @@
 }
 
 .open .text {
-  color: var(--clr-accent);
+  color: #ffdf8c;
 }
 
 .found {
   display: block;
   margin-bottom: 2px;
-  color: #8fa3bb;
+  color: #cdb08a;
   font-size: 0.75rem;
   font-weight: 700;
 }
 
 .answer {
-  padding: 2px 16px 16px;
-  color: #dbe4ee;
+  margin: 2px 12px 14px;
+  padding: 14px 18px 16px;
+  color: #3a2713;
   font-size: 1rem;
-  line-height: 1.6;
+  font-weight: 600;
+  line-height: 1.55;
+  background: url('@/assets/board/paper.webp') 50% 0 / 512px;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 24px rgba(150, 108, 50, 0.28),
+    1px 3px 6px rgba(12, 5, 0, 0.55);
 }
 
 @media (max-width: 699px) {
@@ -162,7 +173,8 @@
   }
 
   .answer {
-    padding: 2px 12px 14px;
+    margin: 2px 8px 10px;
+    padding: 11px 13px 13px;
     font-size: 0.95rem;
   }
 }
@@ -207,7 +219,8 @@
   }
 
   .answer {
-    padding: 0 12px 12px;
+    margin: 0 8px 9px;
+    padding: 9px 13px 11px;
     font-size: 0.9rem;
     line-height: 1.5;
   }

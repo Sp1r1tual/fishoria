@@ -6,6 +6,7 @@ import { usePageTurn } from '@/hooks/ui/usePageTurn';
 import { useGoBack } from '@/hooks/ui/useGoBack';
 import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
 
+import { CabinBackdrop, CabinWall } from '../UI/Cabin/Cabin';
 import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { SideNav } from '../UI/SideNav/SideNav';
@@ -89,8 +90,9 @@ export function Help() {
       titleIcon={helpIcon}
       onBack={goBack}
       width="lg"
+      backdrop={<CabinBackdrop />}
     >
-      <div className={styles.content}>
+      <CabinWall label={t('help.title')} className={styles.content}>
         <div className={`panel ${styles.top}`}>
           <input
             type="search"
@@ -142,7 +144,7 @@ export function Help() {
             {questions}
           </CategoryTabs>
         )}
-      </div>
+      </CabinWall>
     </ScreenContainer>
   );
 }
