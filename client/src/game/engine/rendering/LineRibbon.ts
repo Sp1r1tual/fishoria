@@ -16,7 +16,6 @@ export interface ILinePoint {
 /** 0–1: how bright the picture behind a place is. */
 export type BrightnessType = (x: number, y: number) => number;
 
-/** Every stretch is rounded with so many points. */
 const SMOOTH = 3;
 const SOFT_PX = 0.5;
 
@@ -61,7 +60,6 @@ const smooth = (a: number, b: number, c: number, d: number, t: number) =>
     (2 * a - 5 * b + 4 * c - d) * t * t +
     (3 * b - a - 3 * c + d) * t * t * t);
 
-/** A thin line through many points, always seen against what is behind it. */
 export class LineRibbon {
   private readonly geometry: Geometry;
   private readonly mesh: EffectMeshType;

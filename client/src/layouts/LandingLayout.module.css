@@ -1,7 +1,6 @@
 .container {
   --surface: 0px;
   --top-bar: 64px;
-  /* On a very wide screen the page grows with it. */
   --page-width: clamp(1376px, 62vw, 1720px);
   --page-gutter: clamp(16px, 4vw, 48px);
   position: relative;
@@ -49,7 +48,6 @@
   flex-direction: column;
 }
 
-/* On a phone on its side the notch is there. */
 .withBackdrop .content {
   padding: 0 var(--safe-right) 0 var(--safe-left);
 }

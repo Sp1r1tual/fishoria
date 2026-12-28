@@ -45,7 +45,6 @@ const settingsSlice = createSlice({
   reducers: {
     updateSettings(state, action: PayloadAction<Partial<ISettingsState>>) {
       Object.assign(state, action.payload);
-      // Everybody online has the same time and weather.
       if (state.onlineMode) {
         state.timeShift = null;
         state.ownWeather = null;

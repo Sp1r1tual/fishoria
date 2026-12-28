@@ -40,7 +40,6 @@
   transition: opacity 0.25s ease;
 }
 
-/* The big name is right under it. */
 .header:not([data-place='below']) .brand {
   opacity: 0;
   visibility: hidden;

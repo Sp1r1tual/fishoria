@@ -16,7 +16,6 @@ export interface IActivityByTimeOfDay {
 
 export type LureRhythmType = 'steady' | 'stopGo' | 'jig' | 'twitch' | 'drag';
 
-/** How a predator likes the lure to be led. */
 export interface IRetrieveStyle {
   rhythm: LureRhythmType;
   speed: import('./game.types').RetrieveSpeedType;
@@ -30,7 +29,6 @@ export interface IRetrieveStyle {
  */
 export type WaterLayerType = 'bottom' | 'nearBottom' | 'open';
 
-/** The manner of a hooked fish, see `FIGHT_STYLES`. */
 export type FightStyleType =
   'dasher' | 'runner' | 'puller' | 'dodger' | 'sleeper' | 'fading';
 
@@ -42,7 +40,6 @@ export interface IFightStyle {
   combo: number;
   speed: number;
   vigour: number;
-  /** How much stamina it all takes. */
   cost: number;
 }
 

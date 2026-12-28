@@ -7,7 +7,6 @@ const COUNT = SIZE * SIZE;
 /** How many deviations of a value fit into a byte: more is cut off. */
 const RANGE = 3.2;
 
-/** Waves per side of the picture. */
 const WAVES = { longest: 3.5, shortest: 46 };
 const FINE = { longest: 26, shortest: 60 };
 const CLOUDS = { longest: 1.2, shortest: 20 };
@@ -36,7 +35,6 @@ const toTable = (length: number, count: (i: number) => number) =>
 
 const COS = toTable(SIZE, (i) => Math.cos((i / SIZE) * Math.PI * 2));
 const SIN = toTable(SIZE, (i) => Math.sin((i / SIZE) * Math.PI * 2));
-/** The order in which the transform takes the values: bits from end to end. */
 const ORDER = toTable(SIZE, (i) =>
   parseInt(
     i.toString(2).padStart(Math.log2(SIZE), '0').split('').reverse().join(''),
@@ -44,7 +42,6 @@ const ORDER = toTable(SIZE, (i) =>
   ),
 );
 
-/** One line of the inverse Fourier transform, in place. */
 function transformLine(
   { re, im }: IComplexField,
   start: number,
@@ -91,7 +88,6 @@ function transform(field: IComplexField): void {
   for (let i = 0; i < SIZE; i++) transformLine(field, i, SIZE);
 }
 
-/** Lengths of the waves are rounded to a quarter of one. */
 const FINENESS = 4;
 
 /** Smooth ends: a sharp one would ring over the whole picture. */
@@ -103,7 +99,6 @@ const toBand = ({ longest, shortest }: IRange) =>
     );
   });
 
-/** Every wave and its twin of the opposite sign make a real number. */
 function forEachWave(
   visit: (i: number, twin: number, kx: number, ky: number) => void,
 ): void {
@@ -144,9 +139,7 @@ function paintRipples(): Uint8ClampedArray {
   forEachWave((i, twin, kx, ky) => {
     const k = Math.sqrt(kx * kx + ky * ky);
     const length = Math.round(k * FINENESS);
-    // The wind blows along y, and few waves run across it.
     const wind = 0.3 + (0.7 * ky * ky) / (k * k);
-    // Every wave starts from its own place.
     let turn = Math.floor(Math.random() * SIZE);
     const wave = (waves[length] * wind) / (k * k);
     const re = COS[turn] * wave;

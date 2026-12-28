@@ -200,7 +200,6 @@
   margin-top: 14px;
 }
 
-/* The last panel of the column is stretched to its end. */
 .stretched {
   display: flex;
   flex-direction: column;

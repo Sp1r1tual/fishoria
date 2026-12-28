@@ -25,7 +25,6 @@ interface AuthBoxProps {
   onModeChange: (mode: AuthModeType) => void;
 }
 
-/** What the page was opened with, by a letter or by Google. */
 const LINK_PARAMS = ['error', 'activated', 'activationError'] as const;
 
 const readLinkResult = (params: URLSearchParams): LinkResultType | null => {

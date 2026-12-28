@@ -15,15 +15,12 @@ import { RainEffect } from './RainEffect';
 import { StridersEffect } from './StridersEffect';
 
 interface INatureLayers {
-  /** Behind everything that is on the water. */
   far: Container;
-  /** Among the things on the water. */
   near: Container;
 }
 
 const LEAF_WAVE = 0.16;
 
-/** All that falls, flies and shines around a lake, in the game and the menu. */
 export class LakeNature {
   private readonly background: BackgroundRenderer;
   private readonly quiet = new QuietPlace();
@@ -70,7 +67,6 @@ export class LakeNature {
         width,
         quiet,
       );
-      // Midges like the same places: by the grass.
       this.midges = new MidgesEffect(near, width, quiet);
     }
   }

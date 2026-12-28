@@ -49,7 +49,6 @@ export const LandingHeader = ({ onPlay }: LandingHeaderProps) => {
         </nav>
 
         <div className={styles.actions}>
-          {/* On the first screen the sign-in card is in sight already. */}
           {place === 'below' && (
             <DefaultButton
               size="sm"

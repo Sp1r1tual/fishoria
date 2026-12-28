@@ -39,7 +39,6 @@ export const getStyleFit = (
   return LURE_FOLLOW.speedFit[steps] * ((lureType && lures?.[lureType]) ?? 1);
 };
 
-/** What the fish thinks of the retrieve as one of those it likes. */
 class StyleInterest {
   public lostReason: LostInterestType | null = null;
   public rate = 0;
@@ -113,7 +112,6 @@ class StyleInterest {
   }
 }
 
-/** A predator behind the lure: it strikes or turns back. */
 export class LureFollower {
   public state: 'following' | 'attacking' | 'lost' = 'following';
   public readonly speciesId: string;
@@ -130,7 +128,6 @@ export class LureFollower {
       .map((style) => new StyleInterest(style, initial));
   }
 
-  /** The fish judges by the retrieve that is most to its taste. */
   private get keenest(): StyleInterest {
     return this.styles.reduce((best, next) =>
       next.interest > best.interest ? next : best,

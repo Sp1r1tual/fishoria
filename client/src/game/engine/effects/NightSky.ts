@@ -98,7 +98,6 @@ const createTailTexture = () =>
     pen.fill();
   });
 
-/** Stars that twinkle and stars that fall, with their reflection. */
 export class NightSky {
   private readonly sky: ISkyConfig;
   private readonly stars: EffectMeshType;
@@ -146,7 +145,6 @@ export class NightSky {
     this.shoreY = shoreY;
   }
 
-  /** `share` is how much of the night is here, 0–1. */
   update(dt: number, share: number, isClear: boolean): void {
     this.time += dt;
     const seen = isClear ? share : 0;

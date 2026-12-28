@@ -19,7 +19,6 @@ export const paint = (color: number, light = 1, alpha = 1): string => {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
-/** The first colour goes over into the next ones, one by one. */
 export const mixPaint = (
   colors: readonly number[],
   shares: readonly number[],

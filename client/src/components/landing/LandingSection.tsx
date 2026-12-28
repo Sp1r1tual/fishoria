@@ -8,7 +8,6 @@ interface LandingSectionProps {
   id: string;
   title: string;
   lead?: string;
-  /** At least one screen high, for content that lies on a picture. */
   isScreen?: boolean;
   children: ReactNode;
 }

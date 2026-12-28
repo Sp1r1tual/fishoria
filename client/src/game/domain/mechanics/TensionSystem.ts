@@ -96,7 +96,6 @@ function getValue(params: ITensionUpdateParams, isSlack: boolean): number {
   return approach(value, target, feel.jerk * deltaTime, fall);
 }
 
-/** How well the tackle bears a full bar, and how fast it recovers. */
 function getReserve({ current, tackleShare }: ITensionUpdateParams): {
   limitSec: number;
   recovery: number;

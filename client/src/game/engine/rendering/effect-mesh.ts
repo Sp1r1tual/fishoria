@@ -1,6 +1,5 @@
 import { Geometry, GlProgram, Mesh, Shader, type UniformGroup } from 'pixi.js';
 
-/** Small squares, each of them placed, moved and drawn by its own shader. */
 export type EffectMeshType = Mesh<Geometry, Shader>;
 
 const CORNERS = [
@@ -98,7 +97,6 @@ export function destroyEffectMesh(mesh: EffectMeshType): void {
   shader?.destroy();
 }
 
-/** A colour as shares of light: this is how the shaders know it. */
 export const toLight = (color: number): [number, number, number] => [
   ((color >> 16) & 0xff) / 255,
   ((color >> 8) & 0xff) / 255,

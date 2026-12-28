@@ -23,7 +23,6 @@ const CHANGE_PER_SEC = 0.3;
 const FAMILIES = 4;
 const FAMILIES_ON_PHONE = 3;
 const FAMILY_SIZE = [2, 5] as const;
-/** They stay on the near water: farther they would be too small to be seen. */
 const NEAR = [0.42, 0.86] as const;
 const FAMILY_REACH = 0.07;
 
@@ -126,13 +125,11 @@ const createHomes = (families: number): number[][] =>
     ]);
   }).flat();
 
-/** How many of them are out, 0–1. */
 export const getStriderShare = (hour: number, weather: WeatherType): number =>
   smoothstep(DAY.comes, DAY.all, hour) *
   (1 - smoothstep(DAY.leaves, DAY.gone, hour)) *
   WEATHER[weather];
 
-/** Water striders: they run over still water while the sun is high. */
 export class StridersEffect {
   private readonly mesh: EffectMeshType;
   private readonly uniforms = new UniformGroup({

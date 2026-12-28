@@ -16,7 +16,6 @@ import { ResendActivation } from './ResendActivation';
 
 import styles from './AuthForm.module.css';
 
-/** The page was opened by the link of the activation letter. */
 export type LinkResultType = 'activated' | 'activationError';
 
 interface LoginFormProps {

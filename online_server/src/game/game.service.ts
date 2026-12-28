@@ -31,7 +31,6 @@ export class GameService implements OnModuleInit {
     return { now: Date.now(), ...this.change };
   }
 
-  /** Without an hour the usual time comes back. */
   async setGameTime(hour: number | null): Promise<void> {
     const shiftHours = hour === null ? 0 : getShiftTo(hour, Date.now());
     await this.save({ ...this.change, shiftHours });

@@ -181,7 +181,6 @@ export class SectorSystem {
         return Math.max(0, 1 - gap * POPULATION.lowDepthPenalty);
       }
 
-      // Such fish keep high above any depth.
       if (depthM > range.max && !isOpenWater) {
         const gap = depthM - range.max;
         return Math.max(0, 1 - gap * POPULATION.highDepthPenalty);

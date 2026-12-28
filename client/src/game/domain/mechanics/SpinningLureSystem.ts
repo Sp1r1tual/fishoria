@@ -15,7 +15,6 @@ interface ISpinningLureUpdateParams {
   canvasWidth: number;
   canvasHeight: number;
   playerReeling: boolean;
-  /** How long the reel has been turning without a stop. */
   pullSec?: number;
   deltaTime: number;
   hookConfig: IHookConfig;

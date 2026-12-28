@@ -46,7 +46,6 @@ export class MaintenanceService {
     private readonly configService: ConfigService,
   ) {}
 
-  /** Writes to those whose account goes with the next cleanup. */
   async sendActivationReminders() {
     const startedAt = Date.now();
     const cleanup = getNextCleanup(new Date(startedAt));

@@ -4,7 +4,6 @@ interface IPoint {
 }
 
 interface IRopeEnds {
-  /** The tip of the rod. */
   tip: IPoint;
   /** Where the line is tied or goes under the water. */
   knot: IPoint;
@@ -38,7 +37,6 @@ const STRAIGHTEN = 0.12;
 const CAST_ARC = 0.1;
 const JUMP_PX = 70;
 
-/** How far the waves carry the part that lies on the water. */
 const BOW = { size: 4.5, pace: 0.34 };
 const DRIP_HEIGHT = 5;
 const DRIP_CHANCE = 0.4;
@@ -64,7 +62,6 @@ export class LineRope {
     this.onDrip = onDrip;
   }
 
-  /** The next line will be a new one. */
   clear(): void {
     this.isLaid = false;
   }
@@ -82,7 +79,6 @@ export class LineRope {
       this.time += STEP_SEC;
       this.step(ends);
     }
-    // Between the steps the ends stay where they are tied.
     Object.assign(this.points[0], tip);
     Object.assign(last, knot);
   }
@@ -146,7 +142,6 @@ export class LineRope {
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const now = Math.hypot(dx, dy) || 0.001;
-      // A line can be pulled, but not pushed.
       if (now <= length) continue;
       const isFirst = i === 0;
       const isLast = i === SEGMENTS - 1;
@@ -162,7 +157,6 @@ export class LineRope {
     }
   }
 
-  /** The surface under a point, with the waves that carry the line. */
   private getWaterY(i: number, { knot, nearY, scale }: IRopeEnds): number {
     const away = 1 - i / SEGMENTS;
     const bow =
@@ -187,7 +181,6 @@ export class LineRope {
     }
   }
 
-  /** What has been torn off the water loses a few drops. */
   private drip(ends: IRopeEnds): void {
     for (let i = 1; i < SEGMENTS; i++) {
       if (!this.isWet[i]) continue;

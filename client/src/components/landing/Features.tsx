@@ -9,7 +9,6 @@ import { FEATURES, getFiles, PICTURE_SIZE } from './Features.config';
 
 import styles from './Features.module.css';
 
-/** Every feature is shown by a real moment of the game. */
 export const Features = () => {
   const { t, i18n } = useTranslation();
   const [openIndex, setOpenIndex] = useState<number | null>(null);

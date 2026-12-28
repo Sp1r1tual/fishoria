@@ -28,7 +28,6 @@ const TIP = { at: 31.8, radius: 3.2, color: 0xff2412 };
 const KNOT = 7;
 const REACH = 60;
 
-/** At night there is a little chemical light on the tip. */
 const LIGHT = { color: [30, 230, 80], size: 34, sunkAlpha: 0.3 } as const;
 
 const UNDERWATER_ALPHA = 0.32;
@@ -39,20 +38,17 @@ const FOLLOW_PER_SEC = 16;
 const WAVE_SPEED = 26;
 const WAVE_PAUSE_SEC = 0.38;
 
-/** Bright paint gives back more light than anything around it. */
 const getPaintTint = (tint: number): number =>
   ((tint >> 1) & 0x7f7f7f) + ((tint >> 2) & 0x3f3f3f) + 0x404040;
 
 const createFloatContext = (): GraphicsContext => {
   const context = new GraphicsContext()
-    // A dark edge parts it from bright water.
     .circle(0, 0, BODY_RADIUS + 0.9)
     .fill({ color: 0x0b1218, alpha: 0.45 })
     .circle(0, 0, BODY_RADIUS)
     .fill(0xf4f4f2)
     .arc(0, 0, BODY_RADIUS, 0, Math.PI)
     .fill(0xd81414);
-  // The side away from the light, in three steps.
   for (const [x, radius] of [
     [1.5, 0.74],
     [2.3, 0.56],
@@ -157,7 +153,6 @@ export class FloatEntity {
     water.addChild(this.mirror);
   }
 
-  /** `night` is how dark it is, 0–1. */
   update(
     state: IFloatState | null,
     dt: number,

@@ -12,7 +12,6 @@ import gearSuccess from '@/assets/ui/gear_success.webp';
 import styles from './SnagMinigame.module.css';
 
 const RESULT_MS = 1200;
-/** Space turns the reel as well: a press meant for it must not count here. */
 const CALM_MS = 700;
 
 interface Props {

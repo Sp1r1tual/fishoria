@@ -72,8 +72,6 @@
   filter: drop-shadow(0 8px 7px rgba(15, 5, 0, 0.6));
 }
 
-/* It is on the walls, the door and the stairs, but under the signs and the
-   furniture, which is already painted in this light. */
 .light {
   --reach: 300px;
   position: absolute;

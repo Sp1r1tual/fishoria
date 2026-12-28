@@ -93,7 +93,6 @@
   outline-offset: 2px;
 }
 
-/* Away from the finger that would cover it. */
 .time {
   position: absolute;
   top: 50%;
@@ -222,7 +221,6 @@
 }
 
 @media (max-height: 480px) {
-  /* Too low for all in one column. */
   .player {
     display: grid;
     grid-template-rows: minmax(0, 1fr) auto;

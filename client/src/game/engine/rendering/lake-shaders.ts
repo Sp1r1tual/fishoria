@@ -26,7 +26,6 @@ export const SHORE_VERTEX = createVertex(
   'vSky = aSky;',
 );
 
-/** The light of the hour over both pictures, while one goes over into the other. */
 const LIGHT = `
 uniform sampler2D uPicture;
 uniform sampler2D uOldPicture;

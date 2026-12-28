@@ -6,14 +6,10 @@ type RgbType = [number, number, number];
 
 /** Shares of light: 1 leaves a picture as it is. */
 export interface ISceneLook {
-  /** Over the shore and everything near. */
   land: RgbType;
-  /** Over the sky: overhead and above the shore. */
   zenith: RgbType;
   horizon: RgbType;
-  /** Added by the low sun. */
   glow: RgbType;
-  /** The colour of low clouds and of rain far away. */
   haze: RgbType;
 }
 
@@ -93,7 +89,6 @@ const NIGHT_ROD: RgbType = [0.53, 0.58, 0.73];
 
 interface IWeatherLight {
   dim: number;
-  /** How much colour the light keeps. */
   warmth: number;
   glow: number;
 }
@@ -104,7 +99,6 @@ const WEATHER_LIGHT: Record<WeatherType, IWeatherLight> = {
   rain: { dim: 0.74, warmth: 0.3, glow: 0.12 },
 };
 
-/** An hour that shows each time of the day at its best. */
 const TYPICAL_HOUR: Record<TimeOfDayType, number> = {
   morning: 7,
   day: 13,
@@ -163,20 +157,17 @@ const DAY = {
 const isNightHour = (hour: number): boolean => hour < DAY.from || hour > DAY.to;
 
 function getClearLook(hour: number): ClearLookType {
-  // The night pictures are lit as they are.
   if (isNightHour(hour)) return DAYLIGHT;
   const next = HOURS.findIndex((moment) => moment.hour > hour);
   const [from, to] = [HOURS[next - 1], HOURS[next]];
   return mixClearLook(from, to, (hour - from.hour) / (to.hour - from.hour));
 }
 
-/** Clouds take the colour of the light away, but not all of its darkness. */
 const underClouds = (
   color: RgbType,
   { dim, warmth }: IWeatherLight,
 ): RgbType => {
   const brightness = 0.3 * color[0] + 0.59 * color[1] + 0.11 * color[2];
-  // They hide the glow of the sun, but dusk is blue under them, too.
   const blue = Math.max(0, Math.min(1, (3 * (color[2] - color[0])) / color[2]));
   const kept = warmth + (1 - warmth) * 0.85 * blue;
   return color.map(
@@ -208,7 +199,6 @@ export const getSceneLight = (
   ) as RgbType;
 
 export class SceneLight {
-  /** The light over the picture and over the one that goes away. */
   look: ISceneLook = getSceneLook(TYPICAL_HOUR.day, 'clear');
   oldLook: ISceneLook = this.look;
   private isNight = false;
@@ -244,12 +234,10 @@ export class SceneLight {
         : mixLook(this.look, target, share);
   }
 
-  /** `oldShare` is how much of the old picture is still seen. */
   getSceneTint(oldShare = 0): number {
     return toHex(mixColor(this.look.land, this.oldLook.land, oldShare));
   }
 
-  /** The rod is near, so it keeps more light than the far shore. */
   get rodTint(): number {
     const [r, g, b] = this.look.land;
     if (this.isNight) {

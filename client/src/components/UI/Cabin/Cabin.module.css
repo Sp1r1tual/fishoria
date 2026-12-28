@@ -21,7 +21,6 @@
     url('@/assets/trophies/bar.webp') 50% 50% / auto 104px;
   background-clip: padding-box;
   border: var(--plank-edge) solid transparent;
-  /* A corner is twice as wide as the edge: it is round on both sides. */
   border-image: url('@/assets/trophies/panel.webp') 120 /
     calc(var(--plank-edge) * 2) stretch;
   border-radius: 0;
@@ -67,7 +66,6 @@
   position: absolute;
   inset: auto 0 0;
   height: var(--floor);
-  /* Only the boards are tinted, not the skirting board above them. */
   background:
     linear-gradient(#fff var(--skirting), var(--floor-tint) 0),
     url('@/assets/trophies/floor.webp') 50% 0 / var(--board) auto;

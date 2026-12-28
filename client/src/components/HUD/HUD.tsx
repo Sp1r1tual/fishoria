@@ -116,7 +116,6 @@ export function HUD({
 
   const [isExitAsked, setIsExitAsked] = useState(false);
 
-  /** A lake that is still loading has nothing to lose. */
   const askToExit = isLoading ? exitLake : () => setIsExitAsked(true);
   const askToExitRef = useRef(askToExit);
   useEffect(() => {

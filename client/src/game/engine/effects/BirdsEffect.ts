@@ -21,7 +21,6 @@ const FAR_ALPHA = 0.94;
 /** Before a bright sky a bird is a little darker, or it would melt there. */
 const AGAINST_SKY = { from: 0.55, to: 0.8, light: 0.84 };
 
-/** A little nearer to the full light: they fly high, and it is lighter there. */
 const getHighTint = (tint: number): number =>
   ((tint >> 1) & 0x7f7f7f) + ((tint >> 2) & 0x3f3f3f) + 0x404040;
 

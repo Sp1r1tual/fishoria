@@ -11,7 +11,6 @@ const MAX_MESSAGES = 100;
 
 interface OnlineState {
   connectionStatus: ConnectionStatusType;
-  /** When the current try to connect began, ms. */
   connectingSince: number | null;
   messages: IChatMessage[];
   roomState: IChatRoomState | null;

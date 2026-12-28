@@ -12,7 +12,6 @@ export const HOUR_MS = 60 * 60 * 1000;
 export const getGameTime = (realTime: number): number =>
   realTime * TIME_SYSTEM.gameTimeSpeedMultiplier;
 
-/** The number of the game hour since the beginning of time. */
 export const getHourIndex = (realTime: number): number =>
   Math.floor(getGameTime(realTime) / HOUR_MS);
 

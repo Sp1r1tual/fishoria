@@ -82,7 +82,6 @@ export class MailService {
     );
   }
 
-  /** Returns whether the letter has left. */
   sendActivationReminder(
     player: IRecipient,
     link: string,
@@ -94,7 +93,6 @@ export class MailService {
     );
   }
 
-  /** Returns whether the letter has left. */
   sendReport(email: string, rows: IReportRow[]): Promise<boolean> {
     const owner = { email, language: 'uk' };
     return this.send(owner, getReportLetter(this.getContext(owner), rows));

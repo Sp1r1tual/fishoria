@@ -22,7 +22,6 @@ interface IDrop {
   radius: number;
   age: number;
   life: number;
-  /** Heavy ones run down, in jerks. */
   weight: number;
   speed: number;
 }
@@ -106,7 +105,6 @@ const createMiniature = (picture: Texture): Texture =>
     );
   });
 
-/** Rain on the glass between the player and the lake. */
 export class LensDrops {
   private readonly mesh: EffectMeshType;
   private readonly uniforms = new UniformGroup({
@@ -184,7 +182,6 @@ export class LensDrops {
   private move(drop: IDrop, dt: number): void {
     drop.age += dt;
     if (!drop.weight || drop.age < 1) return;
-    // It clings to the glass, breaks away and clings again.
     if (Math.random() < dt * 1.6) {
       drop.speed =
         Math.random() < 0.5 ? 0 : (20 + 70 * drop.weight) * Math.random();

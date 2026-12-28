@@ -16,7 +16,6 @@ import bambooRodImg from '@/assets/gear/rod_starter.webp';
 
 import styles from './Workshop.module.css';
 
-/** Seen in the window until the player's own lake has a view of its own. */
 const VIEW_LAKE = LAKES[0];
 
 export function Workshop() {

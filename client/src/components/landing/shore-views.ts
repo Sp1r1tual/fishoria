@@ -18,7 +18,6 @@ export const SHORE_VIEW = {
 
 const river = LAKES.find(({ id }) => id === 'mountain_river') ?? LAKES[0];
 
-/** The same water in the engine, over the picture that is loaded already. */
 export const SHORE_LAKE: ILakeConfig = {
   ...river,
   timeOfDayConfig: {

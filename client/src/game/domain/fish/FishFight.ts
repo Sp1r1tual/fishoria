@@ -24,7 +24,6 @@ export interface IFightState {
   tackTimer: number;
   boltTimer: number;
   reelPower: number;
-  /** The second part of the fight has begun, and there is no way back. */
   isChanged: boolean;
 }
 

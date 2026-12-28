@@ -9,9 +9,7 @@ import styles from './LandingLayout.module.css';
 interface ILandingLayoutProps {
   children: ReactNode;
   hasTopBar?: boolean;
-  /** Instead of the usual top bar. */
   header?: ReactNode;
-  /** The view above the water: the first screen of the page. */
   backdrop?: ReactNode;
 }
 

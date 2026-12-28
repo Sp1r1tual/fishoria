@@ -369,7 +369,6 @@
   }
 }
 
-/* The panel of a phone: the list takes all the height that is left. */
 @media (max-width: 1000px) {
   .header {
     flex-shrink: 0;

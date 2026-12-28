@@ -8,7 +8,6 @@ const MEASURED_FRAMES = 90;
 
 const STEP = 0.8;
 const LOWEST_SHARE = 0.5;
-/** A step has to make the frames at least so much shorter. */
 const WORTH = 0.93;
 
 /**
@@ -23,7 +22,6 @@ export class DensityKeeper {
   private averageBefore: number | null = null;
   private isSettled = false;
 
-  /** Returns the new share of the full density when it has to change. */
   measure(frameMs: number): number | null {
     if (this.isSettled || frameMs > PAUSE_MS) return null;
     this.frames++;

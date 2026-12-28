@@ -21,9 +21,7 @@ export const BIRD_LENGTH = 58;
 const YAW = 0.42;
 const PITCH = 0.34;
 const WING_STEPS = 16;
-/** The wing is painted so many times on the way it goes within one frame. */
 const BLUR_STEPS = 7;
-/** Colours of feathers go over into each other, in lengths of a bird. */
 const SOFT_EDGE = 0.018;
 const WRIST = { from: 0.28, to: 0.56 };
 
@@ -54,7 +52,6 @@ interface IBirdLook {
     bar?: { from: number; to: number; color: number };
   };
   stroke: { arm: readonly [number, number]; hand: readonly [number, number] };
-  /** How many frames the wing goes through before the eye sees it. */
   blur: number;
 }
 
@@ -207,7 +204,6 @@ const getPose = ({ stroke }: IBirdLook, frame: number): IWingPose => {
   const pose = {
     arm: (arm + armSwing * Math.cos(phase)) * DEG,
     hand: (hand + handSwing * Math.cos(phase - 0.65)) * DEG,
-    // Half of the way up the wing is folded.
     fold: Math.max(0, -Math.sin(phase)) ** 2,
   };
   if (!isOpening) return pose;
@@ -275,7 +271,6 @@ const getRibs = ({ wing }: IBirdLook, pose: IWingPose): IRib[] => {
   return ribs;
 };
 
-/** From the front edge of the wing to the back one, side by side. */
 const BANDS = [
   { from: 0, to: 0.32, part: 'top', light: 1.06 },
   { from: 0.32, to: 0.64, part: 'top', light: 0.94 },
@@ -283,7 +278,6 @@ const BANDS = [
 ] as const;
 const COLOR_STOPS = 6;
 
-/** One pass over the wing: from the shoulder to the tip. */
 const paintWing = (
   ctx: CanvasRenderingContext2D,
   { wing }: IBirdLook,
@@ -312,7 +306,6 @@ const paintWing = (
     last = Math.max(last, Math.min(1, along));
     return {
       along: last,
-      // Seen from above, from below or almost from its edge.
       above: smoothstep(-0.25, 0.25, turn),
       dark: smoothstep(
         wing.tip.from - 0.16,
@@ -339,7 +332,6 @@ const paintWing = (
     ctx.beginPath();
     ribs.forEach((rib) => ctx.lineTo(...at(rib, from)));
     for (let i = WING_STEPS; i >= 0; i--) {
-      // The feathers of the hand stand a little apart.
       const isShort = to === 1 && i % 2 === 1 && i / WING_STEPS > WRIST.from;
       ctx.lineTo(...at(ribs[i], isShort ? 0.9 : to));
     }
@@ -359,7 +351,6 @@ const paintWing = (
   ctx.fill();
 };
 
-/** A fast wing is seen in all the places it goes through at once. */
 const drawWing = (
   ctx: CanvasRenderingContext2D,
   layer: CanvasRenderingContext2D,

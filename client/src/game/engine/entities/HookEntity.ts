@@ -2,19 +2,16 @@ import { Graphics, type Container } from 'pixi.js';
 
 const DIMPLE = { width: 6, height: 2.1 };
 
-/** The place where the line goes under the water: it draws the surface in. */
 export class HookEntity {
   private readonly dimple = new Graphics({ visible: false });
 
   constructor(parent: Container) {
     const { width, height } = DIMPLE;
-    // Soft shade from thin layers: the water has no outlines.
     for (let i = 5; i > 0; i--) {
       this.dimple
         .ellipse(0, 0, (width * i) / 5, (height * i) / 5)
         .fill({ color: 0x0b1a22, alpha: 0.13 });
     }
-    // Only the near edge catches the light.
     for (const [reach, alpha] of [
       [0.75, 0.3],
       [0.5, 0.35],

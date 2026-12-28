@@ -23,12 +23,10 @@ export interface ILakeViewLook {
   hour?: number;
 }
 
-/** In hours per second: the evening passes in front of the eyes. */
 const HOUR_SPEED = 2.6;
 
 /** The clock never goes so far in a frame: somebody winds it, in hours. */
 const WOUND_HOURS = 0.05;
-/** The scene keeps up with the hand that winds the time. */
 const WINDING = { speed: 7, seconds: 1.5 };
 
 export class LakeView {
@@ -154,7 +152,6 @@ export class LakeView {
     if (this.background) this.release();
   }
 
-  /** Returns the hour that is shown now. */
   private passTime(dt: number): number {
     if (this.hour === null) {
       const now = TimeManager.getTime('game');

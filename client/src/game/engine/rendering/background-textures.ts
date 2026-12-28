@@ -20,7 +20,6 @@ const RELEASE_DELAY_MS = 5000;
 const PICTURE_SIZE = { width: 2624, height: 1744 };
 const MAX_DENSITY = 3;
 
-/** How bright every part of a picture is, 0–1. */
 export interface ILightMap {
   columns: number;
   rows: number;

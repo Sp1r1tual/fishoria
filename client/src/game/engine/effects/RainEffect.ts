@@ -15,16 +15,13 @@ import {
 import { QUIET_PLACE } from './quiet-place';
 
 const DROPS = { small: 280, big: 620 };
-/** These fall right before the eyes, nearer than any water that is seen. */
 const NEAREST = { share: 0.14, distance: [1.25, 1.9] } as const;
 const REFERENCE_HEIGHT = 760;
 
-/** Rain comes and goes in so many seconds. */
 const CHANGE_SEC = 7;
 /** The drops start again here all at once: nobody can tell one from another. */
 const TIME_WRAP = 900;
 
-/** A drop is a streak in the air, then a ring and a tiny splash on the water. */
 const PARTS = [0, 1, 2];
 
 /**

@@ -1,4 +1,3 @@
-/* Behind the water: fish swim over it. */
 .bottom {
   position: absolute;
   z-index: -1;
@@ -17,7 +16,6 @@
   object-position: bottom;
 }
 
-/* The logo and the footer are written on the stones. */
 .bottom::after {
   content: '';
   position: absolute;

@@ -14,10 +14,8 @@ interface IHabits {
   /** All of it in px on a screen of the usual size, near the player. */
   size: RangeType;
   fall: RangeType;
-  /** To the left: the clouds and the rain go there, too. */
   wind: RangeType;
   sway: number;
-  /** How flat it can turn to the eye: a ball looks the same from all sides. */
   tumble: number;
   floatSec: RangeType;
   opacity: number;
@@ -53,12 +51,9 @@ const REFERENCE_HEIGHT = 760;
 /** Where they come down: 0 is the far shore, 1 is the near one. */
 const LANDING: RangeType = [0.3, 1.02];
 const APPEAR_SEC = 1.2;
-/** So far from the picture nothing of them is seen, px. */
 const OUTSIDE = 30;
 const SINK_SEC = 3;
-/** The water is seen from low over it, so all that lies on it is flat. */
 const FLATTEN = 0.36;
-/** None comes down on the float, and one that flies by melts before it. */
 const CLEAR_RADIUS = 70;
 
 interface IPiece {
@@ -87,7 +82,6 @@ export interface IDriftScene {
   rig: { x: number; y: number } | null;
 }
 
-/** Leaves and seeds in the wind: they come down and float on the water. */
 export class DriftEffect {
   private readonly habits: IHabits;
   private readonly container = new Container();
@@ -174,7 +168,6 @@ export class DriftEffect {
     if (rig && Math.hypot(rig.x - landingX, rig.y - landingY) < CLEAR_RADIUS) {
       landingX += CLEAR_RADIUS * (landingX < width / 2 ? 2 : -2);
     }
-    // From over the picture, or from its windward side.
     const fallSec =
       (Math.min(1, near) * height * randomIn([0.6, 1])) / piece.fall;
     const sideSec = (landingX - width - OUTSIDE) / piece.wind;
@@ -210,7 +203,6 @@ export class DriftEffect {
   private flutter(piece: IPiece, dt: number): void {
     const { sprite, view, near, phase, age } = piece;
     const { sway, tumble, opacity } = this.habits;
-    // It slides to one side, stops, and slides back.
     const swing = Math.sin(age * 2.1 + phase);
     const speed = 1 + 0.5 * tumble * Math.cos((age * 2.1 + phase) * 2);
     piece.y += piece.fall * speed * dt;

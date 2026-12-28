@@ -276,7 +276,6 @@ export const getReelSeat = (rodId: string): { at: number; offset: number } => {
   return { at: length - 8, offset: radius };
 };
 
-/** A stiff rod with a fast tip, or one that bends along all of its length. */
 const TAPERS: Record<IRodLook['build'], number> = {
   bamboo: 0.64,
   telescopic: 0.74,
@@ -298,7 +297,6 @@ const drawTube = (
 ): void => {
   const radius = Math.max(fromRadius, toRadius);
   const shade = ctx.createLinearGradient(0, -radius, 0, radius);
-  // The sky behind the rod lights its edge.
   shade.addColorStop(0, paint(color, 1.35));
   shade.addColorStop(0.13, paint(color, 0.72));
   shade.addColorStop(0.32, paint(color, 1 + gloss));
@@ -511,7 +509,6 @@ export function createRodTexture(rodId: string): Texture {
   );
 }
 
-/** How far the shade goes from the rod, and how it thins out. */
 const SHADE_STEPS = 9;
 const SHADE_REACH = 6.5;
 const SHADE_ALPHA = 0.02;

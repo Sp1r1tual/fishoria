@@ -81,7 +81,6 @@ function drawLeaf(pen: PenType, { color, edge, trace }: ILeaf): void {
   pen.stroke();
 }
 
-/** A seed of a poplar: a soft ball of threads. */
 function drawFluff(pen: PenType, frame: number): void {
   pen.translate(MIDDLE, MIDDLE);
   const haze = pen.createRadialGradient(0, 0, 0, 0, 0, 26);
@@ -113,5 +112,4 @@ export const createDriftTextures = (kind: DriftType): Texture[] =>
       kind === 'leaves' ? drawLeaf(pen, LEAVES[i]) : drawFluff(pen, i),
   );
 
-/** In sizes of the picture: how much of it the leaf itself takes. */
 export const DRIFT_CELL = CELL;

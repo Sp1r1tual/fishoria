@@ -6,7 +6,6 @@ import type { LakeView } from '@/game/engine/LakeView';
 import { canBeAlive, getLook } from '@/components/UI/LiveLake/live-look';
 import { isDataPrecious } from '@/common/utils/connection.util';
 
-/** Begins to load so much before it is on the screen. */
 const NEAR = '300px';
 const REST_MS = 180;
 const WAVE_STEP_PX = 26;
@@ -19,7 +18,6 @@ interface ILakeViewOptions {
   className: string;
 }
 
-/** Resolves when the page itself has everything it needs. */
 const waitForPage = () =>
   new Promise<void>((resolve) => {
     const rest = () =>
@@ -111,7 +109,6 @@ export const useLakeView = (
       if (!isTap && way < WAVE_STEP_PX) return;
       last = { x: e.clientX, y: e.clientY };
 
-      // The canvas covers its place like a picture with `object-fit: cover`.
       const box = canvas.getBoundingClientRect();
       if (e.clientY < box.top || e.clientY > box.bottom) return;
       const scale = Math.max(

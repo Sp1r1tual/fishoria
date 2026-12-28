@@ -16,7 +16,6 @@ import {
 import { smoothstep } from '../rendering/sprite-sheet';
 import { QUIET_PLACE } from './quiet-place';
 
-/** They light up at dusk and go to sleep before dawn. */
 const DUSK = { from: 20.9, to: 22 };
 const DAWN = { from: 3.6, to: 4.8 };
 const WEATHER: Record<WeatherType, number> = {
@@ -36,7 +35,6 @@ interface IFlock {
   size: readonly [number, number];
 }
 
-/** From the far shore to the ones right before the eyes, out of focus. */
 const FLOCKS: readonly IFlock[] = [
   { count: 34, place: [-0.05, 0.03], over: [0.004, 0.05], size: [5, 9] },
   { count: 14, place: [0.1, 0.55], over: [0.02, 0.07], size: [9, 15] },
@@ -126,7 +124,6 @@ const createSwarm = (share: number) => {
   return homes;
 };
 
-/** How many of them are awake, 0–1. */
 export const getFireflyShare = (hour: number, weather: WeatherType): number =>
   Math.max(
     smoothstep(DUSK.from, DUSK.to, hour),
@@ -144,7 +141,6 @@ export class FirefliesEffect {
   private share: number | null = null;
   private screen = { width: 1, height: 1, shoreY: 1 };
 
-  /** `amount` is how many of them live here, 0–1. */
   constructor(
     parent: Container,
     water: Container,

@@ -55,7 +55,6 @@ export interface ISkyConfig {
   stars: readonly number[];
 }
 
-/** What the wind carries over the water by day. */
 export type DriftType = 'leaves' | 'fluff';
 
 export interface IEnvironmentConfig {
@@ -68,7 +67,6 @@ export interface IEnvironmentConfig {
   /** How many of them there are at night, 0–1. */
   fireflies?: number;
   drift?: DriftType;
-  /** At night this sea shines where it is touched. */
   hasSeaGlow?: boolean;
   birds?: readonly BirdType[];
 }

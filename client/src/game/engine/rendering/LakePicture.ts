@@ -23,7 +23,6 @@ import { smoothstep } from './sprite-sheet';
 import type { WaterMirror } from './WaterMirror';
 import { MAX_WAVES, WaterWaves } from './WaterWaves';
 
-/** What the lake shows at this moment. */
 export interface ILakeState {
   weather: WeatherType;
   hour: number;
@@ -105,7 +104,6 @@ const CLOUDS = { way: 0.014, sec: 110 };
 
 /** Radians per second: a shadow crosses the lake in a minute or two. */
 const SHADOW_PACE = 0.055;
-/** A low sun throws none. */
 const HIGH_SUN = { rises: [7, 9.5], sets: [16.5, 19] } as const;
 
 const NIGHT_SHINE = 0.3;
@@ -144,7 +142,6 @@ const vec = (size: 2 | 3 | 4) => ({
   type: `vec${size}<f32>` as const,
 });
 
-/** The lake itself: its water moves, and the light of the hour lies on it. */
 export class LakePicture {
   readonly waves = new WaterWaves();
   private readonly ripples = createRippleTexture();
@@ -186,7 +183,6 @@ export class LakePicture {
   private readonly rippleScale: number;
   private readonly waveSpeed: number;
   private readonly sunX: number;
-  /** The lowest place of the sky. */
   private readonly horizonY: number;
   private weather: IWeatherLook | null = null;
   private time = Math.random() * 1000;

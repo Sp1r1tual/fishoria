@@ -35,7 +35,6 @@ export class WaterMirror {
     this.transform.set(1, 0, 0, 1, 0, -top);
   }
 
-  /** Returns whether there is anything to see. */
   draw(renderer: Renderer): boolean {
     if (!isSeen(this.root)) return false;
     renderer.render({

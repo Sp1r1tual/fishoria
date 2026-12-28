@@ -17,9 +17,7 @@ const CLOCK_TOLERANCE_MS = 5000;
 
 let clockErrorMs = 0;
 let change: IWorldChange = { shiftHours: 0, weather: null };
-/** How far a player without the others has moved the time. */
 let ownShiftMs: number | null = null;
-/** The weather such a player has chosen instead of the forecast. */
 let ownWeather: WeatherType | null = null;
 
 const getRealTime = () => Date.now() + clockErrorMs;
@@ -55,7 +53,6 @@ export const TimeManager = {
     return 'morning';
   },
 
-  /** For this player only. */
   setGameTime(hour: number | null) {
     this.setOwnShift(hour === null ? null : this.getShiftTo(hour * 60));
   },
@@ -66,7 +63,6 @@ export const TimeManager = {
     announce();
   },
 
-  /** The shift that brings this minute of the day that is shown now. */
   getShiftTo(minuteOfDay: number): number {
     const shown = this.getTime('game').getTime();
     const dayStart = Math.floor(shown / DAY_MS) * DAY_MS;
@@ -89,7 +85,6 @@ export const TimeManager = {
     announce();
   },
 
-  /** The weather of this hour and of the next ones. */
   getForecast(): WeatherType[] {
     const first = getWeatherHour();
     const { weather: changed } = change;

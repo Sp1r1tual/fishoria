@@ -80,7 +80,6 @@ export const createTextFish = () => {
           fish.vy *= friction;
         }
       } else {
-        // It swims on the way it looked and melts in the water.
         fish.opacity = Math.max(0, fish.opacity - 0.018 * timeScale);
         const steer = Math.min(1, 0.05 * timeScale);
         fish.vx += (Math.cos(fish.angle) * LEAVING_SPEED - fish.vx) * steer;

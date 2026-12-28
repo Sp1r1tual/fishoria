@@ -9,7 +9,6 @@ import { Crossfade } from './Crossfade';
 import styles from './Waters.module.css';
 
 const HALVES = ['day', 'night'] as const;
-/** The hours at which the lakes look best. */
 const HOURS = { day: 13, night: 23.5 };
 
 export const Waters = () => {

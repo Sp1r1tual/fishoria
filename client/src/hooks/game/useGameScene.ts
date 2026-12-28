@@ -222,7 +222,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               isFishPulling,
               strain,
             });
-            // Hard while the player overpulls, light while the fish pulls.
             const isOverpulled = strain > lastStrain;
             lastStrain = strain;
             const pulse = isOverpulled ? 35 : isFishPulling ? 10 : 0;
@@ -457,7 +456,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               if ((playerRef.current?.level ?? 1) > 5 || isTaught()) return;
             }
             const msgId = `hints.${hint}`;
-            // Every time: else the player reels on and thinks the fish is there.
             if (hint.startsWith('strike')) {
               dispatch(
                 addToast({ type: 'warning', message: tRef.current(msgId) }),
@@ -469,7 +467,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             dispatch(addToast({ type: 'info', message: tRef.current(msgId) }));
           },
           onCastError: (msgId) => {
-            // The cast goes on with a short line: once is enough.
             if (msgId === 'error.low_line') {
               if (shownWarningsRef.current.has(msgId)) return;
               shownWarningsRef.current.add(msgId);

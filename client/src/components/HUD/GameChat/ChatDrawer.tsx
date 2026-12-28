@@ -11,7 +11,6 @@ import { useVisibleArea } from '@/hooks/ui/useVisibleArea';
 
 import styles from './ChatDrawer.module.css';
 
-/** How long the taps are caught after the chat has been closed. */
 const SHIELD_MS = 500;
 
 interface IChatDrawerProps {

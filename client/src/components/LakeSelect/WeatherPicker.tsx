@@ -12,7 +12,6 @@ import styles from './TimePlayer.module.css';
 
 interface IWeatherPickerProps {
   isNight: boolean;
-  /** Says why the weather is not to be chosen now. */
   onRefuse?: () => void;
 }
 

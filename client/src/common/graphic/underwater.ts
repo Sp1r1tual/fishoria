@@ -26,7 +26,6 @@ float noise(vec2 p) {
     f.y);
 }`;
 
-/** Shafts of light from a sun over the water: each drifts and fades alone. */
 const LIGHT = `#version 300 es
 precision highp float;
 uniform vec2 size;
@@ -155,7 +154,6 @@ void main() {
 
 interface IWaterLevels {
   surface: number;
-  /** The fish of the open water stay over it. */
   end: number;
   bottom: number;
   /** How high the stones are seen over `bottom`; 0 when there are none. */
@@ -172,7 +170,6 @@ interface IShoal {
   /** In px per second. */
   speed: number;
   haze: number;
-  /** How much the body bends: an eel-like fish bends more. */
   bend: number;
   /** The place of each fish in lengths from the first one. */
   places: readonly (readonly [x: number, y: number])[];
@@ -247,7 +244,6 @@ const SHOALS: readonly IShoal[] = [
 
 const SEGMENTS = 22;
 const FLOATS = 5;
-/** From the middle of a shoal to `end`, with the fade of the landscape. */
 const END_MARGIN = 230;
 
 const compile = (gl: WebGL2RenderingContext, sources: [string, string]) => {
@@ -288,7 +284,6 @@ const load = (gl: WebGL2RenderingContext, src: string) => {
   return state;
 };
 
-/** The light under the water and the fish in it, on a canvas of a screen. */
 export const createUnderwater = (canvas: HTMLCanvasElement) => {
   const gl = canvas.getContext('webgl2', { antialias: false });
   if (!gl) return null;
@@ -456,7 +451,6 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
     gl.uniform1f(bubbleSurface, surface);
     gl.uniform1f(bubbleTime, time);
     gl.uniform1i(bubbleFirst, first);
-    // The same water, however narrow the screen is.
     gl.uniform1i(bubbleMany, BUBBLES * Math.min(1, 0.25 + width / 1600));
     gl.drawArrays(gl.POINTS, 0, (last - first + 1) * BUBBLES);
   };
@@ -493,7 +487,6 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
       }
       drawBubbles(levels);
 
-      // Deeper than this the light does not come.
       if (surface < -3 * screen) return;
       gl.useProgram(light.program);
       gl.bindVertexArray(empty);

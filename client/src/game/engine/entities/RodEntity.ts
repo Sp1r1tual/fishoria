@@ -18,7 +18,6 @@ import { BEND_PIECES, RodBend } from './RodBend';
 
 const LINE_WARN_TENSION = 0.55;
 const LINE_CRITICAL_TENSION = 0.8;
-/** Thinner towards the water: it goes away from the eyes. */
 const LINE_WIDTH = { rod: 0.95, tip: 1.4, water: 0.8 };
 const GUIDE_SAG = 0.35;
 /** The tip is over the water between the shore, 1, and the float, 0. */
@@ -43,13 +42,11 @@ const createStrip = () =>
 
 interface IRodCallbacks {
   getBrightness: BrightnessType;
-  /** A drop falls off the line. */
   onDrip: (x: number, y: number, fall: number) => void;
 }
 
 export class RodEntity {
   private readonly view = new Container();
-  /** A soft shade around the rod parts it from what is behind it. */
   private readonly shade = createStrip();
   private readonly mesh = createStrip();
   private readonly guideLine: LineRibbon;
@@ -190,7 +187,6 @@ export class RodEntity {
     const mix = (a: number, b: number) => a + (b - a) * share;
 
     const dir = this.aimX >= this.baseX ? 1 : -1;
-    // On a small screen a rod would be thinner than the eye can follow.
     const side = offset * Math.sqrt(this.scale) * dir;
     out.x = mix(from.x, to.x) + mix(from.acrossX, to.acrossX) * side;
     out.y = mix(from.y, to.y) + mix(from.acrossY, to.acrossY) * side;

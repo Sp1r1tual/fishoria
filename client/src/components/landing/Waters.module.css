@@ -1,5 +1,3 @@
-/* The picture goes from one edge of the screen to the other and has no frame:
-   it comes out of the water of the page and goes back into it. */
 .view {
   position: absolute;
   z-index: -1;
@@ -123,7 +121,6 @@
   list-style: none;
 }
 
-/* All thirteen of the Black Sea in one row on a computer. */
 .fish li {
   flex: 1 1 80px;
   max-width: 104px;
@@ -211,7 +208,6 @@
   }
 }
 
-/* Here the text would cover the picture: it goes under it. */
 @media (max-width: 860px) {
   .view {
     position: relative;
@@ -262,7 +258,6 @@
     max-width: none;
   }
 
-  /* Goes to the edges of the screen: a cut picture says that there are more. */
   .strip {
     grid-template-columns: none;
     grid-auto-flow: column;

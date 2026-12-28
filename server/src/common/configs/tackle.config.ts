@@ -5,7 +5,6 @@
 
 export type RigType = 'float' | 'feeder' | 'spinning';
 
-/** The heaviest fish each item is made for, kg. */
 export const TACKLE_MAX_WEIGHT: Record<string, number> = {
   rod_starter: 4,
   rod_basic: 10,

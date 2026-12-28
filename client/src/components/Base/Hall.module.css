@@ -21,17 +21,14 @@
   position: relative;
   grid-area: door;
   width: 100%;
-  /* As tall as the screen lets it be, so that the room needs no scrolling. */
   max-width: clamp(213px, (100svh - 420px) * 0.624, 359px);
   margin: 0 auto;
 }
 
-/* The door is deep in the wall: only its threshold throws a shadow. */
 .doorway .door {
   filter: drop-shadow(0 3px 4px rgba(15, 5, 0, 0.45));
 }
 
-/* It hangs on the door leaf, above the handle. A click on it opens the door. */
 .lake-sign {
   --rope: 22px;
   --sign-edge: 14px;
@@ -86,8 +83,6 @@
   }
 }
 
-/* Two storeys: the door is on the upper one. The stairs part the lower one: the
-   sign hangs over them, the table and the lamp are under them. */
 @media (max-width: 599px) {
   .wall {
     --boards: 62px;

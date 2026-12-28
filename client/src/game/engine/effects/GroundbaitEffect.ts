@@ -34,7 +34,6 @@ interface ILanding {
 }
 
 const BALLS = 6;
-/** What is lost on the way and what is left on the water, for every ball. */
 const CRUMBS = 16;
 const FLAKES = 9;
 const PIECES = BALLS * (1 + CRUMBS + FLAKES);
@@ -43,7 +42,6 @@ const KINDS = { ball: 0, crumb: 1, flake: 2 };
 
 const THROW_PAUSE_SEC = [0.1, 0.34] as const;
 const FLIGHT_SEC = [0.82, 1.08] as const;
-/** Where they come down, in shares of the screen. */
 const LANDING = { side: 0.13, from: 0.68, to: 0.86 };
 const ARC = [0.3, 0.44] as const;
 /** Half of its size at the hand, px; it gets smaller on the way. */
@@ -61,7 +59,6 @@ const COLORS: Record<GroundbaitTypeType, number> = {
   dried_blood: 0x6e3a2c,
 };
 
-/** The way of a ball is known from the throw to the water. */
 const WAY = `
 uniform float uTime;
 in vec4 aPath;   // from the hand to the water
@@ -232,7 +229,6 @@ const createPieces = (count: number) =>
     Object.fromEntries(
       ['aPath', 'aFlight', 'aOwn'].map((name) => [
         name,
-        // Nothing is in the air before the first throw.
         Array.from({ length: count }, () =>
           name === 'aFlight' ? [1e6, 1, 0, 0] : [0, 0, 0, 0],
         ),
@@ -240,12 +236,10 @@ const createPieces = (count: number) =>
     ),
   );
 
-/** Balls of groundbait: they crumble on the way and cloud the water. */
 export class GroundbaitEffect {
   private readonly pieces = createPieces(PIECES);
   private readonly clouds = createPieces(BALLS);
   private readonly ripples = createRippleTexture();
-  /** In the air, their reflections and the clouds under the water. */
   private readonly uniforms = [0, 1, 0].map((mirror) => {
     const group = new UniformGroup({
       uTime: uniform.float(),
@@ -303,7 +297,6 @@ export class GroundbaitEffect {
     this.landings = [];
     let moment = 0;
     let next = 0;
-    // All of them go to one place, but no hand is that exact.
     const aim = 0.5 + (Math.random() - 0.5) * 0.12;
 
     for (let i = 0; i < BALLS; i++) {
@@ -374,7 +367,6 @@ export class GroundbaitEffect {
 
   destroy(): void {
     const [air, mirror, cloud] = this.meshes;
-    // The balls and their reflections are one geometry.
     const { shader } = mirror;
     mirror.destroy();
     shader?.destroy();

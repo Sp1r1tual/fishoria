@@ -7,7 +7,6 @@ import { MOBILE_VIEW, SHORE_LAKE, SHORE_VIEW } from './shore-views';
 import styles from './Shore.module.css';
 
 const NOON = 13;
-/** On a big screen it must be as sharp as the picture. */
 const MAX_WIDTH = window.innerWidth > 960 ? 2300 : 1700;
 
 /** The view over the water. It is always day here, whatever the game clock. */

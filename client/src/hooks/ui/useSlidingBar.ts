@@ -74,7 +74,6 @@ export function useSlidingBar() {
     (scroller ?? window).scrollBy({ top: place - stickyTop + 1 });
   };
 
-  /** What is left under the bar when it is at the edge. */
   const getRoom = () => {
     const start = startRef.current;
     const scroller = start && findScroller(start);

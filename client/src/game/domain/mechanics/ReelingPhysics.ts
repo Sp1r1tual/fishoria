@@ -23,7 +23,6 @@ interface IMoveFishParams {
   isPositionAllowed?: (x: number, y: number) => boolean;
 }
 
-/** The tackle cannot move such a fish. */
 export const isImmovable = (load: number): boolean =>
   load > 1 + REELING_PHYSICS.immovableOverload;
 

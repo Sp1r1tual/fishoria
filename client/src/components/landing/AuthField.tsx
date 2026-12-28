@@ -9,7 +9,6 @@ export interface AuthFieldProps extends ComponentProps<'input'> {
   error?: FieldError;
   length?: { min: number; max: number };
   hint?: string;
-  /** Two such fields share one row. */
   isHalf?: boolean;
 }
 

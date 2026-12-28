@@ -9,7 +9,6 @@ interface CrossfadeProps {
   alt: string;
 }
 
-/** The next picture comes up over the last one, and only when it is loaded. */
 export const Crossfade = ({ src, preview, alt }: CrossfadeProps) => {
   const [shown, setShown] = useState(src);
   const [loaded, setLoaded] = useState<string | null>(null);

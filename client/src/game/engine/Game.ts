@@ -155,7 +155,6 @@ export class Game {
     this.app.ticker.update(now);
   };
 
-  /** Right before a frame: the canvas is empty after a change of its size. */
   private keepUp(frameMs: number): void {
     if (this.fullDensity <= 1) return;
     const share = this.density.measure(frameMs);

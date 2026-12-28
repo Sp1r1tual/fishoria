@@ -30,7 +30,6 @@ interface ISectorBiteParams extends IBiteConditions {
   canvasHeight: number;
   deltaTime: number;
   isMoving: boolean;
-  /** The lure sinks or floats up while the reel stands. */
   isDrifting?: boolean;
   isTwitching?: boolean;
   retrieveSpeed?: RetrieveSpeedType;
@@ -139,7 +138,6 @@ function followLure(
   return nothing(follower);
 }
 
-/** How readily fish of this taste come to the lure as it moves now. */
 function getAppeal(style: IRetrieveStyle, params: ISectorBiteParams): number {
   const { isMoving, isOnBottom, isTwitching } = params;
   if (style.rhythm === 'twitch' && !isTwitching) return 0;
@@ -156,7 +154,6 @@ function getAppeal(style: IRetrieveStyle, params: ISectorBiteParams): number {
   return contact[isMoving ? 'move' : 'pause'] * fit * (style.share ?? 1);
 }
 
-/** Predators notice a lure both on a pull and while it sinks in a pause. */
 function meetLure(
   candidates: ISpeciesChance[],
   params: ISectorBiteParams,

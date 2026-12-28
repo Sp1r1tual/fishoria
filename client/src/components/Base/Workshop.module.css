@@ -9,7 +9,6 @@
   padding: 40px 0 0;
 }
 
-/* It hangs between the legs of the bench. */
 .sign {
   --rope: 12px;
   --sign-edge: 14px;
@@ -31,7 +30,6 @@
   position: relative;
   grid-area: corner;
   width: 100%;
-  /* As wide as its height lets it be, so that the room needs no scrolling. */
   max-width: clamp(330px, (100svh - 434px) * 1.04, 560px);
   margin: 0 auto;
 }
@@ -71,7 +69,6 @@
   right: 7%;
 }
 
-/* The rods stand in the barrel: their ends are behind it. */
 .rods {
   position: relative;
   z-index: 2;
@@ -163,7 +160,6 @@
     max-width: none;
   }
 
-  /* There is no place for the barrel: the rods hang on two planks. */
   .rods {
     display: flex;
     justify-content: space-evenly;
@@ -212,7 +208,6 @@
   }
 }
 
-/* The furniture is small here: a full sign would hide it. */
 @media (max-height: 890px) and (min-width: 600px) {
   .sign p {
     display: none;

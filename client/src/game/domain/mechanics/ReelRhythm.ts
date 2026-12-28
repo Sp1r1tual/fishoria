@@ -1,6 +1,5 @@
 import { LURE_STRIKE } from '@/common/configs/game';
 
-/** How the player turns the reel: the last pull, the last rest and now. */
 export class ReelRhythm {
   /** Seconds since the reel was last started or stopped. */
   public stretchSec = 0;

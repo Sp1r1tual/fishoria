@@ -22,7 +22,6 @@ const getMirrorAlpha = (rippleScale: number): number =>
 
 export class BackgroundRenderer {
   shoreY = 0;
-  /** How many times quicker than usual the light and the picture change. */
   changeSpeed = 1;
   private screen = { width: 1, height: 1 };
   private readonly config: ILakeConfig;
@@ -52,7 +51,6 @@ export class BackgroundRenderer {
     this.mist = new MorningMist(bgLayer);
   }
 
-  /** The line of the near shore, from left to right. */
   get nearBank(): number[] {
     return getNearBank(this.config);
   }
@@ -131,7 +129,6 @@ export class BackgroundRenderer {
     this.screen = { width: W, height: H };
   }
 
-  /** The picture that is shown now. */
   get shownPicture(): Texture {
     return this.texture;
   }
@@ -142,17 +139,14 @@ export class BackgroundRenderer {
     return this.wasNight ? this.oldShare : 0;
   }
 
-  /** How bright the sea shines where it is touched, 0–1. */
   get seaGlow(): number {
     return this.config.environment.hasSeaGlow ? this.nightShare : 0;
   }
 
-  /** The light over the picture; the night one is dark as it is. */
   get sceneTint(): number {
     return this.light.getSceneTint(this.oldShare);
   }
 
-  /** The light over everything that is drawn as it looks by day. */
   get rodTint(): number {
     return this.light.rodTint;
   }
@@ -211,7 +205,6 @@ export class BackgroundRenderer {
     this.mist.update(dtSeconds, hour, this.weather);
   }
 
-  /** Right before every frame: there is no use in it for an unseen one. */
   beforeRender(renderer: Renderer): void {
     this.picture.setMirrorSeen(this.mirror.draw(renderer));
   }

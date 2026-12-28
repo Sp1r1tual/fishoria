@@ -17,15 +17,12 @@ export interface ITensionState {
 }
 
 export interface IRigFeel {
-  /** Tension at the moment the fish is hooked. */
   strike: number;
-  /** How fast reeling loads the rod. */
   reeling: number;
   /** How fast a running fish loads it, share of the bar per second. */
   jerk: number;
   /** How fast the rod straightens, share of the bar per second. */
   release: number;
-  /** Tension of a free line. */
   rest: number;
   strainSec: number;
   slack: number;

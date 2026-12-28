@@ -34,7 +34,6 @@
   }
 }
 
-/* Only under the header and under the text: it is a clear day. */
 .shade {
   background:
     linear-gradient(180deg, rgba(3, 22, 42, 0.44), transparent 15%),

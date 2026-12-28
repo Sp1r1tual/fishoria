@@ -8,7 +8,6 @@ export interface IFishBody {
 }
 
 const WAVE = 4.6;
-/** The head sways around this place. */
 const PIVOT = 0.32;
 
 /**

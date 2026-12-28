@@ -11,7 +11,6 @@ const FILES = import.meta.glob<string>(
   { eager: true, query: '?url', import: 'default' },
 );
 
-/** The texts are in `landing.features`. */
 export const FEATURES = [
   { id: 'bite', hasClip: true },
   { id: 'fight', hasClip: true },

@@ -5,7 +5,6 @@ import type { ILakeConfig, IVec2 } from '@/common/types';
 /** What is under each other at one place of the shore, in shares of the picture. */
 interface IColumn {
   x: number;
-  /** The top of the shore here, and the highest one of the places around. */
   skyline: number;
   clearSky: number;
   waterTop: number;
@@ -15,13 +14,11 @@ interface IColumn {
 /** The casting area stops a little short of the edges of the picture. */
 const EDGE = 0.02;
 
-/** The clouds come to their full speed so high over the shore. */
 const CALM_BAND = 0.09;
 /** Treetops have gaps with the sky in them: it goes on under the line. */
 const TREETOPS = 0.07;
 /** The shore goes on under the edge of the water: else a gap is seen. */
 const OVERLAP = 0.002;
-/** So far from a shore its water comes to life: the far one looks flatter. */
 const SHALLOWS = { far: 0.045, near: 0.07 };
 
 function getWaterOutline({
@@ -43,7 +40,6 @@ function getWaterOutline({
   ];
 }
 
-/** Where a plumb line enters the water and where it leaves it. */
 function getWaterSpan(outline: IVec2[], place: number): [number, number] {
   const x = Math.max(1e-4, Math.min(1 - 1e-4, place));
   const crossings = outline.flatMap((a, i) => {
@@ -98,7 +94,6 @@ function getColumns(config: ILakeConfig): IColumn[] {
 }
 
 interface IStrip {
-  /** Points from top to bottom, the same number of them in every column. */
   points: number[][][];
 }
 
@@ -130,7 +125,6 @@ export function createLakeGeometry(config: ILakeConfig): {
       [x, waterTop, 0],
       [x, waterTop + SHALLOWS.far, 1],
       [x, waterBottom - SHALLOWS.near, 1],
-      // The water goes on under the edge of the screen.
       [x, waterBottom, waterBottom < 1 ? 0 : 1],
     ]),
   };

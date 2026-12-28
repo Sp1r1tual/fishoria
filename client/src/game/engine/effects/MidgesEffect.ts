@@ -19,7 +19,6 @@ const EVENING = { comes: 17.8, dances: 19, leaves: 20.8, gone: 21.5 };
 const WEATHER: Record<WeatherType, number> = { clear: 1, cloudy: 0.5, rain: 0 };
 
 interface ISwarm {
-  /** Its place over the water, in shares of it. */
   x: number;
   near: number;
   count: number;
@@ -28,7 +27,6 @@ interface ISwarm {
   height: number;
 }
 
-/** No two are alike: a tall column, a low cloud and a few that are lost. */
 const SWARMS: readonly ISwarm[] = [
   { x: 0.63, near: 0.3, count: 70, width: 17, height: 40 },
   { x: 0.2, near: 0.16, count: 46, width: 34, height: 15 },
@@ -100,20 +98,17 @@ void main(void) {
 }
 `;
 
-/** More of them in the middle, a few far out. */
 const pickPlace = (): [number, number] => {
   const angle = Math.random() * Math.PI * 2;
   const reach = Math.pow(Math.random(), 0.8) * (0.7 + Math.random() * 0.5);
   return [Math.cos(angle) * reach, Math.sin(angle) * reach];
 };
 
-/** How many of them dance, 0–1. */
 export const getMidgeShare = (hour: number, weather: WeatherType): number =>
   smoothstep(EVENING.comes, EVENING.dances, hour) *
   (1 - smoothstep(EVENING.leaves, EVENING.gone, hour)) *
   WEATHER[weather];
 
-/** Swarms that dance over the water before the sunset. */
 export class MidgesEffect {
   private readonly mesh: EffectMeshType;
   private readonly uniforms = new UniformGroup({

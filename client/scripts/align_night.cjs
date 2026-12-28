@@ -20,17 +20,13 @@ const THUMBNAILS = path.join(ASSETS, 'thumbnails');
 const THUMBNAIL_WIDTH = 480;
 const QUALITY = { picture: 88, thumbnail: 80 };
 
-/** Pictures are compared at this size. */
 const SIZE = { width: 500, height: 1000 };
 /** The shore is somewhere here on every lake, in shares of the height. */
 const SHORE = { from: 0.38, to: 0.62 };
-/** Every part of the shore is compared on its own. */
 const PARTS = 5;
 
 const MAX_ZOOM = 1.085;
-/** A bigger cut has to be worth it. */
 const ZOOM_PRICE = 0.8;
-/** Below this the difference is not seen. */
 const MIN_GAIN = 0.03;
 
 /** Edges that lie flat, whatever the light is: a shore, a skyline. */

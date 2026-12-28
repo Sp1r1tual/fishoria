@@ -16,7 +16,6 @@ import { createRippleTexture } from '../rendering/ripple-texture';
 
 type DropHandlerType = (x: number, y: number, strength: number) => void;
 
-/** A plop is made by a heavy thing that falls straight down. */
 type SplashKindType = 'splash' | 'plop';
 
 interface ILanding {
@@ -52,7 +51,6 @@ const SPRAY_MIN_POWER = 0.12;
 const MIST_MIN_POWER = 0.45;
 const FOAM_MIN_POWER = 0.2;
 
-/** One behind another: each is lower, wider and later than the one before. */
 const SPRAYS = [
   { height: 1, width: 0.85, delay: 0, minPower: 0 },
   { height: 0.72, width: 1.15, delay: 0.03, minPower: 0 },
@@ -63,7 +61,6 @@ const SHAPES = {
   plop: { height: [0.45, 0.75], width: [0.5, 0.75], jet: 0.95, mist: 0 },
 } as const;
 
-/** All of the movement is counted here, from the moment of the splash. */
 const vertex = `
 ${QUAD_VERTEX}
 in vec4 aBorn; // place, moment, kind
@@ -262,7 +259,6 @@ export class SplashEffect {
   private landings: ILanding[] = [];
   private next = 0;
   private time = 0;
-  /** The moment when the last piece is gone. */
   private end = 0;
 
   constructor(parent: Container, water: Container, onDrop: DropHandlerType) {
@@ -300,7 +296,6 @@ export class SplashEffect {
     kind: SplashKindType = 'splash',
   ): void {
     if (!this.isSeen) this.time = 0;
-    // Nothing falls into the water twice in the same way.
     const lean = (Math.random() * 2 - 1) * (kind === 'plop' ? 0.35 : 1);
     this.addFoam(x, y, power, scale);
     this.addSprays({ x, y, power, scale, lean }, SHAPES[kind]);
@@ -309,7 +304,6 @@ export class SplashEffect {
     this.setSeen(true);
   }
 
-  /** One drop falls from a place over the water. */
   drip(x: number, y: number, fall: number, scale: number): void {
     if (!this.isSeen) this.time = 0;
     const gravity = GRAVITY * scale;
@@ -412,7 +406,6 @@ export class SplashEffect {
     const count = Math.round(4 + power * 52);
     const gravity = GRAVITY * scale;
     for (let i = 0; i < count; i++) {
-      // Most of them are fine and fly out of the top of the spray.
       const size = Math.pow(Math.random(), 3);
       const from = x + (Math.random() - 0.5) * (8 + 16 * power) * scale;
       const vy =
@@ -460,7 +453,6 @@ export class SplashEffect {
     this.end = Math.max(this.end, moment + life);
   }
 
-  /** `seaGlow` is the light of a sea that shines where it is touched, 0–1. */
   update(dt: number, light: number, seaGlow = 0): void {
     if (!this.isSeen) return;
     this.time += dt;

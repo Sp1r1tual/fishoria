@@ -81,9 +81,7 @@ export const FIGHT = {
   },
   foreshortening: 0.7,
   heldShare: 0.55,
-  /** A running fish does not pull evenly: it surges and eases off. */
   surge: { depth: 0.25, perSec: 1.8 },
-  /** Holding a fish on its run tires it sooner, at the risk of a full bar. */
   heldRunCost: 1.5,
   runPullLoss: 0.85,
   chargePullGain: 0.4,
@@ -95,7 +93,6 @@ export const FIGHT = {
   secondWind: 0.3,
   secondWindGain: { free: 0.06, reeled: 0.035 },
   secondWindPause: [0.3, 1],
-  /** Each rest of an exhausted fish leaves it weaker for good. */
   weariness: { perRest: 0.78, min: 0.3, minSwim: 0.45 },
 
   bolt: { distance: 0.16, minStamina: 0.4, minStrength: 0.25, pauseSec: 2 },
@@ -134,7 +131,6 @@ export const TENSION = {
    * breaks the tackle or tears the hook out: the fish alone never does.
    */
   strainLimitSec: 1.6,
-  /** Reeling against a run is worse: strain grows faster by this share. */
   runStrain: 0.5,
   strainRecovery: 1.5,
   /**
@@ -162,7 +158,6 @@ export const TENSION = {
   escapeThreshold: 100,
 } as const;
 
-/** How the same fish feels on each tackle; 1 is the common value. */
 export const RIG_FEEL: Record<RigTypeType, IRigFeel> = {
   // A long soft rod: it swallows the jerks and forgives, the fish circles.
   float: {
@@ -218,7 +213,6 @@ export const RIG_FEEL: Record<RigTypeType, IRigFeel> = {
  * manner only: how hard the fish pulls depends on its weight.
  */
 export const FIGHT_STYLES: Record<FightStyleType, IFightCharacter> = {
-  // Short sharp dashes one after another.
   dasher: {
     moves: { run: 1.4, sweep: 0.8, charge: 0.6 },
     moveSec: 0.65,
@@ -228,7 +222,6 @@ export const FIGHT_STYLES: Record<FightStyleType, IFightCharacter> = {
     vigour: 1,
     cost: 1,
   },
-  // Long fast sweeps across the whole water.
   runner: {
     moves: { run: 0.6, sweep: 2.4, charge: 0.4 },
     moveSec: 1.4,
@@ -238,7 +231,6 @@ export const FIGHT_STYLES: Record<FightStyleType, IFightCharacter> = {
     vigour: 1,
     cost: 0.9,
   },
-  // Long heavy pulls towards the depth and long rests between them.
   puller: {
     moves: { run: 2, sweep: 0.4, charge: 0.2 },
     moveSec: 1.7,
@@ -248,7 +240,6 @@ export const FIGHT_STYLES: Record<FightStyleType, IFightCharacter> = {
     vigour: 1,
     cost: 0.8,
   },
-  // Rushes at the angler and turns back at once.
   dodger: {
     moves: { run: 1, sweep: 0.8, charge: 4 },
     moveSec: 0.85,
@@ -258,7 +249,6 @@ export const FIGHT_STYLES: Record<FightStyleType, IFightCharacter> = {
     vigour: 1,
     cost: 1,
   },
-  // Comes in almost calmly and wakes up by the shore.
   sleeper: {
     moves: { run: 0.8, sweep: 1.2, charge: 0.6 },
     moveSec: 0.9,
@@ -281,7 +271,6 @@ export const FIGHT_STYLES: Record<FightStyleType, IFightCharacter> = {
       },
     },
   },
-  // Gives all its strength at the start and soon gives up.
   fading: {
     moves: { run: 1.4, sweep: 1, charge: 0.4 },
     moveSec: 1.3,
@@ -352,7 +341,6 @@ export const SPINNING_LURE = {
   hopHeightM: 0.35,
   generalRiseSpeed: 0.12,
 
-  /** A long slow pull lets the lure down again, and it crawls. */
   dragAfterSec: 1.2,
 
   minDepth: 0.1,

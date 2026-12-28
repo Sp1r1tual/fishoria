@@ -54,7 +54,6 @@ export const INTEREST_RATES = {
   },
 } as const;
 
-/** How predators follow a lure; the style of each is in FISH_SPECIES. */
 export const LURE_FOLLOW = {
   usualStyle: { rhythm: 'stopGo', speed: 'normal' } as IRetrieveStyle,
   /**
@@ -63,7 +62,6 @@ export const LURE_FOLLOW = {
    * how readily the fish comes to a lure that is pulled or sinks by itself.
    */
   rhythms: {
-    /** Chases what flees: long pulls, strikes on the move. */
     steady: {
       move: [1.5, 7],
       pause: [0, 0.7],
@@ -71,7 +69,6 @@ export const LURE_FOLLOW = {
       strike: { move: 1.2, pause: 0.2 },
       contact: { move: 1, pause: 0.15 },
     },
-    /** Hits what stops for a moment. */
     stopGo: {
       move: [0.7, 2.5],
       pause: [0.3, 1.5],
@@ -79,7 +76,6 @@ export const LURE_FOLLOW = {
       strike: { move: 0.35, pause: 1.6 },
       contact: { move: 1, pause: 0.5 },
     },
-    /** Picks up what falls: short pulls, long pauses. */
     jig: {
       move: [0.3, 1.3],
       pause: [0.7, 2.8],
@@ -87,7 +83,6 @@ export const LURE_FOLLOW = {
       strike: { move: 0.15, pause: 1.3 },
       contact: { move: 0.7, pause: 1 },
     },
-    /** Falls for a hurt fish: jerks one after another. */
     twitch: {
       move: [0.1, 0.5],
       pause: [0.1, 0.6],
@@ -95,7 +90,6 @@ export const LURE_FOLLOW = {
       strike: { move: 0.4, pause: 1.4 },
       contact: { move: 1, pause: 0.9 },
     },
-    /** Follows what crawls: long pulls along the bottom. */
     drag: {
       move: [2, 12],
       pause: [0, 1.5],
@@ -123,9 +117,7 @@ export const LURE_FOLLOW = {
   strikeAtOnce: { base: 0.15, aggression: 0.3 },
 } as const;
 
-/** What happens after a strike at a lure. */
 export const LURE_STRIKE = {
-  /** The time to press the reel anew before the fish spits the lure out. */
   windowSec: { min: 1, range: 0.5 },
   /** Nobody answers sooner: such a press belongs to the retrieve. */
   reactionSec: 0.2,
@@ -140,7 +132,6 @@ export const LURE_STRIKE = {
   lateChance: 0.5,
   /** Without a strike, on a tight line only. */
   selfHookChance: 0.12,
-  /** A fish that missed may come after the same lure again. */
   returnChance: 0.5,
   returnInterest: 0.5,
 } as const;

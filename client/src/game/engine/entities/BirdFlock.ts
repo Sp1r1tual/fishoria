@@ -88,7 +88,6 @@ const REFERENCE_HEIGHT = 560;
 const CLIMB_SLOPE = 0.14;
 const OPENING_PHASE = { from: 0.2, to: 0.32 };
 const OPENING_SEC = 0.09;
-/** A stroke of the wings lifts the body, in its lengths. */
 const BOB = 0.06;
 const LIFT_PER_SEC = 30;
 
@@ -109,11 +108,9 @@ export interface IBird {
 interface IFlockBird extends IBird {
   behind: number;
   above: number;
-  /** Its way without the lift of every stroke. */
   pathY: number;
   lift: number;
   seed: number;
-  /** No two birds beat their wings at the same pace. */
   pace: number;
   dipX: number;
   skims: boolean;

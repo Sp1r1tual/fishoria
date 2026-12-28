@@ -32,7 +32,6 @@ export interface IDragonflyScene {
   scale: number;
   canFly: boolean;
   isCalm: boolean;
-  /** Where the float is, or the lure. */
   rigX: number | null;
 }
 

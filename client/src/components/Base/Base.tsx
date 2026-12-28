@@ -14,7 +14,6 @@ import homeIcon from '@/assets/ui/home.webp';
 
 import styles from './Base.module.css';
 
-/** From left to right: the hall is in the middle, the player comes in there. */
 const ROOMS = { workshop: Workshop, hall: Hall, kitchen: Kitchen };
 type RoomType = keyof typeof ROOMS;
 const ROOM_IDS = Object.keys(ROOMS) as RoomType[];

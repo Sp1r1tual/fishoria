@@ -8,7 +8,6 @@
   opacity: 1;
 }
 
-/* One screen: the content lies on a picture that fills it. */
 .screen {
   --waters-pad: clamp(72px, 12vh, 140px);
   position: relative;

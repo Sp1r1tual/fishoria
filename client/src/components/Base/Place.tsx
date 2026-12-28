@@ -70,7 +70,6 @@ export const Lamp = ({ className = '' }: { className?: string }) => (
   </div>
 );
 
-/** The same evening light without the lamp: from the fire in the stove. */
 export const Firelight = ({ className = '' }: { className?: string }) => (
   <span className={`${styles.light} ${className}`} aria-hidden />
 );

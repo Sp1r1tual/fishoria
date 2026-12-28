@@ -47,7 +47,6 @@ export class NewsletterService {
     return { isSubscribed };
   }
 
-  /** Checks the link of a letter. Returns the language of the player. */
   async checkUnsubscribeLink(userId: string, token: string): Promise<string> {
     if (!isSameSecret(token, this.sign(userId))) {
       throw new ForbiddenException('Invalid unsubscribe link');
@@ -117,7 +116,6 @@ export class NewsletterService {
       }
     }
 
-    // Once for every absence.
     const lastLoginAt = user.profile?.lastLoginAt;
     if (
       lastLoginAt &&

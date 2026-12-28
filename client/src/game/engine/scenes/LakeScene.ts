@@ -101,7 +101,6 @@ const CAST_WAVES = [
   [0.42, 0.5],
 ];
 
-/** The line cuts the water: one ring after another makes a wake. */
 const WAKE = { sec: 0.16, retrieve: 0.12 };
 
 interface ISyncStateData {
@@ -466,7 +465,6 @@ export class LakeScene implements IScene {
     return Math.round(this.app.ticker.FPS);
   }
 
-  /** Rounded as they are shown, so that the same picture is the same data. */
   getDebugReadings(): IDebugReadings {
     const { value, escapeProgress } = this.tension;
     const isWaiting = this.phase === 'waiting';
@@ -648,7 +646,6 @@ export class LakeScene implements IScene {
       : 'error.no_hook';
   }
 
-  /** On a spinning rod the sooner the strike, the surer it is. */
   private getHookChance({ isTrash, stateTimer, biteTimeout }: Fish): number {
     const quality = this.hookConfig?.quality ?? 0.5;
     if (this.hookConfig?.rigType !== 'spinning') return quality;
@@ -1026,7 +1023,6 @@ export class LakeScene implements IScene {
 
     if (Math.random() < deltaTime * ambientRate) {
       const pos = this.sectorSystem.getRandomAllowedPosition();
-      // Bubbles by the float say that a fish digs there.
       const isByRig =
         pos &&
         isCast &&
@@ -1075,7 +1071,6 @@ export class LakeScene implements IScene {
         ? {
             x: this.hookX,
             y: this.hookY,
-            // On a small screen it would be a dot.
             scale: perspectiveScale * Math.sqrt(renderScale),
             isBite: this.phase === 'bite',
             interest: this.phase === 'waiting' ? maxInterest : 0,
@@ -1378,7 +1373,6 @@ export class LakeScene implements IScene {
       if (biteResult.biteSpeciesId) {
         const config = FISH_SPECIES[biteResult.biteSpeciesId];
         biter = new Fish(config, this.hookX, this.hookY);
-        // A lure can drag something out, but a boot does not chase it.
         const canBeTrash = !isSpinning || (this.playerReeling && !wasFollowed);
         if (canBeTrash && Math.random() < this.config.trashChance) {
           biter.isTrash = true;
@@ -1508,7 +1502,6 @@ export class LakeScene implements IScene {
     return this.smoothedInterest;
   }
 
-  /** The fish holds the lure for a moment: the player has to strike. */
   private strikeLure(fish: Fish, W: number): void {
     const { min, range } = LURE_STRIKE.windowSec;
     fish.biteTimeout = min + Math.random() * range;
@@ -1528,7 +1521,6 @@ export class LakeScene implements IScene {
     this.callbacks.onPhaseChange(this.phase);
   }
 
-  /** The lure stays in the water, and the fish may come after it again. */
   private missStrike({ config }: Fish, hint: SceneHintType): void {
     const { returnChance, returnInterest } = LURE_STRIKE;
     this.hookedFish = null;

@@ -1,7 +1,6 @@
 .frame {
   position: relative;
   aspect-ratio: 1266 / 990;
-  /* The window is deep in the wall: only its sill throws a shadow on it. */
   filter: drop-shadow(0 4px 4px rgba(15, 5, 0, 0.45));
 }
 

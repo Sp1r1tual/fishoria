@@ -25,7 +25,6 @@ export class MaintenanceEntity {
     });
   }
 
-  /** The avatars of those users that still exist, by user id. */
   async findAvatars(ids: string[]): Promise<Map<string, string | null>> {
     const users = await this.prisma.user.findMany({
       where: { id: { in: ids } },

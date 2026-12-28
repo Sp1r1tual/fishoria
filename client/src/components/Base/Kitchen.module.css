@@ -17,7 +17,6 @@
   position: relative;
   grid-area: hearth;
   width: 100%;
-  /* As tall as the screen lets it be, so that the room needs no scrolling. */
   max-width: clamp(232px, (100svh - 420px) * 0.66, 400px);
   margin: 0 auto;
 }
@@ -26,7 +25,6 @@
   z-index: 2;
 }
 
-/* It goes up under the roof, behind everything that hangs on the wall. */
 .pipe {
   position: absolute;
   bottom: 100%;
@@ -37,7 +35,6 @@
   background: url('@/assets/base/pipe.webp') 0 100% / 100% auto;
 }
 
-/* It hangs over the stove, beside the pipe. */
 .sign {
   --rope: 24px;
   --sign-edge: 13px;
@@ -55,7 +52,6 @@
   font-size: 0.82rem;
 }
 
-/* Dried fish on a rope, only where the wall is high. */
 .line {
   display: none;
 }
@@ -87,7 +83,6 @@
   left: 67.2%;
 }
 
-/* The middle of the fire. */
 .fire {
   top: calc((100% + var(--below)) * 0.86);
   left: 50%;
@@ -108,7 +103,6 @@
   margin: 0;
 }
 
-/* A sheet pinned to the board. */
 .paper {
   position: absolute;
   top: 50%;
@@ -235,7 +229,6 @@
   }
 }
 
-/* The furniture is small here: a full sign would hide it. */
 @media (max-height: 820px) and (min-width: 600px) {
   .sign p {
     display: none;

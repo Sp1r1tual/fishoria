@@ -13,7 +13,6 @@ const canPlay = () =>
   !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
   !isDataPrecious();
 
-/** A short scene over its own first frame. It plays only while it is seen. */
 export const Clip = ({ webm, mp4 }: ClipProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isWanted] = useState(canPlay);

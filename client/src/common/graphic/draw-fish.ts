@@ -6,7 +6,6 @@ import perchSrc from '@/assets/landing/perch.webp';
 
 const SEGMENTS = 40;
 const FULL_SPEED = 3;
-/** The sprite is sharp on a dense screen too. */
 const SPRITE_SCALE = 2;
 
 const perchImg = new Image();

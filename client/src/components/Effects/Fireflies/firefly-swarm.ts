@@ -2,14 +2,12 @@ const FRAME_MS = 33;
 const MAX_DENSITY = 2;
 const SPRITE_PX = 96;
 const BLINK_SEC = 3;
-/** The glow is five times as wide as the firefly itself. */
 const GLOW_SCALE = 5;
 
 const PATH_X = [0, 30, -15, 25, 0];
 const PATH_Y = [0, -25, -50, -70, -90];
 
 interface IFirefly {
-  /** Shares of the width and the height of the place. */
   left: number;
   top: number;
   size: number;

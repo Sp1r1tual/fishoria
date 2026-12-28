@@ -137,7 +137,6 @@
     justify-content: space-between;
   }
 
-  /* The words, not their hover plates, end where the page ends. */
   .links {
     margin-right: -10px;
   }

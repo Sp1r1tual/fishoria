@@ -7,7 +7,6 @@ import { setWeatherForecast } from '@/store/slices/gameSlice';
 import { GameEvents } from '@/game/engine/GameEvents';
 import { TimeManager } from '@/game/managers/TimeManager';
 
-/** Keeps the weather in the store in step with the clock of the world. */
 export function useWorld() {
   const dispatch = useAppDispatch();
   const timeShift = useAppSelector((s) => s.settings.timeShift ?? null);

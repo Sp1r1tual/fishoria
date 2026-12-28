@@ -57,10 +57,8 @@ export const useUnderwater = (
       const deltaTime = Math.min(Math.max(time - lastTime, 0) / 1000, 0.05);
       lastTime = time;
 
-      // It moves after the screen only when little of it is left on a side.
       const { top, height } = water.getBoundingClientRect();
       frameId = requestAnimationFrame(step);
-      // The first screen is all over the water.
       if (top >= window.innerHeight) return;
 
       const spare = (host.clientHeight - window.innerHeight) / 2;
@@ -81,7 +79,6 @@ export const useUnderwater = (
     const size = new ResizeObserver(resize);
     size.observe(host);
 
-    // A section with a landscape of its own: no fish in its sky.
     const landscape =
       water.parentElement?.querySelector<HTMLElement>('[data-over-water]');
     const stones =
