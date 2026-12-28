@@ -95,12 +95,13 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
     { label: t('inventory.totalKg'), value: totalWeight.toFixed(3) },
     {
       label: t('inventory.sellValue'),
-      value: formatNumber(totalValue),
+      value: formatNumber(totalValue, true),
       isMoney: true,
     },
     {
       label: t('inventory.balance'),
-      value: formatNumber(money),
+      value: formatNumber(money, true),
+      title: formatNumber(money),
       isMoney: true,
     },
   ];
@@ -118,10 +119,10 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
       )}
 
       <dl className={`panel ${styles.stats}`}>
-        {stats.map(({ label, value, isMoney }) => (
+        {stats.map(({ label, value, title, isMoney }) => (
           <div key={label} className={styles.stat}>
             <dt>{label}</dt>
-            <dd className={isMoney ? styles.money : ''}>
+            <dd className={isMoney ? styles.money : ''} title={title}>
               {isMoney && <img src={coinIcon} alt="" />}
               {value}
             </dd>

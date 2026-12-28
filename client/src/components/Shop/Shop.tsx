@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 import type { GearItemType, IGadgetConfig } from '@/common/types';
 
 import { useShop } from '@/hooks/game/useShop';
-import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 import { useGoBack } from '@/hooks/ui/useGoBack';
 
+import { Balance } from '../UI/Balance/Balance';
 import { CabinBackdrop, CabinWall } from '../UI/Cabin/Cabin';
 import { ConfirmChoiceModal } from '../UI/modals/ConfirmChoiceModal/ConfirmChoiceModal';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
@@ -65,7 +65,6 @@ const GEAR_TABS: Partial<
 export function Shop() {
   const goBack = useGoBack();
   const { t } = useTranslation();
-  const formatNumber = useFormatNumber();
   const [activeTab, setActiveTab] = useState<TabType>('bait');
   const gear = GEAR_TABS[activeTab];
 
@@ -95,14 +94,7 @@ export function Shop() {
         width="lg"
         backdrop={<CabinBackdrop />}
         headerExtra={
-          <div className={styles['shop__balance']}>
-            <img
-              src={coinIcon}
-              alt={t('shop.yourBalance')}
-              className={styles['shop__coin-icon']}
-            />
-            {formatNumber(money)}
-          </div>
+          <Balance money={money} className={styles['shop__balance']} />
         }
       >
         <div className={styles['shop__content_wrapper']}>

@@ -8,6 +8,7 @@ import { useNewsState } from '@/hooks/game/useNewsState';
 import { Footer } from '../Footer/Footer';
 import { Modal } from '../UI/modals/Modal/Modal';
 import { ProfileEdit } from '../ProfileEdit/ProfileEdit';
+import { Balance } from '../UI/Balance/Balance';
 import { GameClock } from '../UI/GameClock/GameClock';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { EditButton } from '../UI/buttons/EditButton/EditButton';
@@ -33,7 +34,6 @@ import { resolveAvatarImg } from '@/common/utils/avatar.util';
 import { getMenuActions } from './MainMenu.config';
 
 import mainBg from '@/assets/ui/main_menu_background.webp';
-import coinIcon from '@/assets/ui/coin.webp';
 import boatIcon from '@/assets/ui/boat.webp';
 import newsIcon from '@/assets/ui/news.webp';
 
@@ -151,25 +151,20 @@ export function MainMenu() {
             </div>
 
             <div className={styles['main-menu__player-bottom']}>
-              <div className={styles['main-menu__money']}>
-                <img
-                  src={coinIcon}
-                  alt=""
-                  className={styles['main-menu__coin-icon']}
+              <Balance money={money} className={styles['main-menu__money']} />
+
+              <div className={styles['main-menu__now']}>
+                <WeatherStatus
+                  className={styles['main-menu__weather']}
+                  iconClassName={styles['main-menu__weather-icon']}
+                  onClick={() => dispatch(openWeatherModal())}
                 />
-                {formatNumber(money)}
+
+                <GameClock
+                  className={styles['main-menu__time']}
+                  iconClassName={styles['main-menu__clock-icon']}
+                />
               </div>
-
-              <WeatherStatus
-                className={styles['main-menu__weather']}
-                iconClassName={styles['main-menu__weather-icon']}
-                onClick={() => dispatch(openWeatherModal())}
-              />
-
-              <GameClock
-                className={styles['main-menu__time']}
-                iconClassName={styles['main-menu__clock-icon']}
-              />
             </div>
           </section>
         )}

@@ -9,7 +9,7 @@ import styles from './CircleButton.module.css';
 
 interface ICircleButtonProps {
   onClick: (e: MouseEvent) => void;
-  variant?: 'brown' | 'glass';
+  variant?: 'brown' | 'green' | 'glass';
   size?: 'xs' | 'sm' | 'md' | 'lg';
   icon?: React.ReactNode;
   className?: string;

@@ -1,30 +1,5 @@
-.shop__balance {
-  background: rgba(0, 0, 0, 0.4);
-  width: auto;
-  padding: 4px 16px;
+.shop__balance.shop__balance {
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-weight: 700;
-  color: var(--clr-accent);
-  margin-left: auto;
-}
-
-@media (max-width: 480px) {
-  .shop__balance {
-    padding: 4px 8px;
-    font-size: 0.75rem;
-    gap: 6px;
-  }
-}
-
-.shop__coin-icon {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
 }
 
 .shop__content_wrapper {
@@ -33,6 +8,79 @@
   flex: 1;
   flex-direction: column;
   gap: var(--bar-gap);
+}
+
+/* There is no room for the coins by the title: they hang under the header, on a
+   little board of the same wood. */
+@media (max-width: 639px) {
+  .shop__content_wrapper {
+    padding-top: 57px;
+  }
+
+  .shop__balance.shop__balance {
+    --cord: 23px;
+    position: absolute;
+    top: calc(100% + var(--cord) - 1px);
+    left: 50%;
+    gap: 12px;
+    min-width: 200px;
+    padding: 2px 4px 2px 10px;
+    font-size: 1.1rem;
+    background:
+      linear-gradient(rgba(20, 9, 2, 0.58), rgba(20, 9, 2, 0.5)),
+      url('@/assets/trophies/bar.webp') 50% 50% / auto 104px;
+    background-clip: padding-box;
+    border: 7px solid transparent;
+    border-image: url('@/assets/trophies/panel.webp') 120 / 14px stretch;
+    border-radius: 0;
+    box-shadow: none;
+    transform: translateX(-50%);
+    transform-origin: 0 calc(var(--cord) * -1);
+    animation: settle 1.6s ease-out;
+  }
+
+  /* Only between the boards, as if the ropes were tied behind them. The top is
+     in the shade of the header. */
+  .shop__balance.shop__balance::before,
+  .shop__balance.shop__balance::after {
+    content: '';
+    position: absolute;
+    bottom: calc(100% + 6px);
+    width: 6px;
+    height: calc(var(--cord) + 1px - var(--plank-edge));
+    background:
+      linear-gradient(rgba(20, 8, 0, 0.75), transparent 60%),
+      url('@/assets/trophies/rope.webp') 50% 100% / 6px auto;
+  }
+
+  .shop__balance.shop__balance::before {
+    left: 13%;
+  }
+
+  .shop__balance.shop__balance::after {
+    right: 13%;
+  }
+}
+
+/* The board is hung up and comes to rest. */
+@keyframes settle {
+  0% {
+    transform: translateX(-50%) rotate(2.4deg);
+  }
+
+  35% {
+    transform: translateX(-50%) rotate(-1.4deg);
+  }
+
+  65% {
+    transform: translateX(-50%) rotate(0.6deg);
+  }
+}
+
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  .shop__balance.shop__balance {
+    animation: none;
+  }
 }
 
 .cabinets {

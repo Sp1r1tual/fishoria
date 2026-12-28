@@ -526,6 +526,10 @@
     "weather": "Weather",
     "byForecast": "Back to the forecast"
   },
+  "balance": {
+    "topUp": "Get more coins",
+    "notReady": "Topping up coins is not ready yet. It will be here soon."
+  },
   "shop": {
     "title": "The Shop",
     "yourBalance": "Your Balance",

@@ -1,0 +1,40 @@
+/* A shallow tray lined with dark leather: the gold is the brightest in it. */
+.balance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 4px 8px;
+  color: #ffd25e;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #1d1208 0%, #38240f 100%) border-box;
+  border: 1px solid rgba(244, 190, 84, 0.42);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 236, 190, 0.1);
+}
+
+.sum {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+.sum img {
+  flex-shrink: 0;
+  width: 1.7em;
+  height: 1.7em;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.balance button {
+  flex-shrink: 0;
+}
