@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #050b18;
+  background: #16202e;
 }
 
 .leaving {
@@ -17,11 +17,13 @@
 
 .loader .view {
   position: absolute;
-  inset: -40px;
-  width: auto;
-  height: auto;
-  filter: blur(12px) brightness(0.68) saturate(1.15);
-  animation: view-in 0.35s ease-out;
+  inset: 0;
+  background-size: 100% 100%;
+}
+
+/* As the scene draws it: the water only comes alive when the loader leaves. */
+.loader .view img {
+  object-fit: fill;
 }
 
 .ring {
@@ -45,12 +47,6 @@
   .ring {
     width: 76px;
     height: 76px;
-  }
-}
-
-@keyframes view-in {
-  from {
-    opacity: 0;
   }
 }
 

@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type {
@@ -104,7 +110,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
   // PortraitOverlay hides the lake then.
   const isCovered = useIsPortrait();
   const isCoveredRef = useRef(isCovered);
-  useEffect(() => {
+  // Before the browser paints: the lake is seen as soon as the cover is gone.
+  useLayoutEffect(() => {
     isCoveredRef.current = isCovered;
     gameRef.current?.setCovered(isCovered);
   }, [isCovered]);
@@ -565,6 +572,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       scene.setBaseDepth(gameState.baseDepth);
       scene.setThrownGroundbait(gameState.thrownGroundbait);
 
+      // The first frames are slow: they are left behind the loading screen.
+      await game.settle();
       if (isMounted) setIsLoading(false);
     }
 

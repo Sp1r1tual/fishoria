@@ -103,6 +103,9 @@ const CAST_WAVES = [
   [0.42, 0.5],
 ];
 
+/** The other picture is unpacked when nobody looks at how the lake opens. */
+const OTHER_PICTURES_AFTER_SEC = 6;
+
 const WAKE = { sec: 0.16, retrieve: 0.12 };
 
 const STRIKE_COLOR = [251, 191, 36] as const;
@@ -223,6 +226,7 @@ export class LakeScene implements IScene {
 
   private updateCtx: Partial<IUpdateContext> = {};
   private backgroundUrls: string[] = [];
+  private areAllPicturesAsked = false;
 
   constructor(
     config: ILakeConfig,
@@ -256,8 +260,6 @@ export class LakeScene implements IScene {
       throw error;
     }
     this.backgroundUrls = bgUrls;
-
-    for (const url of bgUrls) loadBackground(url).catch(() => {});
 
     for (const { speciesId } of this.config.fishSpawns.species || []) {
       const imageUrl = FISH_SPECIES[speciesId]?.imageUrl;
@@ -923,6 +925,19 @@ export class LakeScene implements IScene {
     }, delayMs);
   }
 
+  private askOtherPictures(): void {
+    if (
+      this.areAllPicturesAsked ||
+      this.totalTime < OTHER_PICTURES_AFTER_SEC ||
+      this.phase === 'bite' ||
+      this.phase === 'reeling'
+    ) {
+      return;
+    }
+    this.areAllPicturesAsked = true;
+    for (const url of this.backgroundUrls) loadBackground(url).catch(() => {});
+  }
+
   private createSectorSystem(W: number, H: number): SectorSystem {
     return new SectorSystem(
       this.config.fishSpawns,
@@ -940,6 +955,7 @@ export class LakeScene implements IScene {
     const H = this.app.screen.height;
 
     this.expireGroundbait();
+    this.askOtherPictures();
 
     this.updateCtx.deltaTime = deltaTime;
 

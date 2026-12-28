@@ -14,7 +14,8 @@ const ONSET_RATIO = 0.02;
 const ONSET_PREROLL_SEC = 0.003;
 
 const WINDOW_SEC = 0.05;
-const LEVEL_STRIDE = 4;
+/** Enough to tell how loud it is; every sample would stop the game. */
+const LEVEL_STRIDE = 16;
 const EDGE_RATIO = 0.5;
 const MAX_TRIM_SHARE = 0.2;
 const MAX_TRIM_SEC = 6;
@@ -50,7 +51,10 @@ const computeOnset = (buffer: ISampleBuffer): number => {
   return Math.max(0, first / buffer.sampleRate - ONSET_PREROLL_SEC);
 };
 
-const getWindowLevels = (channels: Float32Array[], size: number): number[] => {
+const computeWindowLevels = (
+  channels: Float32Array[],
+  size: number,
+): number[] => {
   const count = Math.floor((channels[0]?.length ?? 0) / size);
   const levels: number[] = [];
   for (let w = 0; w < count; w++) {
@@ -67,6 +71,20 @@ const getWindowLevels = (channels: Float32Array[], size: number): number[] => {
   return levels;
 };
 
+const windowLevels = new WeakMap<ISampleBuffer, number[]>();
+
+const getWindowSize = ({ sampleRate }: ISampleBuffer): number =>
+  Math.max(1, Math.round(WINDOW_SEC * sampleRate));
+
+function getWindowLevels(buffer: ISampleBuffer): number[] {
+  let levels = windowLevels.get(buffer);
+  if (!levels) {
+    levels = computeWindowLevels(getChannels(buffer), getWindowSize(buffer));
+    windowLevels.set(buffer, levels);
+  }
+  return levels;
+}
+
 const getMedian = (values: number[]): number => {
   if (values.length === 0) return 0;
   const sorted = [...values].sort((a, b) => a - b);
@@ -78,8 +96,8 @@ const shapeLoop = (buffer: ISampleBuffer): ILoopPoints => {
   const whole: ILoopPoints = { start: 0, end: length / sampleRate };
 
   const channels = getChannels(buffer);
-  const size = Math.max(1, Math.round(WINDOW_SEC * sampleRate));
-  const levels = getWindowLevels(channels, size);
+  const size = getWindowSize(buffer);
+  const levels = getWindowLevels(buffer);
   const usual = getMedian(levels);
   if (usual === 0) return whole;
 
@@ -104,12 +122,17 @@ const shapeLoop = (buffer: ISampleBuffer): ILoopPoints => {
   );
   const loopEnd = end - fade;
 
+  // The angle is turned by small steps: counted anew, it would stop the game.
+  const step = Math.PI / 2 / Math.max(1, fade);
+  const [stepSin, stepCos] = [Math.sin(step), Math.cos(step)];
   for (const samples of channels) {
+    let [sin, cos] = [0, 1];
     for (let i = 0; i < fade; i++) {
-      const angle = ((i / fade) * Math.PI) / 2;
       samples[start + i] =
-        samples[start + i] * Math.sin(angle) +
-        samples[loopEnd + i] * Math.cos(angle);
+        samples[start + i] * sin + samples[loopEnd + i] * cos;
+      const nextSin = sin * stepCos + cos * stepSin;
+      cos = cos * stepCos - sin * stepSin;
+      sin = nextSin;
     }
   }
 
@@ -146,8 +169,7 @@ const AMBIENT_LEVEL = 0.0126;
 const MAX_AMBIENT_GAIN = 4;
 
 export function getAmbientGain(buffer: ISampleBuffer): number {
-  const size = Math.max(1, Math.round(WINDOW_SEC * buffer.sampleRate));
-  const usual = getMedian(getWindowLevels(getChannels(buffer), size));
+  const usual = getMedian(getWindowLevels(buffer));
   if (usual === 0) return 1;
   return Math.min(MAX_AMBIENT_GAIN, Math.max(1, AMBIENT_LEVEL / usual));
 }

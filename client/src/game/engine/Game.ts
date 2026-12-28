@@ -15,6 +15,9 @@ import BackgroundTimerWorker from './workers/backgroundTimer.worker?worker';
 const MIN_FRAME_MS = 9.5;
 const COVERED_FRAME_MS = 50;
 
+/** The first frames build shaders and send pictures to the video chip. */
+const SETTLED = { frames: 4, frameMs: 45, longestWaitMs: 1500 };
+
 const MAX_BACKGROUND_STEP_SEC = 0.1;
 /**
  * The longest background gap that is still simulated. Browsers wake a
@@ -25,6 +28,7 @@ const MAX_BACKGROUND_CATCHUP_SEC = 65;
 
 export class Game {
   private app!: Application;
+  private container: HTMLElement | null = null;
   private currentScene: IScene | null = null;
   private isDestroyed = false;
   private isReady = false;
@@ -32,6 +36,7 @@ export class Game {
   private frameId = 0;
   private frameTimer: ReturnType<typeof setTimeout> | undefined;
   private lastFrameAt = 0;
+  private onFrame: ((frameMs: number) => void) | null = null;
   private fullDensity = 1;
   private readonly density = new DensityKeeper();
   private worker: Worker | null = null;
@@ -39,6 +44,7 @@ export class Game {
 
   async init(container: HTMLDivElement): Promise<void> {
     this.app = new Application();
+    this.container = container;
 
     const W = container.clientWidth || window.innerWidth;
     const H = container.clientHeight || window.innerHeight;
@@ -124,6 +130,11 @@ export class Game {
     if (this.isCovered === isCovered) return;
     this.isCovered = isCovered;
     this.applyCover();
+    if (isCovered || !this.isReady || this.isDestroyed) return;
+    // The phone has been turned: what is opened now has to be drawn already.
+    const { clientWidth, clientHeight } = this.container ?? {};
+    if (clientWidth && clientHeight) this.resize(clientWidth, clientHeight);
+    this.renderFrame();
   }
 
   private applyCover(): void {
@@ -154,6 +165,7 @@ export class Game {
     this.lastFrameAt = now;
     if (this.currentScene && !this.isCovered) this.keepUp(frameMs);
     this.app.ticker.update(now);
+    this.onFrame?.(frameMs);
   };
 
   private keepUp(frameMs: number): void {
@@ -190,10 +202,32 @@ export class Game {
     this.currentScene = scene;
   }
 
+  /** Resolves when the scene runs smoothly, or when it is time to show it. */
+  settle(): Promise<void> {
+    if (this.isCovered || document.hidden) return Promise.resolve();
+    return new Promise((resolve) => {
+      let smooth = 0;
+      const finish = () => {
+        clearTimeout(timer);
+        this.onFrame = null;
+        resolve();
+      };
+      const timer = setTimeout(finish, SETTLED.longestWaitMs);
+      this.onFrame = (frameMs) => {
+        smooth = frameMs < SETTLED.frameMs ? smooth + 1 : 0;
+        if (smooth >= SETTLED.frames) finish();
+      };
+    });
+  }
+
   resize(width: number, height: number): void {
     if (!this.app?.renderer) return;
+    const { screen } = this.app.renderer;
+    if (screen.width === width && screen.height === height) return;
     this.app.renderer.resize(width, height);
     this.currentScene?.resize(width, height);
+    // A new size wipes the canvas: it must not be shown empty.
+    if (this.currentScene && !this.isCovered) this.renderFrame();
   }
 
   get canvas(): HTMLCanvasElement | undefined {

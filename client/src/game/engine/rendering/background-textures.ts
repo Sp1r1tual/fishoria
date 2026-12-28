@@ -1,5 +1,7 @@
 import { Assets, ImageSource, Texture } from 'pixi.js';
 
+import { unpackPicture } from './unpack-picture';
+
 /**
  * A decoded lake picture takes about 25 MB. A player who looked at all six
  * lakes held 300 MB of them: too much for a phone. So they are counted by the
@@ -65,15 +67,9 @@ function getScreenSize(): { width: number; height: number } | null {
 
 async function loadTexture(url: string): Promise<Texture> {
   const size = getScreenSize();
-  if (size && typeof createImageBitmap === 'function') {
+  if (size && typeof Worker === 'function') {
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`${response.status}`);
-      const resource = await createImageBitmap(await response.blob(), {
-        resizeWidth: size.width,
-        resizeHeight: size.height,
-        resizeQuality: 'high',
-      });
+      const resource = await unpackPicture(url, size);
       return new Texture({
         source: new ImageSource({
           resource,
