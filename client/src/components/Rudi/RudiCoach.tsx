@@ -17,6 +17,7 @@ import styles from './RudiCoach.module.css';
 const PRAISE_MS = 9000;
 
 const MOODS: Record<RudiLineType, RudiMoodType> = {
+  hello: 'calm',
   cast: 'calm',
   wait: 'calm',
   waitLure: 'calm',
@@ -25,6 +26,7 @@ const MOODS: Record<RudiLineType, RudiMoodType> = {
   hold: 'alert',
   dontTap: 'alert',
   ease: 'alert',
+  resume: 'alert',
   late: 'sad',
   weak: 'sad',
   slack: 'sad',

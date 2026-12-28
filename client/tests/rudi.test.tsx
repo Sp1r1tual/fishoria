@@ -45,7 +45,7 @@ describe('Rudi', () => {
 
   it('leads through the first catch', () => {
     renderApp(<RudiCoach sceneRef={noScene} />, { player: newcomer });
-    expect(says()).toBe(uk.rudi.cast);
+    expect(says()).toBe(uk.rudi.hello);
     enter('waiting');
     expect(says()).toBe(uk.rudi.wait);
     enter('bite');
@@ -88,7 +88,15 @@ describe('Rudi', () => {
     });
     expect(says()).toBe(uk.rudi.ease);
     act(() => GameEvents.emit('tension', { value: 0.3 }));
-    expect(says()).toBe(uk.rudi.hold);
+    expect(says()).toBe(uk.rudi.resume);
+  });
+
+  it('greets only once', () => {
+    renderApp(<RudiCoach sceneRef={noScene} />, { player: newcomer });
+    expect(says()).toBe(uk.rudi.hello);
+    enter('reeling');
+    enter('idle');
+    expect(says()).toBe(uk.rudi.cast);
   });
 
   it('does not come to those who have caught something', () => {

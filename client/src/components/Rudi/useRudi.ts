@@ -5,6 +5,7 @@ import type { GamePhaseType } from '@/common/types';
 import { GameEvents } from '@/game/engine/GameEvents';
 
 export type RudiLineType =
+  | 'hello'
   | 'cast'
   | 'wait'
   | 'waitLure'
@@ -13,6 +14,7 @@ export type RudiLineType =
   | 'hold'
   | 'dontTap'
   | 'ease'
+  | 'resume'
   | 'late'
   | 'weak'
   | 'slack'
@@ -29,7 +31,7 @@ const CALM_BAR = 0.55;
 
 /** What to tell somebody who has never landed a fish, by what they do. */
 export function useRudi(isSpinning: boolean): RudiLineType {
-  const [line, setLine] = useState<RudiLineType>('cast');
+  const [line, setLine] = useState<RudiLineType>('hello');
 
   useEffect(() => {
     let phase: GamePhaseType = 'idle';
@@ -75,7 +77,7 @@ export function useRudi(isSpinning: boolean): RudiLineType {
       if (phase !== 'reeling') return;
       if (pressedAt !== null && value > FULL_BAR) setLine('ease');
       else if (value < CALM_BAR) {
-        setLine((now) => (now === 'ease' ? 'hold' : now));
+        setLine((now) => (now === 'ease' ? 'resume' : now));
       }
     };
 
