@@ -340,7 +340,7 @@ export class LakeScene implements IScene {
     this.nature = new LakeNature(
       { far: bgLayer, near: this.fishLayer },
       this.bgRenderer,
-      this.config.environment,
+      this.config,
       W,
     );
     this.lensDrops = new LensDrops(this.stage);
@@ -363,7 +363,7 @@ export class LakeScene implements IScene {
       },
       (x, y) => this.bgRenderer.getBrightness(x, y),
     );
-    if (this.config.environment.hasDragonflies) {
+    if (!this.config.environment.isSea) {
       this.dragonflyEffect = new DragonflyEffect(this.uiLayer, (x, y) =>
         this.bgRenderer.addWave(x, y, 0.3),
       );

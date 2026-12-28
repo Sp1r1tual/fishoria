@@ -53,6 +53,37 @@ export interface ISkyConfig {
   skyline: readonly number[];
   /** The place and the brightness of each, one after another. */
   stars: readonly number[];
+  /** `false` when the picture has none, and `stars` are all there is. */
+  areStarsPainted?: boolean;
+}
+
+/** How each of them looks is in `ShoreLights.ts`. */
+export type ShoreLightType =
+  'lighthouse' | 'roof' | 'campfire' | 'village' | 'car' | 'ship';
+
+export interface IShoreLight {
+  kind: ShoreLightType;
+  x: number;
+  y: number;
+  /** A car or a ship goes there across, and then back. */
+  to?: number;
+}
+
+/** How each of them looks is in `VapourEffect.ts`. A campfire smokes itself. */
+export type VapourType = 'chimney' | 'campfire' | 'slope';
+
+export interface IVapour {
+  kind: VapourType;
+  x: number;
+  y: number;
+}
+
+/** All of it in shares of the picture. */
+export interface IShoreConfig {
+  lights?: readonly IShoreLight[];
+  /** The place and the brightness of each, one after another. */
+  windows?: readonly number[];
+  vapours?: readonly IVapour[];
 }
 
 export type DriftType = 'leaves' | 'fluff';
@@ -67,9 +98,9 @@ export interface IEnvironmentConfig {
   /** How many of them there are at night, 0–1. */
   fireflies?: number;
   drift?: DriftType;
-  hasSeaGlow?: boolean;
-  /** They live by fresh water only. */
-  hasDragonflies?: boolean;
+  /** Salt water: it foams and glows at night, and no dragonflies live by it. */
+  isSea?: boolean;
+  shore?: IShoreConfig;
   birds?: readonly BirdType[];
 }
 
@@ -84,6 +115,8 @@ export interface ILakeConfig {
   obstacles: IObstacle[];
   timeOfDayConfig: Record<TimeOfDayType, ITimeOfDayLakeConfig>;
   environment: IEnvironmentConfig;
+  /** What is heard there, the urls. */
+  sounds: { day: string; night: string };
   trashChance: number;
   unlockLevel: number;
 }

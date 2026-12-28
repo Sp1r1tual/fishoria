@@ -50,6 +50,14 @@ function getWaterSpan(outline: IVec2[], place: number): [number, number] {
   return [Math.min(...crossings), Math.max(...crossings)];
 }
 
+/** Tells where the water begins under a place of the far shore. */
+export function createWaterTopReader(
+  config: ILakeConfig,
+): (x: number) => number {
+  const outline = getWaterOutline(config);
+  return (x) => getWaterSpan(outline, x)[0];
+}
+
 const BANK_PLACES = 17;
 
 /** The line of the near shore from left to right, 1 where there is none. */

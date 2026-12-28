@@ -140,7 +140,7 @@ export class BackgroundRenderer {
   }
 
   get seaGlow(): number {
-    return this.config.environment.hasSeaGlow ? this.nightShare : 0;
+    return this.config.environment.isSea ? this.nightShare : 0;
   }
 
   get sceneTint(): number {

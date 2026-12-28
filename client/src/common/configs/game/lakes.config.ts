@@ -1,5 +1,6 @@
 import type { ILakeConfig } from '../../types';
 
+import { SHORES } from './shores.config';
 import { SKIES } from './skies.config';
 
 import forestDayImg from '@/assets/locations/01_forest_lake_day.webp';
@@ -26,6 +27,14 @@ import mountainDayThumb from '@/assets/thumbnails/05_mountain_river_day.webp';
 import mountainNightThumb from '@/assets/thumbnails/05_mountain_river_night.webp';
 import seaDayThumb from '@/assets/thumbnails/06_black_sea_day.webp';
 import seaNightThumb from '@/assets/thumbnails/06_black_sea_night.webp';
+
+export const SCENE_SOUNDS_URL =
+  'https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/public/Game/sounds/scenes';
+
+const getSounds = (name: string) => ({
+  day: `${SCENE_SOUNDS_URL}/${name}_day.mp3`,
+  night: `${SCENE_SOUNDS_URL}/${name}_night.mp3`,
+});
 
 export const LAKES: ILakeConfig[] = [
   {
@@ -133,10 +142,11 @@ export const LAKES: ILakeConfig[] = [
       waveSpeed: 0.45,
       birds: ['duck', 'swallow'],
       sky: SKIES.forest_lake,
-      hasDragonflies: true,
+      shore: SHORES.forest_lake,
       fireflies: 1,
       drift: 'leaves',
     },
+    sounds: getSounds('forest_lake'),
     trashChance: 0.08,
     unlockLevel: 1,
   },
@@ -261,10 +271,11 @@ export const LAKES: ILakeConfig[] = [
       waveSpeed: 0.5,
       birds: ['swallow', 'duck'],
       sky: SKIES.pasture_canal,
-      hasDragonflies: true,
+      shore: SHORES.pasture_canal,
       fireflies: 0.9,
       drift: 'fluff',
     },
+    sounds: getSounds('pasture_canal'),
     trashChance: 0.05,
     unlockLevel: 2,
   },
@@ -390,10 +401,11 @@ export const LAKES: ILakeConfig[] = [
       waveSpeed: 0.45,
       birds: ['pigeon', 'gull'],
       sky: SKIES.city_lake,
-      hasDragonflies: true,
+      shore: SHORES.city_lake,
       fireflies: 0.35,
       drift: 'fluff',
     },
+    sounds: getSounds('city_lake'),
     trashChance: 0.12,
     unlockLevel: 4,
   },
@@ -516,10 +528,11 @@ export const LAKES: ILakeConfig[] = [
       waveSpeed: 0.45,
       birds: ['duck', 'gull'],
       sky: SKIES.fish_farm,
-      hasDragonflies: true,
+      shore: SHORES.fish_farm,
       fireflies: 0.65,
       drift: 'fluff',
     },
+    sounds: getSounds('resirvour'),
     trashChance: 0.02,
     unlockLevel: 6,
   },
@@ -650,9 +663,10 @@ export const LAKES: ILakeConfig[] = [
       waveSpeed: 0.55,
       birds: ['swallow', 'duck'],
       sky: SKIES.mountain_river,
-      hasDragonflies: true,
+      shore: SHORES.mountain_river,
       fireflies: 0.6,
     },
+    sounds: getSounds('forest_lake'),
     trashChance: 0.04,
     unlockLevel: 9,
   },
@@ -790,8 +804,10 @@ export const LAKES: ILakeConfig[] = [
       waveSpeed: 0.34,
       birds: ['gull'],
       sky: SKIES.black_sea,
-      hasSeaGlow: true,
+      shore: SHORES.black_sea,
+      isSea: true,
     },
+    sounds: getSounds('black_sea'),
     trashChance: 0.06,
     unlockLevel: 13,
   },

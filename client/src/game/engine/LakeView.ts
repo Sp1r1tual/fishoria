@@ -101,7 +101,7 @@ export class LakeView {
     this.nature = new LakeNature(
       { far: layer, near: air },
       this.background,
-      this.config.environment,
+      this.config,
       this.look.width,
       this.look.rainScale,
     );

@@ -35,6 +35,7 @@ out vec2 vPoint;
 out vec3 vLight;
 uniform vec4 uSky; // size of the screen, time, how much of the night is here
 uniform float uScale;
+uniform float uGlow; // how bright a star is between its glints
 
 void main(void) {
   float time = uSky.z;
@@ -48,7 +49,7 @@ void main(void) {
   float size = (3.0 + 6.0 * aStar.z) * uScale * (0.75 + 0.5 * glint);
   vPoint = aCorner;
   vLight = mix(vec3(0.62, 0.78, 1.0), vec3(1.0, 0.88, 0.7), hash(own)) *
-    aStar.z * (0.1 + 0.9 * glint) * uSky.w;
+    aStar.z * (uGlow + (1.0 - uGlow) * glint) * uSky.w;
   gl_Position = uSky.w > 0.0
     ? toScreen(aStar.xy * uSky.xy + aCorner * size)
     : HIDDEN;
@@ -104,6 +105,7 @@ export class NightSky {
   private readonly uniforms = new UniformGroup({
     uSky: uniform.vec4(),
     uScale: uniform.float(),
+    uGlow: uniform.float(),
   });
   private readonly texture = createTailTexture();
   private readonly meteorSprite: Sprite;
@@ -117,6 +119,8 @@ export class NightSky {
 
   constructor(parent: Container, water: Container, sky: ISkyConfig) {
     this.sky = sky;
+    // Painted stars shine by themselves.
+    this.uniforms.uniforms.uGlow = sky.areStarsPainted === false ? 0.6 : 0.1;
     const stars = Array.from({ length: sky.stars.length / 3 }, (_, i) => [
       ...sky.stars.slice(i * 3, i * 3 + 3),
       Math.random(),

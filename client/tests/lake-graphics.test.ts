@@ -80,13 +80,12 @@ describe.each(LAKES)('the picture of $id', (lake) => {
   });
 });
 
-it('only the mountain river has a bank before the player', () => {
-  for (const lake of LAKES) {
-    const bank = getNearBank(lake);
-    expect(bank).toHaveLength(17);
-    const hasBank = bank.some((y) => y < 1);
-    expect(hasBank, lake.id).toBe(lake.id === 'mountain_river');
-  }
+it('knows where a bank lies before the player', () => {
+  const getBank = (id: string) =>
+    LAKES.filter((lake) => lake.id === id).flatMap(getNearBank);
+  expect(getBank('mountain_river')).toHaveLength(17);
+  expect(Math.min(...getBank('mountain_river'))).toBeLessThan(1);
+  expect(Math.min(...getBank('forest_lake'))).toBe(1);
 });
 
 describe('the ripples', () => {

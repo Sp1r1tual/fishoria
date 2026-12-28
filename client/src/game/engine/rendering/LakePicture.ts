@@ -66,9 +66,9 @@ const WEATHER: Record<WeatherType, IWeatherLook> = {
   cloudy: {
     waves: 1.15,
     sparkles: 0.15,
-    grey: 0.18,
-    overcast: 0.4,
-    haze: 0.1,
+    grey: 0.24,
+    overcast: 0.66,
+    haze: 0.16,
     foam: 0.65,
     shadows: 0.2,
   },
@@ -109,9 +109,6 @@ const HIGH_SUN = { rises: [7, 9.5], sets: [16.5, 19] } as const;
 const NIGHT_SHINE = 0.3;
 const NIGHT_SPARKLES = 0.7;
 const BEAMS = 0.3;
-
-/** From this height of the waves on it is a sea. */
-const SEA_RIPPLES = 8;
 
 /** It stands in the sky for some time after a rain, while the sun is high. */
 const RAINBOW = {
@@ -182,6 +179,7 @@ export class LakePicture {
 
   private readonly rippleScale: number;
   private readonly waveSpeed: number;
+  private readonly isSea: boolean;
   private readonly sunX: number;
   private readonly horizonY: number;
   private weather: IWeatherLook | null = null;
@@ -193,10 +191,12 @@ export class LakePicture {
     const {
       waterRippleScale = CALM_RIPPLES,
       waveSpeed,
+      isSea = false,
       sky,
     } = config.environment;
     this.rippleScale = waterRippleScale;
     this.waveSpeed = waveSpeed;
+    this.isSea = isSea;
     this.sunX = sky.sunX;
     this.horizonY = Math.max(...sky.skyline);
     this.water.uniforms.uWaves = this.waves.data;
@@ -302,7 +302,7 @@ export class LakePicture {
       ((this.rippleScale + CALM_RIPPLES) / 2) * WAVE_PX * weather.waves;
     water.uMotion[1] = Math.pow(CALM_RIPPLES / this.rippleScale, 1.6);
     water.uMotion[2] = weather.sparkles * (isNight ? NIGHT_SPARKLES : 1);
-    water.uFoam = this.rippleScale >= SEA_RIPPLES ? weather.foam : 0;
+    water.uFoam = this.isSea ? weather.foam : 0;
     const wave = ([x, y]: number[]) =>
       way([x * this.waveSpeed, y * this.waveSpeed]);
     water.uDrift.set([...wave(DRIFT.big), ...wave(DRIFT.small)]);
