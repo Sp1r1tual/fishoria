@@ -234,7 +234,7 @@
 
 .plain::before,
 .plain::after {
-  bottom: 100%;
+  content: none;
 }
 
 .sign {

@@ -67,9 +67,7 @@ describe('the fish guide', () => {
     renderApp(<Guide />);
     press(i18n.t(`lakes.${lake.id}.name`));
     const names = [
-      ...document.querySelectorAll(
-        '[data-page]:not([aria-hidden]) [aria-pressed] span',
-      ),
+      ...document.querySelectorAll('[data-no-swipe] [aria-pressed] span'),
     ].map(({ textContent }) => textContent);
     for (const { speciesId } of lake.fishSpawns.species ?? []) {
       expect(names).toContain(i18n.t(`fish.${speciesId}.name`));

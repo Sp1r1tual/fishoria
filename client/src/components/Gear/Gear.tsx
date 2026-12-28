@@ -118,121 +118,127 @@ export function Gear({ onClose }: { onClose?: () => void }) {
         </>
       )}
 
-      <div
-        className={`${styles['gear__container']} ${
-          onClose ? styles.with_fade : ''
-        }`}
-      >
-        <GearSummary player={player} />
+      <div className={onClose ? styles.scroller : undefined}>
+        <div className={styles['gear__container']}>
+          {/* The boards go away together with the cabinets that hang on them. */}
+          {onClose && <CabinBackdrop hasFloor={false} />}
+          <GearSummary player={player} />
 
-        <CategoryTabs
-          tabs={GEAR_TABS.map((id) => ({ id, label: t(`shop.tabs.${id}`) }))}
-          activeTab={activeTab}
-          onChange={setActiveTab}
-          isCompact={!!onClose}
-        >
-          <CabinWall
-            label={t('gear.title')}
-            className={`${styles.cabinets} ${onClose ? styles.in_window : ''}`}
+          <CategoryTabs
+            tabs={GEAR_TABS.map((id) => ({ id, label: t(`shop.tabs.${id}`) }))}
+            activeTab={activeTab}
+            onChange={setActiveTab}
+            isCompact={!!onClose}
           >
-            {(activeTab === 'all' || activeTab === 'rods') && (
-              <GearCategory
-                type="rod"
-                title={t('shop.tabs.rods')}
-                items={getRodInstances()}
-                currentUid={player.equippedRodUid}
-                onRepair={getRepair('rod')}
-                onEquip={(item) => handleEquip('rod', item, item.uid ?? null)}
-                onDelete={setItemToDelete}
-                styles={styles}
-                isInAll={isAll}
-              />
-            )}
-            {(activeTab === 'all' || activeTab === 'reels') && (
-              <GearCategory
-                type="reel"
-                title={t('shop.tabs.reels')}
-                items={getReelInstances()}
-                currentUid={player.equippedReelUid}
-                onRepair={getRepair('reel')}
-                onEquip={(item) => handleEquip('reel', item, item.uid ?? null)}
-                onDelete={setItemToDelete}
-                styles={styles}
-                isInAll={isAll}
-              />
-            )}
-            {(activeTab === 'all' || activeTab === 'lines') && (
-              <GearCategory
-                type="line"
-                title={t('shop.tabs.lines')}
-                items={getLineInstances()}
-                currentUid={player.equippedLineUid}
-                onEquip={(item) => handleEquip('line', item, item.uid ?? null)}
-                onDelete={setItemToDelete}
-                styles={styles}
-                isInAll={isAll}
-              />
-            )}
-            {(activeTab === 'all' || activeTab === 'hooks') && (
-              <GearCategory
-                type="hook"
-                title={t('shop.tabs.hooks')}
-                items={getHookInstances()}
-                currentUid={player.equippedHookUid}
-                onEquip={(item) => handleEquip('hook', item, item.uid ?? null)}
-                onDelete={setItemToDelete}
-                styles={styles}
-                isInAll={isAll}
-                isSpinningActive={isSpinningRod}
-                note={
-                  hiddenHookCount > 0 &&
-                  t(isSpinningRod ? 'gear.hiddenHooks' : 'gear.hiddenLures', {
-                    value: hiddenHookCount,
-                  })
-                }
-              />
-            )}
-            {(activeTab === 'all' || activeTab === 'gadgets') && (
-              <GearCategory
-                type="gadget"
-                title={t('shop.tabs.gadgets')}
-                items={getGadgetInstances()}
-                currentId="echo_sounder"
-                onEquip={(item) => {
-                  if (item.id === 'repair_kit' && item.uid) {
-                    setRepairModal({ isOpen: true, kitUid: item.uid });
+            <CabinWall
+              label={t('gear.title')}
+              className={`${styles.cabinets} ${onClose ? styles.in_window : ''}`}
+            >
+              {(activeTab === 'all' || activeTab === 'rods') && (
+                <GearCategory
+                  type="rod"
+                  title={t('shop.tabs.rods')}
+                  items={getRodInstances()}
+                  currentUid={player.equippedRodUid}
+                  onRepair={getRepair('rod')}
+                  onEquip={(item) => handleEquip('rod', item, item.uid ?? null)}
+                  onDelete={setItemToDelete}
+                  styles={styles}
+                  isInAll={isAll}
+                />
+              )}
+              {(activeTab === 'all' || activeTab === 'reels') && (
+                <GearCategory
+                  type="reel"
+                  title={t('shop.tabs.reels')}
+                  items={getReelInstances()}
+                  currentUid={player.equippedReelUid}
+                  onRepair={getRepair('reel')}
+                  onEquip={(item) =>
+                    handleEquip('reel', item, item.uid ?? null)
                   }
-                }}
-                styles={styles}
-                isInAll={isAll}
-              />
-            )}
-            {(activeTab === 'all' || activeTab === 'bait') && (
-              <GearCategory
-                type="bait"
-                title={t('hud.bait')}
-                items={getOwnedBaits()}
-                currentId={activeBait}
-                onEquip={(item) => handleEquip('bait', item)}
-                styles={styles}
-                isInAll={isAll}
-                isUnavailable={isSpinningRod}
-                unavailableMessage={t('gear.notAvailableForSpinning')}
-              />
-            )}
-            {(activeTab === 'all' || activeTab === 'groundbait') && (
-              <GearCategory
-                type="groundbait"
-                title={t('hud.groundbait')}
-                items={getOwnedGroundbaits()}
-                currentId={activeGroundbait}
-                onEquip={(item) => handleEquip('groundbait', item)}
-                styles={styles}
-                isInAll={isAll}
-              />
-            )}
-          </CabinWall>
-        </CategoryTabs>
+                  onDelete={setItemToDelete}
+                  styles={styles}
+                  isInAll={isAll}
+                />
+              )}
+              {(activeTab === 'all' || activeTab === 'lines') && (
+                <GearCategory
+                  type="line"
+                  title={t('shop.tabs.lines')}
+                  items={getLineInstances()}
+                  currentUid={player.equippedLineUid}
+                  onEquip={(item) =>
+                    handleEquip('line', item, item.uid ?? null)
+                  }
+                  onDelete={setItemToDelete}
+                  styles={styles}
+                  isInAll={isAll}
+                />
+              )}
+              {(activeTab === 'all' || activeTab === 'hooks') && (
+                <GearCategory
+                  type="hook"
+                  title={t('shop.tabs.hooks')}
+                  items={getHookInstances()}
+                  currentUid={player.equippedHookUid}
+                  onEquip={(item) =>
+                    handleEquip('hook', item, item.uid ?? null)
+                  }
+                  onDelete={setItemToDelete}
+                  styles={styles}
+                  isInAll={isAll}
+                  isSpinningActive={isSpinningRod}
+                  note={
+                    hiddenHookCount > 0 &&
+                    t(isSpinningRod ? 'gear.hiddenHooks' : 'gear.hiddenLures', {
+                      value: hiddenHookCount,
+                    })
+                  }
+                />
+              )}
+              {(activeTab === 'all' || activeTab === 'gadgets') && (
+                <GearCategory
+                  type="gadget"
+                  title={t('shop.tabs.gadgets')}
+                  items={getGadgetInstances()}
+                  currentId="echo_sounder"
+                  onEquip={(item) => {
+                    if (item.id === 'repair_kit' && item.uid) {
+                      setRepairModal({ isOpen: true, kitUid: item.uid });
+                    }
+                  }}
+                  styles={styles}
+                  isInAll={isAll}
+                />
+              )}
+              {(activeTab === 'all' || activeTab === 'bait') && (
+                <GearCategory
+                  type="bait"
+                  title={t('hud.bait')}
+                  items={getOwnedBaits()}
+                  currentId={activeBait}
+                  onEquip={(item) => handleEquip('bait', item)}
+                  styles={styles}
+                  isInAll={isAll}
+                  isUnavailable={isSpinningRod}
+                  unavailableMessage={t('gear.notAvailableForSpinning')}
+                />
+              )}
+              {(activeTab === 'all' || activeTab === 'groundbait') && (
+                <GearCategory
+                  type="groundbait"
+                  title={t('hud.groundbait')}
+                  items={getOwnedGroundbaits()}
+                  currentId={activeGroundbait}
+                  onEquip={(item) => handleEquip('groundbait', item)}
+                  styles={styles}
+                  isInAll={isAll}
+                />
+              )}
+            </CabinWall>
+          </CategoryTabs>
+        </div>
       </div>
     </div>
   );

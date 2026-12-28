@@ -81,9 +81,9 @@
 .empty {
   display: flex;
   justify-content: center;
-  margin: 26px calc(var(--gap) / -2) 0;
-  padding-top: 52px;
-  background: url('@/assets/cabinet/shelf.webp') 0 0 / 800px 60px repeat-x;
+  margin: 22px calc(var(--gap) / -2) -6px;
+  padding-bottom: 50px;
+  background: url('@/assets/cabinet/shelf.webp') 0 100% / 800px 60px repeat-x;
 }
 
 .remark {

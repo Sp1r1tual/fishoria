@@ -91,6 +91,10 @@ describe('the board of quests', () => {
 
   it('ticks off what is done in a list, and begins with the rest', async () => {
     await show([createQuest('1', [1, 0, 1], 1)]);
+    const toggle = must(document.querySelector('[aria-expanded]'));
+    act(() => (toggle as HTMLElement).click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+
     const items = [...document.querySelectorAll('li li')];
     expect(items.map((item) => item.textContent)).toEqual([
       'Label 1',
@@ -98,8 +102,7 @@ describe('the board of quests', () => {
       '✓Label 2',
     ]);
 
-    const toggle = must(document.querySelector('[aria-expanded]'));
     act(() => (toggle as HTMLElement).click());
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(document.querySelectorAll('li li')).toHaveLength(0);
   });
 });

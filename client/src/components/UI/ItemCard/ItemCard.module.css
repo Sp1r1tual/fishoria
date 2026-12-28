@@ -5,13 +5,16 @@
   --in-row: 1;
   display: grid;
   grid-template-columns: repeat(var(--in-row), minmax(0, 1fr));
-  gap: 22px var(--gap);
+  gap: 24px var(--gap);
 }
 
+/* The tag stands on the shelf, and the thing lies on the tag. */
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  padding-bottom: 28px;
 }
 
 .picture {
@@ -26,9 +29,9 @@
 
 /* The first card of a row draws the shelf for all of it: a board made of pieces
    would show the joints of the wood. So CSS must know how many are in a row. */
-.picture::after {
+.card::after {
   position: absolute;
-  top: calc(100% - 17px);
+  bottom: -22px;
   left: calc(var(--gap) / -2);
   z-index: 1;
   width: calc(var(--in-row) * (100% + var(--gap)));
@@ -38,7 +41,7 @@
 }
 
 @container cabinet (width < 284px) {
-  .picture::after {
+  .card::after {
     content: '';
   }
 }
@@ -48,7 +51,7 @@
     --in-row: 2;
   }
 
-  .card:nth-child(2n + 1) .picture::after {
+  .card:nth-child(2n + 1)::after {
     content: '';
   }
 }
@@ -58,7 +61,7 @@
     --in-row: 3;
   }
 
-  .card:nth-child(3n + 1) .picture::after {
+  .card:nth-child(3n + 1)::after {
     content: '';
   }
 }
@@ -72,16 +75,17 @@
     --in-row: 3;
   }
 
-  .grid:not(.grid_wide) > .card:nth-child(4n + 1) .picture::after,
-  .grid_wide > .card:nth-child(3n + 1) .picture::after {
+  .grid:not(.grid_wide) > .card:nth-child(4n + 1)::after,
+  .grid_wide > .card:nth-child(3n + 1)::after {
     content: '';
   }
 }
 
-/* The top of a shelf is seen a little: some things stand nearer to its edge. */
+/* There is a different empty edge under every thing in its picture, so its foot
+   is a little behind the tag. */
 .image {
   position: absolute;
-  inset: var(--head) 8% 2px;
+  inset: var(--head) 8% -14px;
   z-index: 3;
   width: auto;
   height: auto;
@@ -99,7 +103,7 @@
 .plate .picture::before {
   content: '';
   position: absolute;
-  bottom: 0;
+  bottom: -9px;
   left: 50%;
   z-index: 2;
   width: min(84%, 212px);
@@ -109,7 +113,7 @@
 }
 
 .plate .image {
-  inset: var(--head) 8% -8px;
+  inset: var(--head) 8% -17px;
 }
 
 .plate .image img {
@@ -119,7 +123,7 @@
 .cork .picture::before {
   content: '';
   position: absolute;
-  inset: calc(var(--head) - 8px) max(8%, 50% - 100px) 3px;
+  inset: calc(var(--head) - 8px) max(8%, 50% - 100px) -5px;
   z-index: 2;
   background:
     linear-gradient(rgba(246, 224, 184, 0.42) 0 0),
@@ -132,7 +136,7 @@
 }
 
 .cork .image {
-  inset: calc(var(--head) + 6px) 14% 16px;
+  inset: calc(var(--head) + 6px) 14% 8px;
   filter: drop-shadow(0 0 1px rgba(45, 18, 2, 0.95))
     drop-shadow(3px 4px 2px rgba(45, 18, 2, 0.6));
 }
@@ -142,12 +146,12 @@
 }
 
 .grid.lying {
-  --thing: 104px;
+  --thing: 92px;
 }
 
-/* The rods are drawn from corner to corner, and lie on the shelf. */
+/* The rods are drawn from corner to corner, and lie on the tag. */
 .lying .image {
-  inset: auto auto 15px 50%;
+  inset: auto auto -2px 50%;
   width: min(80%, 200px);
   aspect-ratio: 1;
   filter: drop-shadow(-2px 3px 2px rgba(20, 8, 0, 0.75))
@@ -174,7 +178,7 @@
 /* A paper label on the edge of the shelf. */
 .price {
   position: absolute;
-  top: calc(100% - 3px);
+  bottom: -5px;
   left: 50%;
   z-index: 5;
   display: flex;
@@ -206,14 +210,14 @@
 }
 
 .tag {
-  --cord: 17px;
   --shade: 0.7;
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 6px;
   min-width: 0;
-  margin-top: 37px;
+  position: relative;
+  z-index: 4;
   padding: 10px 13px 12px;
   color: #f6ead6;
 }
@@ -229,10 +233,6 @@
 }
 
 /* Warm light on the wall behind what is in use, and a lighter board under it. */
-.active {
-  position: relative;
-}
-
 .active::before {
   content: '';
   position: absolute;

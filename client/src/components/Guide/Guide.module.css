@@ -51,6 +51,7 @@
 }
 
 .page_index {
+  position: relative;
   border-radius: 4px 0 0 4px;
   box-shadow:
     inset -34px 0 34px -24px rgba(74, 42, 12, 0.62),
@@ -62,6 +63,16 @@
   box-shadow:
     inset 34px 0 34px -24px rgba(74, 42, 12, 0.62),
     inset 0 0 40px rgba(150, 108, 50, 0.2);
+}
+
+/* As high as the page of a fish: a long list scrolls inside of its own. */
+.list {
+  position: absolute;
+  inset: 0;
+  padding: 26px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(122, 78, 26, 0.6) transparent;
 }
 
 .photos {
@@ -185,31 +196,47 @@
   box-shadow: 0 1px 3px rgba(40, 20, 4, 0.6);
 }
 
-/* A long list goes on while the page of the fish stays in sight. The height is
-   for the arrows: they must not jump from fish to fish. */
-.leaf {
-  position: sticky;
-  top: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  min-height: 730px;
+.page_fish {
+  min-height: 768px;
 }
 
-.sheet {
+.shown {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.shown button {
+  flex-shrink: 0;
+  width: 42px;
+  height: 58px;
+}
+
+.shown svg {
+  flex-shrink: 0;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.shown button:first-child svg {
+  transform: rotate(90deg);
+}
+
+.shown button:last-child svg {
+  transform: rotate(-90deg);
 }
 
 .print {
+  --rim: 9px;
+  --foot: 9px;
   position: relative;
   display: grid;
   place-items: center;
-  align-self: center;
-  width: min(100%, 390px);
   height: 212px;
   background: radial-gradient(ellipse at 50% 38%, #e3eee7, #9dbcb5);
-  border: 9px solid #fbf5e6;
+  border: var(--rim) solid #fbf5e6;
+  border-bottom-width: var(--foot);
   box-shadow: 2px 4px 10px rgba(70, 38, 8, 0.5);
 }
 
@@ -218,7 +245,8 @@
 .print::after {
   content: '';
   position: absolute;
-  inset: -14px;
+  inset: calc(var(--rim) * -1 - 5px) calc(var(--rim) * -1 - 5px)
+    calc(var(--foot) * -1 - 5px);
   pointer-events: none;
 }
 
@@ -236,6 +264,22 @@
       no-repeat,
     linear-gradient(45deg, #33251a 50%, transparent 50%) 0 100% / 30px 30px
       no-repeat;
+}
+
+.print_fish {
+  flex: 0 1 350px;
+  min-width: 0;
+  height: 226px;
+  --foot: 29px;
+}
+
+.print figcaption {
+  position: absolute;
+  bottom: -26px;
+  color: #6b4517;
+  font-size: 0.95rem;
+  font-weight: 900;
+  line-height: 24px;
 }
 
 .print img {
@@ -339,33 +383,6 @@
   text-transform: uppercase;
 }
 
-.turning {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: auto;
-  color: #6b4517;
-  font-weight: 800;
-}
-
-.turning button {
-  width: 46px;
-  height: 38px;
-}
-
-.turning svg {
-  width: 20px;
-  height: 20px;
-}
-
-.turning button:first-child svg {
-  transform: rotate(90deg);
-}
-
-.turning button:last-child svg {
-  transform: rotate(-90deg);
-}
-
 @media (max-width: 860px) {
   .album {
     margin-inline: 0;
@@ -425,20 +442,34 @@
     height: 52px;
   }
 
-  .leaf {
+  .list {
     position: static;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .page_fish {
     min-height: 0;
   }
 }
 
 @media (max-width: 480px) {
+  .shown {
+    gap: 9px;
+  }
+
+  .shown button {
+    width: 34px;
+    height: 54px;
+  }
+
   .print {
     height: 176px;
-    border-width: 7px;
+    --rim: 7px;
   }
 
   .print img {
-    height: 146px;
+    height: 134px;
   }
 
   .heading {
@@ -457,29 +488,33 @@
 
 /* A phone on its side: the photo is beside the text. */
 @media (max-height: 480px) and (min-width: 600px) {
-  .sheet {
+  .page_fish {
     display: grid;
-    grid-template-rows: auto auto 1fr;
-    grid-template-columns: 240px minmax(0, 1fr);
-    column-gap: 22px;
+    grid-template-columns: 330px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 24px;
   }
 
-  .print {
-    grid-row: 1 / span 3;
-    align-self: start;
-    height: 160px;
+  .shown {
+    position: sticky;
+    top: 64px;
+    gap: 10px;
     margin-top: 8px;
   }
 
+  .shown button {
+    width: 34px;
+  }
+
+  .print {
+    height: 160px;
+  }
+
   .print img {
-    height: 130px;
+    height: 112px;
   }
 
   .heading {
     margin-top: 0;
-  }
-
-  .facts {
-    grid-column: 1 / -1;
   }
 }

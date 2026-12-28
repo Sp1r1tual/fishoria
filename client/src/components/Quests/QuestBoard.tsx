@@ -1,12 +1,19 @@
 import { Children, type ReactNode } from 'react';
 
+import { useSlidingItems } from '@/hooks/ui/useSlidingItems';
 import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
 
 import styles from './Quests.module.css';
 
-export const QuestBoard = ({ children }: { children: ReactNode }) => (
-  <section className={styles.board}>{children}</section>
-);
+export function QuestBoard({ children }: { children: ReactNode }) {
+  const sliding = useSlidingItems('[data-slides]');
+
+  return (
+    <div className={styles.board} {...sliding}>
+      {children}
+    </div>
+  );
+}
 
 export const BoardMessage = ({ children }: { children: ReactNode }) => (
   <div className={styles.message}>
@@ -27,7 +34,11 @@ export function Sheets({ isSmall = false, children }: ISheetsProps) {
   const count = (isPhone ? 1 : isWide ? 3 : 2) + (isSmall ? 1 : 0);
 
   return (
-    <div className={`${styles.sheets} ${isSmall ? styles.sheets_small : ''}`}>
+    <div
+      // The small ones are never opened: they slide all together.
+      data-slides={isSmall ? '' : undefined}
+      className={`${styles.sheets} ${isSmall ? styles.sheets_small : ''}`}
+    >
       {Array.from({ length: count }, (_, column) => (
         <ul key={column} className={styles.column}>
           {sheets.filter((_, i) => i % count === column)}

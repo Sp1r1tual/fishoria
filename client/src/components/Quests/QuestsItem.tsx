@@ -5,7 +5,6 @@ import type {
   IQuestCondition,
 } from '@/common/types/player.types';
 
-import { Collapse } from '../UI/Collapse/Collapse';
 import { ProgressBar } from '../UI/ProgressBar/ProgressBar';
 import { ExpandButton } from '../UI/buttons/ExpandButton/ExpandButton';
 import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
@@ -76,6 +75,7 @@ export function QuestItem({
 
   return (
     <li
+      data-slides={isClaimed ? undefined : ''}
       className={`${styles.sheet} ${isReady ? styles.sheet_ready : ''} ${isClaimed ? styles.sheet_claimed : ''}`}
     >
       <SkeletonImage
@@ -108,28 +108,26 @@ export function QuestItem({
             counter
           )}
 
-          {hasDetails && (
-            <Collapse isOpen={isExpanded}>
-              <ul className={styles.details}>
-                {sorted.map((cond) => {
-                  const isDone = checkDone(cond);
+          {hasDetails && isExpanded && (
+            <ul className={`${styles.details} fade-in`}>
+              {sorted.map((cond) => {
+                const isDone = checkDone(cond);
 
-                  return (
-                    <li key={cond.id} className={isDone ? styles.crossed : ''}>
-                      <span className={styles.tick} aria-hidden>
-                        {isDone && '✓'}
-                      </span>
-                      <span>{cond.label}</span>
-                      {cond.target > 1 && (
-                        <strong>
-                          {getProgress(cond)} / {cond.target}
-                        </strong>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </Collapse>
+                return (
+                  <li key={cond.id} className={isDone ? styles.crossed : ''}>
+                    <span className={styles.tick} aria-hidden>
+                      {isDone && '✓'}
+                    </span>
+                    <span>{cond.label}</span>
+                    {cond.target > 1 && (
+                      <strong>
+                        {getProgress(cond)} / {cond.target}
+                      </strong>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
       )}

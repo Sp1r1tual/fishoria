@@ -72,29 +72,30 @@ export function Guide() {
           ]}
           activeTab={lakeId}
           onChange={setLakeId}
-        >
-          <div className={styles.album}>
-            <div className={styles.pages}>
-              <PhotoIndex
-                lake={LAKES.find(({ id }) => id === lakeId)}
-                fishList={fishList}
-                chosenId={fish.id}
-                records={records}
-                onChoose={(id) => {
-                  playClick();
-                  setFishId(id);
-                }}
-              />
-              <FishPage
-                fish={fish}
-                record={records[fish.id]}
-                number={index + 1}
-                total={fishList.length}
-                onTurn={turnPage}
-              />
-            </div>
+        />
+        {/* Not inside the tabs: the book lies still, and only its pages change. */}
+        <div className={styles.album}>
+          <div className={styles.pages}>
+            <PhotoIndex
+              key={lakeId}
+              lake={LAKES.find(({ id }) => id === lakeId)}
+              fishList={fishList}
+              chosenId={fish.id}
+              records={records}
+              onChoose={(id) => {
+                playClick();
+                setFishId(id);
+              }}
+            />
+            <FishPage
+              fish={fish}
+              record={records[fish.id]}
+              number={index + 1}
+              total={fishList.length}
+              onTurn={turnPage}
+            />
           </div>
-        </CategoryTabs>
+        </div>
       </div>
     </ScreenContainer>
   );

@@ -53,6 +53,11 @@
   list-style: none;
 }
 
+/* They are painted once, and slide as pictures. */
+.board [data-slides] {
+  will-change: transform;
+}
+
 /* Only the paper is askew: turned letters are blurred. */
 .sheet {
   --turn: -0.8deg;
@@ -339,7 +344,9 @@
 }
 
 .sheet_claimed::before {
-  filter: brightness(0.9) saturate(0.75);
+  background:
+    linear-gradient(rgba(150, 138, 116, 0.38) 0 0),
+    url('@/assets/board/paper.webp') 50% 50% / 256px;
 }
 
 .sheet_claimed .picture {

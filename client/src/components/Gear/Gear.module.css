@@ -19,48 +19,35 @@
 }
 
 .gear__container {
-  display: flex;
-  flex-direction: column;
   --bar-gap: 16px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   gap: var(--bar-gap);
-  padding: 0 0 24px;
   width: 100%;
-  flex: 1;
   min-height: 0;
+  padding: 0 0 24px;
 }
 
-.with_fade {
-  --bar-gap: 12px;
-  margin-top: -16px;
-  padding-top: 8px;
+/* From edge to edge of the window. */
+.scroller {
+  flex: 1;
+  min-height: 0;
+  margin: -16px -14px -15px;
   overflow: hidden auto;
-  flex: 1;
-  min-height: 0;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 8px,
-    black calc(100% - 15px),
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 8px,
-    black calc(100% - 15px),
-    transparent 100%
-  );
+  scrollbar-width: thin;
+  /* A dark groove: the boards under the scrollbar do not move. */
+  scrollbar-color: #8d6a45 #2b180b;
+  mask-image: linear-gradient(transparent, black 8px);
+  -webkit-mask-image: linear-gradient(transparent, black 8px);
 }
 
-.gear__container::-webkit-scrollbar {
-  width: 4px;
-}
-.gear__container::-webkit-scrollbar-track {
-  background: transparent;
-}
-.gear__container::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+.scroller .gear__container {
+  --bar-gap: 12px;
+  position: relative;
+  min-height: 100%;
+  padding: 8px 14px 24px;
+  isolation: isolate;
 }
 
 .cabinets {
@@ -252,7 +239,7 @@
     --bar-gap: 12px;
   }
 
-  .with_fade {
+  .scroller {
     margin-top: -10px;
   }
 }

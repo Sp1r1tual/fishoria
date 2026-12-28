@@ -91,7 +91,7 @@ export function Quests() {
               )}
               {claimed.length > 0 && (
                 <>
-                  <h2 className={styles.heading}>
+                  <h2 className={styles.heading} data-slides>
                     {t('quests.claimed')} <span>{claimed.length}</span>
                   </h2>
                   <Sheets isSmall>{renderList(claimed)}</Sheets>

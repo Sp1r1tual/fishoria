@@ -6,3 +6,6 @@ export function activateOnKey(e: KeyboardEvent<HTMLElement>) {
   e.preventDefault();
   e.currentTarget.click();
 }
+
+export const isMotionReduced = (): boolean =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;

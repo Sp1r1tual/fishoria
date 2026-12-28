@@ -92,7 +92,6 @@ export function ItemCard({
     >
       <div className={styles.picture}>
         <ItemIcon icon={icon} className={styles.image} />
-        {price && <div className={styles.price}>{price}</div>}
         {corner && <div className={styles.corner}>{corner}</div>}
       </div>
 
@@ -115,6 +114,7 @@ export function ItemCard({
 
         {footer && <div className={styles.footer}>{footer}</div>}
       </WoodenTag>
+      {price && <div className={styles.price}>{price}</div>}
     </div>
   );
 }

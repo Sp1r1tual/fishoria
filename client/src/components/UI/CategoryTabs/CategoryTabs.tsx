@@ -22,7 +22,8 @@ interface ICategoryTabsProps<T extends string> {
   activeTab: T;
   onChange: (tab: T) => void;
   isCompact?: boolean;
-  children: ReactNode;
+  /** The page that is turned. Without it the tabs are only a switch. */
+  children?: ReactNode;
 }
 
 export function CategoryTabs<T extends string>({
@@ -113,11 +114,13 @@ export function CategoryTabs<T extends string>({
           </div>
         </Panel>
       </div>
-      <div ref={zoneRef} className={styles.zone} {...swipe}>
-        <div key={activeTab} data-page className={styles.page}>
-          {children}
+      {children && (
+        <div ref={zoneRef} className={styles.zone} {...swipe}>
+          <div key={activeTab} data-page className={styles.page}>
+            {children}
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }
