@@ -51,7 +51,7 @@ export class PlayerService {
 
     const lang = normalizeLanguage(language, user.language);
 
-    const rawProfile = await this.playerEntity.findProfile(userId, lang);
+    const rawProfile = await this.playerEntity.findProfile(userId);
 
     let profile = mapPlayerProfile(
       rawProfile,
@@ -64,21 +64,18 @@ export class PlayerService {
       }
 
       try {
-        const createdProfile = (await this.playerEntity.createProfile(
-          {
-            user: { connect: { id: userId } },
-            money: STARTER_MONEY,
-            level: STARTER_LEVEL,
-            xp: STARTER_XP,
-            gearItems: {
-              create: STARTER_GEAR_ITEMS.map((item) => ({ ...item })),
-            },
-            consumables: {
-              create: STARTER_CONSUMABLES.map((item) => ({ ...item })),
-            },
+        const createdProfile = (await this.playerEntity.createProfile({
+          user: { connect: { id: userId } },
+          money: STARTER_MONEY,
+          level: STARTER_LEVEL,
+          xp: STARTER_XP,
+          gearItems: {
+            create: STARTER_GEAR_ITEMS.map((item) => ({ ...item })),
           },
-          lang,
-        )) as unknown as PlayerProfileResponseDto;
+          consumables: {
+            create: STARTER_CONSUMABLES.map((item) => ({ ...item })),
+          },
+        })) as unknown as PlayerProfileResponseDto;
 
         const rod = createdProfile.gearItems.find((g) => g.itemType === 'rod');
         const reel = createdProfile.gearItems.find(
@@ -91,21 +88,16 @@ export class PlayerService {
           (g) => g.itemType === 'hook',
         );
 
-        profile = (await this.playerEntity.updateProfile(
-          createdProfile.id,
-          {
-            equippedRodUid: rod?.uid,
-            equippedReelUid: reel?.uid,
-            equippedLineUid: line?.uid,
-            equippedHookUid: hook?.uid,
-          },
-          lang,
-        )) as unknown as PlayerProfileResponseDto;
+        profile = (await this.playerEntity.updateProfile(createdProfile.id, {
+          equippedRodUid: rod?.uid,
+          equippedReelUid: reel?.uid,
+          equippedLineUid: line?.uid,
+          equippedHookUid: hook?.uid,
+        })) as unknown as PlayerProfileResponseDto;
       } catch (e: unknown) {
         if ((e as { code?: string })?.code === 'P2002') {
           profile = (await this.playerEntity.findProfile(
             userId,
-            lang,
           )) as unknown as PlayerProfileResponseDto;
         } else {
           throw e;

@@ -44,10 +44,6 @@ export class AuthEntity {
     return this.prisma.user.findUnique({ where: { email: normalized } });
   }
 
-  async findUserById(id: string) {
-    return this.prisma.user.findUnique({ where: { id } });
-  }
-
   async findUserByActivationLink(activationLink: string) {
     return this.prisma.user.findUnique({ where: { activationLink } });
   }
@@ -98,16 +94,8 @@ export class AuthEntity {
     }
   }
 
-  async createBan(data: Prisma.UserBanCreateInput) {
-    return this.prisma.userBan.create({ data });
-  }
-
   async deleteRefreshTokensByUser(userId: string) {
     return this.prisma.refreshToken.deleteMany({ where: { userId } });
-  }
-
-  async deleteBansByUser(userId: string) {
-    return this.prisma.userBan.deleteMany({ where: { userId } });
   }
 
   async deletePasswordResetTokensByUser(userId: string) {

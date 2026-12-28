@@ -18,24 +18,6 @@ export class AchievementEntity {
     });
   }
 
-  async findByCode(code: string, language: string) {
-    return this.prisma.achievement.findUnique({
-      where: { code },
-      include: {
-        translations: {
-          where: { language },
-        },
-      },
-    });
-  }
-
-  async create(data: Prisma.AchievementCreateInput) {
-    return this.prisma.achievement.create({
-      data,
-      include: { translations: true },
-    });
-  }
-
   async checkAndAssignCatchAchievements(
     tx: Prisma.TransactionClient,
     profileId: string,

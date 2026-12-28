@@ -15,13 +15,6 @@ export class ShopEntity {
     });
   }
 
-  async findProfileWithCatches(userId: string) {
-    return this.prisma.playerProfile.findUnique({
-      where: { userId },
-      include: { fishCatches: true },
-    });
-  }
-
   async executeBuyConsumableTx(
     profileId: string,
     price: number,

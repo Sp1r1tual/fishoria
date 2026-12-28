@@ -22,10 +22,6 @@ export class StatusService implements OnModuleInit {
     this.statusChange$.next(payload);
   }
 
-  getStatus(): string {
-    return this.currentStatus;
-  }
-
   getPayload(overrideMessage?: string): ServerStatusResponseDto {
     return {
       status: this.currentStatus,

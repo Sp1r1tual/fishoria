@@ -66,18 +66,10 @@ export class GameEntity {
     });
   }
 
-  async findFullProfile(profileId: string, _language: string = 'en') {
-    return this.prisma.playerProfile.findUnique({
-      where: { id: profileId },
-      include: FULL_PROFILE_INCLUDE,
-    });
-  }
-
   async executeCatchFishTx(
     profile: PlayerProfile,
     body: VerifiedCatch,
     xpGain: number,
-    _language: string = 'en',
   ) {
     await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profile.id} FOR UPDATE`;
@@ -297,14 +289,10 @@ export class GameEntity {
       }
     });
 
-    return await this.findProfileWithFullInclude(profile.id, _language);
+    return await this.findProfileWithFullInclude(profile.id);
   }
 
-  async executeBreakGearTx(
-    profile: PlayerProfile,
-    body: BreakDto,
-    _language: string = 'en',
-  ) {
+  async executeBreakGearTx(profile: PlayerProfile, body: BreakDto) {
     await this.prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profile.id} FOR UPDATE`;
 
@@ -489,13 +477,10 @@ export class GameEntity {
       }
     });
 
-    return await this.findProfileWithFullInclude(profile.id, _language);
+    return await this.findProfileWithFullInclude(profile.id);
   }
 
-  private async findProfileWithFullInclude(
-    profileId: string,
-    _language: string = 'en',
-  ) {
+  private async findProfileWithFullInclude(profileId: string) {
     return await this.prisma.playerProfile.findUnique({
       where: { id: profileId },
       include: FULL_PROFILE_INCLUDE,

@@ -54,8 +54,6 @@ export class GameService {
     const user = await this.gameEntity.findUser(userId);
     if (!user) throw new BadRequestException('User not found');
 
-    const lang = user.language;
-
     const paceKey = getPaceKey(userId);
     const [profile, busyUntil] = await Promise.all([
       this.gameEntity.findProfileWithGear(userId),
@@ -91,7 +89,6 @@ export class GameService {
       profile,
       verified,
       xpGain,
-      lang,
     );
     await this.redis.setCached(
       paceKey,
@@ -185,15 +182,12 @@ export class GameService {
     const user = await this.gameEntity.findUser(userId);
     if (!user) throw new BadRequestException('User not found');
 
-    const lang = user.language;
-
     const profile = await this.gameEntity.findProfile(userId);
     if (!profile) throw new BadRequestException('Profile not found');
 
     const updatedProfile = await this.gameEntity.executeBreakGearTx(
       profile,
       body,
-      lang,
     );
     return mapPlayerProfile(updatedProfile);
   }

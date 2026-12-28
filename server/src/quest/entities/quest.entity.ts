@@ -19,32 +19,6 @@ export interface IQuestCondition {
 export class QuestEntity {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findUserLanguage(userId: string) {
-    return this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { language: true },
-    });
-  }
-
-  async findProfileWithQuests(userId: string, language: string) {
-    return this.prisma.playerProfile.findUnique({
-      where: { userId },
-      include: {
-        playerQuests: {
-          include: {
-            quest: {
-              include: {
-                translations: {
-                  where: { language },
-                },
-              },
-            },
-          },
-        },
-      },
-    });
-  }
-
   async findAllQuestsWithTranslations(language: string) {
     return this.prisma.quest.findMany({
       include: {

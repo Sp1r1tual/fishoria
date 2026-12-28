@@ -13,7 +13,7 @@ import { DailyReward } from '../../common/configs/daily-rewards.config';
 export class PlayerEntity {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findProfile(userId: string, _language: string = 'en') {
+  async findProfile(userId: string) {
     return this.prisma.playerProfile.findUnique({
       where: { userId },
       include: FULL_PROFILE_INCLUDE,
@@ -34,10 +34,7 @@ export class PlayerEntity {
     });
   }
 
-  async createProfile(
-    data: Prisma.PlayerProfileCreateInput,
-    _language: string = 'en',
-  ) {
+  async createProfile(data: Prisma.PlayerProfileCreateInput) {
     return this.prisma.playerProfile.create({
       data,
       include: FULL_PROFILE_INCLUDE,
@@ -47,7 +44,6 @@ export class PlayerEntity {
   async updateProfile(
     profileId: string,
     data: Prisma.PlayerProfileUpdateInput,
-    _language: string = 'en',
   ) {
     return this.prisma.playerProfile.update({
       where: { id: profileId },
