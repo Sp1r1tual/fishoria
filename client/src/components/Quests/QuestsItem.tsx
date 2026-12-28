@@ -27,9 +27,6 @@ interface IQuestItemProps {
   onToggle?: () => void;
 }
 
-const getColor = (value: number, max: number) =>
-  value >= max ? 'green' : 'blue';
-
 export function QuestItem({
   pq,
   isExpanded = false,
@@ -47,8 +44,15 @@ export function QuestItem({
   const getProgress = (cond: IQuestCondition) =>
     Math.min(pq.progress[cond.id] || 0, cond.target);
 
+  const checkDone = (cond: IQuestCondition) => getProgress(cond) >= cond.target;
+
+  // What is left comes first.
+  const sorted = [...conditions].sort(
+    (a, b) => Number(checkDone(a)) - Number(checkDone(b)),
+  );
+
   const value = hasDetails
-    ? conditions.filter((cond) => getProgress(cond) >= cond.target).length
+    ? conditions.filter(checkDone).length
     : conditions.reduce((sum, cond) => sum + getProgress(cond), 0);
   const max = hasDetails ? conditions.length : (conditions[0]?.target ?? 0);
 
@@ -61,15 +65,18 @@ export function QuestItem({
         </strong>
         {hasDetails && <ExpandButton isExpanded={isExpanded} />}
       </span>
-      <ProgressBar value={value} max={max} color={getColor(value, max)} />
+      <ProgressBar
+        value={value}
+        max={max}
+        color="green"
+        className={styles.bar}
+      />
     </>
   );
 
   return (
-    <article
-      className={`panel ${styles.card} ${isReady ? styles.card_ready : ''} ${
-        isClaimed ? styles.card_claimed : ''
-      }`}
+    <li
+      className={`${styles.sheet} ${isReady ? styles.sheet_ready : ''} ${isClaimed ? styles.sheet_claimed : ''}`}
     >
       <SkeletonImage
         src={quest.imageUrl ?? questsIcon}
@@ -77,6 +84,7 @@ export function QuestItem({
         alt=""
         wrapperClassName={styles.picture}
       />
+      {isReady && <span className={styles.stamp}>{t('quests.completed')}</span>}
 
       <div className={styles.info}>
         <h3 className={styles.title}>{quest.title}</h3>
@@ -102,23 +110,24 @@ export function QuestItem({
 
           {hasDetails && (
             <Collapse isOpen={isExpanded}>
-              <ul className={`panel-inset ${styles.details}`}>
-                {conditions.map((cond) => (
-                  <li key={cond.id}>
-                    <span className={styles.detail}>
-                      {cond.label}
-                      <strong>
-                        {getProgress(cond)} / {cond.target}
-                      </strong>
-                    </span>
-                    <ProgressBar
-                      value={getProgress(cond)}
-                      max={cond.target}
-                      color={getColor(getProgress(cond), cond.target)}
-                      className={styles.thin}
-                    />
-                  </li>
-                ))}
+              <ul className={styles.details}>
+                {sorted.map((cond) => {
+                  const isDone = checkDone(cond);
+
+                  return (
+                    <li key={cond.id} className={isDone ? styles.crossed : ''}>
+                      <span className={styles.tick} aria-hidden>
+                        {isDone && '✓'}
+                      </span>
+                      <span>{cond.label}</span>
+                      {cond.target > 1 && (
+                        <strong>
+                          {getProgress(cond)} / {cond.target}
+                        </strong>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </Collapse>
           )}
@@ -140,9 +149,6 @@ export function QuestItem({
           )}
         </div>
 
-        {isClaimed && (
-          <span className={styles.claimed}>✓ {t('quests.claimed')}</span>
-        )}
         {isReady && (
           <WoodyButton
             variant="green"
@@ -158,6 +164,6 @@ export function QuestItem({
           />
         )}
       </div>
-    </article>
+    </li>
   );
 }

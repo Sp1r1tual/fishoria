@@ -1,48 +1,40 @@
-import Skeleton from 'react-loading-skeleton';
+import Skeleton, { SkeletonTheme } from 'react-loading-skeleton';
 
-import { ProgressBar } from '../UI/ProgressBar/ProgressBar';
+import { CabinWall } from '../UI/Cabin/Cabin';
 import { ProgressSummarySkeleton } from '../UI/ProgressSummary/ProgressSummary';
-import { TwoColumns } from '../UI/TwoColumns/TwoColumns';
+import { QuestBoard, Sheets } from './QuestBoard';
 
 import styles from './Quests.module.css';
 
-const CARDS = [1, 2, 3, 4, 5, 6];
+const SHEETS = [1, 2, 3, 4, 5, 6];
 
-export const QuestsSkeleton = () => (
+export const QuestsSkeleton = ({ label }: { label: string }) => (
   <section className={styles.content}>
     <ProgressSummarySkeleton />
-    <TwoColumns>
-      {CARDS.map((i) => (
-        <article key={i} className={`panel ${styles.card}`}>
-          <div className={styles.picture}>
-            <Skeleton
-              height="100%"
-              borderRadius={13}
-              containerClassName="skeleton-fill"
-            />
-          </div>
-          <div className={styles.info}>
-            <h3 className={styles.title}>
-              <Skeleton width="60%" />
-            </h3>
-            <p className={styles.description}>
-              <Skeleton width="85%" />
-            </p>
-          </div>
-          <div className={styles.progress}>
-            <span className={styles.counter}>
-              <Skeleton width={70} />
-            </span>
-            <ProgressBar value={0} max={1} />
-          </div>
-          <div className={styles.footer}>
-            <div className={styles.rewards}>
-              <Skeleton width={78} height={36} borderRadius={20} />
-              <Skeleton width={86} height={36} borderRadius={20} />
-            </div>
-          </div>
-        </article>
-      ))}
-    </TwoColumns>
+    <CabinWall label={label} className={styles.wall}>
+      <QuestBoard>
+        <SkeletonTheme baseColor="#dccba2" highlightColor="#ebdfc0">
+          <Sheets>
+            {SHEETS.map((i) => (
+              <li key={i} className={styles.sheet}>
+                <div className={styles.picture}>
+                  <Skeleton height="100%" containerClassName="skeleton-fill" />
+                </div>
+                <div className={styles.info}>
+                  <Skeleton width="70%" height={20} />
+                  <Skeleton count={2} />
+                </div>
+                <div className={styles.progress}>
+                  <Skeleton height={10} />
+                </div>
+                <div className={styles.footer}>
+                  <Skeleton width={120} height={26} />
+                </div>
+              </li>
+            ))}
+          </Sheets>
+        </SkeletonTheme>
+      </QuestBoard>
+    </CabinWall>
   </section>
 );

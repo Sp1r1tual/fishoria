@@ -4,14 +4,8 @@
   gap: 16px;
 }
 
-.empty {
-  padding: 24px;
-  color: #e2e8f0;
-  text-align: center;
-}
-
 .ready {
-  padding: 5px 14px;
+  padding: 3px 14px;
   color: #221503;
   font-size: 0.9rem;
   font-weight: 800;
@@ -19,62 +13,129 @@
   border-radius: 20px;
 }
 
-.heading {
+.wall {
+  padding: 4px 4px 0;
+}
+
+.board {
+  --edge: 18px;
+  padding: 30px 26px 28px;
+  background:
+    linear-gradient(rgba(246, 224, 184, 0.36) 0 0),
+    url('@/assets/cabinet/cork.webp') 50% 0 / 240px;
+  background-clip: padding-box;
+  border: var(--edge) solid transparent;
+  border-image: url('@/assets/trophies/panel.webp') 120 / calc(var(--edge) * 2)
+    stretch;
+  /* As round as the corners in the picture of the frame. */
+  border-radius: calc(var(--edge) * 1.7);
+  box-shadow: 0 12px 18px -2px rgba(15, 5, 0, 0.6);
+}
+
+.sheets {
+  --gap: 30px;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
-  color: #fff;
-  font-size: 1.15rem;
-  font-weight: 800;
-  text-shadow: 0 2px 8px rgba(3, 10, 24, 0.9);
+  align-items: flex-start;
+  gap: 24px;
 }
 
-.heading span {
-  padding: 2px 11px;
-  font-size: 0.85rem;
-  text-shadow: none;
-  background: #0f172a;
-  border: 1px solid var(--panel-border);
-  border-radius: 20px;
+.sheets_small {
+  --gap: 26px;
+  gap: 20px;
 }
 
-.card {
-  align-content: space-between;
+.column {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+  list-style: none;
+}
+
+/* Only the paper is askew: turned letters are blurred. */
+.sheet {
+  --turn: -0.8deg;
+  position: relative;
   display: grid;
-  grid-template-columns: 104px minmax(0, 1fr);
-  gap: 14px 16px;
-  padding: 16px;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 12px 14px;
+  padding: 26px 18px 18px;
+  color: #3a2713;
+  isolation: isolate;
 }
 
-.card_ready {
-  border-color: var(--clr-accent);
+.sheet:nth-child(2n) {
+  --turn: 0.6deg;
+}
+
+.column:nth-child(2n) .sheet {
+  --turn: 0.5deg;
+}
+
+.column:nth-child(2n) .sheet:nth-child(2n) {
+  --turn: -0.9deg;
+}
+
+.column:nth-child(3n) .sheet:nth-child(2n + 1) {
+  --turn: 1deg;
+}
+
+/* The same warm light as behind the gear in use. */
+.sheet.sheet_ready::before {
   box-shadow:
-    0 0 0 1px var(--clr-accent),
-    0 6px 24px rgba(251, 191, 36, 0.2);
+    inset 0 0 26px rgba(150, 108, 50, 0.28),
+    0 1px 1px rgba(50, 24, 4, 0.45),
+    0 0 24px 9px rgba(255, 226, 138, 0.85);
 }
 
-.card_claimed {
-  grid-template-columns: 64px minmax(0, 1fr);
+.message {
+  max-width: 360px;
+  margin: 0 auto;
+  list-style: none;
 }
 
-.card_claimed .picture {
-  width: 64px;
-  height: 64px;
-  filter: grayscale(0.6) brightness(0.8);
+.message .sheet {
+  display: block;
+  padding: 28px 22px 22px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
 }
 
-.card_claimed .title,
-.card_claimed .rewards {
-  opacity: 0.65;
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('@/assets/board/paper.webp') 50% 50% / 256px;
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 26px rgba(150, 108, 50, 0.28),
+    0 1px 1px rgba(50, 24, 4, 0.45),
+    3px 7px 12px rgba(50, 24, 4, 0.5);
+  transform: rotate(var(--turn));
 }
 
+.sheet::after {
+  content: '';
+  position: absolute;
+  top: -11px;
+  left: calc(50% - 15px);
+  width: 36px;
+  height: 36px;
+  background: url('@/assets/board/tack.webp') center / 100%;
+}
+
+/* A photo on the sheet. */
 .picture {
-  width: 104px;
-  height: 104px;
-  background: var(--item-stage-bg);
-  border: 1px solid var(--inset-border);
-  border-radius: 14px;
+  width: 92px;
+  height: 92px;
+  background: #f8f1e0;
+  border: 4px solid #f8f1e0;
+  border-radius: 1px;
+  box-shadow: 1px 3px 6px rgba(60, 32, 8, 0.45);
 }
 
 .info {
@@ -83,17 +144,18 @@
 }
 
 .title {
-  color: #fff;
-  font-size: 1.2rem;
-  font-weight: 800;
-  line-height: 1.25;
+  color: #2f1c0a;
+  font-size: 1.14rem;
+  font-weight: 900;
+  line-height: 1.2;
 }
 
 .description {
-  margin-top: 4px;
-  color: #a9b7ca;
-  font-size: 0.9rem;
-  line-height: 1.4;
+  margin-top: 5px;
+  color: #54391d;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .progress,
@@ -101,16 +163,20 @@
   grid-column: 1 / -1;
 }
 
+.bar.bar {
+  background: rgba(92, 58, 22, 0.24);
+}
+
 .toggle {
-  margin: -6px -8px;
-  padding: 6px 8px;
-  border-radius: 10px;
+  margin: -4px -8px;
+  padding: 4px 8px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .toggle:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(120, 78, 30, 0.1);
   }
 }
 
@@ -118,43 +184,68 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 32px;
-  color: #cbd5e1;
-  font-size: 0.9rem;
+  min-height: 30px;
+  color: #54391d;
+  font-size: 0.92rem;
+  font-weight: 700;
 }
 
 .counter strong {
   margin-left: auto;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 800;
+  color: #2f1c0a;
+  font-size: 1.05rem;
+  font-weight: 900;
 }
 
-.thin {
-  --bar-height: 5px;
+.counter > span {
+  color: #54391d;
+  background: rgba(92, 58, 22, 0.1);
+  border-color: rgba(92, 58, 22, 0.4);
 }
 
 .details {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 14px;
+  margin-top: 10px;
   list-style: none;
 }
 
-.detail {
+.details li {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 5px;
-  color: #cbd5e1;
-  font-size: 0.85rem;
+  align-items: baseline;
+  gap: 9px;
+  padding: 6px 2px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.3;
+  border-bottom: 1px solid rgba(96, 62, 24, 0.22);
 }
 
-.detail strong {
-  color: #fff;
+.details strong {
+  margin-left: auto;
+  font-weight: 900;
   white-space: nowrap;
+}
+
+.details .crossed {
+  color: rgba(84, 57, 29, 0.62);
+  text-decoration: line-through;
+}
+
+.crossed strong {
+  text-decoration: none;
+}
+
+.tick {
+  flex-shrink: 0;
+  align-self: center;
+  width: 17px;
+  height: 17px;
+  color: #2c7a36;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 13px;
+  text-align: center;
+  border: 1.5px solid rgba(84, 57, 29, 0.65);
+  border-radius: 2px;
 }
 
 .footer {
@@ -162,84 +253,152 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-}
-
-@media (min-width: 700px) {
-  .card:not(.card_claimed) .footer {
-    min-height: 46px;
-  }
+  gap: 10px 14px;
 }
 
 .rewards {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 16px;
 }
 
 .reward {
   display: flex;
   align-items: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 4px 14px;
-  font-size: 1.05rem;
-  font-weight: 800;
-  background: var(--inset-bg);
-  border: 1px solid var(--inset-border);
-  border-radius: 20px;
+  gap: 6px;
+  color: #3a2410;
+  font-size: 1.12rem;
+  font-weight: 900;
 }
 
 .reward img {
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
   object-fit: contain;
 }
 
-.money {
-  color: var(--clr-accent);
-}
-
 .xp {
-  color: #7cc4ff;
-}
-
-.claimed {
-  color: #6ee7a8;
-  font-size: 0.95rem;
-  font-weight: 800;
+  color: #1d5a8c;
 }
 
 .claim.claim {
-  flex: 1 1 180px;
-  max-width: 260px;
-  min-height: 46px;
-  font-size: 0.85rem;
+  flex: 1 1 170px;
+  min-height: 44px;
+  font-size: 0.82rem;
 }
 
-@media (max-width: 480px) {
-  .card {
-    grid-template-columns: 84px minmax(0, 1fr);
+/* An ink stamp: the paper is seen through it. */
+.stamp {
+  position: absolute;
+  top: 90px;
+  left: 7px;
+  z-index: 1;
+  padding: 0 6px 1px;
+  color: #1f7a35;
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  background: rgba(244, 232, 204, 0.72);
+  border: 3px double currentcolor;
+  border-radius: 5px;
+  transform: rotate(-11deg);
+  pointer-events: none;
+}
+
+.heading {
+  width: fit-content;
+  margin: 34px auto 26px;
+  padding: 6px 20px 7px;
+  color: #ffdf8c;
+  font-size: 1.12rem;
+  font-weight: 900;
+  background:
+    linear-gradient(rgba(20, 9, 2, 0.5) 0 0),
+    url('@/assets/trophies/bar.webp') 50% 50% / auto 104px;
+  border-radius: 6px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 224, 178, 0.28),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 4px 7px rgba(30, 14, 2, 0.5);
+}
+
+.heading:first-child {
+  margin-top: 0;
+}
+
+.heading span {
+  margin-left: 6px;
+  color: #fff;
+}
+
+.sheet_claimed {
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 8px 12px;
+  padding: 22px 14px 14px;
+}
+
+.sheet_claimed::before {
+  filter: brightness(0.9) saturate(0.75);
+}
+
+.sheet_claimed .picture {
+  width: 56px;
+  height: 56px;
+  filter: grayscale(0.7);
+  opacity: 0.75;
+}
+
+.sheet_claimed .title {
+  font-size: 0.98rem;
+  opacity: 0.75;
+}
+
+.sheet_claimed .description {
+  display: none;
+}
+
+.sheet_claimed .rewards {
+  opacity: 0.65;
+}
+
+.sheet_claimed .reward {
+  font-size: 0.95rem;
+}
+
+@media (max-width: 639px) {
+  .wall {
+    margin-inline: -4px;
+    padding-inline: 0;
+  }
+
+  .board {
+    --edge: 12px;
+    padding: 24px 12px 18px;
+  }
+
+  .sheets {
+    --gap: 26px;
+  }
+
+  .sheets_small {
+    --gap: 24px;
     gap: 12px;
-    padding: 14px 12px;
   }
 
-  .picture {
-    width: 84px;
-    height: 84px;
+  .sheet {
+    padding: 24px 14px 15px;
   }
 
-  .card_claimed {
-    grid-template-columns: 64px minmax(0, 1fr);
+  .sheet_claimed {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 22px 10px 12px;
+    text-align: center;
   }
 
-  .title {
-    font-size: 1.1rem;
-  }
-
-  .claim.claim {
-    flex-basis: 100%;
-    max-width: none;
+  .sheet_claimed .rewards {
+    justify-content: center;
   }
 }
 
@@ -248,55 +407,43 @@
     gap: 10px;
   }
 
-  .card {
-    grid-template-columns: 72px minmax(0, 1fr);
+  .board {
+    --edge: 12px;
+    padding: 22px 16px 16px;
+  }
+
+  .sheets {
+    --gap: 24px;
+    gap: 16px;
+  }
+
+  .sheet:not(.sheet_claimed) {
+    grid-template-columns: 74px minmax(0, 1fr);
     gap: 8px 12px;
-    padding: 12px;
+    padding: 22px 14px 13px;
   }
 
-  .picture {
-    width: 72px;
-    height: 72px;
+  .sheet:not(.sheet_claimed) .picture {
+    width: 74px;
+    height: 74px;
   }
 
-  .card_claimed {
-    grid-template-columns: 58px minmax(0, 1fr);
-  }
-
-  .card_claimed .picture {
-    width: 58px;
-    height: 58px;
-  }
-
-  .card:not(.card_claimed) .footer {
-    min-height: 38px;
+  .stamp {
+    top: 68px;
+    left: 4px;
+    font-size: 0.76rem;
   }
 
   .title {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
   }
 
   .description {
-    margin-top: 2px;
-    font-size: 0.8rem;
-    line-height: 1.3;
-  }
-
-  .reward {
-    min-height: 30px;
-    padding: 2px 11px;
-    font-size: 0.9rem;
-  }
-
-  .reward img {
-    width: 18px;
-    height: 18px;
+    font-size: 0.82rem;
   }
 
   .claim.claim {
-    flex-basis: 140px;
     min-height: 38px;
-    padding: 6px 12px;
     font-size: 0.75rem;
   }
 }

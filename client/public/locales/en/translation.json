@@ -198,6 +198,8 @@
     "title": "Active Quests",
     "comingSoon": "Coming Soon",
     "comingSoonDesc": "The quest system is currently under development. Soon you will be able to complete tasks, earn rewards, and discover secrets of the reservoirs!",
+    "completed": "Done",
+    "allDone": "All the quests are done. Well done!",
     "claimed": "Claimed",
     "claim": "Claim Reward",
     "done": "Completed {{done}} of {{total}}",

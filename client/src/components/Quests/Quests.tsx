@@ -5,10 +5,11 @@ import { useGoBack } from '@/hooks/ui/useGoBack';
 
 import type { IPlayerQuest } from '@/common/types/player.types';
 
+import { CabinBackdrop, CabinWall } from '../UI/Cabin/Cabin';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ErrorView } from '../UI/ErrorView/ErrorView';
 import { ProgressSummary } from '../UI/ProgressSummary/ProgressSummary';
-import { TwoColumns } from '../UI/TwoColumns/TwoColumns';
+import { BoardMessage, QuestBoard, Sheets } from './QuestBoard';
 import { QuestsSkeleton } from './QuestsSkeleton';
 import { QuestItem } from './QuestsItem';
 
@@ -39,18 +40,15 @@ export function Quests() {
   const doneCount = quests?.filter((pq) => pq.isCompleted).length ?? 0;
   const readyCount = active.filter(isReady).length;
 
-  const renderList = (list: IPlayerQuest[]) => (
-    <TwoColumns>
-      {list.map((pq) => (
-        <QuestItem
-          key={pq.id}
-          pq={pq}
-          isExpanded={openQuestId === pq.id}
-          onToggle={() => setOpenQuestId(openQuestId === pq.id ? null : pq.id)}
-        />
-      ))}
-    </TwoColumns>
-  );
+  const renderList = (list: IPlayerQuest[]) =>
+    list.map((pq) => (
+      <QuestItem
+        key={pq.id}
+        pq={pq}
+        isExpanded={openQuestId === pq.id}
+        onToggle={() => setOpenQuestId(openQuestId === pq.id ? null : pq.id)}
+      />
+    ));
 
   return (
     <ScreenContainer
@@ -58,9 +56,10 @@ export function Quests() {
       titleIcon={questsIcon}
       onBack={goBack}
       width="lg"
+      backdrop={<CabinBackdrop />}
     >
       {isLoading ? (
-        <QuestsSkeleton />
+        <QuestsSkeleton label={t('quests.title')} />
       ) : !quests ? (
         <article className="panel fade-in">
           <ErrorView
@@ -74,6 +73,7 @@ export function Quests() {
             label={t('quests.done', { done: doneCount, total: quests.length })}
             value={doneCount}
             max={quests.length}
+            isCompact
           >
             {readyCount > 0 && (
               <span className={styles.ready}>
@@ -82,20 +82,30 @@ export function Quests() {
             )}
           </ProgressSummary>
 
-          {active.length > 0 && renderList(active)}
-          {claimed.length > 0 && (
-            <>
-              <h2 className={styles.heading}>
-                {t('quests.claimed')} <span>{claimed.length}</span>
-              </h2>
-              {renderList(claimed)}
-            </>
-          )}
+          <CabinWall label={t('quests.title')} className={styles.wall}>
+            <QuestBoard>
+              {active.length > 0 ? (
+                <Sheets>{renderList(active)}</Sheets>
+              ) : (
+                <BoardMessage>{t('quests.allDone')}</BoardMessage>
+              )}
+              {claimed.length > 0 && (
+                <>
+                  <h2 className={styles.heading}>
+                    {t('quests.claimed')} <span>{claimed.length}</span>
+                  </h2>
+                  <Sheets isSmall>{renderList(claimed)}</Sheets>
+                </>
+              )}
+            </QuestBoard>
+          </CabinWall>
         </section>
       ) : (
-        <article className={`panel ${styles.empty}`}>
-          <p>{t('quests.noAvailable')}</p>
-        </article>
+        <CabinWall label={t('quests.title')} className={styles.wall}>
+          <QuestBoard>
+            <BoardMessage>{t('quests.noAvailable')}</BoardMessage>
+          </QuestBoard>
+        </CabinWall>
       )}
     </ScreenContainer>
   );
