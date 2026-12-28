@@ -69,6 +69,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 4.0,
     rodCategory: 'float',
     icon: rodStarter,
+    lowest: 0.11,
   },
   {
     id: 'rod_basic',
@@ -78,6 +79,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 10.0,
     rodCategory: 'float',
     icon: rodBasic,
+    lowest: 0.13,
   },
   {
     id: 'rod_amateur',
@@ -87,6 +89,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 20.0,
     rodCategory: 'float',
     icon: rodAmateur,
+    lowest: 0.16,
   },
   {
     id: 'rod_pro',
@@ -96,6 +99,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 35.0,
     rodCategory: 'float',
     icon: rodPro,
+    lowest: 0.2,
   },
   {
     id: 'rod_advanced',
@@ -105,6 +109,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 52.0,
     rodCategory: 'float',
     icon: rodAdvanced,
+    lowest: 0.21,
   },
   {
     id: 'rod_titanium',
@@ -114,6 +119,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 70.0,
     rodCategory: 'float',
     icon: rodTitanium,
+    lowest: 0.22,
   },
   {
     id: 'rod_nanotube',
@@ -124,6 +130,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 85.0,
     rodCategory: 'float',
     icon: rodNanotube,
+    lowest: 0.22,
   },
   {
     id: 'rod_kraken',
@@ -133,6 +140,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 100.0,
     rodCategory: 'float',
     icon: rodKraken,
+    lowest: 0.19,
   },
 
   {
@@ -143,6 +151,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 4.5,
     rodCategory: 'spinning',
     icon: rodSpinningBasic,
+    lowest: 0.23,
   },
   {
     id: 'rod_spinning_amateur',
@@ -152,6 +161,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 11.0,
     rodCategory: 'spinning',
     icon: rodSpinningAmateur,
+    lowest: 0.23,
   },
   {
     id: 'rod_spinning_classic',
@@ -161,6 +171,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 22.0,
     rodCategory: 'spinning',
     icon: rodSpinningClassic,
+    lowest: 0.23,
   },
   {
     id: 'rod_spinning_pro',
@@ -170,6 +181,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 36.0,
     rodCategory: 'spinning',
     icon: rodSpinningPro,
+    lowest: 0.24,
   },
   {
     id: 'rod_spinning_advanced',
@@ -179,6 +191,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 54.0,
     rodCategory: 'spinning',
     icon: rodSpinningAdvanced,
+    lowest: 0.24,
   },
   {
     id: 'rod_spinning_ultra',
@@ -188,6 +201,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 70.0,
     rodCategory: 'spinning',
     icon: rodSpinningUltra,
+    lowest: 0.24,
   },
   {
     id: 'rod_spinning_ocean',
@@ -198,6 +212,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 85.0,
     rodCategory: 'spinning',
     icon: rodSpinningOcean,
+    lowest: 0.26,
   },
   {
     id: 'rod_spinning_leviathan',
@@ -208,6 +223,7 @@ export const SHOP_RODS: IRodConfig[] = [
     maxWeight: 100.0,
     rodCategory: 'spinning',
     icon: rodSpinningLeviathan,
+    lowest: 0.26,
   },
 ];
 

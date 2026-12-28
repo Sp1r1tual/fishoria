@@ -2,12 +2,11 @@ import { useTranslation } from 'react-i18next';
 
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
+import { Cabinet } from '../UI/Cabinet/Cabinet';
 import { ItemCard, ItemGrid } from '../UI/ItemCard/ItemCard';
-import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
+import { Price } from './Price';
 import { QuantityInput } from './QuantityInput';
-
-import coinIcon from '@/assets/ui/coin.webp';
 
 import styles from './Shop.module.css';
 
@@ -42,15 +41,14 @@ export function ConsumableSection({
   const formatNumber = useFormatNumber();
 
   return (
-    <div className={styles['shop__section']}>
-      <SectionHeader title={title} />
-      <ItemGrid isWide>
+    <Cabinet title={title} hasAwning>
+      <ItemGrid type={namespace === 'baits' ? 'bait' : 'groundbait'} isWide>
         {items.map((item) => {
           const qty = qtys[item.id] ?? 1;
           const name = t(`${namespace}.${item.id}.name`);
           const descriptionKey = `${namespace}.${item.id}.description`;
           const ownedCount = ownedCounts[item.id] ?? 0;
-          const canBuy = money >= item.price * qty;
+          const missing = Math.max(0, item.price * qty - money);
 
           return (
             <ItemCard
@@ -58,7 +56,12 @@ export function ConsumableSection({
               icon={item.icon}
               name={name}
               description={i18n.exists(descriptionKey) ? t(descriptionKey) : ''}
-              badge={ownedCount > 0 && `${t('shop.available')}: ${ownedCount}`}
+              owned={ownedCount > 0 && `${t('shop.available')}: ${ownedCount}`}
+              price={
+                <Price isShort={money < item.price}>
+                  {formatNumber(item.price)} {t('shop.perEach')}
+                </Price>
+              }
               footer={
                 <>
                   <QuantityInput
@@ -72,29 +75,19 @@ export function ConsumableSection({
                     size="sm"
                     className={styles['shop-item__buy-btn']}
                     onClick={() => onBuy(item.id)}
-                    disabled={!canBuy}
-                    title={canBuy ? undefined : t('shop.notEnoughMoney')}
-                    label={t('shop.buyButton', { qty })}
+                    disabled={missing > 0}
+                    label={
+                      missing > 0
+                        ? t('shop.missing', { value: formatNumber(missing) })
+                        : t('shop.buyButton', { qty })
+                    }
                   />
                 </>
               }
-            >
-              <div
-                className={`${styles['shop-item__price']} ${
-                  canBuy ? '' : styles['shop-item__price--short']
-                }`}
-              >
-                <img
-                  src={coinIcon}
-                  alt=""
-                  className={styles['shop-item__coin-icon-sm']}
-                />
-                {formatNumber(item.price)} {t('shop.perEach')}
-              </div>
-            </ItemCard>
+            />
           );
         })}
       </ItemGrid>
-    </div>
+    </Cabinet>
   );
 }

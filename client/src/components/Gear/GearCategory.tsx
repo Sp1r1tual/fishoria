@@ -5,8 +5,8 @@ import type { GearTypeType, IGearItemBase } from '@/common/types';
 
 import { GearItem } from './GearItem';
 import { GearFilter, type GearFilterType } from '../UI/GearFilter/GearFilter';
+import { Cabinet, EmptyShelf, ShelfNote } from '../UI/Cabinet/Cabinet';
 import { ItemGrid } from '../UI/ItemCard/ItemCard';
-import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 
 interface IGearCategoryProps {
   type: GearTypeType;
@@ -20,6 +20,11 @@ interface IGearCategoryProps {
   isUnavailable?: boolean;
   unavailableMessage?: string;
   isSpinningActive?: boolean;
+  onRepair?: (item: IGearItemBase) => void;
+  /** What is not shown here, and why. */
+  note?: string | false;
+  /** One of many on the page: it is left out when there is nothing in it. */
+  isInAll?: boolean;
 }
 
 export function GearCategory({
@@ -34,6 +39,9 @@ export function GearCategory({
   isUnavailable,
   unavailableMessage,
   isSpinningActive,
+  onRepair,
+  note,
+  isInAll = false,
 }: IGearCategoryProps) {
   const { t, i18n } = useTranslation();
   const [filter, setFilter] = useState<GearFilterType>('all');
@@ -59,24 +67,28 @@ export function GearCategory({
     return i18n.exists(key) ? t(key) : item[field];
   };
 
+  if (isInAll && !note && (isUnavailable || items.length === 0)) return null;
+
   return (
-    <div className={styles['gear__section']}>
-      <SectionHeader title={title}>
-        {filterType && (
+    <Cabinet
+      title={title}
+      extra={
+        filterType && (
           <GearFilter
             type={filterType}
             value={filter}
             onChange={setFilter}
             hasSpinning={filterType === 'rod'}
           />
-        )}
-      </SectionHeader>
+        )
+      }
+    >
       {isUnavailable ? (
-        <div className={styles['gear__empty']}>{unavailableMessage}</div>
+        <EmptyShelf>{unavailableMessage}</EmptyShelf>
       ) : filteredItems.length === 0 ? (
-        <div className={styles['gear__empty']}>{t('gear.empty')}</div>
+        !note && <EmptyShelf>{t('gear.empty')}</EmptyShelf>
       ) : (
-        <ItemGrid>
+        <ItemGrid type={type} isBrief={!isConsumable}>
           {filteredItems.map((item) => (
             <GearItem
               key={item.uid || item.id}
@@ -86,12 +98,14 @@ export function GearCategory({
               }
               onEquip={onEquip}
               onDelete={onDelete}
+              onRepair={onRepair}
+              isRepairable={type === 'rod' || type === 'reel'}
               styles={styles}
               t={t}
               name={translate(item, 'name') || item.id}
               description={translate(item, 'description')}
               equippedLabel={
-                isConsumable ? t('hud.active') : t('gear.equipped')
+                type === 'gadget' ? t('gear.installed') : t('gear.equipped')
               }
               actionLabel={
                 item.id === 'repair_kit'
@@ -106,6 +120,7 @@ export function GearCategory({
           ))}
         </ItemGrid>
       )}
-    </div>
+      {note && <ShelfNote>{note}</ShelfNote>}
+    </Cabinet>
   );
 }

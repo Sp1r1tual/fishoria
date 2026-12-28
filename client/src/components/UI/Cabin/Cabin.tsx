@@ -60,6 +60,22 @@ export const BrassPlate = ({
   </span>
 );
 
+interface IWoodenTagProps {
+  isPlain?: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+export const WoodenTag = ({
+  isPlain = false,
+  className = '',
+  children,
+}: IWoodenTagProps) => (
+  <div className={`${styles.tag} ${isPlain ? styles.plain : ''} ${className}`}>
+    {children}
+  </div>
+);
+
 interface ICarvedPanelProps {
   className?: string;
   children: ReactNode;

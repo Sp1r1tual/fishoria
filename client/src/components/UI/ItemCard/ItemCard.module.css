@@ -1,142 +1,298 @@
+/* The things are in a cabinet: `--gap` comes from it. */
 .grid {
+  --head: 8px;
+  --thing: 162px;
+  --in-row: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
-  gap: 10px;
-}
-
-@media (min-width: 640px) {
-  .grid {
-    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-    gap: 14px;
-  }
-
-  .grid_wide {
-    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-  }
+  grid-template-columns: repeat(var(--in-row), minmax(0, 1fr));
+  gap: 22px var(--gap);
 }
 
 .card {
-  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-width: 0;
-  padding: 0 14px 14px;
-  overflow: hidden;
-  background: var(--inset-bg);
-  border: 1px solid var(--inset-border);
-  border-radius: var(--radius-md);
-  transition:
-    transform var(--transition),
-    border-color var(--transition);
-}
-
-@media (hover: hover) {
-  .card:not(.active):not(.broken):hover {
-    border-color: rgba(251, 191, 36, 0.45);
-    transform: translateY(-3px);
-  }
-
-  .card:hover .image {
-    transform: scale(1.07);
-  }
 }
 
 .picture {
   position: relative;
-  height: 150px;
-  margin: 0 -14px 4px;
-  padding: 12px;
-  background: var(--item-stage-bg);
-  border-bottom: 1px solid var(--inset-border);
+  height: calc(var(--head) + var(--thing));
+  background: radial-gradient(
+    ellipse 50% 56% at 50% 56%,
+    rgba(255, 244, 214, 0.6),
+    transparent
+  );
 }
 
+/* The first card of a row draws the shelf for all of it: a board made of pieces
+   would show the joints of the wood. So CSS must know how many are in a row. */
+.picture::after {
+  position: absolute;
+  top: calc(100% - 17px);
+  left: calc(var(--gap) / -2);
+  z-index: 1;
+  width: calc(var(--in-row) * (100% + var(--gap)));
+  height: 60px;
+  pointer-events: none;
+  background: url('@/assets/cabinet/shelf.webp') 0 0 / 800px 60px repeat-x;
+}
+
+@container cabinet (width < 284px) {
+  .picture::after {
+    content: '';
+  }
+}
+
+@container cabinet (284px <= width < 560px) {
+  .grid {
+    --in-row: 2;
+  }
+
+  .card:nth-child(2n + 1) .picture::after {
+    content: '';
+  }
+}
+
+@container cabinet (560px <= width < 730px) {
+  .grid {
+    --in-row: 3;
+  }
+
+  .card:nth-child(3n + 1) .picture::after {
+    content: '';
+  }
+}
+
+@container cabinet (width >= 730px) {
+  .grid {
+    --in-row: 4;
+  }
+
+  .grid_wide {
+    --in-row: 3;
+  }
+
+  .grid:not(.grid_wide) > .card:nth-child(4n + 1) .picture::after,
+  .grid_wide > .card:nth-child(3n + 1) .picture::after {
+    content: '';
+  }
+}
+
+/* The top of a shelf is seen a little: some things stand nearer to its edge. */
 .image {
-  filter: drop-shadow(0 6px 8px rgba(3, 10, 24, 0.45));
+  position: absolute;
+  inset: var(--head) 8% 2px;
+  z-index: 3;
+  width: auto;
+  height: auto;
+  filter: drop-shadow(0 2px 2px rgba(30, 12, 0, 0.7))
+    drop-shadow(5px 6px 6px rgba(30, 12, 0, 0.45));
   transition: transform 0.25s ease;
 }
 
-.active {
-  border-color: var(--clr-accent);
-  box-shadow:
-    0 0 0 1px var(--clr-accent),
-    0 6px 22px rgba(251, 191, 36, 0.18);
+.image img {
+  position: absolute;
+  inset: 0;
+  object-position: 50% 100%;
 }
 
-.active .picture {
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(255, 224, 150, 0.6) 0%,
-    rgba(196, 140, 60, 0.4) 50%,
-    rgba(92, 62, 30, 0.5) 100%
-  );
+.plate .picture::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 2;
+  width: min(84%, 212px);
+  aspect-ratio: 360 / 150;
+  background: url('@/assets/cabinet/plate.webp') center / 100% 100%;
+  transform: translateX(-50%);
 }
 
-.broken {
-  border-color: rgba(239, 68, 68, 0.6);
+.plate .image {
+  inset: var(--head) 8% -8px;
 }
 
-.broken .picture {
-  background: radial-gradient(
-    circle at 50% 45%,
-    rgba(190, 120, 120, 0.4) 0%,
-    rgba(110, 40, 48, 0.4) 100%
-  );
+.plate .image img {
+  object-position: 50% 50%;
+}
+
+.cork .picture::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--head) - 8px) max(8%, 50% - 100px) 3px;
+  z-index: 2;
+  background:
+    linear-gradient(rgba(246, 224, 184, 0.42) 0 0),
+    url('@/assets/cabinet/cork.webp') 50% 50% / 240px;
+  background-clip: padding-box;
+  border: 8px solid transparent;
+  border-image: url('@/assets/trophies/panel.webp') 120 / 16px stretch;
+  border-radius: 10px;
+  box-shadow: 3px 5px 9px rgba(10, 3, 0, 0.6);
+}
+
+.cork .image {
+  inset: calc(var(--head) + 6px) 14% 16px;
+  filter: drop-shadow(0 0 1px rgba(45, 18, 2, 0.95))
+    drop-shadow(3px 4px 2px rgba(45, 18, 2, 0.6));
+}
+
+.cork .image img {
+  object-position: 50% 50%;
+}
+
+.grid.lying {
+  --thing: 104px;
+}
+
+/* The rods are drawn from corner to corner, and lie on the shelf. */
+.lying .image {
+  inset: auto auto 15px 50%;
+  width: min(80%, 200px);
+  aspect-ratio: 1;
+  filter: drop-shadow(-2px 3px 2px rgba(20, 8, 0, 0.75))
+    drop-shadow(-1px 7px 5px rgba(20, 8, 0, 0.35));
+  transform: translate(-50%, calc(50% - var(--lowest) * 100%)) rotate(-45deg);
+}
+
+@media (hover: hover) {
+  .card:hover .image {
+    transform: translateY(-4px);
+  }
+
+  .lying .card:hover .image {
+    transform: translate(-50%, calc(50% - var(--lowest) * 100% - 4px))
+      rotate(-45deg);
+  }
 }
 
 .broken .image {
-  filter: grayscale(0.7) drop-shadow(0 6px 8px rgba(3, 10, 24, 0.45));
+  filter: grayscale(0.8) brightness(0.7)
+    drop-shadow(0 3px 2px rgba(10, 3, 0, 0.75));
 }
 
-.badge,
+/* A paper label on the edge of the shelf. */
+.price {
+  position: absolute;
+  top: calc(100% - 3px);
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 12px 3px;
+  color: #331a05;
+  font-size: 1.12rem;
+  font-weight: 900;
+  line-height: 1.35;
+  white-space: nowrap;
+  background: linear-gradient(175deg, #f6e8c6, #dfc797);
+  border-radius: 2px;
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 80, 30, 0.35),
+    0 3px 4px rgba(10, 3, 0, 0.6);
+  transform: translateX(-50%);
+}
+
 .corner {
   position: absolute;
-  top: 8px;
-  z-index: 1;
+  top: 6px;
+  right: 0;
+  z-index: 5;
 }
 
-.badge {
-  left: 8px;
-  padding: 3px 9px;
-  color: #fff;
-  font-size: 0.7rem;
-  font-weight: 800;
-  line-height: 1.4;
-  background: rgba(8, 15, 30, 0.82);
-  border-radius: 20px;
+.corner button {
+  background: rgba(30, 14, 4, 0.82);
 }
 
-.corner {
-  right: 8px;
+.tag {
+  --cord: 17px;
+  --shade: 0.7;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 37px;
+  padding: 10px 13px 12px;
+  color: #f6ead6;
 }
 
 .name {
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 800;
+  color: #ffdf8c;
+  font-size: 1.1rem;
+  font-weight: 900;
   line-height: 1.25;
+  text-align: center;
   hyphens: auto;
   overflow-wrap: break-word;
 }
 
+/* Warm light on the wall behind what is in use, and a lighter board under it. */
+.active {
+  position: relative;
+}
+
+.active::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  right: calc(var(--gap) * -0.9);
+  left: calc(var(--gap) * -0.9);
+  height: calc(var(--head) + var(--thing) + 20px);
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 228, 146, 0.95),
+    rgba(255, 220, 130, 0.7) 40%,
+    rgba(255, 216, 124, 0.25) 74%,
+    transparent
+  );
+}
+
+.lying .active::before {
+  top: 6px;
+}
+
+.cork .active .picture::before {
+  box-shadow: 0 0 20px 6px rgba(255, 222, 134, 0.6);
+}
+
+.active .tag {
+  --shade: 0.26;
+}
+
+.owned {
+  margin-top: -3px;
+  color: #a8dc9c;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-align: center;
+}
+
 .description {
-  color: #a9b7ca;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
+  font-weight: 600;
   line-height: 1.4;
 }
 
 .stats {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  /* At the bottom, so that the numbers of a row are level. */
+  margin-top: auto;
+}
+
+.stats + .footer {
+  margin-top: 0;
 }
 
 .stat {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  color: #a9b7ca;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
 }
 
 .stat span {
@@ -150,44 +306,77 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   margin-top: auto;
-  padding-top: 6px;
+  padding-top: 4px;
 }
 
 @media (max-width: 639px) {
-  .card {
-    padding: 0 10px 10px;
+  .grid {
+    --thing: 118px;
+    row-gap: 18px;
   }
 
-  .picture {
-    height: 116px;
-    margin: 0 -10px 2px;
+  .grid.lying {
+    --thing: 82px;
+  }
+
+  .tag {
+    padding: 8px 8px 9px;
   }
 
   .name {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
+  }
+
+  .owned {
+    font-size: 0.8rem;
+  }
+
+  .stat {
+    gap: 4px;
+  }
+
+  .tag .footer button {
+    padding-inline: 4px;
+    font-size: 0.7rem;
+    letter-spacing: 0;
   }
 
   .description,
   .stat {
-    font-size: 0.8rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 639px), (max-height: 480px) {
+  .brief .description {
+    display: none;
   }
 }
 
 @media (max-height: 480px) {
   .grid.grid {
-    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-    gap: 8px;
+    --thing: 104px;
+    row-gap: 14px;
   }
 
-  .picture {
-    height: 84px;
-    padding: 8px;
+  .grid.lying {
+    --thing: 88px;
   }
 
-  .description {
-    font-size: 0.75rem;
+  .tag {
+    padding: 7px 9px 9px;
+  }
+
+  .name {
+    font-size: 0.92rem;
+  }
+
+  .description,
+  .stat,
+  .owned {
+    font-size: 0.8rem;
     line-height: 1.3;
   }
 }

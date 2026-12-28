@@ -30,7 +30,7 @@ export function RepairModal({
   t,
 }: IRepairModalProps) {
   const conditionColor = (val: number) =>
-    val < 20 ? '#ef4444' : val < 50 ? '#fbbf24' : '#4ade80';
+    val < 20 ? '#f87171' : val < 50 ? '#fbbf24' : '#4ade80';
 
   return (
     <UniversalModal

@@ -174,43 +174,14 @@
   }
 }
 
-/* A wooden tag, tied to the net. */
 .tag {
-  position: relative;
   flex: 1;
   width: 100%;
   margin-top: 14px;
   padding: 3px 6px 4px;
-  color: var(--soft-text);
   font-size: 0.86rem;
-  font-weight: 700;
   line-height: 1.3;
   text-align: center;
-  background:
-    linear-gradient(rgba(20, 9, 2, 0.5), rgba(20, 9, 2, 0.42)),
-    url('@/assets/trophies/bar.webp') 50% 50% / auto 104px;
-  background-clip: padding-box;
-  border: 7px solid transparent;
-  border-image: url('@/assets/trophies/panel.webp') 120 / 14px stretch;
-}
-
-.tag::before,
-.tag::after {
-  content: '';
-  position: absolute;
-  bottom: calc(100% + 3px);
-  width: 5px;
-  height: 18px;
-  background: url('@/assets/trophies/rope.webp') 50% 100% / 5px auto;
-  border-radius: 3px 3px 0 0;
-}
-
-.tag::before {
-  left: 12%;
-}
-
-.tag::after {
-  right: 12%;
 }
 
 .name {

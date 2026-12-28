@@ -13,6 +13,8 @@ interface IGearItemProps {
   isSelected: boolean;
   onEquip?: (item: IGearItemBase) => void;
   onDelete?: (item: IGearItemBase) => void;
+  onRepair?: (item: IGearItemBase) => void;
+  isRepairable?: boolean;
   styles: Record<string, string>;
   t: TFunction;
   name: string;
@@ -27,6 +29,8 @@ export function GearItem({
   isSelected,
   onEquip,
   onDelete,
+  onRepair,
+  isRepairable = false,
   styles,
   t,
   name,
@@ -52,7 +56,7 @@ export function GearItem({
   const lineTotalVal = item.meters != null ? (item.totalLength ?? 100) : null;
 
   const conditionColor = (val: number) =>
-    val < 20 ? '#ef4444' : val < 50 ? '#fbbf24' : '#4ade80';
+    val < 20 ? '#f87171' : val < 50 ? '#fbbf24' : '#4ade80';
 
   const canEquip = !isSelected && !isBroken && !!onEquip;
 
@@ -86,18 +90,22 @@ export function GearItem({
         )
       }
       footer={
-        isBroken ? (
+        isBroken && isRepairable && onRepair ? (
+          <WoodyButton
+            variant="brown"
+            size="sm"
+            className={styles['gear-item__action']}
+            label={t('gear.repair')}
+            onClick={() => onRepair(item)}
+          />
+        ) : isBroken ? (
           <div
             className={`${styles['gear-item__state']} ${styles['gear-item__state--broken']}`}
           >
-            {t('hud.broken')}
+            {isRepairable ? t('gear.needsKit') : t('hud.broken')}
           </div>
         ) : isSelected ? (
-          <div
-            className={`${styles['gear-item__state']} ${styles['gear-item__state--equipped']}`}
-          >
-            ✓ {equippedLabel}
-          </div>
+          <div className={styles['gear-item__state']}>✓ {equippedLabel}</div>
         ) : (
           actionLabel &&
           canEquip && (
@@ -125,7 +133,11 @@ export function GearItem({
         <ConditionBar
           value={conditionVal}
           max={100}
-          label={`${t('gear.condition')}: ${conditionVal}%`}
+          label={
+            isBroken
+              ? t('hud.broken')
+              : `${t('gear.condition')}: ${conditionVal}%`
+          }
           styles={styles}
           color={conditionColor(conditionVal)}
         />
@@ -139,7 +151,7 @@ export function GearItem({
           styles={styles}
           color={
             lineLengthVal < 20
-              ? '#ef4444'
+              ? '#f87171'
               : lineLengthVal < lineTotalVal * 0.3
                 ? '#fbbf24'
                 : '#4ade80'

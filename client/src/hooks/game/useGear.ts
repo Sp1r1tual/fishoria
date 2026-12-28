@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 
 import type {
-  BaitTypeType,
   GearTypeType,
   IGearItemBase,
   IOwnedGearItem,
@@ -21,6 +20,7 @@ import {
   useDeleteMutation,
 } from '@/queries/inventory.queries';
 import { countBaits } from '@/common/utils/bait.util';
+import { getEquips } from '@/common/utils/gear.util';
 import { addToast } from '@/store/slices/uiSlice';
 
 import { InventoryService } from '@/services/inventory.service';
@@ -133,120 +133,9 @@ export function useGear() {
 
       playClick();
 
-      if (type === 'bait') {
-        const baitId = _item.id as BaitTypeType;
-        let equips: IGearAction[] = [];
-
-        if (baitId.startsWith('lure_')) {
-          const inst = player?.gearItems.find(
-            (h: IOwnedGearItem) => h.itemId === baitId,
-          );
-
-          if (inst) {
-            equips = [
-              { targetType: 'hook', uid: inst.uid },
-              { targetType: 'bait', targetId: baitId },
-            ];
-          }
-        } else {
-          equips = [{ targetType: 'bait', targetId: baitId }];
-        }
-
-        if (equips.length > 0) equip(equips);
-        return;
-      }
-
-      if (type === 'groundbait') {
-        equip([{ targetType: 'groundbait', targetId: _item.id }]);
-        return;
-      }
-
-      try {
-        const equips: {
-          targetType: 'rod' | 'reel' | 'line' | 'hook' | 'bait';
-          uid?: string | null;
-          targetId?: string | null;
-        }[] = [
-          {
-            targetType: type as Extract<
-              GearTypeType,
-              'rod' | 'reel' | 'line' | 'hook'
-            >,
-            uid,
-          },
-        ];
-
-        if (type === 'hook' && _item.id.startsWith('lure_')) {
-          equips.push({ targetType: 'bait', targetId: _item.id });
-        }
-
-        if (type === 'rod') {
-          const _ownedItem = _item as unknown as IOwnedGearItem;
-          const rodConfig = SHOP_RODS.find(
-            (r) => r.id === (_ownedItem.itemId || _item.id),
-          );
-          const isSpinning = rodConfig?.rodCategory === 'spinning';
-          const isSpinningBait = activeBait.startsWith('lure_');
-
-          if (isSpinning && !isSpinningBait) {
-            const ownedLures = SHOP_HOOKS.filter(
-              (h) =>
-                h.rigType === 'spinning' &&
-                player?.gearItems.some(
-                  (gi: IOwnedGearItem) => gi.itemId === h.id,
-                ),
-            );
-            if (ownedLures.length > 0) {
-              const matching = player?.gearItems.find(
-                (inst: IOwnedGearItem) => inst.itemId === ownedLures[0].id,
-              );
-              if (matching) {
-                equips.push({ targetType: 'hook', uid: matching.uid });
-                equips.push({ targetType: 'bait', targetId: ownedLures[0].id });
-              }
-            }
-          } else if (isSpinning && isSpinningBait) {
-            const matching = player?.gearItems.find(
-              (inst: IOwnedGearItem) => inst.itemId === activeBait,
-            );
-            if (matching && player?.equippedHookUid !== matching.uid) {
-              equips.push({ targetType: 'hook', uid: matching.uid });
-            }
-          } else if (!isSpinning && isSpinningBait) {
-            const ownedHooks = SHOP_HOOKS.filter(
-              (h) =>
-                h.rigType === 'float' &&
-                player?.gearItems.some(
-                  (gi: IOwnedGearItem) => gi.itemId === h.id,
-                ),
-            );
-            if (ownedHooks.length > 0) {
-              const matching = player?.gearItems.find(
-                (inst: IOwnedGearItem) => inst.itemId === ownedHooks[0].id,
-              );
-              if (matching) {
-                equips.push({ targetType: 'hook', uid: matching.uid });
-              }
-            } else {
-              equips.push({ targetType: 'hook', uid: null });
-            }
-
-            const firstClassic = Object.keys(BAITS).find(
-              (id) => (baitCounts[id] ?? 0) > 0,
-            );
-            equips.push({
-              targetType: 'bait',
-              targetId: firstClassic ?? 'worm',
-            });
-          }
-        }
-
-        equip(equips);
-      } catch (error) {
-        console.error('Failed to equip', error);
-      }
+      if (player) equip(getEquips(player, type, _item.id, uid));
     },
-    [player, phase, activeBait, equip, playClick, baitCounts],
+    [player, phase, equip, playClick],
   );
 
   const confirmDelete = useCallback(async () => {
@@ -312,6 +201,7 @@ export function useGear() {
       repairable: [] as IGearItemBase[],
       baits: [] as StackedItemType[],
       groundbaits: [] as StackedItemType[],
+      hiddenHookCount: 0,
       isSpinningRod: false,
     };
     if (!player) return defaultRes;
@@ -343,6 +233,7 @@ export function useGear() {
     let repairKitCount = 0;
     let repairKitUid = '';
     const brokenRepairKits: IGearItemBase[] = [];
+    let hiddenHookCount = 0;
 
     for (const inst of player.gearItems) {
       if (inst.itemType === 'rod' || inst.itemType === 'reel') {
@@ -396,6 +287,8 @@ export function useGear() {
             } else {
               hooksGrouped.push(item);
             }
+          } else {
+            hiddenHookCount++;
           }
         }
       } else if (inst.itemId === 'repair_kit') {
@@ -435,6 +328,9 @@ export function useGear() {
         } as IGearItemBase);
       }
     }
+
+    const echoSounder = SHOP_GADGETS.find(({ id }) => id === 'echo_sounder');
+    if (player.hasEchoSounder && echoSounder) gadgets.push({ ...echoSounder });
 
     const sortPrice = (a: IGearItemBase, b: IGearItemBase) =>
       (a.price ?? 0) - (b.price ?? 0);
@@ -479,6 +375,7 @@ export function useGear() {
       repairable,
       baits,
       groundbaits,
+      hiddenHookCount,
       isSpinningRod,
     };
   }, [player, baitCounts, groundbaitCounts]);
@@ -506,6 +403,17 @@ export function useGear() {
     getOwnedBaits: () => lists.baits,
     getOwnedGroundbaits: () => lists.groundbaits,
     getRepairableItems: () => lists.repairable,
+    hiddenHookCount: lists.hiddenHookCount,
     isSpinningRod: lists.isSpinningRod,
+    /** The least worn one: it mends the most. */
+    repairKitUid: lists.gadgets
+      .filter(({ id }) => id === 'repair_kit')
+      .reduce<StackedItemType | null>(
+        (best, kit) =>
+          best && (best.condition ?? 100) >= (kit.condition ?? 100)
+            ? best
+            : kit,
+        null,
+      )?.uid,
   };
 }

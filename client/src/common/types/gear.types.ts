@@ -37,6 +37,9 @@ export interface IRodConfig {
   isBroken?: boolean;
   rodCategory?: 'float' | 'feeder' | 'spinning';
   icon?: string;
+  /** How far under the middle of the picture the rod goes when it lies flat, in
+      parts of the picture. */
+  lowest: number;
 }
 
 export type RigTypeType = 'float' | 'feeder' | 'spinning';
@@ -117,6 +120,7 @@ export interface IGearItemDisplay extends IGearItemBase {
   speed?: number;
   totalLength?: number;
   quality?: number;
+  lowest?: number;
 }
 
 export interface IGearAction {

@@ -1,19 +1,39 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { IGearItemDisplay } from '@/common/types';
+import type { GearTypeType, IGearItemDisplay } from '@/common/types';
 
+import { WoodenTag } from '../Cabin/Cabin';
 import { ItemIcon } from '../ItemIcon/ItemIcon';
 
 import styles from './ItemCard.module.css';
 
+/** Everything else stands on the shelf. */
+const PLACES: Partial<Record<GearTypeType, string>> = {
+  rod: styles.lying,
+  hook: styles.cork,
+  bait: styles.plate,
+};
+
 interface IItemGridProps {
+  type: GearTypeType;
   children: ReactNode;
   isWide?: boolean;
+  /** Without descriptions on phones: the player already has the things. */
+  isBrief?: boolean;
 }
 
-export const ItemGrid = ({ children, isWide = false }: IItemGridProps) => (
-  <div className={`${styles.grid} ${isWide ? styles.grid_wide : ''}`}>
+export const ItemGrid = ({
+  type,
+  children,
+  isWide = false,
+  isBrief = false,
+}: IItemGridProps) => (
+  <div
+    className={`${styles.grid} ${isWide ? styles.grid_wide : ''} ${
+      isBrief ? styles.brief : ''
+    } ${PLACES[type] ?? ''}`}
+  >
     {children}
   </div>
 );
@@ -22,8 +42,9 @@ interface IItemCardProps extends HTMLAttributes<HTMLDivElement> {
   icon?: string;
   name: ReactNode;
   description?: string;
-  stats?: Pick<IGearItemDisplay, 'maxWeight' | 'speed' | 'quality'>;
-  badge?: ReactNode;
+  stats?: Pick<IGearItemDisplay, 'maxWeight' | 'speed' | 'quality' | 'lowest'>;
+  price?: ReactNode;
+  owned?: ReactNode;
   corner?: ReactNode;
   children?: ReactNode;
   footer?: ReactNode;
@@ -36,13 +57,15 @@ export function ItemCard({
   name,
   description,
   stats = {},
-  badge,
+  price,
+  owned,
   corner,
   children,
   footer,
   isActive = false,
   isBroken = false,
   className = '',
+  style,
   ...props
 }: IItemCardProps) {
   const { t } = useTranslation();
@@ -64,30 +87,34 @@ export function ItemCard({
       className={`${styles.card} ${isActive ? styles.active : ''} ${
         isBroken ? styles.broken : ''
       } ${className}`}
+      style={{ ...style, '--lowest': stats.lowest } as CSSProperties}
       {...props}
     >
       <div className={styles.picture}>
         <ItemIcon icon={icon} className={styles.image} />
-        {badge && <div className={styles.badge}>{badge}</div>}
+        {price && <div className={styles.price}>{price}</div>}
         {corner && <div className={styles.corner}>{corner}</div>}
       </div>
 
-      <div className={styles.name}>{name}</div>
-      {children}
-      {description && <div className={styles.description}>{description}</div>}
+      <WoodenTag isPlain className={styles.tag}>
+        <div className={styles.name}>{name}</div>
+        {owned && <div className={styles.owned}>{owned}</div>}
+        {children}
+        {description && <div className={styles.description}>{description}</div>}
 
-      {rows.length > 0 && (
-        <div className={styles.stats}>
-          {rows.map(([label, value]) => (
-            <div key={label} className={styles.stat}>
-              {label}
-              <span>{value}</span>
-            </div>
-          ))}
-        </div>
-      )}
+        {rows.length > 0 && (
+          <div className={styles.stats}>
+            {rows.map(([label, value]) => (
+              <div key={label} className={styles.stat}>
+                {label}
+                <span>{value}</span>
+              </div>
+            ))}
+          </div>
+        )}
 
-      {footer && <div className={styles.footer}>{footer}</div>}
+        {footer && <div className={styles.footer}>{footer}</div>}
+      </WoodenTag>
     </div>
   );
 }

@@ -1,5 +1,17 @@
-import type { IPlayerProfile, IOwnedGearItem } from '../types';
-import { SHOP_HOOKS, SHOP_LINES, SHOP_REELS, SHOP_RODS } from '../configs/game';
+import type {
+  GearTypeType,
+  IGearAction,
+  IPlayerProfile,
+  IOwnedGearItem,
+} from '../types';
+import {
+  BAITS,
+  SHOP_HOOKS,
+  SHOP_LINES,
+  SHOP_REELS,
+  SHOP_RODS,
+} from '../configs/game';
+import { countBaits, isLure } from './bait.util';
 
 const preserveValidGearSelection = (
   localUid: string | null,
@@ -111,4 +123,61 @@ export const resolveActiveBait = (player: IPlayerProfile) => {
         ?.quantity ?? 0) > 0;
 
   return { id, isLure, isAvailable };
+};
+
+const findOwnedHook = (
+  player: IPlayerProfile,
+  fits: (rig: string) => boolean,
+) =>
+  SHOP_HOOKS.flatMap(({ id, rigType }) => {
+    if (!rigType || !fits(rigType)) return [];
+    return player.gearItems.find(({ itemId }) => itemId === id) ?? [];
+  })[0];
+
+/**
+ * All that changes when the player takes this thing: a spinning rod needs a
+ * lure, and a classic one a hook and a bait.
+ */
+export const getEquips = (
+  player: IPlayerProfile,
+  type: GearTypeType,
+  id: string,
+  uid: string | null = null,
+): IGearAction[] => {
+  if (type === 'groundbait')
+    return [{ targetType: 'groundbait', targetId: id }];
+  if (type === 'bait') return [{ targetType: 'bait', targetId: id }];
+  if (type === 'gadget' || type === 'repair_kit') return [];
+
+  const equips: IGearAction[] = [{ targetType: type, uid }];
+
+  if (type === 'hook' && isLure(id)) {
+    equips.push({ targetType: 'bait', targetId: id });
+  }
+  if (type !== 'rod') return equips;
+
+  const activeBait = player.activeBait || 'worm';
+  const isSpinning =
+    SHOP_RODS.find((rod) => rod.id === id)?.rodCategory === 'spinning';
+
+  if (isSpinning) {
+    const lure = isLure(activeBait)
+      ? player.gearItems.find(({ itemId }) => itemId === activeBait)
+      : findOwnedHook(player, (rig) => rig === 'spinning');
+    if (lure && lure.uid !== player.equippedHookUid) {
+      equips.push({ targetType: 'hook', uid: lure.uid });
+    }
+    if (lure && lure.itemId !== activeBait) {
+      equips.push({ targetType: 'bait', targetId: lure.itemId });
+    }
+  } else if (isLure(activeBait)) {
+    const hook = findOwnedHook(player, (rig) => rig === 'float');
+    const { baitCounts } = countBaits(player.consumables);
+    const bait = Object.keys(BAITS).find((baitId) => baitCounts[baitId] > 0);
+    equips.push(
+      { targetType: 'hook', uid: hook?.uid ?? null },
+      { targetType: 'bait', targetId: bait ?? 'worm' },
+    );
+  }
+  return equips;
 };

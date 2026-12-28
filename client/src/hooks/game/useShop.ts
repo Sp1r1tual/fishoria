@@ -8,6 +8,7 @@ import type {
   GearTypeType,
   IModalConfig,
   IOwnedGearItem,
+  IPlayerProfile,
 } from '@/common/types';
 
 import { useGameAudio } from '@/hooks/audio/useGameAudio';
@@ -19,11 +20,16 @@ import {
   GROUNDBAIT_IDS,
 } from '@/common/configs/game';
 
-import { countBaits } from '@/common/utils/bait.util';
+import { countBaits, isLure } from '@/common/utils/bait.util';
+import { getEquips, resolveEquippedGear } from '@/common/utils/gear.util';
 import { addToast } from '@/store/slices/uiSlice';
 import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { usePlayerQuery } from '@/queries/player.queries';
+import { useEquipMutation } from '@/queries/inventory.queries';
 import { useBuyMutation } from '@/queries/shop.queries';
+
+/** Smaller purchases are made at once, without a question. */
+const CONFIRM_FROM = 100;
 
 const UNIQUE_GADGET_IDS = ['echo_sounder'] as const;
 const isUniqueGadget = (id: string) =>
@@ -41,6 +47,7 @@ export function useShop() {
   const dispatch = useAppDispatch();
   const { data: player, isLoading } = usePlayerQuery();
   const buyMutation = useBuyMutation();
+  const equipMutation = useEquipMutation();
   const { onPurchase } = useGameAudio(false);
   const { t } = useTranslation();
 
@@ -104,27 +111,101 @@ export function useShop() {
     [player, baitCounts, groundbaitCounts, gearCounts],
   );
 
-  const offer = ({ title, name, icon, price, ...payload }: IOffer) => {
-    const { quantity } = payload;
+  const favoriteRigs = useMemo(() => {
+    const { rod, hook } = player
+      ? resolveEquippedGear(player)
+      : { rod: null, hook: null };
+    return { rod: rod?.rodCategory ?? 'float', hook: hook?.rigType ?? 'float' };
+  }, [player]);
+
+  /** The server gives the echo sounder and the free things only once. */
+  const isOwnedOnce = ({ id, price }: GearItemType | IGadgetConfig) =>
+    isUniqueGadget(id)
+      ? !!player?.hasEchoSounder
+      : price === 0 &&
+        !!player?.gearItems.some((g) => g.itemId === id && !g.isBroken);
+
+  /** Offers to take the new thing, if it suits the rod and is not a spare. */
+  const offerToTake = (
+    profile: IPlayerProfile,
+    knownUids: Set<string>,
+    { itemId, itemType, name, icon }: IOffer,
+  ) => {
+    const { rod, reel, line, hook } = resolveEquippedGear(profile);
+    const inUse = { rod, reel, line, hook }[itemType as 'rod'];
+    const isTackle = ['rod', 'reel', 'line', 'hook'].includes(itemType);
+    const isSuitable =
+      itemType !== 'hook' ||
+      isLure(itemId) === (rod?.rodCategory === 'spinning');
+    const bought = profile.gearItems.find(
+      (g) => g.itemId === itemId && !knownUids.has(g.uid),
+    );
+    if (!isTackle || !isSuitable || !bought || inUse?.itemId === itemId) {
+      return false;
+    }
+
+    setModal({
+      isOpen: true,
+      title: t('shop.boughtTitle'),
+      message: t('shop.takeNow', { name }),
+      icon,
+      confirmLabel: t('gear.equip'),
+      cancelLabel: t('shop.later'),
+      onConfirm: () => {
+        closeModal();
+        equipMutation.mutate({
+          equips: getEquips(
+            profile,
+            itemType as GearTypeType,
+            itemId,
+            bought.uid,
+          ),
+        });
+      },
+    });
+    return true;
+  };
+
+  const buy = async (item: IOffer) => {
+    if (buyMutation.isPending) return;
+    const { itemId, itemType, quantity, name } = item;
+    const knownUids = new Set(player?.gearItems.map(({ uid }) => uid));
+    try {
+      const profile = await buyMutation.mutateAsync({
+        itemId,
+        itemType,
+        quantity,
+      });
+      onPurchase();
+      if (profile && offerToTake(profile, knownUids, item)) return;
+      notifySuccess(t('shop.boughtSuccess', { qty: quantity, name }));
+    } catch (error) {
+      // The toast with the reason comes from the request itself.
+      console.error('Failed to buy', error);
+    }
+  };
+
+  const offer = (item: IOffer) => {
+    const { title, name, icon, price, quantity } = item;
     const total = price * quantity;
+    if (total < CONFIRM_FROM && money >= total) {
+      void buy(item);
+      return;
+    }
 
     setModal({
       isOpen: true,
       title,
-      message: t('shop.confirmMessage', { qty: quantity, name }),
+      message:
+        quantity > 1
+          ? t('shop.confirmMessage', { qty: quantity, name })
+          : t('shop.confirmOne', { name }),
       icon,
       price: total,
       refusal: money < total ? t('shop.notEnoughMoney') : undefined,
-      onConfirm: async () => {
+      onConfirm: () => {
         closeModal();
-        try {
-          await buyMutation.mutateAsync(payload);
-          notifySuccess(t('shop.boughtSuccess', { qty: quantity, name }));
-          onPurchase();
-        } catch (error) {
-          // The toast with the reason comes from the request itself.
-          console.error('Failed to buy', error);
-        }
+        void buy(item);
       },
     });
   };
@@ -186,6 +267,7 @@ export function useShop() {
     handleBuyGroundbait,
     handleBuyGear,
     handleBuyGadget,
-    isUniqueGadget,
+    isOwnedOnce,
+    favoriteRigs,
   };
 }

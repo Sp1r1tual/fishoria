@@ -506,7 +506,33 @@ describe('the shop', () => {
     ],
   ];
 
-  it.each(BUYS)('sells %s after a question', async (_, buy, body, name) => {
+  const SMALL = BUYS.filter(([name]) => name.endsWith('bait'));
+  const BIG = BUYS.filter(([name]) => !name.endsWith('bait'));
+
+  it.each(SMALL)('sells a little %s at once', async (_, buy, body, name) => {
+    const shop = probe(useShop);
+    act(() => buy(shop.current));
+    await settle();
+    expect(shop.current.modal.isOpen).toBe(false);
+    expect(requests).toEqual([{ url: '/shop/buy', body }]);
+
+    await succeed(createProfile());
+    expect(toasts()[0]).toContain(name);
+  });
+
+  it('asks before a big purchase of bait', () => {
+    client.setQueryData(PLAYER_KEYS.profile(), {
+      ...createProfile(),
+      money: 99999,
+    });
+    const shop = probe(useShop);
+    act(() => shop.current.setQty('worm', 99));
+    act(() => shop.current.handleBuyBait('worm'));
+    expect(shop.current.modal.isOpen).toBe(true);
+    expect(requests).toEqual([]);
+  });
+
+  it.each(BIG)('sells %s after a question', async (_, buy, body, name) => {
     const shop = probe(useShop);
     act(() => buy(shop.current));
     expect(shop.current.modal).toMatchObject({ isOpen: true });
@@ -522,6 +548,53 @@ describe('the shop', () => {
     await succeed(createProfile());
     expect(toasts()).toHaveLength(1);
     expect(toasts()[0]).toContain(name);
+  });
+
+  const buyRod = async (bought: { itemId: string; itemType: string }) => {
+    const shop = probe(useShop);
+    act(() => shop.current.handleBuyGear('rod', rod));
+    act(() => void shop.current.modal.onConfirm());
+    await settle();
+    const profile = createProfile();
+    await succeed({
+      ...profile,
+      gearItems: [
+        ...profile.gearItems,
+        { ...bought, uid: 'bought', id: 'bought', isBroken: false },
+      ],
+    } as never);
+    return shop;
+  };
+
+  it('offers to take the new rod, and does it', async () => {
+    const shop = await buyRod({ itemId: rod.id, itemType: 'rod' });
+    expect(shop.current.modal).toMatchObject({
+      isOpen: true,
+      title: uk.shop.boughtTitle,
+    });
+
+    act(() => void shop.current.modal.onConfirm());
+    await settle();
+    expect(profile().equippedRodUid).toBe('bought');
+    expect(requests.at(-1)).toMatchObject({
+      url: '/inventory/equip',
+      body: { equips: [{ targetType: 'rod', uid: 'bought' }] },
+    });
+  });
+
+  it('gives a free thing once, and again when it is broken', () => {
+    const free = must(SHOP_RODS.find(({ price }) => price === 0));
+    const withRod = (isBroken: boolean) => {
+      client.setQueryData(PLAYER_KEYS.profile(), {
+        ...createProfile(),
+        gearItems: [
+          { uid: 'f', id: 'f', itemId: free.id, itemType: 'rod', isBroken },
+        ],
+      });
+      return probe(useShop).current.isOwnedOnce(free);
+    };
+    expect(withRod(false)).toBe(true);
+    expect(withRod(true)).toBe(false);
   });
 
   it.each(BUYS)('does not sell %s to the poor', (_, buy) => {

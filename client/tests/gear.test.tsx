@@ -3,6 +3,8 @@ import { AxiosError, type AxiosResponse } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { IGearAction, IPlayerProfile } from '@/common/types';
+import { Gear } from '@/components/Gear/Gear';
+import { getEquips } from '@/common/utils/gear.util';
 import { useGear } from '@/hooks/game/useGear';
 import { flushPendingEquips } from '@/queries/inventory.queries';
 import { InventoryService } from '@/services/inventory.service';
@@ -13,6 +15,7 @@ import {
 } from '@/store/slices/gameSlice';
 import { store } from '@/store/store';
 
+import uk from '../public/locales/uk/translation.json';
 import { must, renderApp, setUpPage } from './helpers';
 
 vi.mock('@/services/inventory.service', () => ({
@@ -148,6 +151,105 @@ describe.each([
 
     expect(server.equippedRodUid).toBeNull();
     expect(page.gear.player?.equippedRodUid).toBeNull();
+  });
+});
+
+describe('taking a rod', () => {
+  const item = (itemId: string, itemType: string) => ({
+    uid: itemId,
+    id: itemId,
+    itemId,
+    itemType,
+  });
+  const owner = (rest: object) =>
+    ({
+      ...createPlayer(),
+      consumables: [{ itemId: 'corn', itemType: 'bait', quantity: 3 }],
+      gearItems: [item('lure_spoon', 'hook'), item('hook_iron', 'hook')],
+      ...rest,
+    }) as never;
+
+  it('puts a lure on a spinning one', () => {
+    expect(getEquips(owner({}), 'rod', 'rod_spinning_basic', 'new')).toEqual([
+      { targetType: 'rod', uid: 'new' },
+      { targetType: 'hook', uid: 'lure_spoon' },
+      { targetType: 'bait', targetId: 'lure_spoon' },
+    ]);
+  });
+
+  it('puts a hook and a bait on a classic one after a lure', () => {
+    const player = owner({ activeBait: 'lure_spoon' });
+    expect(getEquips(player, 'rod', 'rod_basic', 'new')).toEqual([
+      { targetType: 'rod', uid: 'new' },
+      { targetType: 'hook', uid: 'hook_iron' },
+      { targetType: 'bait', targetId: 'corn' },
+    ]);
+  });
+});
+
+describe('what the page says about the tackle', () => {
+  const item = (itemId: string, itemType: string, rest: object = {}) => ({
+    uid: itemId,
+    id: itemId,
+    itemId,
+    itemType,
+    condition: 100,
+    ...rest,
+  });
+  const PARTS = [
+    item('rod_pro', 'rod'),
+    item('reel_amateur', 'reel'),
+    item('line_thread', 'line', { meters: 300 }),
+    item('hook_iron', 'hook'),
+  ];
+  const show = (gearItems: object[], rest: object = {}) => {
+    renderApp(<Gear />, {
+      player: {
+        ...createPlayer(),
+        gearItems,
+        consumables: [],
+        equippedRodUid: 'rod_pro',
+        equippedReelUid: 'reel_amateur',
+        equippedLineUid: 'line_thread',
+        equippedHookUid: 'hook_iron',
+        ...rest,
+      } as never,
+    });
+    return document.body.textContent ?? '';
+  };
+
+  it('names the weakest part', () => {
+    const text = show(PARTS);
+    expect(text).toContain(uk.gear.holds.replace('{{value}}', '3'));
+    expect(text).toContain(
+      uk.gear.weakest.replace('{{name}}', uk.gear_items.line_thread.name),
+    );
+  });
+
+  it('names what is not chosen', () => {
+    expect(show(PARTS, { equippedReelUid: null })).toContain(
+      uk.gear.lacks.replace('{{names}}', uk.gear.reel.toLowerCase()),
+    );
+  });
+
+  it('has the echo sounder and tells about the hidden lures', () => {
+    const lure = item('lure_spoon', 'hook');
+    const text = show([...PARTS, lure], { hasEchoSounder: true });
+    expect(text).toContain(uk.gear_items.echo_sounder.name);
+    expect(text).toContain(uk.gear.hiddenLures.replace('{{value}}', '1'));
+  });
+
+  const broken = item('rod_basic', 'rod', { condition: 0, isBroken: true });
+
+  it('says what a broken rod needs', () => {
+    expect(show([...PARTS, broken])).toContain(uk.gear.needsKit);
+  });
+
+  it('mends a broken rod where it is, if there is a kit', () => {
+    const text = show([...PARTS, broken, item('repair_kit', 'repair_kit')]);
+    expect(text).not.toContain(uk.gear.needsKit);
+    // On the rod and on the kit itself.
+    expect(text.split(uk.gear.repair)).toHaveLength(3);
   });
 });
 

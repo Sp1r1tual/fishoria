@@ -5,7 +5,7 @@ import { useGameAudio } from '@/hooks/audio/useGameAudio';
 import type { IFishCatchMetadata } from '@/common/types/player.types';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
-import { CabinBackdrop } from '../UI/Cabin/Cabin';
+import { CabinBackdrop, WoodenTag } from '../UI/Cabin/Cabin';
 import { Medal } from '../UI/Medal/Medal';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
@@ -132,10 +132,10 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
       <section className={styles.pond} aria-label={t('inventory.title')}>
         {inventory.length === 0 ? (
           <div className={styles.empty}>
-            <div className={styles.tag}>
+            <WoodenTag className={styles.tag}>
               <p className={styles.name}>{t('inventory.empty')}</p>
               <p>{t('inventory.goFish')}</p>
-            </div>
+            </WoodenTag>
           </div>
         ) : (
           <ul className={styles.catches}>
@@ -150,7 +150,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
                     loading="lazy"
                     className={styles.fish}
                   />
-                  <div className={styles.tag}>
+                  <WoodenTag className={styles.tag}>
                     <p className={styles.name}>
                       {t(`fish.${f.speciesId}.name`)}
                       {medal && (
@@ -177,7 +177,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
                         {t(`lakes.${f.lakeId}.name`)}
                       </span>
                     </p>
-                  </div>
+                  </WoodenTag>
                 </li>
               );
             })}
