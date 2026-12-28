@@ -7,6 +7,7 @@ import { TENSION } from '@/common/configs/game';
 
 export const createTension = (value = 0): ITensionState => ({
   value,
+  drag: 0,
   strain: 0,
   isBroken: false,
   isEscaped: false,
@@ -54,10 +55,13 @@ const reelIn = (value: number, params: ITensionUpdateParams): number => {
   );
 };
 
-function getReelingCeiling(params: ITensionUpdateParams): number {
+function getReelingCeiling(params: ITensionUpdateParams, drag: number): number {
   const { load, stamina, runPower } = params;
   const { lightCeiling, tiredCeiling } = TENSION;
-  const light = Math.min(1, lightCeiling.base + load * lightCeiling.perLoad);
+  const light = Math.min(
+    1,
+    lightCeiling.base + load * lightCeiling.perLoad + drag,
+  );
 
   const tiredness = Math.max(0, 1 - stamina / tiredCeiling.stamina);
   const tired = Math.min(1, tiredCeiling.value * Math.max(1, load));
@@ -74,7 +78,32 @@ const approach = (
     ? Math.max(target, value - fall)
     : Math.min(target, value + rise);
 
-function getValue(params: ITensionUpdateParams, isSlack: boolean): number {
+/** The rod straightens, but not while the fish itself keeps the line tight. */
+function holdFree(
+  params: ITensionUpdateParams,
+  drag: number,
+  isSlack: boolean,
+): number {
+  const { current, feel, runPower, deltaTime } = params;
+  const fall = feel.release * deltaTime;
+  const loosened = Math.min(
+    fall * (1 - runPower),
+    fall - Math.max(0, current.drag - drag),
+  );
+  const held = approach(
+    current.value - current.drag,
+    isSlack ? 0 : feel.rest,
+    feel.jerk * deltaTime,
+    loosened,
+  );
+  return Math.min(1, held + drag);
+}
+
+function getValue(
+  params: ITensionUpdateParams,
+  drag: number,
+  isSlack: boolean,
+): number {
   const { feel, load, playerReeling, playerRelaxing, deltaTime } = params;
   const { value } = params.current;
   const fall = feel.release * deltaTime;
@@ -83,7 +112,7 @@ function getValue(params: ITensionUpdateParams, isSlack: boolean): number {
     return approach(value, Math.min(value, TENSION.slackTension), 0, fall);
   }
   if (playerReeling) {
-    const ceiling = getReelingCeiling(params);
+    const ceiling = getReelingCeiling(params, drag);
     return value > ceiling
       ? Math.max(ceiling, value - fall)
       : Math.min(ceiling, reelIn(value, params));
@@ -92,8 +121,7 @@ function getValue(params: ITensionUpdateParams, isSlack: boolean): number {
   if (playerRelaxing && load <= 1) {
     return Math.max(0, value - TENSION.relaxRate * deltaTime);
   }
-  const target = Math.max(isSlack ? 0 : feel.rest, getRunDrag(params));
-  return approach(value, target, feel.jerk * deltaTime, fall);
+  return holdFree(params, drag, isSlack);
 }
 
 function getReserve({ current, tackleShare }: ITensionUpdateParams): {
@@ -151,11 +179,18 @@ const isShakenOut = ({
 
 export class TensionSystem {
   static update(params: ITensionUpdateParams): ITensionState {
-    const { current, load, deltaTime } = params;
+    const { current, feel, load, deltaTime } = params;
     const isOverloaded = load > 1;
     const isSlack = params.slackPower > 0.3;
 
-    const value = getValue(params, isSlack);
+    const runDrag = approach(
+      current.drag,
+      getRunDrag(params),
+      feel.jerk * deltaTime,
+      feel.release * deltaTime,
+    );
+    const value = getValue(params, runDrag, isSlack);
+    const drag = Math.min(runDrag, value);
     const strain = getStrain(params, value);
 
     if (strain >= 1) {
@@ -163,6 +198,7 @@ export class TensionSystem {
         ? {
             ...current,
             value,
+            drag,
             strain,
             isBroken: true,
             brokenGearType: params.weakestGear,
@@ -171,6 +207,7 @@ export class TensionSystem {
         : {
             ...current,
             value: 0,
+            drag: 0,
             strain,
             isEscaped: true,
             escapeReason: 'strain',
@@ -191,6 +228,7 @@ export class TensionSystem {
       return {
         ...current,
         value: 0,
+        drag: 0,
         isEscaped: true,
         escapeReason: isTooHeavy ? 'heavy' : 'slack',
         escapeProgress,
@@ -200,6 +238,7 @@ export class TensionSystem {
     return {
       ...current,
       value,
+      drag,
       strain,
       isBroken: false,
       isOverloaded,

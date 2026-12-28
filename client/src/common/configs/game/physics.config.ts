@@ -119,9 +119,9 @@ export const TENSION = {
   relaxRate: 2.2,
   releaseRate: 0.9,
   /**
-   * What a run puts on the bar while the reel is free. A strong fish takes it
-   * into the red, one too heavy for the tackle fills it. This alone is safe:
-   * see `strain`.
+   * What a run adds to the tension the rod already has while the reel is free,
+   * and takes away when it ends. A strong fish takes the bar into the red, one
+   * too heavy for the tackle fills it. This alone is safe: see `strain`.
    */
   runDrag: { perLoad: 1, max: 0.9, perOverload: 4 },
   slackTension: 0.12,

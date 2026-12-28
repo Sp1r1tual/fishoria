@@ -94,7 +94,7 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     const sway = Math.sin(time * 2.1) + Math.sin(time * 3.4);
     const hold =
       0.06 + fishStrength * (0.12 + 0.015 * sway) * (1 - Math.min(1, sag));
-    rodTension = Math.max(hold, tension.value + nod + tremble);
+    rodTension = hold + (1 - hold) * tension.value + nod + tremble;
   } else if (phase === 'bite') {
     if (rigType === 'feeder') {
       const biteWave = Math.sin(time * 12) * 0.03;

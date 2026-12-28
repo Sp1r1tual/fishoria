@@ -7,6 +7,8 @@ export type EscapeReasonType = 'slack' | 'strain' | 'heavy' | 'late' | 'weak';
 
 export interface ITensionState {
   value: number;
+  /** The share of `value` that the run of the fish has put on, on top. */
+  drag: number;
   strain: number;
   isBroken: boolean;
   brokenGearType?: GearPartType;

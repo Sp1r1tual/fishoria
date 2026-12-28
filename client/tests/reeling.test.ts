@@ -308,7 +308,7 @@ describe('TensionSystem', () => {
     params: Partial<Parameters<typeof TensionSystem.update>[0]>,
     maxSec = 60,
   ) => {
-    let state: ITensionState = base.current;
+    let state: ITensionState = params.current ?? base.current;
     let sec = 0;
     while (sec < maxSec && !state.isEscaped && !state.isBroken) {
       state = TensionSystem.update({
@@ -339,12 +339,27 @@ describe('TensionSystem', () => {
   });
 
   it('holds any run while the reel is free', () => {
-    expect(play({ runPower: 1, load: 1 }).state.value).toBeCloseTo(0.9);
+    const slack = { current: createTension(), runPower: 1, load: 1 };
+    expect(play(slack).state.value).toBeCloseTo(0.9);
     for (const load of [1, 1.3, 3]) {
       const { state } = play({ runPower: 1, load });
       expect(state.value).toBeGreaterThan(0.8);
       expect(state).toMatchObject({ strain: 0, isBroken: false });
     }
+  });
+
+  it('adds a run to the tension the rod already has', () => {
+    const load = 0.3;
+    for (const from of [0, 0.2, 0.5]) {
+      const run = { current: createTension(from), load, runPower: 1 };
+      const { state } = play(run, 3);
+      expect(state.value).toBeCloseTo(from + load);
+
+      const after = play({ current: state, load }, 0.3).state.value;
+      expect(after).toBeLessThan(from + load);
+    }
+    const tight = { current: createTension(0.9), load, runPower: 1 };
+    expect(play(tight, 3).state).toMatchObject({ value: 1, strain: 0 });
   });
 
   it('breaks when the player reels against a too heavy fish', () => {
