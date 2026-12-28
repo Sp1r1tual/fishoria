@@ -20,9 +20,10 @@ export const CabinWall = ({
   </section>
 );
 
-export const CabinBackdrop = () => (
+/** Without the floor the same boards are a jetty. */
+export const CabinBackdrop = ({ hasFloor = true }: { hasFloor?: boolean }) => (
   <div className={styles.room} aria-hidden="true">
-    <div className={styles.floor} />
+    {hasFloor && <div className={styles.floor} />}
   </div>
 );
 

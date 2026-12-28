@@ -1,434 +1,416 @@
-/* The page and the window at the lake: everything is sewn of the same cloth. */
-:global(body):has(.camp) {
-  background-color: #1a2410;
-  --cloth: url('@/assets/keepnet/cloth.webp') 50% 0 / 640px;
-  --stitch: rgba(222, 218, 178, 0.45);
-  --soft-text: #dcdabd;
-  --panel-bg:
-    linear-gradient(rgba(14, 15, 8, 0.36), rgba(14, 15, 8, 0.36)), var(--cloth);
-  --panel-border: rgba(12, 13, 7, 0.75);
-  --footer-bg:
-    linear-gradient(rgba(14, 15, 8, 0.5), rgba(14, 15, 8, 0.62)), var(--cloth);
-  --footer-border: #14150c;
-  --window-bg:
-    linear-gradient(rgba(14, 15, 8, 0.68), rgba(14, 15, 8, 0.74)), var(--cloth);
-  --window-border: rgba(222, 218, 178, 0.28);
-}
-
-:global(body):has(.camp) :global(.panel),
-.inventory__stat {
-  border-radius: 10px;
-  outline: 1px dashed var(--stitch);
-  outline-offset: -6px;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 230, 0.12),
-    0 5px 12px rgba(4, 8, 16, 0.45);
-}
-
-/* As high as the window may be from the start; the basis shrinks to it. */
-.inventory__modal_wrap {
+/* A jetty of the same boards as the cabin, and the net in the water under it.
+   As high as the window may be from the start; the basis shrinks to it. */
+.window {
   display: flex;
   flex-direction: column;
   flex: 1 1 90dvh;
   min-height: 0;
 }
 
-.inventory__inner {
-  width: 100%;
-  margin: 0 auto;
+.inner {
   position: relative;
   z-index: 1;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
   flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
   min-height: 0;
 }
 
-.inventory__stats {
+.stats {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
+  flex-shrink: 0;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px 4px;
 }
 
-@media (min-width: 640px) {
-  .inventory__stats {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.inventory__stat {
-  background: var(--panel-bg);
-  border: 1px solid var(--panel-border);
-  padding: 10px 4px;
+.stat {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 52px;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 2px;
+  padding: 2px 8px;
   text-align: center;
 }
 
-@media (max-width: 380px) {
-  .inventory__stat {
-    padding: 8px 2px;
-    min-height: 48px;
-  }
+.stat + .stat {
+  border-left: 1px solid rgba(255, 225, 180, 0.18);
 }
 
-.inventory__stat-value {
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.inventory__stat-value--accent {
-  color: #fbbf24;
-}
-
-.inventory__stat-icon {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-
-.inventory__stat-label {
-  font-size: 0.72rem;
-  font-weight: 700;
+.stat dt {
   color: var(--soft-text);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
   line-height: 1.2;
 }
 
-.lawn {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100lvh;
-  pointer-events: none;
-  background: url('@/assets/keepnet/grass.webp') center / cover #1f2a13;
+.stat dd {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 900;
 }
 
-/* The bars it stands on: they stick out from under the short sides. */
-.cradle {
-  --bar: 9px;
-  --out: 17px;
+.money {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--clr-accent);
+}
+
+.stat .money {
+  color: var(--clr-accent);
+}
+
+.money img {
+  width: 1.15em;
+  height: 1.15em;
+  object-fit: contain;
+}
+
+.pond {
+  --pole: 48px;
   position: relative;
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  isolation: isolate;
-}
-
-.inventory__modal_wrap .cradle {
-  --bar: 6px;
-  --out: 9px;
-  flex: 1;
-  min-height: 0;
-}
-
-.cradle::before {
-  content: '';
-  position: absolute;
-  inset: 44px calc(var(--out) * -1) 56px;
-  z-index: -1;
-  border: var(--bar) solid #55605b;
-  border-block-color: #3d4642;
-  border-radius: 18px;
-  box-shadow:
-    inset 0 0 0 1px rgba(0, 0, 0, 0.55),
-    inset 2px 2px 0 1px rgba(214, 226, 218, 0.28),
-    0 0 0 1px rgba(0, 0, 0, 0.6),
-    5px 10px 9px rgba(3, 7, 1, 0.7);
-}
-
-@media (max-width: 599px), (max-height: 480px) {
-  .cradle {
-    --bar: 5px;
-    --out: 9px;
-  }
-}
-
-/* The cradle: rolls of cloth on a metal frame, and the net sagging in it. */
-.inventory__table-container,
-.inventory__empty-container {
-  --roll: 34px;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
   min-height: 240px;
-  margin-bottom: 12px;
-  overflow: hidden;
-  /* The sun comes from the upper left, as on the grass. */
+  /* The rim is wider than the water: its poles lie on the edge of the boards. */
+  margin: calc(var(--pole) * 0.25);
+  isolation: isolate;
   background:
     radial-gradient(
-      ellipse 75% 90% at 24% 12%,
-      rgba(255, 246, 180, 0.2),
-      transparent 70%
+      ellipse 70% 60% at 30% 10%,
+      rgba(214, 240, 200, 0.16),
+      transparent
     ),
-    var(--cloth);
-  background-clip: padding-box;
-  border: var(--roll) solid transparent;
-  border-image: url('@/assets/keepnet/frame.webp') 120 / var(--roll) round;
+    linear-gradient(rgba(22, 58, 52, 0.42) 0 0),
+    url('@/assets/keepnet/net.webp') 50% 0 / 200px,
+    url('@/assets/keepnet/water.webp') 50% 0 / 900px #1f403a;
   box-shadow:
-    inset 0 14px 26px -4px rgba(8, 9, 3, 0.75),
-    inset 0 -8px 20px -4px rgba(8, 9, 3, 0.55),
-    inset 14px 0 22px -10px rgba(8, 9, 3, 0.6),
-    inset -14px 0 22px -10px rgba(8, 9, 3, 0.6);
-  /* Not a box-shadow: the corners of the frame are cut out. */
-  filter: drop-shadow(0 9px 9px rgba(5, 10, 2, 0.7));
+    inset 0 30px 34px -8px rgba(2, 12, 12, 0.75),
+    inset 26px 0 30px -12px rgba(2, 12, 12, 0.6),
+    inset -10px -10px 40px rgba(2, 12, 12, 0.55);
 }
 
-.inventory__modal_wrap .inventory__table-container,
-.inventory__modal_wrap .inventory__empty-container {
-  flex: 1;
-  margin-bottom: 0;
-  filter: none;
+.pond::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--pole) * -0.46);
+  z-index: 1;
+  pointer-events: none;
+  border: var(--pole) solid transparent;
+  border-image: url('@/assets/keepnet/rim.webp') 80 / var(--pole) round;
 }
 
-.with_fade {
-  overflow-y: auto;
+.window .pond {
+  --pole: 40px;
   flex: 1;
   min-height: 0;
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 15px,
-    black calc(100% - 15px),
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    black 15px,
-    black calc(100% - 15px),
-    transparent 100%
-  );
 }
 
-.inventory__table-container::-webkit-scrollbar {
-  width: 4px;
-}
-.inventory__table-container::-webkit-scrollbar-track {
-  background: transparent;
-}
-.inventory__table-container::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+.catches {
+  --in-row: 4;
+  display: grid;
+  grid-template-columns: repeat(var(--in-row), minmax(0, 1fr));
+  gap: 26px 20px;
+  padding: 44px 40px 40px;
+  list-style: none;
 }
 
-.inventory__table-wrap {
+.window .catches {
+  gap: 20px 12px;
+  min-height: 0;
+  /* The scrollbar is beside the pole, not under it. */
+  margin-inline: calc(var(--pole) * 0.34);
+  padding: 32px 10px 28px;
+  scrollbar-width: thin;
+  scrollbar-color: #8d6a45 transparent;
+  scrollbar-gutter: stable both-edges;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.catch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 5px;
+  /* The fish that are off the screen do not move. */
+  content-visibility: auto;
+  contain-intrinsic-height: auto 196px;
+}
+
+.fish {
+  width: 92%;
+  height: 92px;
+  object-fit: contain;
+  filter: drop-shadow(6px 14px 7px rgba(1, 14, 14, 0.65));
+  animation: sway 6s ease-in-out infinite;
+}
+
+.catch:nth-child(3n + 2) .fish {
+  animation-duration: 7.4s;
+  animation-delay: -2.6s;
+}
+
+.catch:nth-child(3n) .fish {
+  animation-duration: 8.6s;
+  animation-delay: -5.1s;
+}
+
+@keyframes sway {
+  25% {
+    transform: translate(4px, -2px) rotate(-1.6deg);
+  }
+
+  50% {
+    transform: translate(1px, 2px);
+  }
+
+  75% {
+    transform: translate(-4px, -1px) rotate(1.4deg);
+  }
+}
+
+/* A wooden tag, tied to the net. */
+.tag {
+  position: relative;
+  flex: 1;
   width: 100%;
-  overflow-x: auto;
-}
-
-.inventory__table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-.inventory__table th {
-  padding: 12px 16px;
-  font-size: 0.75rem;
-  font-weight: 700;
+  margin-top: 14px;
+  padding: 3px 6px 4px;
   color: var(--soft-text);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  border-bottom: 1px dashed var(--stitch);
-  background: rgba(12, 13, 6, 0.42);
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  background:
+    linear-gradient(rgba(20, 9, 2, 0.5), rgba(20, 9, 2, 0.42)),
+    url('@/assets/trophies/bar.webp') 50% 50% / auto 104px;
+  background-clip: padding-box;
+  border: 7px solid transparent;
+  border-image: url('@/assets/trophies/panel.webp') 120 / 14px stretch;
 }
 
-.inventory__table td {
-  padding: 12px 14px;
-  border-bottom: 1px dashed rgba(222, 218, 178, 0.24);
-  font-size: 0.9rem;
-  vertical-align: middle;
+.tag::before,
+.tag::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 3px);
+  width: 5px;
+  height: 18px;
+  background: url('@/assets/trophies/rope.webp') 50% 100% / 5px auto;
+  border-radius: 3px 3px 0 0;
 }
 
-@media (hover: hover) {
-  .inventory__table tr:hover {
-    background: rgba(255, 255, 230, 0.06);
-  }
+.tag::before {
+  left: 12%;
 }
 
-@media (max-width: 480px) {
-  .inventory__table th:nth-child(3),
-  .inventory__table td:nth-child(3),
-  .inventory__table th:nth-child(4),
-  .inventory__table td:nth-child(4) {
-    display: none;
-  }
-
-  .inventory__table-container,
-  .inventory__empty-container {
-    --roll: 16px;
-  }
-
-  .inventory__table th,
-  .inventory__table td {
-    padding: 10px 6px;
-  }
-
-  .inventory__table th:first-child,
-  .inventory__table td:first-child {
-    padding-left: 8px;
-  }
+.tag::after {
+  right: 12%;
 }
 
-.inventory__fish {
+.name {
   display: flex;
   align-items: center;
-  gap: 14px;
-}
-
-.inventory__fish-image {
-  flex-shrink: 0;
-  width: 84px;
-  height: 42px;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 4px rgba(6, 7, 2, 0.75));
-}
-
-@media (max-width: 480px) {
-  .inventory__fish {
-    gap: 8px;
-  }
-
-  .inventory__fish-image {
-    width: 54px;
-    height: 30px;
-  }
-}
-
-.inventory__fish-name {
-  color: #fff;
-  font-weight: 700;
+  justify-content: center;
+  gap: 6px;
+  /* As high as a medal: the lines of all the tags are level. */
+  min-height: 23px;
+  color: #ffdf8c;
   font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
-.inventory__weight {
-  color: var(--clr-accent);
-  font-weight: 700;
-  font-family: var(--font-sans);
+.medal {
+  flex-shrink: 0;
+  width: 17px;
+}
+
+.worth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 12px;
+  margin-top: 2px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
   white-space: nowrap;
 }
 
-.inventory__weight div {
+.story {
   display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.inventory__medal {
-  flex-shrink: 0;
-  width: 20px;
-}
-
-.inventory__bait-cell,
-.inventory__lake-cell {
-  color: var(--soft-text);
+  flex-direction: column;
+  margin-top: 3px;
   font-size: 0.8rem;
 }
 
-.inventory__value {
-  color: var(--clr-accent);
-  font-weight: 700;
-  font-size: 1rem;
-  white-space: nowrap;
-}
-
-.inventory__coin-icon-sm {
-  width: 22px;
-  height: 22px;
-  margin-right: 2px;
-  vertical-align: middle;
-  object-fit: contain;
-}
-
-.inventory__empty-container {
+.empty {
+  display: grid;
   flex: 1;
-  align-items: center;
-  justify-content: center;
-  padding: 24px 12px;
+  place-items: center;
+  padding: 40px;
 }
 
-.inventory__empty {
-  text-align: center;
-  color: var(--soft-text);
+.empty .tag {
+  flex: none;
+  width: auto;
+  padding: 10px 22px 12px;
 }
 
-.inventory__empty-icon {
-  margin-bottom: 16px;
-  opacity: 0.5;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.empty .name {
+  font-size: 1.2rem;
 }
 
-.inventory__empty-icon img {
-  width: 72px;
-  height: 72px;
-  object-fit: contain;
+@media (max-width: 860px) {
+  .catches {
+    --in-row: 3;
+    gap: 22px 14px;
+    padding: 36px 30px 32px;
+  }
 }
 
-@media (max-height: 480px) {
-  .inventory__table-container,
-  .inventory__empty-container {
-    --roll: 15px;
-    min-height: 0;
+@media (max-width: 599px) {
+  .window .pond {
+    --pole: 30px;
   }
 
-  .inventory__inner {
-    gap: 8px;
+  .window .catches {
+    padding: 24px 4px 20px;
   }
 
-  .inventory__stat {
-    flex-direction: row-reverse;
-    gap: 8px;
-    min-height: 36px;
-    padding: 6px 8px;
-    outline-offset: -4px;
+  .stats {
+    padding: 3px 0;
   }
 
-  .inventory__stat-value {
+  .stat {
+    padding: 2px 4px;
+  }
+
+  .stat dt {
+    font-size: 0.7rem;
+  }
+
+  .stat dd {
     font-size: 0.95rem;
   }
 
-  .inventory__stat-label {
-    font-size: 0.62rem;
+  .pond {
+    --pole: 34px;
   }
 
-  .inventory__table th {
-    padding: 7px 9px;
+  .catches {
+    --in-row: 2;
+    gap: 20px 10px;
+    padding: 28px 20px 24px;
   }
 
-  .inventory__table td {
-    padding: 6px 9px;
+  .fish {
+    height: 74px;
   }
 
-  .inventory__fish {
-    gap: 9px;
+  .tag {
+    padding: 1px 2px 3px;
   }
 
-  .inventory__fish-image {
-    width: 58px;
-    height: 30px;
+  .name {
+    font-size: 0.94rem;
   }
 
-  .inventory__empty-icon {
-    margin-bottom: 6px;
+  .worth {
+    gap: 0 8px;
+    font-size: 0.86rem;
   }
 
-  .inventory__empty-icon img {
-    width: 48px;
-    height: 48px;
+  .story {
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .catches {
+    gap: 16px 6px;
+    padding-inline: 14px;
+  }
+
+  .name {
+    font-size: 0.79rem;
+  }
+
+  .worth {
+    gap: 0 6px;
+    font-size: 0.8rem;
+  }
+
+  .story {
+    font-size: 0.72rem;
+  }
+}
+
+@media (max-height: 480px) {
+  .window .pond {
+    --pole: 28px;
+  }
+
+  .window .catches {
+    gap: 12px 10px;
+    padding: 18px 6px 14px;
+  }
+
+  .inner {
+    gap: 8px;
+  }
+
+  .stats {
+    padding: 0;
+  }
+
+  .stat {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 4px;
+  }
+
+  .stat dt {
+    font-size: 0.72rem;
+  }
+
+  .stat dd {
+    font-size: 0.92rem;
+  }
+
+  .pond {
+    --pole: 30px;
+    min-height: 0;
+  }
+
+  .catches {
+    gap: 14px 12px;
+    padding: 22px 22px 18px;
+  }
+
+  .fish {
+    height: 62px;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 600px) {
+  .catches {
+    --in-row: 4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fish {
+    animation: none;
   }
 }

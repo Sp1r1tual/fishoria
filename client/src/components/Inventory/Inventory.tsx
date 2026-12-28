@@ -6,6 +6,7 @@ import { useGameAudio } from '@/hooks/audio/useGameAudio';
 import type { IFishCatchMetadata } from '@/common/types/player.types';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
+import { CabinBackdrop } from '../UI/Cabin/Cabin';
 import { Medal } from '../UI/Medal/Medal';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
@@ -105,128 +106,93 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
   ];
 
   const content = (
-    <div className={styles['inventory__inner']}>
+    <div className={styles.inner}>
       {isModal && (
-        <>
-          <ScreenHeader
-            title={t('inventory.title')}
-            titleIcon={keepnetIcon}
-            onBack={handleBack}
-            headerExtra={sellButton}
-            sticky
-          />
-        </>
+        <ScreenHeader
+          title={t('inventory.title')}
+          titleIcon={keepnetIcon}
+          onBack={handleBack}
+          headerExtra={sellButton}
+          sticky
+        />
       )}
 
-      <section className={styles['inventory__stats']}>
+      <dl className={`panel ${styles.stats}`}>
         {stats.map(({ label, value, isMoney }) => (
-          <div key={label} className={styles['inventory__stat']}>
-            <div
-              className={`${styles['inventory__stat-value']} ${
-                isMoney ? styles['inventory__stat-value--accent'] : ''
-              }`}
-            >
-              {isMoney && (
-                <img
-                  src={coinIcon}
-                  alt=""
-                  className={styles['inventory__stat-icon']}
-                />
-              )}
+          <div key={label} className={styles.stat}>
+            <dt>{label}</dt>
+            <dd className={isMoney ? styles.money : ''}>
+              {isMoney && <img src={coinIcon} alt="" />}
               {value}
-            </div>
-            <div className={styles['inventory__stat-label']}>{label}</div>
+            </dd>
           </div>
         ))}
-      </section>
+      </dl>
 
-      <div className={styles.cradle}>
+      <section className={styles.pond} aria-label={t('inventory.title')}>
         {inventory.length === 0 ? (
-          <section className={styles['inventory__empty-container']}>
-            <div className={styles['inventory__empty']}>
-              <div className={styles['inventory__empty-icon']}>
-                <img src={keepnetIcon} alt="" />
-              </div>
-              <p>{t('inventory.empty')}</p>
+          <div className={styles.empty}>
+            <div className={styles.tag}>
+              <p className={styles.name}>{t('inventory.empty')}</p>
               <p>{t('inventory.goFish')}</p>
             </div>
-          </section>
+          </div>
         ) : (
-          <section className={styles['inventory__table-container']}>
-            <div
-              className={`${styles['inventory__table-wrap']} ${
-                isModal ? styles.with_fade : ''
-              }`}
-            >
-              <table className={styles['inventory__table']}>
-                <thead>
-                  <tr>
-                    <th>{t('inventory.table.fish')}</th>
-                    <th>{t('inventory.table.weight')}</th>
-                    <th>{t('inventory.table.bait')}</th>
-                    <th>{t('inventory.table.lake')}</th>
-                    <th>{t('inventory.table.value')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {inventory.map((f: IFishCatchMetadata) => {
-                    const medal = getMedal(f.speciesId, f.weight);
+          <ul className={styles.catches}>
+            {inventory.map((f: IFishCatchMetadata) => {
+              const medal = getMedal(f.speciesId, f.weight);
 
-                    return (
-                      <tr key={f.id}>
-                        <td>
-                          <div className={styles['inventory__fish']}>
-                            <img
-                              src={FISH_SPECIES[f.speciesId]?.imageUrl}
-                              alt=""
-                              loading="lazy"
-                              className={styles['inventory__fish-image']}
-                            />
-                            <span className={styles['inventory__fish-name']}>
-                              {t(`fish.${f.speciesId}.name`)}
-                            </span>
-                          </div>
-                        </td>
-                        <td className={styles['inventory__weight']}>
-                          <div>
-                            {f.weight.toFixed(3)} {t('units.kg')}
-                            {medal && (
-                              <Medal
-                                medal={medal}
-                                className={styles.inventory__medal}
-                              />
-                            )}
-                          </div>
-                        </td>
-                        <td className={styles['inventory__bait-cell']}>
-                          {getBaitName(t, f.baitUsed)}
-                        </td>
-                        <td className={styles['inventory__lake-cell']}>
-                          {t(`lakes.${f.lakeId}.name`)}
-                        </td>
-                        <td className={styles['inventory__value']}>
-                          <img
-                            src={coinIcon}
-                            alt=""
-                            className={styles['inventory__coin-icon-sm']}
-                          />{' '}
-                          {formatNumber(getFishPrice(f))}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
+              return (
+                <li key={f.id} className={styles.catch}>
+                  <img
+                    src={FISH_SPECIES[f.speciesId]?.imageUrl}
+                    alt=""
+                    loading="lazy"
+                    className={styles.fish}
+                  />
+                  <div className={styles.tag}>
+                    <p className={styles.name}>
+                      {t(`fish.${f.speciesId}.name`)}
+                      {medal && (
+                        <Medal medal={medal} className={styles.medal} />
+                      )}
+                    </p>
+                    <p className={styles.worth}>
+                      <span title={t('inventory.table.weight')}>
+                        {f.weight.toFixed(3)} {t('units.kg')}
+                      </span>
+                      <span
+                        className={styles.money}
+                        title={t('inventory.table.value')}
+                      >
+                        <img src={coinIcon} alt="" />
+                        {formatNumber(getFishPrice(f))}
+                      </span>
+                    </p>
+                    <p className={styles.story}>
+                      <span title={t('inventory.table.bait')}>
+                        {getBaitName(t, f.baitUsed)}
+                      </span>
+                      <span title={t('inventory.table.lake')}>
+                        {t(`lakes.${f.lakeId}.name`)}
+                      </span>
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
-      </div>
+      </section>
     </div>
   );
 
+  const jetty = <CabinBackdrop hasFloor={false} />;
+
   if (isModal) {
     return (
-      <div className={`${styles.inventory__modal_wrap} ${styles.camp}`}>
+      <div className={styles.window}>
+        {jetty}
         {content}
       </div>
     );
@@ -238,9 +204,8 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
       titleIcon={keepnetIcon}
       onBack={handleBack}
       headerExtra={sellButton}
-      width="md"
-      className={styles.camp}
-      backdrop={<div className={styles.lawn} />}
+      width="lg"
+      backdrop={jetty}
     >
       {content}
     </ScreenContainer>
