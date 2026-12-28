@@ -41,6 +41,8 @@ export interface ITensionUpdateParams {
   feel: IRigFeel;
   fishAggression: number;
   load: number;
+  /** The weight of the fish in shares of what the weakest part holds. */
+  tackleShare: number;
   weakestGear: GearPartType;
   runPower: number;
   slackPower: number;

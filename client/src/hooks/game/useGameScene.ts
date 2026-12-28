@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type {
+  IOverload,
   IPlayerProfile,
   CatchResultType,
   BaitTypeType,
@@ -37,8 +38,10 @@ import { GameEvents } from '@/game/engine/GameEvents';
 import { getLakeById, GAME_CHANCES } from '@/common/configs/game';
 import { getSafeAreaInsets } from '@/common/utils/device.util';
 import { hasCaughtFish } from '@/common/utils/lake-stats.util';
+import { formatWeight } from '@/common/utils/fish.utils';
 import { showBiteNotification } from '@/common/notifications/bite-notification';
 import {
+  getWeakestPart,
   resolveActiveBait,
   resolveEquippedGear,
 } from '@/common/utils/gear.util';
@@ -81,6 +84,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
   const rodDamageRef = useRef(0);
   const reelDamageRef = useRef(0);
+  const hookedWeightRef = useRef(0);
   const shownWarningsRef = useRef<Set<string>>(new Set());
 
   const audio = useGameAudio();
@@ -156,6 +160,16 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       return { activeBait, isLure, hookName, baitName };
     };
 
+    const describeOverload = (): IOverload | undefined => {
+      const part = playerRef.current && getWeakestPart(playerRef.current);
+      if (!part) return undefined;
+      return {
+        weight: formatWeight(hookedWeightRef.current),
+        limit: part.maxWeight,
+        item: tRef.current(`gear_items.${part.itemId}.name`),
+      };
+    };
+
     // Rudko explains everything until the first fish: the usual messages about
     // the same would only be in the way.
     const isTaught = () =>
@@ -222,7 +236,9 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               dispatch(
                 addToast({
                   type: 'warning',
-                  message: tRef.current('game.overload_warning'),
+                  message: tRef.current('game.overload_warning', {
+                    ...describeOverload(),
+                  }),
                 }),
               );
             }
@@ -282,6 +298,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
                 reason: 'tension',
                 itemNames: isLure ? [hookName] : [baitName, hookName],
                 lostMeters,
+                overload: describeOverload(),
               }),
             );
 
@@ -314,6 +331,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               setLossEvent({
                 reason: 'tension',
                 itemNames: [brokenName],
+                overload: describeOverload(),
               }),
             );
 
@@ -340,7 +358,9 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
               if (!isItemLost && !isTaught()) {
                 dispatch(
                   addToast({
-                    message: tRef.current(`loss.${reason}.msg`),
+                    message: tRef.current(`loss.${reason}.msg`, {
+                      ...describeOverload(),
+                    }),
                     type: 'warning',
                     duration: 5000,
                   }),
@@ -363,6 +383,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
                   dispatch(
                     setLossEvent({
                       reason: isHookLost ? 'hook' : reason,
+                      overload: describeOverload(),
                       itemNames: isHookLost
                         ? isLure
                           ? [hookName]
@@ -382,7 +403,8 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
             rodDamageRef.current = 0;
             reelDamageRef.current = 0;
           },
-          onHookFish: () => {
+          onHookFish: (weight) => {
+            hookedWeightRef.current = weight;
             shownWarningsRef.current.delete('overload');
           },
           onPlayerReeling: (isReeling) => {

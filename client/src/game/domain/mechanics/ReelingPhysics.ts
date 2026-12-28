@@ -2,6 +2,7 @@ import type { IFishSpeciesConfig } from '@/common/types';
 
 import type { Fish } from '@/game/domain/fish/Fish';
 import {
+  getFightStyle,
   getRunPower,
   getSlackPower,
   getWeariness,
@@ -22,6 +23,10 @@ interface IMoveFishParams {
   isPositionAllowed?: (x: number, y: number) => boolean;
 }
 
+/** The tackle cannot move such a fish. */
+export const isImmovable = (load: number): boolean =>
+  load > 1 + REELING_PHYSICS.immovableOverload;
+
 export function getPullSpeed(
   reelSpeed: number,
   load: number,
@@ -32,10 +37,11 @@ export function getPullSpeed(
     REELING_PHYSICS.loadSlowdown *
       Math.pow(load, REELING_PHYSICS.loadSlowdownExponent);
   const tired = 1 + REELING_PHYSICS.tiredPullBonus * (1 - stamina);
+  if (isImmovable(load)) return 0;
   const overload = Math.max(0, load - 1) / REELING_PHYSICS.immovableOverload;
 
   return (
-    Math.max(0, 1 - overload) *
+    mix([1, REELING_PHYSICS.overloadPull], overload) *
     Math.max(
       REELING_PHYSICS.minPullSpeed,
       (reelSpeed * REELING_PHYSICS.pullSpeedScale * tired) / slowdown,
@@ -45,10 +51,11 @@ export function getPullSpeed(
 
 function getSwimSpeed(
   fight: IFightState,
-  { mobility, aggression }: IFishSpeciesConfig['behavior'],
+  species: IFishSpeciesConfig,
   strength: number,
 ): number {
   const { stamina, drive, drivenBy } = fight;
+  const { mobility, aggression } = species.behavior;
   const { swim, speed, tired, bySize, weariness } = FIGHT;
   const calm =
     (swim.base + swim.mobility * mobility) *
@@ -59,6 +66,7 @@ function getSwimSpeed(
   const full =
     (speed.base + speed.mobility * mobility + speed.aggression * aggression) *
     mix(bySize.speed, strength) *
+    getFightStyle(fight, species).speed *
     FIGHT.moves[drivenBy].speed;
   return mix([calm, full], drive);
 }
@@ -106,7 +114,7 @@ export function moveFish(fish: Fish, params: IMoveFishParams): void {
 
   const speed = fish.isTrash
     ? 0
-    : getSwimSpeed(fight, fish.config.behavior, strength) * perspective;
+    : getSwimSpeed(fight, fish.config, strength) * perspective;
   const vx = Math.cos(fight.heading) * speed;
   let vy = Math.sin(fight.heading) * speed * FIGHT.foreshortening;
   if (vy < 0) {

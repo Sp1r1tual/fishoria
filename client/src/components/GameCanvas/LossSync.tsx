@@ -34,7 +34,7 @@ export function LossSync() {
 
   if (!lossEvent) return null;
 
-  const { reason, itemNames, lostMeters } = lossEvent;
+  const { reason, itemNames, lostMeters, overload } = lossEvent;
 
   const lost = itemNames.map((name) => t('loss.item', { name }));
   if (lostMeters) {
@@ -51,7 +51,7 @@ export function LossSync() {
       icon={<img src={LOSS_ICONS[reason]} alt="" className={styles.icon} />}
       message={
         <>
-          <p>{t(`loss.${reason}.msg`)}</p>
+          <p>{t(`loss.${reason}.msg`, { ...overload })}</p>
           <p className={styles.lost}>{t('loss.lost', { items })}</p>
         </>
       }

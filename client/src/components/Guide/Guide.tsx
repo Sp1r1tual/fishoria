@@ -106,6 +106,10 @@ export function Guide() {
                     {t('units.kg')}
                   </p>
                   <p>
+                    <strong>{t('guide.fight')}:</strong>{' '}
+                    {t(`guide.fights.${fish.fightStyle}`)}
+                  </p>
+                  <p>
                     <strong>{t('guide.favoredBaits')}:</strong>{' '}
                     {fish.preferredBaits
                       .map((b) => getBaitName(t, b))

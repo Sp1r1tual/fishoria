@@ -30,6 +30,27 @@ export interface IRetrieveStyle {
  */
 export type WaterLayerType = 'bottom' | 'nearBottom' | 'open';
 
+/** The manner of a hooked fish, see `FIGHT_STYLES`. */
+export type FightStyleType =
+  'dasher' | 'runner' | 'puller' | 'dodger' | 'sleeper' | 'fading';
+
+export interface IFightStyle {
+  moves: Record<'run' | 'sweep' | 'charge', number>;
+  moveSec: number;
+  pause: number;
+  /** The chance that one move follows another without a pause. */
+  combo: number;
+  speed: number;
+  vigour: number;
+  /** How much stamina it all takes. */
+  cost: number;
+}
+
+export interface IFightCharacter extends IFightStyle {
+  /** The fight has two parts: by the shore, or when little stamina is left. */
+  change?: { when: 'atShore' | 'tired'; at: number; style: IFightStyle };
+}
+
 interface IPullAndPause {
   move: number;
   pause: number;
@@ -54,6 +75,7 @@ export interface IFishSpeciesConfig {
   preferredGroundbait: GroundbaitTypeType;
 
   behavior: IFishBehaviorTraits;
+  fightStyle: FightStyleType;
   color: number;
   imageUrl: string;
   layer?: WaterLayerType;

@@ -2,7 +2,7 @@ import i18n from 'i18next';
 import { describe, expect, it } from 'vitest';
 
 import { Guide } from '@/components/Guide/Guide';
-import { FISH_SPECIES, LURE_FOLLOW } from '@/common/configs/game';
+import { FIGHT_STYLES, FISH_SPECIES, LURE_FOLLOW } from '@/common/configs/game';
 
 import { must, renderApp, setUpPage } from './helpers';
 
@@ -25,6 +25,19 @@ describe('the fish guide', () => {
     for (const speed of ['slow', 'normal', 'fast']) {
       expect(i18n.exists(`guide.speeds.${speed}`, { lng })).toBe(true);
     }
+  });
+
+  it.each(['uk', 'en'])('names every manner of a fight (%s)', async (lng) => {
+    await i18n.changeLanguage(lng);
+    for (const style of Object.keys(FIGHT_STYLES)) {
+      expect(i18n.exists(`guide.fights.${style}`, { lng })).toBe(true);
+    }
+  });
+
+  it('tells how the fish fights', () => {
+    renderApp(<Guide />);
+    expect(getCard('zander')).toContain('біля берега вибухає');
+    expect(getCard('bream')).toContain('швидко здається');
   });
 
   it('tells how to lead a lure for predators only', () => {

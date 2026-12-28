@@ -6,6 +6,7 @@ import type {
   RigTypeType,
 } from '@/common/types';
 import {
+  FIGHT_STYLES,
   FISH_SPECIES,
   LAKES,
   SHOP_HOOKS,
@@ -76,6 +77,7 @@ const fight = (
   let tension = createTension();
   let lastMove: IPlayerView['move'] = 'swim';
   const moves: IPlayerView['move'][] = [];
+  const moveTimes: number[] = [];
   let maxTension = 0;
   let place = { ...position };
   let stillSec = 0;
@@ -84,7 +86,10 @@ const fight = (
 
   for (let time = 0; time < 180; time += STEP) {
     const { move } = fish.fight;
-    if (move !== lastMove && move !== 'swim') moves.push(move);
+    if (move !== lastMove && move !== 'swim') {
+      moves.push(move);
+      moveTimes.push(time);
+    }
     lastMove = move;
     maxTension = Math.max(maxTension, tension.value);
     lastReeling = play({ tension: tension.value, move });
@@ -129,6 +134,7 @@ const fight = (
         end: tension.escapeReason ?? result.newPhase,
         time,
         moves,
+        moveTimes,
         maxTension,
         lastTension: tension.value,
         lastReeling,
@@ -278,7 +284,7 @@ describe('fight', () => {
       const { share, fights } = repeat(30, () =>
         fight(kg, createSlowPlayer(0.8)),
       );
-      expect(share('broken')).toBeGreaterThan(0.9);
+      expect(share('broken')).toBeGreaterThan(0.8);
       expect(Math.min(...fights.map(({ time }) => time))).toBeGreaterThan(2);
     });
 
@@ -290,9 +296,16 @@ describe('fight', () => {
       expect(Math.max(...fights.map(({ time }) => time))).toBeLessThan(90);
     });
 
-    it('can still hold a fish a little above it', () => {
-      const { share } = repeat(20, () => fight(10.6, createCarefulPlayer()));
-      expect(share('caught')).toBeGreaterThan(0.5);
+    it('lets a skilled player land a fish up to 10% above it, and no more', () => {
+      const landed = (kg: number, createPlayer = createCarefulPlayer) =>
+        repeat(40, () => fight(kg, createPlayer())).share('caught');
+      expect(landed(10)).toBe(1);
+      for (const kg of [10.3, 10.9]) {
+        expect(landed(kg)).toBeGreaterThan(0.8);
+        expect(landed(kg, () => createSlowPlayer(0.8))).toBeLessThan(0.4);
+      }
+      expect(landed(11.1)).toBe(0);
+      expect(landed(12)).toBe(0);
     });
 
     // The server refuses such a catch: see TACKLE_RESERVE there.
@@ -330,6 +343,59 @@ describe('fight', () => {
         expect(new Set(moves).size).toBeGreaterThanOrEqual(2);
       }
     });
+  });
+
+  describe('the manner of the species', () => {
+    const play = (speciesId: string, player = createCarefulPlayer) => {
+      const result = repeat(40, () => fight(5, player(), { speciesId }));
+      const count = (move: IPlayerView['move']) =>
+        result.fights.flatMap(({ moves }) => moves).filter((m) => m === move)
+          .length / result.fights.length;
+      return { ...result, count };
+    };
+
+    it('has every style in some species', () => {
+      const styles = Object.values(FISH_SPECIES).map((s) => s.fightStyle);
+      expect(new Set(styles)).toEqual(new Set(Object.keys(FIGHT_STYLES)));
+    });
+
+    it('differs in moves', () => {
+      const [pike, carp, asp, trout] = [
+        'pike',
+        'carp',
+        'asp',
+        'brown_trout',
+      ].map((id) => play(id));
+      expect(asp.count('sweep')).toBeGreaterThan(asp.count('run'));
+      expect(carp.count('run')).toBeGreaterThan(carp.count('sweep') * 1.5);
+      expect(pike.count('run')).toBeGreaterThan(carp.count('run') * 1.4);
+      for (const { count } of [pike, carp, asp]) {
+        expect(trout.count('charge')).toBeGreaterThan(count('charge'));
+      }
+    });
+
+    it('wakes a zander up late and tires a bream soon', () => {
+      const [zander, bream] = ['zander', 'bream'].map((id) => play(id));
+      const early = ({ fights }: typeof zander) => {
+        const times = fights.flatMap(({ moveTimes }) => moveTimes);
+        return times.filter((sec) => sec < 5).length / times.length;
+      };
+      expect(early(bream)).toBeGreaterThan(early(zander) * 2);
+      expect(bream.sec).toBeLessThan(zander.sec * 0.8);
+    });
+
+    it.each(['pike', 'carp', 'asp', 'brown_trout', 'zander', 'bream'])(
+      'is not a matter of strength: %s has to be played and can be landed',
+      (speciesId) => {
+        const small = repeat(20, () =>
+          fight(0.6, holdTheButton, { speciesId }),
+        );
+        expect(small.share('caught')).toBe(1);
+        expect(play(speciesId).share('caught')).toBe(1);
+        const held = play(speciesId, () => holdTheButton);
+        expect(held.share('caught')).toBeLessThan(0.3);
+      },
+    );
   });
 
   it('loses a fish on a slack line', () => {

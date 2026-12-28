@@ -33,7 +33,7 @@ export interface ILakeSceneCallbacks {
   onSnagStart?: () => void;
   onSnagEnd?: (success: boolean) => void;
   onCast?: () => void;
-  onHookFish?: () => void;
+  onHookFish?: (weight: number) => void;
   onPlayerReeling?: (isReeling: boolean) => void;
   onTimeOfDayChange?: (tod: TimeOfDayType) => void;
   onGroundbaitExpired?: () => void;

@@ -17,6 +17,14 @@ export interface ILossEvent {
     | 'snag';
   itemNames: string[];
   lostMeters?: number;
+  overload?: IOverload;
+}
+
+/** The fish was too heavy: its weight and what the weakest part holds. */
+export interface IOverload {
+  weight: string;
+  limit: number;
+  item: string;
 }
 
 export type WeatherType = 'clear' | 'cloudy' | 'rain';

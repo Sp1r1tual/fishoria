@@ -90,6 +90,18 @@ export const resolveEquippedGear = (player: IPlayerProfile) => {
   };
 };
 
+/** The part that limits the tackle: it breaks first. */
+export const getWeakestPart = (player: IPlayerProfile) => {
+  const { rod, reel, line, hook } = resolveEquippedGear(player);
+  return [line, hook, reel, rod]
+    .filter((part) => part !== null)
+    .reduce<{ itemId: string; maxWeight: number } | null>(
+      (weakest, part) =>
+        weakest && weakest.maxWeight <= part.maxWeight ? weakest : part,
+      null,
+    );
+};
+
 export const resolveActiveBait = (player: IPlayerProfile) => {
   const id = player.activeBait || 'worm';
   const isLure = id.startsWith('lure_');

@@ -167,6 +167,15 @@
     "weightRange": "Weight Range",
     "favoredBaits": "Favored Baits",
     "favoredMix": "Favored Groundbait",
+    "fight": "On the hook",
+    "fights": {
+      "dasher": "short sharp dashes one after another",
+      "runner": "long fast runs aside across the whole water",
+      "puller": "long heavy pulls into the depth, then long rests",
+      "dodger": "rushes at you and at once tears back",
+      "sleeper": "comes in calmly and explodes by the shore",
+      "fading": "fights with all its might at first and soon gives up"
+    },
     "retrieve": "Lure Retrieve",
     "rhythms": {
       "steady": "steady (long pulls, almost no pauses)",
@@ -269,7 +278,7 @@
           },
           {
             "q": "What does aggression do?",
-            "a": "An aggressive fish takes the bait almost at once, a calm one tries it first. On the hook an aggressive fish runs more often and stretches the line harder."
+            "a": "An aggressive fish takes the bait almost at once, a calm one tries it first. On the hook an aggressive fish runs more often and stretches the line harder. Besides, every species fights in its own way: see the line “On the hook” in the fish guide."
           },
           {
             "q": "What is curiosity?",
@@ -290,7 +299,7 @@
           },
           {
             "q": "How does the tension system work?",
-            "a": "The tension bar shows the load on your gear. Keep reeling with a full bar and in a moment the hook tears out. Stop reeling for long and the fish gets off, and now and then takes the hook or the lure along. The fish alone never breaks the tackle: a run can push the bar into the red, and that is safe while the reel is free. It breaks only when you reel at the edge. With a fish above the limit of the tackle the bar fills very fast and every mistake weakens the tackle, so a much heavier one cannot be landed: in the end it shakes the hook out. Small fish can be reeled in without pauses."
+            "a": "The tension bar shows the load on your gear. Keep reeling with a full bar and in a moment the hook tears out. Stop reeling for long and the fish gets off, and now and then takes the hook or the lure along. The fish alone never breaks the tackle: a run can push the bar into the red, and that is safe while the reel is free. It breaks only when you reel at the edge. The limit of the tackle is the weight that its weakest part holds: the rod, the reel, the line or the hook. Near the limit the tackle forgives less, only a skilled angler lands a fish up to 10% above it, and a heavier one cannot be moved at all: the tackle breaks or the fish shakes the hook out. Small fish can be reeled in without pauses."
           },
           {
             "q": "What do I do when the fish runs?",
@@ -1173,7 +1182,7 @@
   "loss": {
     "tension": {
       "title": "Tension too high!",
-      "msg": "The reel was turning while the tension bar was full. Let the fish take some line, then reel on."
+      "msg": "The fish weighed {{weight}} kg, and the tackle holds up to {{limit}} kg. Its weakest part is “{{item}}”. Such a fish needs a stronger one."
     },
     "bite": {
       "title": "Fish bit off the bait!",
@@ -1189,7 +1198,7 @@
     },
     "heavy": {
       "title": "Too big a fish!",
-      "msg": "The fish is too heavy for your tackle and shook the hook out. It takes a stronger one."
+      "msg": "The fish of {{weight}} kg shook the hook out: the tackle holds only up to {{limit}} kg. Its weakest part is “{{item}}”."
     },
     "late": {
       "title": "You missed the bite!",
@@ -1557,7 +1566,7 @@
     "groundbait_expired": "Groundbait effect has expired!",
     "loadFailed": "Failed to load the lake. Please try again.",
     "bait_fell_off": "Bait fell off!",
-    "overload_warning": "This fish is too heavy! Your gear might not hold!",
+    "overload_warning": "The fish is too heavy: the tackle holds up to {{limit}} kg, and its weakest part is “{{item}}”. Do not reel when the bar is full!",
     "errors": {
       "invalidCatch": "The server did not accept this catch.",
       "catchTooFast": "Too many catches in a row. Please wait a moment."

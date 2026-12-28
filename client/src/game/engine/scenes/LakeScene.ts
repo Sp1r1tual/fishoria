@@ -679,7 +679,7 @@ export class LakeScene implements IScene {
       isTrash ? 0 : strike * (0.3 + 0.7 * getStrength(weight)),
     );
     this.wasRunning = false;
-    this.callbacks.onHookFish?.();
+    this.callbacks.onHookFish?.(weight);
     this.callbacks.onPhaseChange(this.phase);
   }
 

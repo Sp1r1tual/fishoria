@@ -1,4 +1,9 @@
-import type { IRigFeel, RigTypeType } from '@/common/types';
+import type {
+  FightStyleType,
+  IFightCharacter,
+  IRigFeel,
+  RigTypeType,
+} from '@/common/types';
 
 export const REELING_PHYSICS = {
   /**
@@ -8,8 +13,13 @@ export const REELING_PHYSICS = {
   loadSlowdown: 1.5,
   loadSlowdownExponent: 0.7,
   tiredPullBonus: 0.5,
-  /** A fish this much above the limit of the tackle does not move at all. */
-  immovableOverload: 0.4,
+  /**
+   * A skilled angler can land a fish up to this much above the limit of the
+   * tackle, though it comes in slower: at the very edge only at this share of
+   * the speed. A heavier one does not move at all and cannot be landed.
+   */
+  immovableOverload: 0.1,
+  overloadPull: 0.6,
 
   reelSpinUpSec: 0.35,
   reelSpinDownSec: 0.15,
@@ -128,23 +138,22 @@ export const TENSION = {
   runStrain: 0.5,
   strainRecovery: 1.5,
   /**
+   * Tackle has no reserve left near its limit: from this share of it the
+   * mistakes are forgiven less and less, down to these values at the limit.
+   */
+  nearLimit: { from: 0.7, strainLimitSec: 0.9, strainRecovery: 0.6 },
+  /**
    * Tackle that is too weak remembers the mistakes: below `worn` it recovers
    * slowly. The rest heals at once, so a break always takes a while of reeling
    * with a full bar.
    */
-  overloadStrain: {
-    limitSec: 1.3,
-    perOverload: 0.1,
-    worn: 0.6,
-    recovery: 0.02,
-  },
+  overloadStrain: { limitSec: 0.85, worn: 0.6, recovery: 0.02 },
 
   /**
-   * A fish too heavy to be moved must not hold the player forever: it shakes
-   * the hook out on a run after this time, or later if it is less than twice
-   * as heavy as the tackle holds.
+   * A fish that cannot be moved must not hold the player forever: it shakes
+   * the hook out on a run after this time.
    */
-  overloadHoldSec: 25,
+  immovableHoldSec: 12,
 
   escapeAccumulationRate: 15.0,
   escapeSlackRate: 30.0,
@@ -201,6 +210,99 @@ export const RIG_FEEL: Record<RigTypeType, IRigFeel> = {
     moveSec: 1.2,
     pause: 1.15,
     nod: { speed: 0.4, power: 1.3 },
+  },
+};
+
+/**
+ * How each kind of fish fights, times the common values. It is about the
+ * manner only: how hard the fish pulls depends on its weight.
+ */
+export const FIGHT_STYLES: Record<FightStyleType, IFightCharacter> = {
+  // Short sharp dashes one after another.
+  dasher: {
+    moves: { run: 1.4, sweep: 0.8, charge: 0.6 },
+    moveSec: 0.65,
+    pause: 0.6,
+    combo: 1.6,
+    speed: 1.15,
+    vigour: 1,
+    cost: 1,
+  },
+  // Long fast sweeps across the whole water.
+  runner: {
+    moves: { run: 0.6, sweep: 2.4, charge: 0.4 },
+    moveSec: 1.4,
+    pause: 1,
+    combo: 1,
+    speed: 1.3,
+    vigour: 1,
+    cost: 0.9,
+  },
+  // Long heavy pulls towards the depth and long rests between them.
+  puller: {
+    moves: { run: 2, sweep: 0.4, charge: 0.2 },
+    moveSec: 1.7,
+    pause: 1.35,
+    combo: 0.4,
+    speed: 0.8,
+    vigour: 1,
+    cost: 0.8,
+  },
+  // Rushes at the angler and turns back at once.
+  dodger: {
+    moves: { run: 1, sweep: 0.8, charge: 4 },
+    moveSec: 0.85,
+    pause: 0.8,
+    combo: 2.2,
+    speed: 1.1,
+    vigour: 1,
+    cost: 1,
+  },
+  // Comes in almost calmly and wakes up by the shore.
+  sleeper: {
+    moves: { run: 0.8, sweep: 1.2, charge: 0.6 },
+    moveSec: 0.9,
+    pause: 1.8,
+    combo: 0.3,
+    speed: 0.8,
+    vigour: 0.55,
+    cost: 0.4,
+    change: {
+      when: 'atShore',
+      at: 0.4,
+      style: {
+        moves: { run: 1.8, sweep: 1, charge: 0 },
+        moveSec: 1.1,
+        pause: 0.45,
+        combo: 2,
+        speed: 1.25,
+        vigour: 1,
+        cost: 1,
+      },
+    },
+  },
+  // Gives all its strength at the start and soon gives up.
+  fading: {
+    moves: { run: 1.4, sweep: 1, charge: 0.4 },
+    moveSec: 1.3,
+    pause: 0.45,
+    combo: 2,
+    speed: 1.15,
+    vigour: 1,
+    cost: 1.1,
+    change: {
+      when: 'tired',
+      at: 0.5,
+      style: {
+        moves: { run: 1, sweep: 1, charge: 1 },
+        moveSec: 0.8,
+        pause: 1.8,
+        combo: 0.2,
+        speed: 0.75,
+        vigour: 0.6,
+        cost: 1,
+      },
+    },
   },
 };
 

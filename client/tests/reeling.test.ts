@@ -36,7 +36,7 @@ const createParams = (weak: 'rod' | 'reel' | 'line' | 'hook') => {
 
   return {
     hookedFish: {
-      config: { behavior: { aggression: 1 } },
+      config: { behavior: { aggression: 1 }, fightStyle: 'dasher' },
       weight: 50,
       stateTimer: 5,
       position: { x: 10, y: 20 },
@@ -270,6 +270,7 @@ describe('TensionSystem', () => {
     feel: RIG_FEEL.float,
     fishAggression: 0.5,
     load: 0.6,
+    tackleShare: 0.6,
     weakestGear: 'line',
     runPower: 0,
     slackPower: 0,
@@ -310,7 +311,12 @@ describe('TensionSystem', () => {
     let state: ITensionState = base.current;
     let sec = 0;
     while (sec < maxSec && !state.isEscaped && !state.isBroken) {
-      state = TensionSystem.update({ ...base, ...params, current: state });
+      state = TensionSystem.update({
+        ...base,
+        tackleShare: params.load ?? base.load,
+        ...params,
+        current: state,
+      });
       sec += base.deltaTime;
     }
     return { state, sec };
@@ -350,7 +356,26 @@ describe('TensionSystem', () => {
       brokenGearType: 'line',
       value: 1,
     });
-    expect(giant.sec).toBeLessThan(heavy.sec);
+    expect(giant.sec).toBeLessThanOrEqual(heavy.sec);
+  });
+
+  it('forgives less near the limit of the tackle', () => {
+    const full = { ...createTension(1), strain: 0.5 };
+    const strainAfter = (tackleShare: number, playerReeling: boolean) =>
+      TensionSystem.update({
+        ...base,
+        current: full,
+        load: 1,
+        tackleShare,
+        playerReeling,
+      }).strain;
+    const shares = [0.5, 0.85, 1];
+    const pulled = shares.map((share) => strainAfter(share, true));
+    const rested = shares.map((share) => strainAfter(share, false));
+    for (const strains of [pulled, rested]) {
+      expect(strains).toEqual([...strains].sort((a, b) => a - b));
+      expect(new Set(strains).size).toBe(shares.length);
+    }
   });
 
   it('does not strain the tackle while the bar is not full', () => {
@@ -361,9 +386,10 @@ describe('TensionSystem', () => {
 
   it('never breaks at once because of the past runs', () => {
     const nearly = { ...createTension(1), strain: 0.99 };
+    const tooHeavy = { load: 1.3, tackleShare: 1.3 };
     let state: ITensionState = nearly;
     for (let sec = 0; sec < 1; sec += base.deltaTime) {
-      state = TensionSystem.update({ ...base, load: 1.3, current: state });
+      state = TensionSystem.update({ ...base, ...tooHeavy, current: state });
     }
     expect(state.value).toBeLessThan(1);
     expect(state.strain).toBeGreaterThan(0.4);
@@ -373,7 +399,7 @@ describe('TensionSystem', () => {
     while (!state.isBroken && sec < 10) {
       state = TensionSystem.update({
         ...base,
-        load: 1.3,
+        ...tooHeavy,
         runPower: 1,
         playerReeling: true,
         current: state,

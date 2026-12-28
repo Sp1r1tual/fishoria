@@ -1,5 +1,8 @@
 import type { ITensionState, ITensionUpdateParams } from '@/common/types';
 
+import { mix } from '@/game/utils/MathUtils';
+import { isImmovable } from './ReelingPhysics';
+
 import { TENSION } from '@/common/configs/game';
 
 export const createTension = (value = 0): ITensionState => ({
@@ -93,20 +96,32 @@ function getValue(params: ITensionUpdateParams, isSlack: boolean): number {
   return approach(value, target, feel.jerk * deltaTime, fall);
 }
 
+/** How well the tackle bears a full bar, and how fast it recovers. */
+function getReserve({ current, tackleShare }: ITensionUpdateParams): {
+  limitSec: number;
+  recovery: number;
+} {
+  const { strainLimitSec, strainRecovery, nearLimit, overloadStrain } = TENSION;
+  if (tackleShare > 1) {
+    const { limitSec, worn, recovery } = overloadStrain;
+    const isWorn = current.strain <= worn;
+    return { limitSec, recovery: isWorn ? recovery : strainRecovery };
+  }
+  const { from } = nearLimit;
+  const nearness = Math.max(0, (tackleShare - from) / (1 - from));
+  return {
+    limitSec: mix([strainLimitSec, nearLimit.strainLimitSec], nearness),
+    recovery: mix([strainRecovery, nearLimit.strainRecovery], nearness),
+  };
+}
+
 function getStrain(params: ITensionUpdateParams, value: number): number {
-  const { current, feel, load, runPower, playerReeling, deltaTime } = params;
-  const { strainRecovery, strainLimitSec, runStrain, overloadStrain } = TENSION;
-  const limitSec =
-    feel.strainSec *
-    (load > 1
-      ? overloadStrain.limitSec / (1 + (load - 1) * overloadStrain.perOverload)
-      : strainLimitSec);
-  const recovery =
-    load > 1 && current.strain <= overloadStrain.worn
-      ? overloadStrain.recovery
-      : strainRecovery;
+  const { current, feel, runPower, playerReeling, deltaTime } = params;
+  const { runStrain } = TENSION;
+  const reserve = getReserve(params);
+  const limitSec = feel.strainSec * reserve.limitSec;
   const isOverpulled = playerReeling && value >= 1;
-  const rate = isOverpulled ? 1 + runStrain * runPower : -recovery;
+  const rate = isOverpulled ? 1 + runStrain * runPower : -reserve.recovery;
   return Math.max(
     0,
     Math.min(1, current.strain + (deltaTime / limitSec) * rate),
@@ -133,7 +148,7 @@ const isShakenOut = ({
   runPower,
   timeHooked,
 }: ITensionUpdateParams): boolean =>
-  runPower > 0 && timeHooked * Math.min(1, load - 1) >= TENSION.overloadHoldSec;
+  isImmovable(load) && runPower > 0 && timeHooked >= TENSION.immovableHoldSec;
 
 export class TensionSystem {
   static update(params: ITensionUpdateParams): ITensionState {

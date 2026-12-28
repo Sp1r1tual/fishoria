@@ -11,7 +11,7 @@ import type {
 } from '@/common/types';
 
 import { TensionSystem } from './TensionSystem';
-import { moveFish } from './ReelingPhysics';
+import { isImmovable, moveFish } from './ReelingPhysics';
 import { generateCatch } from './CatchResult';
 import type { Fish } from '@/game/domain/fish/Fish';
 import {
@@ -98,7 +98,7 @@ export function updateReelingPhase(
   const load = getLoad(strength, weakestGear.load);
 
   updateFight(fight, {
-    behavior: hookedFish.config.behavior,
+    species: hookedFish.config,
     feel,
     strength,
     shoreDistance:
@@ -117,6 +117,7 @@ export function updateReelingPhase(
       ? 0
       : hookedFish.config.behavior.aggression,
     load,
+    tackleShare: weakestGear.load,
     weakestGear: weakestGear.type,
     runPower: getRunPower(fight),
     slackPower: getSlackPower(fight),
@@ -214,7 +215,7 @@ export function updateReelingPhase(
   const isAtShore =
     H - hookY <= Math.max(10 * scale, REELING_PHYSICS.shoreBoundaryPx);
 
-  if (isAtShore && playerReeling && !isRunning) {
+  if (isAtShore && playerReeling && !isRunning && !isImmovable(load)) {
     const result = generateCatch(
       hookedFish.config,
       hookedFish.weight,

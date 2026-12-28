@@ -1,9 +1,9 @@
-import type { IFishSpeciesConfig, IRigFeel } from '@/common/types';
+import type { IFightStyle, IFishSpeciesConfig, IRigFeel } from '@/common/types';
 
 import { mix } from '@/game/utils/MathUtils';
 import { randomIn } from '@/game/utils/random';
 
-import { FIGHT, REELING_PHYSICS } from '@/common/configs/game';
+import { FIGHT, FIGHT_STYLES, REELING_PHYSICS } from '@/common/configs/game';
 
 type StrongMoveType = keyof typeof FIGHT.moves;
 
@@ -24,10 +24,12 @@ export interface IFightState {
   tackTimer: number;
   boltTimer: number;
   reelPower: number;
+  /** The second part of the fight has begun, and there is no way back. */
+  isChanged: boolean;
 }
 
 interface IFightParams {
-  behavior: IFishSpeciesConfig['behavior'];
+  species: Pick<IFishSpeciesConfig, 'behavior' | 'fightStyle'>;
   feel: IRigFeel;
   strength: number;
   shoreDistance: number;
@@ -58,7 +60,16 @@ export const createFight = (): IFightState => ({
   tackTimer: 0,
   boltTimer: 0,
   reelPower: 0,
+  isChanged: false,
 });
+
+export function getFightStyle(
+  { isChanged }: IFightState,
+  { fightStyle }: Pick<IFishSpeciesConfig, 'fightStyle'>,
+): IFightStyle {
+  const character = FIGHT_STYLES[fightStyle];
+  return (isChanged && character.change?.style) || character;
+}
 
 export function getStrength(weight: number): number {
   const { weakestKg, tenfolds } = FIGHT.strength;
@@ -110,7 +121,8 @@ function pickAim(move: StrongMoveType, sidePlace: number): number {
 }
 
 function pickMove(fight: IFightState, params: IFightParams): StrongMoveType {
-  const { aggression, fear, curiosity } = params.behavior;
+  const { aggression, fear, curiosity } = params.species.behavior;
+  const style = getFightStyle(fight, params.species);
   const { run, sweep, charge } = FIGHT.moveChance;
   const canCharge = params.shoreDistance > FIGHT.chargeMinDistance;
   const chances: [StrongMoveType, number][] = [
@@ -122,6 +134,7 @@ function pickMove(fight: IFightState, params: IFightParams): StrongMoveType {
     ([move, chance]) =>
       chance *
       params.feel.moves[move] *
+      style.moves[move] *
       (move === fight.drivenBy ? FIGHT.repeatChance : 1),
   );
 
@@ -133,20 +146,24 @@ function pickMove(fight: IFightState, params: IFightParams): StrongMoveType {
 function startMove(
   fight: IFightState,
   move: StrongMoveType,
-  { feel, strength, sidePlace }: IFightParams,
+  { species, feel, strength, sidePlace }: IFightParams,
 ): void {
   const { sec, perStrength } = FIGHT.moves[move];
+  const { moveSec } = getFightStyle(fight, species);
   fight.move = move;
   fight.drivenBy = move;
-  fight.timer = (randomIn(sec) + perStrength * strength) * feel.moveSec;
+  fight.timer =
+    (randomIn(sec) + perStrength * strength) * feel.moveSec * moveSec;
   fight.aim = pickAim(move, sidePlace);
   fight.drive *= 0.3;
 }
 
 function endMove(fight: IFightState, params: IFightParams): void {
-  const { aggression } = params.behavior;
+  const { aggression } = params.species.behavior;
   const { comboChance, pause } = FIGHT;
-  const combo = mix([comboChance.calm, comboChance.aggressive], aggression);
+  const style = getFightStyle(fight, params.species);
+  const combo =
+    mix([comboChance.calm, comboChance.aggressive], aggression) * style.combo;
   if (!fight.isResting && Math.random() < combo) {
     startMove(fight, pickMove(fight, params), params);
     return;
@@ -156,7 +173,8 @@ function endMove(fight: IFightState, params: IFightParams): void {
   fight.timer =
     (mix([pause.calm, pause.aggressive], aggression) +
       Math.random() * pause.range) *
-    params.feel.pause;
+    params.feel.pause *
+    style.pause;
 }
 
 function shouldBolt(fight: IFightState, params: IFightParams): boolean {
@@ -213,10 +231,11 @@ function updateTack(
 
 function updateStamina(
   fight: IFightState,
-  { strength, isReeling, deltaTime }: IFightParams,
+  { species, strength, isReeling, deltaTime }: IFightParams,
 ): void {
   const { base, byStrength } = FIGHT.staminaSec;
-  const loss = 1 / (base + byStrength * strength);
+  const { cost } = getFightStyle(fight, species);
+  const loss = cost / (base + byStrength * strength);
 
   let change: number = FIGHT.staminaRestGain;
   if (fight.move !== 'swim') {
@@ -237,6 +256,20 @@ function updateStamina(
   }
 }
 
+function updateChange(
+  fight: IFightState,
+  { species, shoreDistance }: IFightParams,
+): void {
+  const { change } = FIGHT_STYLES[species.fightStyle];
+  if (!change || fight.isChanged) return;
+  const left = change.when === 'atShore' ? shoreDistance : fight.stamina;
+  if (left > change.at) return;
+  fight.isChanged = true;
+  if (fight.move === 'swim') {
+    fight.timer = Math.min(fight.timer, FIGHT.secondWindPause[1]);
+  }
+}
+
 export function updateFight(fight: IFightState, params: IFightParams): void {
   const { strength, isReeling, isTrash, deltaTime } = params;
   fight.elapsed += deltaTime;
@@ -251,12 +284,14 @@ export function updateFight(fight: IFightState, params: IFightParams): void {
   );
   if (isTrash) return;
 
+  updateChange(fight, params);
   updateMove(fight, params);
   updateTack(fight, params);
 
   const vigour =
     mix([FIGHT.tired.drive, 1], fight.stamina) *
-    getWeariness(fight, FIGHT.weariness.min);
+    getWeariness(fight, FIGHT.weariness.min) *
+    getFightStyle(fight, params.species).vigour;
   fight.drive = approach(
     fight.drive,
     fight.move === 'swim' ? 0 : vigour,

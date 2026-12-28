@@ -337,12 +337,16 @@ describe('the lake', () => {
           reason: 'tension',
           itemNames: ['Гачок', 'Черв’як'],
           lostMeters: 12.4,
+          overload: { weight: '5.20', limit: 3, item: 'Нитка' },
         }),
       );
     });
     renderApp(<LossSync />);
     expect(document.body.textContent).toContain(
       'Втрачено: «Гачок», «Черв’як» і 12 м ліски',
+    );
+    expect(document.body.textContent).toContain(
+      'важила 5.20 кг, а снасть тримає до 3 кг. Найслабше в ній: «Нитка»',
     );
     click(button(uk.nav.ok));
     expect(store.getState().game.lossEvent).toBeNull();
