@@ -8,10 +8,11 @@ import { DensityKeeper } from './DensityKeeper';
 import BackgroundTimerWorker from './workers/backgroundTimer.worker?worker';
 
 /**
- * Screens faster than 200 Hz get every second or third frame. Pixi's own
- * `maxFPS` would drop them unevenly, and on 120-165 Hz too.
+ * Screens of 120 Hz and faster get every second or third frame: a quiet lake
+ * looks the same, and a phone stays cool. 90 Hz stays whole, as half of it
+ * would jerk. Pixi's own `maxFPS` would drop the frames unevenly.
  */
-const MIN_FRAME_MS = 5;
+const MIN_FRAME_MS = 9.5;
 const COVERED_FRAME_MS = 50;
 
 const MAX_BACKGROUND_STEP_SEC = 0.1;

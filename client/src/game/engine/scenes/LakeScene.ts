@@ -1,4 +1,4 @@
-import { Application, Container, Graphics, BlurFilter } from 'pixi.js';
+import { Application, Container, NineSliceSprite } from 'pixi.js';
 
 import type {
   IScene,
@@ -32,6 +32,7 @@ import { HookEntity } from '../entities/HookEntity';
 import { FishShadow } from '../entities/FishShadow';
 import { DebugLayer } from '../debug/DebugLayer';
 import { BackgroundRenderer } from '../rendering/BackgroundRenderer';
+import { createFrameTexture, FRAME_CORNER } from '../rendering/frame-texture';
 import {
   loadBackground,
   releaseBackgrounds,
@@ -102,6 +103,9 @@ const CAST_WAVES = [
 ];
 
 const WAKE = { sec: 0.16, retrieve: 0.12 };
+
+const STRIKE_COLOR = [251, 191, 36] as const;
+const STRIKE_DEPTH = { tablet: 210, desktop: 315 };
 
 interface ISyncStateData {
   lakeId?: string | null;
@@ -176,8 +180,8 @@ export class LakeScene implements IScene {
   private predatorEffect!: PredatorEffect;
   private fishShadow!: FishShadow;
   private birdsEffect!: BirdsEffect;
-  private dragonflyEffect!: DragonflyEffect;
-  private strikeHintGfx!: Graphics;
+  private dragonflyEffect: DragonflyEffect | null = null;
+  private strikeHint!: NineSliceSprite;
   private readonly waterArea: IWaterArea;
 
   private config: ILakeConfig;
@@ -262,8 +266,14 @@ export class LakeScene implements IScene {
     const bgLayer = new Container();
     this.fishLayer = new Container();
     this.uiLayer = new Container();
-    this.strikeHintGfx = new Graphics();
-    this.uiLayer.addChild(this.strikeHintGfx);
+    this.strikeHint = new NineSliceSprite({
+      texture: createFrameTexture(STRIKE_COLOR),
+      leftWidth: FRAME_CORNER,
+      topHeight: FRAME_CORNER,
+      rightWidth: FRAME_CORNER,
+      bottomHeight: FRAME_CORNER,
+    });
+    this.uiLayer.addChild(this.strikeHint);
     this.castAim = new CastAim(this.uiLayer, this.config);
 
     stage.addChild(bgLayer);
@@ -352,9 +362,11 @@ export class LakeScene implements IScene {
       },
       (x, y) => this.bgRenderer.getBrightness(x, y),
     );
-    this.dragonflyEffect = new DragonflyEffect(this.uiLayer, (x, y) =>
-      this.bgRenderer.addWave(x, y, 0.3),
-    );
+    if (this.config.environment.hasDragonflies) {
+      this.dragonflyEffect = new DragonflyEffect(this.uiLayer, (x, y) =>
+        this.bgRenderer.addWave(x, y, 0.3),
+      );
+    }
 
     this.hookX = W / 2;
     this.hookY = H / 2;
@@ -1187,7 +1199,7 @@ export class LakeScene implements IScene {
       canFly,
       rodTint,
     );
-    this.dragonflyEffect.update(
+    this.dragonflyEffect?.update(
       deltaTime,
       {
         width: W,
@@ -1283,8 +1295,8 @@ export class LakeScene implements IScene {
     this.predatorEffect.destroy();
     this.fishShadow.destroy();
     this.birdsEffect.destroy();
-    this.dragonflyEffect.destroy();
-    this.strikeHintGfx.destroy({ children: true });
+    this.dragonflyEffect?.destroy();
+    this.strikeHint.destroy({ texture: true, textureSource: true });
     this.castAim.destroy();
     this.bgRenderer.destroy();
     releaseBackgrounds(this.backgroundUrls);
@@ -1809,24 +1821,15 @@ export class LakeScene implements IScene {
   }
 
   private drawStrikeHint(W: number, H: number): void {
-    const scale = getRenderScale(W);
+    const depth =
+      (isTablet(W) ? STRIKE_DEPTH.tablet : STRIKE_DEPTH.desktop) *
+      getRenderScale(W) ** 2;
+    const scale = depth / FRAME_CORNER;
 
-    const baseWidth = isTablet(W) ? 120 : 180;
-    const strokeWidth = baseWidth * scale;
-
-    this.strikeHintGfx.clear();
-    this.strikeHintGfx.rect(0, 0, W, H);
-    this.strikeHintGfx.stroke({
-      color: 0xfbbf24,
-      width: strokeWidth,
-      alignment: 0,
-    });
-
-    this.strikeHintGfx.filters = [
-      new BlurFilter({ strength: (strokeWidth / 1.8) * scale }),
-    ];
-    this.strikeHintGfx.visible = false;
-    this.strikeHintGfx.alpha = 0;
+    this.strikeHint.scale.set(scale);
+    this.strikeHint.setSize(W / scale, H / scale);
+    this.strikeHint.visible = false;
+    this.strikeHint.alpha = 0;
   }
 
   private updateStrikeHint(): void {
@@ -1834,8 +1837,8 @@ export class LakeScene implements IScene {
 
     const isOverpulled = this.phase === 'reeling' && this.isOverpulled;
     const strain = isOverpulled ? this.tension.strain : 0;
-    if (isOverpulled) this.strikeHintGfx.tint = 0xff3b30;
-    else if (this.phase !== 'reeling') this.strikeHintGfx.tint = 0xffffff;
+    if (isOverpulled) this.strikeHint.tint = 0xff3b30;
+    else if (this.phase !== 'reeling') this.strikeHint.tint = 0xffffff;
 
     // On a spinning rod the strike is felt by the rod, not shown by a frame.
     const isBite = this.phase === 'bite' && !isSpinning;
@@ -1861,13 +1864,13 @@ export class LakeScene implements IScene {
       biteFlash * dimMultiplier +
       (strain > 0 ? 0.25 + strain * 0.6 : 0);
 
-    if (targetAlpha < 0.01 && this.strikeHintGfx.alpha < 0.01) {
-      this.strikeHintGfx.visible = false;
+    if (targetAlpha < 0.01 && this.strikeHint.alpha < 0.01) {
+      this.strikeHint.visible = false;
       return;
     }
 
-    this.strikeHintGfx.visible = true;
-    this.strikeHintGfx.alpha +=
-      (targetAlpha - this.strikeHintGfx.alpha) * (1 - Math.pow(0.95, dt * 60));
+    this.strikeHint.visible = true;
+    this.strikeHint.alpha +=
+      (targetAlpha - this.strikeHint.alpha) * (1 - Math.pow(0.95, dt * 60));
   }
 }

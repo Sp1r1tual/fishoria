@@ -1,7 +1,7 @@
 import { Texture, UniformGroup, type Container } from 'pixi.js';
 
 import { randomIn } from '@/game/utils/random';
-import { getRenderScale, isMobile } from '@/game/utils/ScreenUtils';
+import { isMobile } from '@/game/utils/ScreenUtils';
 
 import {
   createEffectMesh,
@@ -32,7 +32,6 @@ interface IPlace {
 }
 
 const MAX_DROPS = 14;
-const MAX_DROPS_ON_PHONE = 7;
 const DROPS_PER_SEC = 1.1;
 const RADIUS = [2.6, 8.5] as const;
 const LIFE_SEC = [3.5, 9] as const;
@@ -136,10 +135,11 @@ export class LensDrops {
     light: number,
     rig: IPlace | null,
   ): void {
-    const limit = isMobile(screen.width) ? MAX_DROPS_ON_PHONE : MAX_DROPS;
+    // On a small screen they are specks in the air, not water on a glass.
     if (
       isRaining &&
-      this.drops.length < limit &&
+      !isMobile(screen.width) &&
+      this.drops.length < MAX_DROPS &&
       Math.random() < dt * DROPS_PER_SEC
     ) {
       this.add(screen, rig);
@@ -170,8 +170,7 @@ export class LensDrops {
     this.drops.push({
       x,
       y,
-      radius:
-        (RADIUS[0] + (RADIUS[1] - RADIUS[0]) * size) * getRenderScale(width),
+      radius: RADIUS[0] + (RADIUS[1] - RADIUS[0]) * size,
       age: 0,
       life: randomIn(LIFE_SEC),
       weight: size > 0.3 ? size : 0,

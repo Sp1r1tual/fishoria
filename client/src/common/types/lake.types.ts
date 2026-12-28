@@ -68,6 +68,8 @@ export interface IEnvironmentConfig {
   fireflies?: number;
   drift?: DriftType;
   hasSeaGlow?: boolean;
+  /** They live by fresh water only. */
+  hasDragonflies?: boolean;
   birds?: readonly BirdType[];
 }
 
