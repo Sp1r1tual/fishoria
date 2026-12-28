@@ -13,8 +13,8 @@ import {
 import { createBirdTextures } from '../rendering/bird-textures';
 import { destroySpriteSheet, smoothstep } from '../rendering/sprite-sheet';
 
-const FIRST_PAUSE_SEC = [3, 9] as const;
-const PAUSE_SEC = [10, 26] as const;
+const FIRST_PAUSE_SEC = [6, 18] as const;
+const PAUSE_SEC = [28, 65] as const;
 const MAIN_KIND_CHANCE = 0.7;
 const FAR_ALPHA = 0.94;
 

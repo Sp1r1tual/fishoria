@@ -216,6 +216,30 @@ describe('the lake', () => {
     expect(count(overload.overlay)).toBe(1);
   });
 
+  it('asks before Escape takes the player home', () => {
+    store.dispatch(updateSettings({ onlineMode: false }));
+    store.dispatch(setCurrentLake(lake.id));
+    renderApp(
+      <>
+        <HUD sceneRef={sceneRef} topOnly />
+        <HUD sceneRef={sceneRef} bottomOnly />
+      </>,
+      { player },
+    );
+    const question = () => document.querySelectorAll('[role="dialog"]').length;
+    const lakeId = () => store.getState().game.currentLakeId;
+
+    pressKey('Escape');
+    expect(question()).toBe(1);
+    pressKey('Escape');
+    expect(question()).toBe(0);
+    expect(lakeId()).toBe(lake.id);
+
+    pressKey('Escape');
+    click(button(uk.hud.exit.confirm));
+    expect(lakeId()).toBeNull();
+  });
+
   it.each<[UserRole, boolean]>([
     ['PLAYER', false],
     ['MODERATOR', true],

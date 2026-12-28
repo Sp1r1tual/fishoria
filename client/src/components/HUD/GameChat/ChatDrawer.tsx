@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { IChatMessage } from '@/common/types';
@@ -35,6 +35,25 @@ export function ChatDrawer({
   const panelRef = useRef<HTMLElement>(null);
   const isShielded = useLingering(isOpen, SHIELD_MS);
   useVisibleArea(panelRef);
+
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('[aria-modal="true"]'))
+        return;
+      e.preventDefault();
+      e.stopPropagation();
+      onCloseRef.current();
+    };
+    // Capture phase, so the chat sees Escape before the lake does.
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [isOpen]);
 
   return (
     <>

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
+import { useGoBack } from '@/hooks/ui/useGoBack';
 
 import { CabinBackdrop } from '../UI/Cabin/Cabin';
 import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
@@ -20,7 +20,7 @@ import statisticsIcon from '@/assets/ui/statistics.webp';
 import styles from './Statistics.module.css';
 
 export function Statistics() {
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const { t } = useTranslation();
   const formatNumber = useFormatNumber();
   const { data: player } = usePlayerQuery();
@@ -38,7 +38,7 @@ export function Statistics() {
     <ScreenContainer
       title={t('statistics.title')}
       titleIcon={statisticsIcon}
-      onBack={() => navigate('/')}
+      onBack={goBack}
       width="lg"
       backdrop={<CabinBackdrop />}
     >

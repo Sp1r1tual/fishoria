@@ -276,6 +276,16 @@ export const getReelSeat = (rodId: string): { at: number; offset: number } => {
   return { at: length - 8, offset: radius };
 };
 
+/** A stiff rod with a fast tip, or one that bends along all of its length. */
+const TAPERS: Record<IRodLook['build'], number> = {
+  bamboo: 0.64,
+  telescopic: 0.74,
+  'two-piece': 0.78,
+};
+
+export const getRodTaper = (rodId: string): number =>
+  TAPERS[getLook(rodId).build];
+
 export const getHandleLength = (rodId: string): number =>
   getLook(rodId).handle.length;
 

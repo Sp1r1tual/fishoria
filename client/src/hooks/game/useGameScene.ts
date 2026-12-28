@@ -577,19 +577,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       exitLakeRef.current();
     });
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      if (store.getState().ui.screen !== 'game') return;
-
-      if (e.target instanceof HTMLInputElement) {
-        e.target.blur();
-        return;
-      }
-      exitLakeRef.current();
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-
     let resizeTimer: ReturnType<typeof setTimeout>;
     const debouncedResize = () => {
       clearTimeout(resizeTimer);
@@ -606,7 +593,6 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
     return () => {
       isMounted = false;
-      window.removeEventListener('keydown', handleKeyDown);
       clearTimeout(resizeTimer);
       window.removeEventListener('resize', debouncedResize);
       window.removeEventListener('orientationchange', orientationHandler);

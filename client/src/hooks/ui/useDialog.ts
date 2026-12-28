@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 
+import { holdBack } from '@/common/utils/back-guard.util';
+
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -21,6 +23,7 @@ export function useDialog<T extends HTMLElement>(
 
     const id = Symbol('dialog');
     openDialogs.push(id);
+    const releaseBack = holdBack();
     const previous = document.activeElement as HTMLElement | null;
     ref.current?.focus({ preventScroll: true });
 
@@ -29,8 +32,8 @@ export function useDialog<T extends HTMLElement>(
       const node = ref.current;
 
       if (e.key === 'Escape') {
-        // Also without `onClose`: Escape leaves the lake, and the fish in the
-        // catch dialog would be lost.
+        // Also without `onClose`: on a lake Escape asks to leave it, and the
+        // fish in the catch dialog waits for an answer.
         e.preventDefault();
         e.stopPropagation();
         onCloseRef.current?.();
@@ -64,6 +67,7 @@ export function useDialog<T extends HTMLElement>(
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown, true);
+      releaseBack();
       openDialogs.splice(openDialogs.indexOf(id), 1);
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };

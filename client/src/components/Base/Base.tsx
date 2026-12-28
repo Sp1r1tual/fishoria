@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+
+import { useGoBack } from '@/hooks/ui/useGoBack';
 
 import { CabinBackdrop } from '../UI/Cabin/Cabin';
 import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
@@ -19,7 +20,7 @@ type RoomType = keyof typeof ROOMS;
 const ROOM_IDS = Object.keys(ROOMS) as RoomType[];
 
 export function Base() {
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const { t } = useTranslation();
   const [room, setRoom] = useState<RoomType>('hall');
   const Room = ROOMS[room];
@@ -28,7 +29,7 @@ export function Base() {
     <ScreenContainer
       title={t('base.title')}
       titleIcon={homeIcon}
-      onBack={() => navigate('/')}
+      onBack={goBack}
       width="lg"
       className={styles.house}
       backdrop={<CabinBackdrop />}

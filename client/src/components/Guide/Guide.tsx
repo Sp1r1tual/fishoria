@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+
+import { useGoBack } from '@/hooks/ui/useGoBack';
 
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
@@ -15,7 +16,7 @@ import guideIcon from '@/assets/ui/guide.webp';
 import styles from './Guide.module.css';
 
 export function Guide() {
-  const navigate = useNavigate();
+  const goBack = useGoBack('/help');
   const { t } = useTranslation();
   const [selectedLake, setSelectedLake] = useState<string>('all');
   const allFish = Object.values(FISH_SPECIES);
@@ -44,7 +45,7 @@ export function Guide() {
     <ScreenContainer
       title={t('guide.title')}
       titleIcon={guideIcon}
-      onBack={() => navigate('/help')}
+      onBack={goBack}
       width="md"
     >
       <div>

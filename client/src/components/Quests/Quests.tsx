@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+
+import { useGoBack } from '@/hooks/ui/useGoBack';
 
 import type { IPlayerQuest } from '@/common/types/player.types';
 
@@ -20,7 +21,7 @@ import styles from './Quests.module.css';
 const isReady = (pq: IPlayerQuest) => pq.isCompleted && !pq.isClaimed;
 
 export function Quests() {
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const { t } = useTranslation();
   const [openQuestId, setOpenQuestId] = useState<string | null>(null);
 
@@ -55,7 +56,7 @@ export function Quests() {
     <ScreenContainer
       title={t('quests.title')}
       titleIcon={questsIcon}
-      onBack={() => navigate('/')}
+      onBack={goBack}
       width="lg"
     >
       {isLoading ? (

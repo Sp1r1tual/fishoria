@@ -14,6 +14,7 @@ import {
   type EffectMeshType,
 } from '../rendering/effect-mesh';
 import { smoothstep } from '../rendering/sprite-sheet';
+import { QUIET_PLACE } from './quiet-place';
 
 /** They light up at dusk and go to sleep before dawn. */
 const DUSK = { from: 20.9, to: 22 };
@@ -44,6 +45,7 @@ const FLOCKS: readonly IFlock[] = [
 
 const vertex = `
 ${QUAD_VERTEX}
+${QUIET_PLACE}
 in vec4 aHome; // place, height over the water, size
 in vec4 aOwn;  // four chances
 out vec2 vPoint;
@@ -74,7 +76,7 @@ void main(void) {
   float beat = fract(time / (1.9 + 2.6 * aOwn.x) + aOwn.z);
   float flash = smoothstep(0.0, 0.08, beat) * (1.0 - smoothstep(0.12, 0.62, beat));
   float mood = smoothstep(-0.5, 0.1, sin(time * 0.09 + aOwn.w * 50.0));
-  vLight = flash * mood * (0.65 + 0.35 * aOwn.y);
+  vLight = flash * mood * (0.65 + 0.35 * aOwn.y) * getAway(place);
 
   vPoint = aCorner;
   vBlur = smoothstep(0.7, 1.1, aHome.y);
@@ -101,8 +103,9 @@ void main(void) {
   float core = 1.0 - smoothstep(0.06, 0.2, away);
   // Close to the eyes it is only a soft round spot.
   float spot = (1.0 - smoothstep(0.2, 0.62, away)) * 0.24;
-  vec3 color = vec3(0.62, 0.86, 0.16) * halo * mix(0.6, 0.1, vBlur) +
-    mix(vec3(1.0, 1.0, 0.7) * core, vec3(0.78, 0.95, 0.3) * spot, vBlur);
+  // Warm ones: green is the light on the tip of the float.
+  vec3 color = vec3(0.92, 0.66, 0.14) * halo * mix(0.55, 0.1, vBlur) +
+    mix(vec3(1.0, 0.92, 0.62) * core, vec3(0.95, 0.76, 0.28) * spot, vBlur);
   // Without opacity the light is added to what is behind it.
   finalColor = vec4(color * vLight, 0.0);
 }
@@ -147,6 +150,7 @@ export class FirefliesEffect {
     water: Container,
     amount: number,
     width: number,
+    quiet: UniformGroup,
   ) {
     const homes = createSwarm(amount * (isMobile(width) ? PHONE_SHARE : 1));
     const attributes = {
@@ -168,7 +172,7 @@ export class FirefliesEffect {
             'fireflies',
             createQuads(attributes),
             { vertex, fragment },
-            { uniforms },
+            { uniforms, quiet },
           ),
         )
       : [];

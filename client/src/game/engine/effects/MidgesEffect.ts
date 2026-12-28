@@ -13,6 +13,7 @@ import {
   type EffectMeshType,
 } from '../rendering/effect-mesh';
 import { smoothstep } from '../rendering/sprite-sheet';
+import { QUIET_PLACE } from './quiet-place';
 
 const EVENING = { comes: 17.8, dances: 19, leaves: 20.8, gone: 21.5 };
 const WEATHER: Record<WeatherType, number> = { clear: 1, cloudy: 0.5, rain: 0 };
@@ -38,6 +39,7 @@ const SWARMS_ON_PHONE = 3;
 
 const vertex = `
 ${QUAD_VERTEX}
+${QUIET_PLACE}
 in vec4 aSwarm; // place, half of its width and height
 in vec4 aOwn;   // place in the swarm, two chances
 out vec2 vPoint;
@@ -77,9 +79,9 @@ void main(void) {
   vBlur = close;
   vPoint = aCorner;
   vShine = whole * (0.55 + 0.45 * sin(time * (0.8 + pace) + own * 3.0)) *
-    mix(0.6 + 0.4 * aOwn.w, 0.3, close);
+    mix(0.6 + 0.4 * aOwn.w, 0.3, close) * getAway(place);
   float size = (0.75 + 0.6 * aOwn.w * aOwn.w + 1.5 * close) * scale + 0.3;
-  gl_Position = fract(aOwn.w * 17.0) < uLook.x && whole > 0.01
+  gl_Position = fract(aOwn.w * 17.0) < uLook.x && whole > 0.01 && vShine > 0.01
     ? toScreen(place + aCorner * vec2(1.25, 1.0) * size)
     : HIDDEN;
 }
@@ -121,7 +123,7 @@ export class MidgesEffect {
   private time = Math.random() * 500;
   private screen = { width: 1, height: 1, shoreY: 1 };
 
-  constructor(parent: Container, width: number) {
+  constructor(parent: Container, width: number, quiet: UniformGroup) {
     const swarms = isMobile(width) ? SWARMS.slice(0, SWARMS_ON_PHONE) : SWARMS;
     const midges = swarms.flatMap((swarm) =>
       Array.from({ length: swarm.count }, () => swarm),
@@ -138,7 +140,7 @@ export class MidgesEffect {
         aOwn: midges.map(() => [...pickPlace(), Math.random(), Math.random()]),
       }),
       { vertex, fragment },
-      { uniforms: this.uniforms },
+      { uniforms: this.uniforms, quiet },
     );
     parent.addChild(this.mesh);
   }

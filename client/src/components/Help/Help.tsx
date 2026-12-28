@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 import { usePageTurn } from '@/hooks/ui/usePageTurn';
+import { useGoBack } from '@/hooks/ui/useGoBack';
 import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
 
 import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
@@ -21,6 +22,7 @@ import styles from './Help.module.css';
 
 export function Help() {
   const navigate = useNavigate();
+  const goBack = useGoBack();
   const { t } = useTranslation();
   const isWide = useMediaQuery('(min-width: 700px)');
 
@@ -85,7 +87,7 @@ export function Help() {
     <ScreenContainer
       title={t('help.title')}
       titleIcon={helpIcon}
-      onBack={() => navigate('/')}
+      onBack={goBack}
       width="lg"
     >
       <div className={styles.content}>

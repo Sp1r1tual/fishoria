@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 import type { GearItemType, IGadgetConfig } from '@/common/types';
 
 import { useShop } from '@/hooks/game/useShop';
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
+import { useGoBack } from '@/hooks/ui/useGoBack';
 
 import { ConfirmChoiceModal } from '../UI/modals/ConfirmChoiceModal/ConfirmChoiceModal';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
@@ -55,7 +55,7 @@ const GEAR_TABS: Partial<
 };
 
 export function Shop() {
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const { t } = useTranslation();
   const formatNumber = useFormatNumber();
   const [activeTab, setActiveTab] = useState<TabType>('bait');
@@ -82,7 +82,7 @@ export function Shop() {
       <ScreenContainer
         title={t('shop.title')}
         titleIcon={shopIcon}
-        onBack={() => navigate('/')}
+        onBack={goBack}
         width="lg"
         headerExtra={
           <div className={styles['shop__balance']}>

@@ -2,12 +2,15 @@ import type { Container } from 'pixi.js';
 
 import type { IEnvironmentConfig, WeatherType } from '@/common/types';
 
+import { getRenderScale } from '@/game/utils/ScreenUtils';
+
 import type { BackgroundRenderer } from '../rendering/BackgroundRenderer';
 import { toLight } from '../rendering/effect-mesh';
 import { DriftEffect } from './DriftEffect';
 import { FirefliesEffect } from './FirefliesEffect';
 import { MidgesEffect } from './MidgesEffect';
 import { NightSky } from './NightSky';
+import { QuietPlace } from './quiet-place';
 import { RainEffect } from './RainEffect';
 import { StridersEffect } from './StridersEffect';
 
@@ -23,6 +26,7 @@ const LEAF_WAVE = 0.16;
 /** All that falls, flies and shines around a lake, in the game and the menu. */
 export class LakeNature {
   private readonly background: BackgroundRenderer;
+  private readonly quiet = new QuietPlace();
   private readonly nightSky: NightSky;
   private readonly rain: RainEffect;
   private readonly fireflies: FirefliesEffect | null = null;
@@ -42,19 +46,32 @@ export class LakeNature {
     this.background = background;
     this.width = width;
     const { reflections } = background;
+    const quiet = this.quiet.uniforms;
     this.nightSky = new NightSky(far, reflections, sky);
-    this.rain = new RainEffect(far, width, rainScale, background.nearBank);
+    this.rain = new RainEffect(
+      far,
+      width,
+      rainScale,
+      background.nearBank,
+      quiet,
+    );
     if (drift) {
       // Leaves lie only on still water, and only there striders live.
-      this.striders = new StridersEffect(near, width);
+      this.striders = new StridersEffect(near, width, quiet);
       this.drift = new DriftEffect(near, drift, width, (x, y) => {
         if (drift === 'leaves') background.addWave(x, y, LEAF_WAVE);
       });
     }
     if (fireflies) {
-      this.fireflies = new FirefliesEffect(near, reflections, fireflies, width);
+      this.fireflies = new FirefliesEffect(
+        near,
+        reflections,
+        fireflies,
+        width,
+        quiet,
+      );
       // Midges like the same places: by the grass.
-      this.midges = new MidgesEffect(near, width);
+      this.midges = new MidgesEffect(near, width, quiet);
     }
   }
 
@@ -71,7 +88,7 @@ export class LakeNature {
     this.drift?.clear();
   }
 
-  /** `rig` is what must not be covered by a leaf. */
+  /** `rig` is what nothing must cover or disturb. */
   update(
     dt: number,
     hour: number,
@@ -80,6 +97,7 @@ export class LakeNature {
   ): void {
     const { nightShare, rodTint, shoreY } = this.background;
     const isRaining = weather === 'rain';
+    this.quiet.update(dt, rig, getRenderScale(this.width));
     this.nightSky.update(dt, nightShare, weather === 'clear');
     this.rain.update(dt, isRaining, rodTint);
     this.fireflies?.update(dt, hour, weather);

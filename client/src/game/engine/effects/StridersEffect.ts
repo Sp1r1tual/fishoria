@@ -14,6 +14,7 @@ import {
   type EffectMeshType,
 } from '../rendering/effect-mesh';
 import { smoothstep } from '../rendering/sprite-sheet';
+import { QUIET_PLACE } from './quiet-place';
 
 const DAY = { comes: 8, all: 9.5, leaves: 18, gone: 19.5 };
 const WEATHER: Record<WeatherType, number> = { clear: 1, cloudy: 0.6, rain: 0 };
@@ -28,6 +29,7 @@ const FAMILY_REACH = 0.07;
 
 const vertex = `
 ${QUAD_VERTEX}
+${QUIET_PLACE}
 in vec4 aHome; // place, two chances
 out vec2 vPoint;
 out vec2 vWay;
@@ -58,7 +60,8 @@ void main(void) {
 
   vWay = normalize(to - from + 0.001);
   vRing = share;
-  vSeen = smoothstep(aHome.w * 0.9, aHome.w * 0.9 + 0.1, uLook.x);
+  vSeen = smoothstep(aHome.w * 0.9, aHome.w * 0.9 + 0.1, uLook.x) *
+    getAway(place);
   vPoint = aCorner;
   // About half of a pixel in the shares of the square.
   vSoft = 1.3 / (12.0 * scale);
@@ -141,14 +144,14 @@ export class StridersEffect {
   private share: number | null = null;
   private screen = { width: 1, height: 1, shoreY: 1 };
 
-  constructor(parent: Container, width: number) {
+  constructor(parent: Container, width: number, quiet: UniformGroup) {
     this.mesh = createEffectMesh(
       'striders',
       createQuads({
         aHome: createHomes(isMobile(width) ? FAMILIES_ON_PHONE : FAMILIES),
       }),
       { vertex, fragment },
-      { uniforms: this.uniforms },
+      { uniforms: this.uniforms, quiet },
     );
     parent.addChild(this.mesh);
   }

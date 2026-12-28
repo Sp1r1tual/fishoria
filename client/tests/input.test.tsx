@@ -31,7 +31,6 @@ describe('InputHandler', () => {
     reelStop: vi.fn(),
     relaxStart: vi.fn(),
     relaxStop: vi.fn(),
-    reset: vi.fn(),
   };
 
   beforeEach(() => {
@@ -49,7 +48,6 @@ describe('InputHandler', () => {
       on.reelStop,
       on.relaxStart,
       on.relaxStop,
-      on.reset,
       vi.fn(),
       vi.fn(),
       () => phase,

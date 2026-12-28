@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
 import { useGameAudio } from '@/hooks/audio/useGameAudio';
@@ -13,6 +12,7 @@ import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
 
 import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
+import { useGoBack } from '@/hooks/ui/useGoBack';
 import { navigateTo, addToast } from '@/store/slices/uiSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useSellMutation } from '@/queries/shop.queries';
@@ -28,7 +28,7 @@ import styles from './Inventory.module.css';
 
 export function Inventory({ isModal = false }: { isModal?: boolean }) {
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const { data: player } = usePlayerQuery();
   const sellMutation = useSellMutation();
 
@@ -54,7 +54,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
     if (isModal) {
       dispatch(navigateTo('game'));
     } else {
-      navigate('/');
+      goBack();
     }
   };
 

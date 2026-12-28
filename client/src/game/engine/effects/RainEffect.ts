@@ -12,6 +12,7 @@ import {
   uniform,
   type EffectMeshType,
 } from '../rendering/effect-mesh';
+import { QUIET_PLACE } from './quiet-place';
 
 const DROPS = { small: 280, big: 620 };
 /** These fall right before the eyes, nearer than any water that is seen. */
@@ -32,6 +33,7 @@ const PARTS = [0, 1, 2];
  */
 const vertex = `
 ${QUAD_VERTEX}
+${QUIET_PLACE}
 in vec4 aSeed; // distance, order of coming, place, moment
 in float aPart;
 out vec2 vPoint;
@@ -88,13 +90,14 @@ void main(void) {
     float radius = mix(3.0, 24.0, near) * scale * (0.15 + 0.85 * sqrt(after));
     place = hit + aCorner * radius * vec2(1.0, 0.32 + 0.15 * near);
     vAge = after;
-    vAlpha = (1.0 - after) * (1.0 - after) * mix(0.5, 0.8, near);
+    vAlpha = (1.0 - after) * (1.0 - after) * mix(0.4, 0.62, near) *
+      mix(0.2, 1.0, getAway(hit));
   } else {
     vAge = after * life / (0.16 + 0.12 * vOwn);
     isSeen = isSeen && after > 0.0 && vAge < 1.0 && near > 0.12 && isOnWater;
     float height = mix(5.0, 20.0, near) * scale * (0.45 + 0.75 * vOwn);
     place = hit + vec2(aCorner.x * 0.36, aCorner.y * 0.5 - 0.5) * height;
-    vAlpha = 0.72;
+    vAlpha = 0.55 * getAway(hit);
   }
 
   vPoint = aCorner;
@@ -170,6 +173,7 @@ export class RainEffect {
     width: number,
     scale: number,
     nearBank: number[],
+    quiet: UniformGroup,
   ) {
     this.uniforms.uniforms.uBank.set(nearBank);
     this.scale = scale;
@@ -181,7 +185,7 @@ export class RainEffect {
         aPart: drops.flatMap(() => PARTS.map((part) => [part])),
       }),
       { vertex, fragment },
-      { uniforms: this.uniforms },
+      { uniforms: this.uniforms, quiet },
     );
     this.mesh.visible = false;
     parent.addChild(this.mesh);

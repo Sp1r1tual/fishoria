@@ -33,7 +33,6 @@ export class InputHandler {
     onReelingStop: () => void,
     onRelaxStart: () => void,
     onRelaxStop: () => void,
-    onReset: () => void,
     onToggleDebug: () => void,
     onSpeedChange: (speed: 1 | 2 | 3) => void,
     getPhase: () => GamePhaseType,
@@ -117,7 +116,6 @@ export class InputHandler {
       if (e.code === 'Digit1') onSpeedChange(1);
       if (e.code === 'Digit2') onSpeedChange(2);
       if (e.code === 'Digit3') onSpeedChange(3);
-      if (e.code === 'Escape') onReset();
     };
 
     this.keyUpBound = (e: KeyboardEvent) => {

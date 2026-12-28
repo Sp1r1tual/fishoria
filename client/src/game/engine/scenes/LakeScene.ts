@@ -93,6 +93,7 @@ import {
 } from '@/common/configs/game';
 
 const ROD_GLIDE_PER_SEC = 12;
+const BUBBLES_OFF_RIG = 130;
 
 const CAST_WAVES = [
   [0, 1],
@@ -381,7 +382,6 @@ export class LakeScene implements IScene {
       () => {
         this.playerRelaxing = false;
       },
-      () => this.resetCast(),
       () => this.toggleDebug(),
       (speedIdx) => {
         const levels: RetrieveSpeedType[] = ['slow', 'normal', 'fast'];
@@ -559,7 +559,13 @@ export class LakeScene implements IScene {
       this.flushGearWear();
       const shouldAbort = this.callbacks.onResetCast?.(this.phase);
       const isSnagged = this.resetCast(true);
-      if (shouldAbort || isSnagged) return;
+      if (isSnagged) return;
+      if (shouldAbort) {
+        // The bait is gone and the rod is out of the water: the HUD must know,
+        // or it would not let another bait be picked.
+        this.callbacks.onPhaseChange(this.phase);
+        return;
+      }
     } else {
       this.resetCast(true);
     }
@@ -1010,11 +1016,17 @@ export class LakeScene implements IScene {
     }
 
     const isRaining = this.weather === 'rain';
-    const ambientRate = isRaining ? 12.0 : 0.7;
+    const ambientRate = isRaining ? 5 : 0.3;
 
     if (Math.random() < deltaTime * ambientRate) {
       const pos = this.sectorSystem.getRandomAllowedPosition();
-      if (pos) {
+      // Bubbles by the float say that a fish digs there.
+      const isByRig =
+        pos &&
+        isCast &&
+        Math.hypot(pos.x * W - this.hookX, pos.y * H - this.hookY) <
+          BUBBLES_OFF_RIG * getRenderScale(W);
+      if (pos && !isByRig) {
         const spawnX = pos.x * W;
         const spawnY = pos.y * H;
 
@@ -1099,7 +1111,6 @@ export class LakeScene implements IScene {
       hookX: this.hookX,
       hookY: this.hookY,
       castX: this.castX,
-      castY: this.castY,
       floatKnot: isFloatOut ? this.float.knot : null,
       canvasWidth: W,
       canvasHeight: H,
@@ -1144,7 +1155,6 @@ export class LakeScene implements IScene {
       this.rodBaseX,
       rodVisuals.baseY,
       isCast ? rodVisuals.aimX : this.rodBaseX,
-      rodVisuals.aimY,
       rodVisuals.lineTargetX,
       rodVisuals.lineTargetY,
       this.smoothedTension,
@@ -1187,6 +1197,7 @@ export class LakeScene implements IScene {
         scale: getRenderScale(W),
         canFly,
         isCalm: isRodCalm && this.hookConfig?.rigType !== 'spinning',
+        rigX: this.phase === 'idle' ? null : this.hookX,
       },
       rodTint,
     );

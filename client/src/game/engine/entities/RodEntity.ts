@@ -8,11 +8,13 @@ import {
   getHandleLength,
   getReelSeat,
   getRodGuides,
+  getRodTaper,
   ROD_HALF_WIDTH,
   ROD_LENGTH,
 } from '../rendering/rod-textures';
 import { createStripIndices } from '../rendering/strip';
 import { LineRope } from './LineRope';
+import { BEND_PIECES, RodBend } from './RodBend';
 
 const LINE_WARN_TENSION = 0.55;
 const LINE_CRITICAL_TENSION = 0.8;
@@ -27,8 +29,7 @@ const MAX_LINE_POINTS = 32;
 const towardsWhite = (tint: number): number =>
   ((tint >> 1) & 0x7f7f7f) + 0x808080;
 
-const BLANK_PIECES = 20;
-const ROWS = BLANK_PIECES + 2;
+const ROWS = BEND_PIECES + 2;
 /** The butt stays under the edge of the scene when the rod leans over. */
 const HIDDEN_BUTT = 1.5 * ROD_HALF_WIDTH;
 
@@ -54,6 +55,7 @@ export class RodEntity {
   private readonly guideLine: LineRibbon;
   private readonly castLine: LineRibbon;
   private readonly rope: LineRope;
+  private readonly bend = new RodBend();
   private readonly getBrightness: BrightnessType;
   private rodId: string | null = null;
   private handleLength = 0;
@@ -64,7 +66,6 @@ export class RodEntity {
   hookX = 400;
   hookY = 300;
   aimX = 400;
-  aimY = 300;
   tension = 0;
   lineSlack = 0;
   isCast = false;
@@ -84,6 +85,7 @@ export class RodEntity {
     if (rodId === this.rodId) return;
     this.rodId = rodId;
     this.handleLength = getHandleLength(rodId);
+    this.bend.setModel(ROD_LENGTH, this.handleLength, getRodTaper(rodId));
     this.linePlaces = [getReelSeat(rodId), ...getRodGuides(rodId)];
     this.guidePoints = this.linePlaces.map(() => ({ x: 0, y: 0 }));
 
@@ -118,7 +120,6 @@ export class RodEntity {
     baseX: number,
     baseY: number,
     aimX: number,
-    aimY: number,
     lineX: number,
     lineY: number,
     rodTension: number,
@@ -129,7 +130,6 @@ export class RodEntity {
     this.baseX = baseX;
     this.baseY = baseY;
     this.aimX = aimX;
-    this.aimY = aimY;
     this.hookX = lineX;
     this.hookY = lineY;
     this.tension = rodTension;
@@ -138,7 +138,15 @@ export class RodEntity {
     this.scale = scale;
 
     if (!this.rodId) return;
-    this.bendRod();
+    this.bend.update(dt, {
+      baseX,
+      baseY,
+      hookX: isCast ? lineX : baseX,
+      hookY: lineY,
+      tension: rodTension,
+      scale,
+    });
+    this.placeRod();
     this.drawLine(dt);
   }
 
@@ -150,24 +158,17 @@ export class RodEntity {
   private lineLight: [number, number, number] = [1, 1, 1];
 
   public get tipX(): number {
-    const dx = this.aimX - this.baseX;
-    const lean = Math.min(Math.abs(dx) * 0.1, 40 * this.scale);
-    const dir = dx > 0 ? 1 : -1;
-    const flex = this.tension * 70 * this.scale;
-    return this.baseX + lean * dir + dir * flex;
+    return this.bend.nodes[BEND_PIECES].x;
   }
 
   public get tipY(): number {
-    const length = 280 * this.scale;
-    const dy = this.aimY - this.baseY;
-    const vOffset = Math.max(-40, Math.min(40, dy * 0.05)) * this.scale;
-    return this.baseY - length + this.tension * 80 * this.scale + vOffset;
+    return this.bend.nodes[BEND_PIECES].y;
   }
 
   private getRowPlace(row: number): number {
     if (row === 0) return 0;
     const blank = ROD_LENGTH - this.handleLength;
-    return this.handleLength + (blank * (row - 1)) / BLANK_PIECES;
+    return this.handleLength + (blank * (row - 1)) / BEND_PIECES;
   }
 
   private placeOnRod(
@@ -175,36 +176,38 @@ export class RodEntity {
     offset: number,
     out: { x: number; y: number },
   ): void {
+    const { nodes } = this.bend;
+    const { handleLength } = this;
+    // The handle goes from the butt to the first node.
+    const along =
+      ((at - handleLength) / (ROD_LENGTH - handleLength)) * BEND_PIECES;
+    const i = Math.max(0, Math.min(BEND_PIECES - 1, Math.floor(along)));
+    const [from, to] =
+      at < handleLength
+        ? [{ ...nodes[0], x: this.baseX, y: this.baseY }, nodes[0]]
+        : [nodes[i], nodes[i + 1]];
+    const share = at < handleLength ? at / handleLength : along - i;
+    const mix = (a: number, b: number) => a + (b - a) * share;
+
     const dir = this.aimX >= this.baseX ? 1 : -1;
-    const dx = this.tipX - this.baseX;
-    const dy = this.tipY - this.baseY;
-    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
-    const handle = (this.handleLength * this.scale) / dist;
-
-    let along: number;
-    let bend = 0;
-    let bendSlope = 0;
-    if (at <= this.handleLength) {
-      along = (at / this.handleLength) * handle;
-    } else {
-      const t = (at - this.handleLength) / (ROD_LENGTH - this.handleLength);
-      const pull = this.tension * 85 * this.scale * dir;
-      along = handle + (1 - handle) * t;
-      bend = Math.pow(t, 4) * pull;
-      bendSlope = (4 * Math.pow(t, 3) * pull) / (1 - handle);
-    }
-
-    const slopeX = dx + bendSlope;
-    const length = Math.sqrt(slopeX * slopeX + dy * dy) || 1;
     // On a small screen a rod would be thinner than the eye can follow.
-    const side = (offset * Math.sqrt(this.scale) * dir) / length;
-    out.x = this.baseX + dx * along + bend - dy * side;
-    out.y = this.baseY + dy * along + slopeX * side;
+    const side = offset * Math.sqrt(this.scale) * dir;
+    out.x = mix(from.x, to.x) + mix(from.acrossX, to.acrossX) * side;
+    out.y = mix(from.y, to.y) + mix(from.acrossY, to.acrossY) * side;
+  }
+
+  /** In a tight bend a wide shade would be folded: it gets narrower there. */
+  private getShadeRoom(row: number): number {
+    const { nodes } = this.bend;
+    let curve = 0;
+    for (let i = Math.max(0, row - 3); i <= Math.min(BEND_PIECES, row + 1); i++)
+      curve = Math.max(curve, nodes[i].curve);
+    return 1 / Math.max(1, curve * ROD_HALF_WIDTH * Math.sqrt(this.scale));
   }
 
   private readonly edge = { x: 0, y: 0 };
 
-  private bendRod(): void {
+  private placeRod(): void {
     const positions = this.mesh.geometry.getBuffer('aPosition');
     const shades = this.shade.geometry.getBuffer('aPosition');
     const { edge } = this;
@@ -214,9 +217,11 @@ export class RodEntity {
         this.placeOnRod(at, offset, edge);
         positions.data[row * 4 + i * 2] = edge.x;
         positions.data[row * 4 + i * 2 + 1] = edge.y;
+        this.placeOnRod(at, offset * this.getShadeRoom(row), edge);
+        shades.data[row * 4 + i * 2] = edge.x;
+        shades.data[row * 4 + i * 2 + 1] = edge.y;
       });
     }
-    shades.data.set(positions.data);
 
     this.linePlaces.forEach(({ at, offset }, i) =>
       this.placeOnRod(at, offset, this.guidePoints[i]),

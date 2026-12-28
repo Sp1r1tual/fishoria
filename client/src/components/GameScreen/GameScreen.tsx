@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useIsPortrait } from '@/hooks/ui/useIsPortrait';
@@ -13,6 +14,8 @@ import { PortraitOverlay } from '@/components/GameCanvas/PortraitOverlay';
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { navigateTo } from '@/store/slices/uiSlice';
 
+import { holdBack } from '@/common/utils/back-guard.util';
+
 export function GameScreen() {
   const dispatch = useAppDispatch();
   const screen = useAppSelector((s) => s.ui.screen);
@@ -21,6 +24,18 @@ export function GameScreen() {
 
   const isGameActive =
     screen === 'game' || screen === 'inventory' || screen === 'gear';
+
+  const isMenu = screen === 'mainMenu';
+  useEffect(() => (isMenu ? undefined : holdBack()), [isMenu]);
+
+  useEffect(() => {
+    if (screen !== 'lakeSelect') return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') dispatch(navigateTo('mainMenu'));
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [screen, dispatch]);
 
   return (
     <>

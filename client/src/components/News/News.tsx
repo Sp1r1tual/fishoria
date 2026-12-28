@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
 
 import { useNewsState } from '@/hooks/game/useNewsState';
+import { useGoBack } from '@/hooks/ui/useGoBack';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
@@ -17,7 +17,7 @@ import styles from './News.module.css';
 
 export function News() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const {
     news,
     isLoading,
@@ -35,7 +35,7 @@ export function News() {
     <ScreenContainer
       title={t('news.title')}
       titleIcon={newsIcon}
-      onBack={() => navigate('/')}
+      onBack={goBack}
       width="lg"
       headerExtra={
         hasUnread ? (

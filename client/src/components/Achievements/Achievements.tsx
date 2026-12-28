@@ -1,5 +1,6 @@
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+
+import { useGoBack } from '@/hooks/ui/useGoBack';
 
 import { CabinBackdrop, CabinWall } from '../UI/Cabin/Cabin';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
@@ -16,7 +17,7 @@ import achievementsIcon from '@/assets/ui/achievements.webp';
 import styles from './Achievements.module.css';
 
 export function Achievements() {
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const { t } = useTranslation();
 
   const {
@@ -49,7 +50,7 @@ export function Achievements() {
     <ScreenContainer
       title={t('achievements.title')}
       titleIcon={achievementsIcon}
-      onBack={() => navigate('/')}
+      onBack={goBack}
       width="lg"
       backdrop={<CabinBackdrop />}
     >

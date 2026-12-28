@@ -166,6 +166,13 @@
   }
 }
 
+/* Else the last button goes over the edge of a small phone. */
+@media (max-width: 700px) {
+  .hud__bottom-bar {
+    gap: 12px;
+  }
+}
+
 @media (max-width: 600px) {
   .hud {
     --hud-debug-space: 8px;
@@ -268,9 +275,10 @@
 }
 
 @media (max-width: 1080px) {
+  /* Beside the scale of the depth of a lure. */
   .hud__legend-container {
-    bottom: calc(120px + var(--safe-bottom));
-    right: calc(30px + var(--safe-right));
+    bottom: calc(76px + var(--safe-bottom));
+    right: calc(60px + var(--safe-right));
   }
   .hud__debug-btn {
     width: 22px;

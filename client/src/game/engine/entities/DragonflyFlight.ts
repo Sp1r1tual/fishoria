@@ -2,8 +2,8 @@ import { randomIn } from '@/game/utils/random';
 
 import { BEAT_FRAMES, REST_FRAMES } from '../rendering/dragonfly-textures';
 
-const FIRST_PAUSE_SEC = [6, 18] as const;
-const PAUSE_SEC = [15, 40] as const;
+const FIRST_PAUSE_SEC = [20, 50] as const;
+const PAUSE_SEC = [50, 110] as const;
 const HOVER_SEC = [0.25, 1.1] as const;
 const PERCH_SEC = [8, 24] as const;
 const STAY_CHANCE = 0.4;
@@ -13,6 +13,8 @@ const DART_SPEED = 430;
 const ESCAPE_SPEED = 620;
 const DART_SEC = { min: 0.16, max: 1.6 };
 const OVER_WATER = 16;
+/** It does not touch the water by the float: that would look like a bite. */
+const OFF_RIG = { from: 130, to: [70, 210] } as const;
 const SHAKE_SPEED = 260;
 
 const BEAT_FRAMES_PER_SEC = 40;
@@ -30,6 +32,8 @@ export interface IDragonflyScene {
   scale: number;
   canFly: boolean;
   isCalm: boolean;
+  /** Where the float is, or the lure. */
+  rigX: number | null;
 }
 
 interface IStep {
@@ -122,6 +126,7 @@ export class DragonflyFlight {
     tipX,
     tipY,
     scale,
+    rigX,
   }: IDragonflyScene): void {
     const near = (range: number) =>
       Math.max(
@@ -138,9 +143,13 @@ export class DragonflyFlight {
 
     if (Math.random() < WATER_VISIT_CHANCE) {
       let x = near(220);
+      const isByRig =
+        rigX !== null && Math.abs(x - rigX) < OFF_RIG.from * scale;
+      const away = rigX !== null && rigX > tipX ? -1 : 1;
+      if (isByRig) x = tipX + away * randomIn(OFF_RIG.to) * scale;
       const y = shoreY + (height - shoreY) * randomIn([0.25, 0.5]);
       const over = y - OVER_WATER * scale;
-      const way = Math.random() < 0.5 ? 1 : -1;
+      const way = isByRig ? away : Math.random() < 0.5 ? 1 : -1;
       const touches = Math.ceil(Math.random() * 3);
       this.steps.push({ kind: 'hover', x, y: over });
       for (let i = 0; i < touches; i++) {

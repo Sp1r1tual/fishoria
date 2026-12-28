@@ -1,6 +1,6 @@
-import { useCallback } from 'react';
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+
+import { useGoBack } from '@/hooks/ui/useGoBack';
 
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { LocalizationSection } from './LocalizationSection';
@@ -16,18 +16,14 @@ import settingsIcon from '@/assets/ui/settings.webp';
 import styles from './Settings.module.css';
 
 export function Settings() {
-  const navigate = useNavigate();
+  const goBack = useGoBack();
   const { t } = useTranslation();
-
-  const handleBackClick = useCallback(() => {
-    navigate('/');
-  }, [navigate]);
 
   return (
     <ScreenContainer
       title={t('settings.title')}
       titleIcon={settingsIcon}
-      onBack={handleBackClick}
+      onBack={goBack}
       width="lg"
     >
       <div className={styles.columns}>

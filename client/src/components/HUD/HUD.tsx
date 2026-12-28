@@ -1,6 +1,12 @@
-import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import { lazy, Suspense, useState, useEffect, useCallback } from 'react';
+import {
+  lazy,
+  Suspense,
+  useState,
+  useEffect,
+  useCallback,
+  useRef,
+} from 'react';
 
 import type { IOwnedGearItem } from '@/common/types';
 
@@ -62,7 +68,6 @@ export function HUD({
   isEchoSounderActive = false,
   isLoading = false,
 }: IHUDProps) {
-  const navigate = useNavigate();
   const { t } = useTranslation();
   const { data: player } = usePlayerQuery();
 
@@ -111,10 +116,24 @@ export function HUD({
 
   const [isExitAsked, setIsExitAsked] = useState(false);
 
-  const handleExit = () => {
-    exitLake();
-    navigate('/');
-  };
+  /** A lake that is still loading has nothing to lose. */
+  const askToExit = isLoading ? exitLake : () => setIsExitAsked(true);
+  const askToExitRef = useRef(askToExit);
+  useEffect(() => {
+    askToExitRef.current = askToExit;
+  });
+
+  // An open window or list takes the key first: it closes instead.
+  useEffect(() => {
+    if (bottomOnly) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (e.target instanceof HTMLInputElement) e.target.blur();
+      else askToExitRef.current();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [bottomOnly]);
 
   const handleToggleEchoSounder = useCallback(() => {
     sceneRef.current?.toggleEchoSounder();
@@ -205,7 +224,7 @@ export function HUD({
                   variant="glass"
                   size="sm"
                   isSquare={true}
-                  onClick={isLoading ? handleExit : () => setIsExitAsked(true)}
+                  onClick={askToExit}
                   title={t('hud.titles.goHome')}
                   icon={
                     <LineIcon
@@ -227,7 +246,7 @@ export function HUD({
 
       {isExitAsked && (
         <ExitConfirm
-          onConfirm={handleExit}
+          onConfirm={exitLake}
           onCancel={() => setIsExitAsked(false)}
         />
       )}

@@ -25,8 +25,8 @@ interface IHabits {
 
 const HABITS: Record<DriftType, IHabits> = {
   leaves: {
-    count: 7,
-    pauseSec: [2.2, 7.5],
+    count: 6,
+    pauseSec: [4, 11],
     size: [15, 23],
     fall: [46, 78],
     wind: [-34, -8],
@@ -36,8 +36,8 @@ const HABITS: Record<DriftType, IHabits> = {
     opacity: 1,
   },
   fluff: {
-    count: 11,
-    pauseSec: [0.5, 2.4],
+    count: 7,
+    pauseSec: [1.6, 5],
     size: [9, 16],
     fall: [7, 19],
     wind: [-58, -24],
@@ -58,7 +58,7 @@ const OUTSIDE = 30;
 const SINK_SEC = 3;
 /** The water is seen from low over it, so all that lies on it is flat. */
 const FLATTEN = 0.36;
-/** None comes down on the float. */
+/** None comes down on the float, and one that flies by melts before it. */
 const CLEAR_RADIUS = 70;
 
 interface IPiece {
@@ -147,7 +147,12 @@ export class DriftEffect {
 
     this.container.tint = tint;
     for (const piece of this.pieces) {
-      if (piece.isActive) this.move(piece, dt);
+      if (!piece.isActive) continue;
+      this.move(piece, dt);
+      const { rig } = scene;
+      if (!rig) continue;
+      const away = Math.hypot(piece.x - rig.x, piece.y - rig.y);
+      piece.view.alpha *= smoothstep(CLEAR_RADIUS * 0.45, CLEAR_RADIUS, away);
     }
   }
 

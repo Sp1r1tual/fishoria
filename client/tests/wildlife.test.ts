@@ -64,6 +64,7 @@ describe('DragonflyFlight', () => {
     tipY: 280,
     scale: 1,
     canFly: true,
+    rigX: null,
     isCalm: true,
   };
   const noTouch = () => {};

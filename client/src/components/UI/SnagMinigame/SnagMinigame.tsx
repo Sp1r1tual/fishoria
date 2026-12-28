@@ -12,6 +12,8 @@ import gearSuccess from '@/assets/ui/gear_success.webp';
 import styles from './SnagMinigame.module.css';
 
 const RESULT_MS = 1200;
+/** Space turns the reel as well: a press meant for it must not count here. */
+const CALM_MS = 700;
 
 interface Props {
   onComplete: (success: boolean) => void;
@@ -30,6 +32,7 @@ export function SnagMinigame({ onComplete }: Props) {
   const speedRef = useRef(0.6);
   const markerPosRef = useRef(0);
   const markerDomRef = useRef<HTMLDivElement>(null);
+  const openedAtRef = useRef(0);
 
   const hitsRef = useRef(hits);
   const targetPosRef = useRef(targetPos);
@@ -105,12 +108,17 @@ export function SnagMinigame({ onComplete }: Props) {
   }, [isGameOver, isWon]);
 
   useEffect(() => {
+    openedAtRef.current = performance.now();
+  }, []);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code !== 'Space' && e.key !== 'Enter') return;
       // Space is also the reel key: it is often still held when the snag
       // comes, and its repeats would lose the tackle at once.
       if (e.code === 'Space' || e.repeat) e.preventDefault();
-      if (e.code === 'Space' && !e.repeat) handleAction();
+      const isCalm = performance.now() - openedAtRef.current > CALM_MS;
+      if (e.code === 'Space' && !e.repeat && isCalm) handleAction();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);

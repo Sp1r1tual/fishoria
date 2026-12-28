@@ -1,7 +1,7 @@
 import { useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router';
 import { Trans, useTranslation } from 'react-i18next';
 
+import { useGoBack } from '@/hooks/ui/useGoBack';
 import { useReadingSection } from '@/hooks/ui/useReadingSection';
 import { SUPPORT_EMAIL } from '@/common/constants/links';
 import { formatDate } from '@/common/utils/date.util';
@@ -28,8 +28,7 @@ interface LegalPageProps {
 
 export function LegalPage({ name }: LegalPageProps) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const { key } = useLocation();
+  const goBack = useGoBack();
 
   const sections = t(`${name}.sections`, {
     returnObjects: true,
@@ -42,8 +41,7 @@ export function LegalPage({ name }: LegalPageProps) {
     <LandingLayout hasTopBar={false}>
       <ScreenContainer
         title={t(`${name}.title`)}
-        // `default`: opened by a link from outside, there is no page before it.
-        onBack={() => (key === 'default' ? navigate('/') : navigate(-1))}
+        onBack={goBack}
         backdrop={null}
         width="lg"
       >

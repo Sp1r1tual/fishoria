@@ -58,10 +58,22 @@ describe('SnagMinigame', () => {
     expect(onComplete).not.toHaveBeenCalled();
   });
 
+  it('does not take a Space meant for the reel for a pull', () => {
+    const onComplete = vi.fn();
+    render(<SnagMinigame onComplete={onComplete} />);
+
+    wait(300);
+    pressSpace();
+    wait(5000);
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+
   it('reports a miss once, after the result was shown', () => {
     const onComplete = vi.fn();
     render(<SnagMinigame onComplete={onComplete} />);
 
+    // The mark has gone past the green zone by now.
+    wait(1400);
     pressSpace();
     wait(1000);
     render(<SnagMinigame onComplete={(success) => onComplete(success)} />);
@@ -72,6 +84,7 @@ describe('SnagMinigame', () => {
   it('reports nothing after it is gone', () => {
     const onComplete = vi.fn();
     render(<SnagMinigame onComplete={onComplete} />);
+    wait(800);
     pressSpace();
     render(null);
     wait(5000);

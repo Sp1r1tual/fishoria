@@ -65,8 +65,8 @@ const WEATHER: Record<WeatherType, IWeatherLook> = {
     shadows: 0.28,
   },
   cloudy: {
-    waves: 1.25,
-    sparkles: 0.3,
+    waves: 1.15,
+    sparkles: 0.15,
     grey: 0.18,
     overcast: 0.4,
     haze: 0.1,
@@ -74,7 +74,7 @@ const WEATHER: Record<WeatherType, IWeatherLook> = {
     shadows: 0.2,
   },
   rain: {
-    waves: 1.35,
+    waves: 1.25,
     sparkles: 0.05,
     grey: 0.36,
     overcast: 0.8,
@@ -86,7 +86,7 @@ const WEATHER: Record<WeatherType, IWeatherLook> = {
 const WEATHER_KEYS = Object.keys(WEATHER.clear) as (keyof IWeatherLook)[];
 const WEATHER_CHANGE_PER_SEC = 0.35;
 
-const WAVE_PX = 0.75;
+const WAVE_PX = 0.56;
 /** Higher waves are longer, too. */
 const CALM_RIPPLES = 6;
 const REFERENCE_WATER_HEIGHT = 300;

@@ -130,7 +130,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.55,
       waterRippleScale: 6,
-      waveSpeed: 0.6,
+      waveSpeed: 0.45,
       birds: ['duck', 'swallow'],
       sky: SKIES.forest_lake,
       fireflies: 1,
@@ -257,7 +257,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.48,
       waterRippleScale: 6,
-      waveSpeed: 0.65,
+      waveSpeed: 0.5,
       birds: ['swallow', 'duck'],
       sky: SKIES.pasture_canal,
       fireflies: 0.9,
@@ -385,7 +385,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.55,
       waterRippleScale: 6,
-      waveSpeed: 0.6,
+      waveSpeed: 0.45,
       birds: ['pigeon', 'gull'],
       sky: SKIES.city_lake,
       fireflies: 0.35,
@@ -510,7 +510,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.46,
       waterRippleScale: 6,
-      waveSpeed: 0.6,
+      waveSpeed: 0.45,
       birds: ['duck', 'gull'],
       sky: SKIES.fish_farm,
       fireflies: 0.65,
@@ -643,7 +643,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.52,
       waterRippleScale: 7,
-      waveSpeed: 0.8,
+      waveSpeed: 0.55,
       birds: ['swallow', 'duck'],
       sky: SKIES.mountain_river,
       fireflies: 0.6,
@@ -782,7 +782,7 @@ export const LAKES: ILakeConfig[] = [
     environment: {
       waterBoundaryY: 0.5,
       waterRippleScale: 8,
-      waveSpeed: 0.7,
+      waveSpeed: 0.34,
       birds: ['gull'],
       sky: SKIES.black_sea,
       hasSeaGlow: true,

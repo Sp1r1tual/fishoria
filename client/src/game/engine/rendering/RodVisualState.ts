@@ -6,7 +6,6 @@ interface IRodVisualInput {
   hookX: number;
   hookY: number;
   castX: number;
-  castY: number;
   floatKnot: { x: number; y: number } | null;
   canvasWidth: number;
   canvasHeight: number;
@@ -32,7 +31,6 @@ interface IRodVisualOutput {
   baseX: number;
   baseY: number;
   aimX: number;
-  aimY: number;
   lineTargetX: number;
   lineTargetY: number;
   rodTension: number;
@@ -46,7 +44,6 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     hookX,
     hookY,
     castX,
-    castY,
     floatKnot,
     canvasHeight: H,
     safeLeft,
@@ -77,11 +74,6 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
   const baseY = H;
 
   const aimX = isCast ? (phase === 'reeling' ? hookX : castX) : baseX;
-  const aimY = isCast
-    ? phase === 'reeling'
-      ? hookY
-      : castY
-    : baseY - 100 * renderScale;
 
   const lineTargetX = isCast ? (floatKnot?.x ?? hookX) : baseX;
   const lineTargetY = isCast ? (floatKnot?.y ?? hookY) : baseY;
@@ -176,7 +168,6 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     baseX,
     baseY,
     aimX,
-    aimY,
     lineTargetX,
     lineTargetY,
     rodTension,
