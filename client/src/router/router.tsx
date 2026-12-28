@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router';
 import type { TFunction } from 'i18next';
 
 import App from '@/App';
+import { CLOSED_PATH } from '@/common/utils/closure.util';
 import { ErrorElement } from '@/components/errors/ErrorElement';
 import { AuthLayout } from '@/layouts/AuthLayout';
 import { PageLayout } from '@/layouts/PageLayout';
@@ -15,6 +16,15 @@ export const router = createBrowserRouter([
     handle: {
       title: (t: TFunction) => `Fishoria | ${t('serverUnavailable.title')}`,
       description: (t: TFunction) => t('serverUnavailable.description'),
+      noindex: true,
+    },
+  },
+  {
+    path: CLOSED_PATH,
+    lazy: Pages.MaintenancePage,
+    handle: {
+      title: (t: TFunction) => `Fishoria | ${t('maintenance.title')}`,
+      description: (t: TFunction) => t('maintenance.description'),
       noindex: true,
     },
   },

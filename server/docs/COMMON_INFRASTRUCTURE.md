@@ -69,14 +69,9 @@ All environment variables are strictly typed and validated via Zod:
 | `SMTP_USER`                    | email   | Gmail SMTP user                       |
 | `SMTP_PASSWORD`                | string  | Gmail app password                    |
 
-### 6. Admin Dashboard (`common/templates`)
+### 6. Admin Panel
 
-The server exposes an Admin Dashboard (server-rendered HTML) under `GET /admin`.
-
-- Displays total registered player count and server version (`v0.3.0`).
-- Sidebar with **Internal Wiki** – lists all `.md` files from the `docs/` directory. Clicking a file fetches its content via `GET /admin/api/docs-content/:filename`, renders it with `marked` (Markdown → HTML), and displays in a modal.
-- Link to Swagger API documentation (`/docs`).
-- Styled with a dark theme, glassmorphism, Inter font, and accent glow animations.
+The panel for moderators is at `GET /admin`: see [ADMIN_MODULE.md](ADMIN_MODULE.md). Closing the game for technical works: see [CLOSURE_MODULE.md](CLOSURE_MODULE.md).
 
 ### 7. Seeding System (`common/seeding`)
 
@@ -97,12 +92,12 @@ Uses a separate Prisma client with `@prisma/adapter-pg` for direct PostgreSQL po
 
 ## 📡 Root Endpoints
 
-| Method | Path                      | Description                   | Access |
-| :----- | :------------------------ | :---------------------------- | :----- |
-| `GET`  | `/`                       | Redirect to `/admin`          | Public |
-| `GET`  | `/admin`                  | Admin Dashboard (HTML)        | Public |
-| `GET`  | `/admin/api/docs-content/:filename` | Rendered markdown doc content | Public |
-| `GET`  | `/favicon.ico`            | Favicon redirect              | Public |
+| Method | Path                                | Description                   | Access    |
+| :----- | :---------------------------------- | :---------------------------- | :-------- |
+| `GET`  | `/`                                 | Redirect to `/admin`          | Public    |
+| `GET`  | `/admin`                            | Admin Dashboard (HTML)        | Public    |
+| `GET`  | `/admin/api/docs-content/:filename` | Rendered markdown doc content | Moderator |
+| `GET`  | `/favicon.ico`                      | Favicon redirect              | Public    |
 
 ## 📡 Logging
 

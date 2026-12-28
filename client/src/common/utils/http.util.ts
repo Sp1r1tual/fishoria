@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+import { isGameClosedError } from './closure.util';
+
 declare module 'axios' {
   interface AxiosRequestConfig {
     showsOwnErrors?: boolean;
@@ -8,6 +10,8 @@ declare module 'axios' {
 
 export const isServerDownError = (error: unknown): boolean => {
   if (!axios.isAxiosError(error) || axios.isCancel(error)) return false;
+  // The server is fine: the player is on the way to the page about the works.
+  if (isGameClosedError(error)) return false;
 
   const status = error.response?.status;
   return !status || status >= 500;

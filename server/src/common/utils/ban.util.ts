@@ -1,3 +1,8 @@
+/** For `where`: the bans that have not run out. */
+export const getActiveBanFilter = () => ({
+  OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+});
+
 /** Longer than any access token lives; login and refresh ask the database. */
 export const BAN_KEY_MAX_TTL_SECONDS = 60 * 60 * 24 * 7;
 

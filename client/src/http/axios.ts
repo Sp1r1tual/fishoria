@@ -3,6 +3,7 @@ import axios from 'axios';
 import { authInterceptors } from './interceptors/auth.interceptor';
 import { xsrfInterceptors } from './interceptors/xsrf.interceptor';
 import { errorInterceptors } from './interceptors/error.interceptor';
+import { closureInterceptors } from './interceptors/closure.interceptor';
 
 const $mainApi = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
@@ -20,5 +21,6 @@ const $onlineApi = axios.create({
 authInterceptors($mainApi);
 xsrfInterceptors($mainApi);
 errorInterceptors($mainApi);
+closureInterceptors($mainApi);
 
 export { $mainApi, $onlineApi };

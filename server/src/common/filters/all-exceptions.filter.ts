@@ -9,6 +9,8 @@ import {
 import { HttpAdapterHost } from '@nestjs/core';
 import { Prisma } from '@prisma/client';
 
+import { GAME_CLOSED } from '../../closure/closure.guard';
+
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger(AllExceptionsFilter.name);
@@ -61,7 +63,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
       message: message,
     };
 
-    if (httpStatus >= 500) {
+    if (message === GAME_CLOSED) {
+      this.logger.debug('Refused: the game is closed');
+    } else if (httpStatus >= 500) {
       this.logger.error(
         `[${httpStatus}] ${message}`,
         exception instanceof Error ? exception.stack : undefined,

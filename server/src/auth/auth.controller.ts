@@ -28,7 +28,9 @@ import { LoginDto } from './dto/login.dto';
 import { ResendActivationDto } from './dto/resend-activation.dto';
 import { VerifyResetTokenDto } from './dto/verify-reset-token.dto';
 import { normalizeLanguage } from '../common/utils/language.util';
+import { OpenWhenClosed } from '../closure/decorators/open-when-closed.decorator';
 
+@OpenWhenClosed()
 @Controller('auth')
 export class AuthController {
   constructor(

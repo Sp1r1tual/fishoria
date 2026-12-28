@@ -14,5 +14,6 @@ import { ReportService } from './report.service';
     ReportService,
     ReportEntity,
   ],
+  exports: [ReportEntity],
 })
 export class MaintenanceModule {}

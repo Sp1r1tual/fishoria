@@ -30,7 +30,7 @@ The server also features a built-in **Admin Dashboard** at the root URL with rea
 - **Security & Optimization** – rate limiting (Throttler), password hashing (bcrypt), Redis ban cache, row-level locking for all transactions
 - **Communication** – automated email notifications (activation, password reset) via Nodemailer with localized HTML templates
 - **Content Management** – news system with draft/publish status, localized content, and role-based creation (Moderator)
-- **Admin Dashboard** – server-rendered HTML dashboard with player stats, internal wiki, Swagger API explorer, and robust moderator tools for managing account bans/unbans with automated email notifications
+- **Admin Dashboard** – server-rendered HTML dashboard with player stats, player search, bans with automated email notifications, closing the game for technical works, and internal wiki
 
 ---
 
@@ -148,14 +148,15 @@ All financial and game-critical operations use **row-level locking** (`SELECT ..
 ### Security Layers
 
 ```
-Request → ThrottlerGuard → CsrfMiddleware → CsrfGuard → JwtAuthGuard → RolesGuard → Controller
+Request → CsrfMiddleware → CsrfGuard → ThrottlerGuard → ClosureGuard → JwtAuthGuard → RolesGuard → Controller
 ```
 
 1. **ThrottlerGuard** – 100 req/min global, tighter on auth endpoints (5-10 req/min)
 2. **CsrfMiddleware** – generates `XSRF-TOKEN` cookie on first request
 3. **CsrfGuard** – validates `x-xsrf-token` header (skipped for Bearer / GET / public routes)
-4. **JwtAuthGuard** – validates JWT from Cookie or Bearer header, checks Redis ban status
-5. **RolesGuard** – validates `UserRole` (PLAYER / MODERATOR) when `@Roles()` is applied
+4. **ClosureGuard** – refuses players while the game is closed for technical works
+5. **JwtAuthGuard** – validates JWT from Cookie or Bearer header, checks Redis ban status
+6. **RolesGuard** – validates `UserRole` (PLAYER / MODERATOR) when `@Roles()` is applied
 
 ---
 
@@ -167,6 +168,7 @@ Detailed module documentation is available in the `docs/` directory and via the 
 | :-------------------------------------------------------- | :-------------------------------- |
 | [AUTH_MODULE.md](docs/AUTH_MODULE.md)                     | Authentication & authorization    |
 | [ADMIN_MODULE.md](docs/ADMIN_MODULE.md)                   | Admin dashboard & moderation      |
+| [CLOSURE_MODULE.md](docs/CLOSURE_MODULE.md)               | Closing the game for works        |
 | [PLAYER_MODULE.md](docs/PLAYER_MODULE.md)                 | Player profiles & progression     |
 | [GAME_MODULE.md](docs/GAME_MODULE.md)                     | Fishing mechanics & transactions  |
 | [INVENTORY_MODULE.md](docs/INVENTORY_MODULE.md)           | Equipment & consumable management |

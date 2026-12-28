@@ -1223,6 +1223,14 @@
       "bad_request": "Bad request"
     }
   },
+  "maintenance": {
+    "title": "Maintenance",
+    "description": "The game is closed for a while: we are updating it. Your progress is safe.",
+    "until": "We plan to finish: {{time}}.",
+    "late": "Maintenance is taking longer than we planned. Thank you for your patience.",
+    "check": "Check now",
+    "soon": "The game closes for maintenance in {{minutes}} min. Finish fishing so you do not lose a fish."
+  },
   "serverUnavailable": {
     "title": "Server Unavailable",
     "description": "The Fishoria servers are currently unavailable. Please try again later."

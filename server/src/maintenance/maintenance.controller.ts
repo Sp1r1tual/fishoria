@@ -1,10 +1,12 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 
+import { OpenWhenClosed } from '../closure/decorators/open-when-closed.decorator';
 import { CronGuard } from '../common/guards/cron.guard';
 import { MaintenanceService } from './maintenance.service';
 import { ReportService } from './report.service';
 
 /** The host calls these on schedule: see `schedules` in vercel.json. */
+@OpenWhenClosed()
 @UseGuards(CronGuard)
 @Controller('maintenance')
 export class MaintenanceController {

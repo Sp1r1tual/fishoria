@@ -13,6 +13,8 @@ import { ZodValidationPipe } from 'nestjs-zod';
 
 import { GetUserId } from '../auth/decorators/get-user-id.decorator';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { OpenWhenClosed } from '../closure/decorators/open-when-closed.decorator';
+import { ClosureService } from '../closure/closure.service';
 import { CronGuard } from '../common/guards/cron.guard';
 import { UpdateSubscriptionDto } from './dto/update-subscription.dto';
 import { NewsletterService } from './newsletter.service';
@@ -23,6 +25,7 @@ export class NewsletterController {
   constructor(
     private readonly newsletterService: NewsletterService,
     private readonly configService: ConfigService,
+    private readonly closure: ClosureService,
   ) {}
 
   @UseGuards(JwtAuthGuard)
@@ -41,6 +44,7 @@ export class NewsletterController {
     return this.newsletterService.updateSubscription(userId, isSubscribed);
   }
 
+  @OpenWhenClosed()
   @Get('unsubscribe')
   @Header('Content-Type', 'text/html; charset=utf-8')
   async showUnsubscribe(
@@ -54,6 +58,7 @@ export class NewsletterController {
     return this.getPage(language, false);
   }
 
+  @OpenWhenClosed()
   @Post('unsubscribe')
   @HttpCode(200)
   @Header('Content-Type', 'text/html; charset=utf-8')
@@ -69,7 +74,9 @@ export class NewsletterController {
   /** The host calls it once a day: see `schedules` in vercel.json. */
   @UseGuards(CronGuard)
   @Get('send')
-  sendDue() {
+  async sendDue() {
+    // The letters call to the game. What is due goes the next day.
+    if (await this.closure.isClosed()) return { sent: 0, failed: 0 };
     return this.newsletterService.sendDue();
   }
 

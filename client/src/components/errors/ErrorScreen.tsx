@@ -14,6 +14,7 @@ interface ErrorScreenProps {
   code?: string;
   title: string;
   text: string;
+  note?: string;
   details?: string;
   children: ReactNode;
 }
@@ -22,6 +23,7 @@ export function ErrorScreen({
   code,
   title,
   text,
+  note,
   details,
   children,
 }: ErrorScreenProps) {
@@ -50,6 +52,7 @@ export function ErrorScreen({
 
           <h1 className={styles.title}>{title}</h1>
           <p className={styles.text}>{text}</p>
+          {note && <p className={styles.text}>{note}</p>}
 
           {import.meta.env.DEV && details && (
             <pre className={styles.details}>{details}</pre>

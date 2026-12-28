@@ -9,8 +9,12 @@ import type { marked as MarkedType } from 'marked';
 
 import { MailService } from '../mail/mail.service';
 import { BanService } from '../common/bans/ban.service';
+import { ReportEntity } from '../maintenance/entities/report.entity';
 
 import { AdminEntity } from './entities/admin.entity';
+
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_PLAYERS = 30;
 
 @Injectable()
 export class AdminService {
@@ -18,6 +22,7 @@ export class AdminService {
     private readonly adminEntity: AdminEntity,
     private readonly bans: BanService,
     private readonly mailService: MailService,
+    private readonly reportEntity: ReportEntity,
   ) {}
 
   async banUser(
@@ -33,7 +38,7 @@ export class AdminService {
     const existingBan = await this.bans.findActive(userId);
 
     if (existingBan) {
-      throw new BadRequestException('User is already banned');
+      throw new BadRequestException('admin.errors.alreadyBanned');
     }
 
     const ban = await this.adminEntity.createBan({
@@ -62,7 +67,7 @@ export class AdminService {
 
     const result = await this.adminEntity.deleteBansByUser(userId);
     if (result.count === 0) {
-      throw new BadRequestException('User is not currently banned');
+      throw new BadRequestException('admin.errors.notBanned');
     }
 
     const user = await this.adminEntity.findUserById(userId);
@@ -71,17 +76,26 @@ export class AdminService {
     }
   }
 
-  async isUserBanned(userId: string) {
-    return !!(await this.bans.findActive(userId));
+  async findPlayers(query: string, isBanned: boolean) {
+    const players = await this.adminEntity.findPlayers(
+      query,
+      isBanned,
+      MAX_PLAYERS,
+    );
+    return {
+      limit: MAX_PLAYERS,
+      players: players.map(({ bans, ...player }) => ({
+        ...player,
+        ban: bans[0] ?? null,
+      })),
+    };
   }
 
   async getStats() {
-    const [playersCount] = await Promise.all([this.adminEntity.countPlayers()]);
-
-    return {
-      playersCount,
-      version: '0.6.0',
-    };
+    const stats = await this.reportEntity.collect(
+      new Date(Date.now() - WEEK_MS),
+    );
+    return { ...stats, version: '0.6.0' };
   }
 
   private getDocsPath(): string {

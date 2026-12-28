@@ -1,407 +1,371 @@
-declare global {
-  interface Window {
-    checkSwagger: () => Promise<void>;
-    showDocMessage: (title: string, message: string) => void;
-    showModalContent: (html: string) => void;
-    clearError: (id: string) => void;
-    showError: (id: string, message: string) => void;
-    showApiError: (formPrefix: string, message: string | string[]) => void;
-    openLoginModal: () => void;
-    submitLogin: () => Promise<void>;
-    openBanModal: () => void;
-    submitBan: () => Promise<void>;
-    openUnbanModal: () => void;
-    submitUnban: () => Promise<void>;
-    openDoc: (filename: string) => Promise<void>;
-    closeDoc: () => void;
-  }
+import type { AdminService } from '../admin.service';
+import type { IClosureStatus } from '../../closure/closure.service';
+import type { AdminApi } from './admin-api.script';
+
+type Player = Omit<
+  Awaited<ReturnType<AdminService['findPlayers']>>['players'][number],
+  'createdAt' | 'profile' | 'ban'
+> & {
+  createdAt: string;
+  profile: { level: number; money: number; lastLoginAt: string | null } | null;
+  ban: { reason: string; expiresAt: string | null } | null;
+};
+
+interface IClosureAnswer {
+  closure: IClosureStatus | null;
 }
 
-export const AdminDashboardScript = () => {
-  const getCookie = (name: string) => {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(';').shift();
-  };
+/** Goes to the browser as text: it must not use anything outside itself. */
+export const AdminDashboardScript = ({ request, run, getById }: AdminApi) => {
+  const STATE_EVERY_MS = 30_000;
+  const DAY_MS = 24 * 60 * 60 * 1000;
 
-  const setLoading = (
-    btnId: string,
-    isLoading: boolean,
-    defaultText: string,
+  const formatDate = (value: string | number) =>
+    new Date(value).toLocaleString('uk', {
+      day: 'numeric',
+      month: 'long',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  const formatDay = (value: string) =>
+    new Date(value).toLocaleDateString('uk', { dateStyle: 'medium' });
+
+  /** The names come from players: only as text, never as HTML. */
+  const create = <K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    text = '',
+    className = '',
   ) => {
-    const btn = document.getElementById(btnId) as HTMLButtonElement;
-    if (!btn) return;
-    if (isLoading) {
-      btn.classList.add('btn-loading');
-      btn.innerHTML = `<span class="spinner"></span><span class="btn-text">Processing...</span>`;
-    } else {
-      btn.classList.remove('btn-loading');
-      btn.innerHTML = defaultText;
-    }
+    const element = document.createElement(tag);
+    element.textContent = text;
+    element.className = className;
+    return element;
   };
 
-  const setSuccess = (btnId: string, message: string) => {
-    const btn = document.getElementById(btnId) as HTMLButtonElement;
-    if (!btn) return;
-    btn.classList.remove('btn-loading');
-    btn.classList.add('btn-success');
-    btn.innerHTML = `<span>✓</span> ${message}`;
-    setTimeout(() => {
-      window.closeDoc();
-    }, 3000);
-  };
+  // --- Sections
 
-  window.checkSwagger = async function () {
-    try {
-      const response = await fetch('/docs-json');
-      if (response.ok) {
-        window.location.href = '/docs';
+  const sections = [...document.querySelectorAll('section')];
+  const onOpen: Record<string, () => void> = {};
+
+  const showSection = () => {
+    const id = location.hash.slice(1);
+    const current = sections.find((s) => s.id === id) ?? sections[0];
+    sections.forEach((section) => (section.hidden = section !== current));
+    document.querySelectorAll('nav a').forEach((link) => {
+      if (link.getAttribute('href') === `#${current.id}`) {
+        link.setAttribute('aria-current', 'page');
       } else {
-        window.showDocMessage(
-          '🚧 Swagger Documentation',
-          'The Swagger documentation is still in the formative stage. Please use the internal Wiki on the left to familiarize yourself with the architecture.',
-        );
+        link.removeAttribute('aria-current');
       }
-    } catch {
-      window.showDocMessage(
-        '🚧 Swagger Documentation',
-        'The API documentation service is currently unavailable or has not yet been formed.',
-      );
+    });
+    scrollTo(0, 0);
+    onOpen[current.id]?.();
+  };
+
+  // --- Dialogs
+
+  document.querySelectorAll('dialog').forEach((dialog) => {
+    dialog
+      .querySelector('[data-close]')
+      ?.addEventListener('click', () => dialog.close());
+  });
+
+  const askDialog = getById<HTMLDialogElement>('ask-dialog');
+  const askForm = getById<HTMLFormElement>('ask-form');
+  let onAgree: () => Promise<void> = () => Promise.resolve();
+
+  const ask = (
+    { title, text, action }: { title: string; text: string; action: string },
+    task: () => Promise<void>,
+    isDangerous: boolean,
+  ) => {
+    getById('ask-title').textContent = title;
+    getById('ask-text').textContent = text;
+    getById('ask-error').textContent = '';
+    const submit = getById('ask-submit');
+    submit.textContent = action;
+    submit.className = isDangerous ? 'red' : 'green';
+    onAgree = task;
+    askDialog.showModal();
+  };
+
+  askForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void run(askForm, 'ask-error', async () => {
+      await onAgree();
+      askDialog.close();
+    });
+  });
+
+  // --- Technical works
+
+  const closureForm = getById<HTMLFormElement>('closure-form');
+  const fields = closureForm.elements as unknown as {
+    startsInMinutes: HTMLSelectElement;
+    lastsMinutes: HTMLSelectElement;
+    messageUk: HTMLTextAreaElement;
+    messageEn: HTMLTextAreaElement;
+  };
+  let closure: IClosureStatus | null = null;
+  let isFilled = false;
+
+  const showClosure = (next: IClosureStatus | null) => {
+    closure = next;
+    const state = !next ? 'open' : next.isClosed ? 'closed' : 'planned';
+
+    const badge = getById('state');
+    badge.dataset.state = state;
+    badge.textContent = {
+      open: 'Гра відкрита',
+      planned: 'Гра скоро закриється',
+      closed: 'Гру закрито',
+    }[state];
+
+    const promise = next?.endsAt
+      ? ` Гравцям обіцяно відкрити: ${formatDate(next.endsAt)}.`
+      : ' Час завершення гравцям не вказано.';
+    getById('closure-text').textContent = !next
+      ? 'Гра відкрита, роботи не заплановані.'
+      : next.isClosed
+        ? `Гру закрито: ${formatDate(next.startsAt)}.${promise}`
+        : `Гра закриється: ${formatDate(next.startsAt)}, через ${Math.ceil(next.closesInMs / 60_000)} хв.${promise}`;
+
+    getById('closure-end').hidden = !next;
+    getById('open-game').textContent = next?.isClosed
+      ? 'Відкрити гру'
+      : 'Скасувати закриття';
+    const submit = getById('closure-submit');
+    submit.textContent = next ? 'Зберегти зміни' : 'Закрити гру';
+    submit.className = next ? '' : 'red';
+    getById('starts-field').hidden = !!next?.isClosed;
+    closureForm.hidden = false;
+
+    // The first option leaves the time as it is: there must be one.
+    [fields.startsInMinutes, fields.lastsMinutes].forEach((select) => {
+      const [keep] = select.options;
+      keep.hidden = keep.disabled = !next;
+      if (!next && !select.value) select.value = '0';
+      if (next && !isFilled) select.value = '';
+    });
+
+    // Only once: the page asks again and again while the text is being typed.
+    if (next && !isFilled) {
+      fields.messageUk.value = next.messageUk;
+      fields.messageEn.value = next.messageEn;
     }
+    isFilled = true;
   };
 
-  window.showDocMessage = function (title: string, message: string) {
-    const html =
-      '<h1>' +
-      title +
-      '</h1><p style="font-size: 1.1rem; margin-top: 2rem;">' +
-      message +
-      '</p>';
-    window.showModalContent(html);
-  };
-
-  window.showModalContent = function (html: string) {
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
-    const modal = document.getElementById('modal');
-    const content = document.getElementById('doc-content');
-
-    if (modal && content) {
-      modal.style.display = 'block';
-      content.innerHTML = html;
-    }
-  };
-
-  window.clearError = function (id: string) {
-    const el = document.getElementById(id);
-    const err = document.getElementById(id + '-error');
-
-    if (el) el.classList.remove('input-error');
-    if (err) err.style.display = 'none';
-
-    const apiErrId = id.split('-')[0] + '-api-error';
-    const apiErr = document.getElementById(apiErrId);
-
-    if (apiErr) apiErr.style.display = 'none';
-  };
-
-  window.showError = function (id: string, message: string) {
-    const el = document.getElementById(id);
-    const err = document.getElementById(id + '-error');
-
-    if (el) el.classList.add('input-error');
-    if (err) {
-      err.innerText = message;
-      err.style.display = 'block';
-    }
-  };
-
-  const errorTranslations: Record<string, string> = {
-    'landing.auth.errors.userNotFound': 'User not found.',
-    'landing.auth.errors.incorrectPassword': 'Incorrect password.',
-    'landing.auth.errors.accountBanned': 'This account is banned.',
-    'landing.auth.errors.googleAccount': 'This account requires Google login.',
-    'landing.auth.errors.emailNotActivated': 'Email address is not activated.',
-    'auth.errors.cannotBanSelf': '🛡️ Safety First: You cannot ban yourself!',
-    Unauthorized: 'Unauthorized. Please check your credentials.',
-    Forbidden: 'You do not have permission to perform this action.',
-  };
-
-  window.showApiError = function (
-    formPrefix: string,
-    message: string | string[],
-  ) {
-    const err = document.getElementById(formPrefix + '-api-error');
-    if (err) {
-      const msgText = Array.isArray(message) ? message[0] : message;
-
-      err.innerText = errorTranslations[msgText] || msgText;
-      err.style.display = 'block';
-    }
-  };
-
-  window.openLoginModal = function () {
-    const html = `
-      <div style="max-width: 400px; margin: 0 auto; text-align: center;">
-        <h2 style="margin-bottom: 2rem; color: var(--accent);">Moderator Login</h2>
-        <div class="input-group">
-          <label>Email</label>
-          <input type="email" id="login-email" placeholder="admin@fishoria.com" oninput="clearError('login-email')" onkeypress="if(event.key === 'Enter') submitLogin()">
-          <div id="login-email-error" class="error-msg"></div>
-        </div>
-        <div class="input-group">
-          <label>Password</label>
-          <input type="password" id="login-password" placeholder="********" oninput="clearError('login-password')" onkeypress="if(event.key === 'Enter') submitLogin()">
-          <div id="login-password-error" class="error-msg"></div>
-        </div>
-        <div id="login-api-error" class="error-msg" style="margin-bottom: 1rem; text-align: center;"></div>
-        <button id="btn-submit-login" class="btn" onclick="submitLogin()" style="width: 100%; border: none; cursor: pointer;">LOGIN</button>
-      </div>
-    `;
-    window.showModalContent(html);
-  };
-
-  window.submitLogin = async function () {
-    const emailEl = document.getElementById('login-email') as HTMLInputElement;
-    const passwordEl = document.getElementById(
-      'login-password',
-    ) as HTMLInputElement;
-    const email = emailEl.value.trim();
-    const password = passwordEl.value.trim();
-
-    let hasError = false;
-    const emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
-
-    if (!email) {
-      window.showError('login-email', 'Email is required');
-      hasError = true;
-    } else if (!emailRegex.test(email)) {
-      window.showError('login-email', 'Please enter a valid email address');
-      hasError = true;
-    }
-
-    if (!password) {
-      window.showError('login-password', 'Password is required');
-      hasError = true;
-    } else if (password.length < 6) {
-      window.showError(
-        'login-password',
-        'Password must be at least 6 characters',
-      );
-      hasError = true;
-    }
-
-    if (hasError) return;
-
-    setLoading('btn-submit-login', true, 'LOGIN');
-
-    try {
-      const res = await fetch('/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-XSRF-TOKEN': getCookie('XSRF-TOKEN') || '',
-        },
-        body: JSON.stringify({ email, password }),
+  const loadClosure = () =>
+    request<IClosureAnswer>('/closure')
+      .then((answer) => showClosure(answer.closure))
+      .catch((error: Error) => {
+        getById('state').dataset.state = '';
+        getById('state').textContent = 'Стан гри невідомий';
+        getById('closure-text').textContent = error.message;
       });
-      const data = await res.json();
-      if (res.ok) {
-        if (data.user?.role !== 'MODERATOR') {
-          window.showApiError('login', 'Forbidden');
-          return;
-        }
 
-        window.location.reload();
-      } else {
-        window.showApiError('login', data.message || 'Login failed');
-      }
-    } catch {
-      window.showApiError('login', 'Network error or server unreachable');
-    } finally {
-      setLoading('btn-submit-login', false, 'LOGIN');
-    }
+  const saveClosure = async () => {
+    const { startsInMinutes, lastsMinutes, messageUk, messageEn } = fields;
+    const answer = await request<IClosureAnswer>('/admin/closure', {
+      ...(startsInMinutes.value && {
+        startsInMinutes: Number(startsInMinutes.value),
+      }),
+      ...(lastsMinutes.value && { lastsMinutes: Number(lastsMinutes.value) }),
+      messageUk: messageUk.value,
+      messageEn: messageEn.value,
+    });
+    showClosure(answer.closure);
+    startsInMinutes.value = lastsMinutes.value = '';
   };
 
-  window.openBanModal = function () {
-    const html = `
-      <div style="max-width: 400px; margin: 0 auto; text-align: center;">
-        <h2 style="margin-bottom: 2rem; color: #ef4444;">Ban User</h2>
-        <div class="input-group">
-          <label>User ID</label>
-          <input type="text" id="ban-user-id" placeholder="UUID..." oninput="clearError('ban-user-id')" onkeypress="if(event.key === 'Enter') submitBan()">
-          <div id="ban-user-id-error" class="error-msg"></div>
-        </div>
-        <div class="input-group">
-          <label>Reason</label>
-          <input type="text" id="ban-reason" placeholder="Rule violation..." oninput="clearError('ban-reason')" onkeypress="if(event.key === 'Enter') submitBan()">
-          <div id="ban-reason-error" class="error-msg"></div>
-        </div>
-        <div id="ban-api-error" class="error-msg" style="margin-bottom: 1rem; text-align: center;"></div>
-        <button id="btn-submit-ban" class="btn" onclick="submitBan()" style="width: 100%; border: none; cursor: pointer; background: #ef4444; color: white;">BAN USER</button>
-      </div>
-    `;
-    window.showModalContent(html);
-  };
-
-  window.submitBan = async function () {
-    const userIdEl = document.getElementById('ban-user-id') as HTMLInputElement;
-    const reasonEl = document.getElementById('ban-reason') as HTMLInputElement;
-    const userId = userIdEl.value.trim();
-    const reason = reasonEl.value.trim();
-
-    let hasError = false;
-    if (!userId) {
-      window.showError('ban-user-id', 'User ID is required');
-      hasError = true;
-    }
-    if (!reason) {
-      window.showError('ban-reason', 'Reason is required');
-      hasError = true;
-    }
-
-    if (hasError) return;
-
-    setLoading('btn-submit-ban', true, 'BAN USER');
-
-    try {
-      const res = await fetch('/admin/ban', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-XSRF-TOKEN': getCookie('XSRF-TOKEN') || '',
-        },
-        body: JSON.stringify({ userId, reason }),
-      });
-      if (res.ok) {
-        setSuccess('btn-submit-ban', 'Banned Successfully');
-        return;
-      } else {
-        const data = await res.json();
-        window.showApiError('ban', data.message || 'Failed to ban user');
-      }
-    } catch {
-      window.showApiError('ban', 'Network error or not logged in as MODERATOR');
-    } finally {
-      const btn = document.getElementById('btn-submit-ban');
-      if (btn && !btn.classList.contains('btn-success')) {
-        setLoading('btn-submit-ban', false, 'BAN USER');
-      }
-    }
-  };
-
-  window.openUnbanModal = function () {
-    const html = `
-      <div style="max-width: 400px; margin: 0 auto; text-align: center;">
-        <h2 style="margin-bottom: 2rem; color: #f59e0b;">Unban User</h2>
-        <div class="input-group">
-          <label>User ID</label>
-          <input type="text" id="unban-user-id" placeholder="UUID..." oninput="clearError('unban-user-id')" onkeypress="if(event.key === 'Enter') submitUnban()">
-          <div id="unban-user-id-error" class="error-msg"></div>
-        </div>
-        <div id="unban-api-error" class="error-msg" style="margin-bottom: 1rem; text-align: center;"></div>
-        <button id="btn-submit-unban" class="btn" onclick="submitUnban()" style="width: 100%; border: none; cursor: pointer; background: #f59e0b; color: white;">UNBAN USER</button>
-      </div>
-    `;
-    window.showModalContent(html);
-  };
-
-  window.submitUnban = async function () {
-    const userIdEl = document.getElementById(
-      'unban-user-id',
-    ) as HTMLInputElement;
-    const userId = userIdEl.value.trim();
-
-    if (!userId) {
-      window.showApiError('unban', 'User ID is required');
+  closureForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    getById('closure-error').textContent = '';
+    if (closure?.isClosed || fields.startsInMinutes.value !== '0') {
+      void run(closureForm, 'closure-error', saveClosure);
       return;
     }
+    ask(
+      {
+        title: 'Закрити гру зараз?',
+        text: 'Усіх гравців буде виведено на сторінку техробіт. Хто саме веде рибу, втратить її.',
+        action: 'Закрити гру',
+      },
+      saveClosure,
+      true,
+    );
+  });
 
-    setLoading('btn-submit-unban', true, 'UNBAN USER');
+  getById('open-game').addEventListener('click', () => {
+    void run(getById('closure-end'), 'open-error', async () => {
+      await request<IClosureAnswer>('/admin/closure/end', {});
+      closureForm.reset();
+      showClosure(null);
+    });
+  });
 
-    try {
-      const checkRes = await fetch(
-        '/admin/check-ban/' + userId + '?t=' + Date.now(),
-        {
-          headers: {
-            'X-XSRF-TOKEN': getCookie('XSRF-TOKEN') || '',
-          },
-          cache: 'no-store',
-        },
+  // --- Players
+
+  const searchForm = getById<HTMLFormElement>('search');
+  const banDialog = getById<HTMLDialogElement>('ban-dialog');
+  const banForm = getById<HTMLFormElement>('ban-form');
+  let banned: Player | null = null;
+
+  const getName = (player: Player) => player.username || player.email;
+
+  const renderPlayer = (player: Player) => {
+    const { id, email, profile, ban } = player;
+    const item = create('li');
+    const about = create('div');
+
+    const title = create('p');
+    title.append(create('strong', player.username || 'Без імені'));
+    if (player.role === 'MODERATOR') {
+      title.append(create('span', 'модератор', 'tag'));
+    }
+    if (!player.isActivated) {
+      title.append(create('span', 'не активований', 'tag'));
+    }
+    if (ban) title.append(create('span', 'заблокований', 'tag bad'));
+
+    const contacts = create('p', `${email} · `);
+    const copy = create('button', 'Копіювати ID', 'plain');
+    copy.type = 'button';
+    copy.title = id;
+    copy.addEventListener('click', () => {
+      navigator.clipboard.writeText(id).then(
+        () => (copy.textContent = 'Скопійовано'),
+        () => (copy.textContent = id),
       );
-      const checkData = await checkRes.json();
+    });
+    contacts.append(copy);
 
-      if (!checkRes.ok || !checkData.isBanned) {
-        window.showApiError('unban', 'User is not currently banned.');
-        return;
-      }
+    const facts = [
+      profile && `Рівень ${profile.level}`,
+      profile && `${profile.money.toLocaleString('uk')} монет`,
+      profile?.lastLoginAt
+        ? `останній вхід ${formatDay(profile.lastLoginAt)}`
+        : 'у грі ще не було',
+      `реєстрація ${formatDay(player.createdAt)}`,
+    ];
+    about.append(
+      title,
+      contacts,
+      create('p', facts.filter(Boolean).join(' · '), 'muted'),
+    );
+    if (ban) {
+      const term = ban.expiresAt
+        ? `до ${formatDate(ban.expiresAt)}`
+        : 'назавжди';
+      about.append(create('p', `Заблоковано ${term}: ${ban.reason}`));
+    }
 
-      const res = await fetch('/admin/unban', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-XSRF-TOKEN': getCookie('XSRF-TOKEN') || '',
-        },
-        body: JSON.stringify({ userId }),
+    const action = create('button', ban ? 'Розблокувати' : 'Заблокувати');
+    action.type = 'button';
+    action.addEventListener('click', () =>
+      ban ? askUnban(player) : openBan(player),
+    );
+    item.append(about, action);
+    return item;
+  };
+
+  const loadPlayers = async () => {
+    const data = new FormData(searchForm);
+    const params = new URLSearchParams({
+      query: String(data.get('query')),
+      banned: String(data.has('banned')),
+    });
+    const { limit, players } = await request<{
+      limit: number;
+      players: Player[];
+    }>(`/admin/api/players?${params}`);
+    getById('player-list').replaceChildren(...players.map(renderPlayer));
+    getById('search-note').textContent =
+      players.length === 0
+        ? 'Нікого не знайдено.'
+        : players.length < limit
+          ? `Знайдено: ${players.length}. Спершу найновіші.`
+          : `Показано ${limit} найновіших. Щоб знайти інших, уточніть пошук.`;
+  };
+
+  const search = () => run(searchForm, 'search-error', loadPlayers);
+
+  searchForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    void search();
+  });
+  searchForm.addEventListener('change', (event) => {
+    if ((event.target as HTMLInputElement).name === 'banned') void search();
+  });
+
+  const openBan = (player: Player) => {
+    banned = player;
+    banForm.reset();
+    getById('ban-title').textContent = `Заблокувати: ${getName(player)}`;
+    getById('ban-error').textContent = '';
+    banDialog.showModal();
+  };
+
+  banForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const { reason, days } = Object.fromEntries(new FormData(banForm));
+    void run(banForm, 'ban-error', async () => {
+      await request('/admin/ban', {
+        userId: banned?.id,
+        reason,
+        ...(days && {
+          expiresAt: new Date(Date.now() + Number(days) * DAY_MS).toISOString(),
+        }),
       });
-      if (res.ok) {
-        setSuccess('btn-submit-unban', 'Unbanned Successfully');
-        return;
-      } else {
-        const data = await res.json();
-        window.showApiError('unban', data.message || 'Failed to unban user');
-      }
-    } catch (err: unknown) {
-      window.showApiError(
-        'unban',
-        err instanceof Error
-          ? err.message
-          : 'Network error or not logged in as MODERATOR',
-      );
-    } finally {
-      const btn = document.getElementById('btn-submit-unban');
-      if (btn && !btn.classList.contains('btn-success')) {
-        setLoading('btn-submit-unban', false, 'UNBAN USER');
-      }
-    }
+      banDialog.close();
+      void search();
+    });
+  });
+
+  const askUnban = (player: Player) =>
+    ask(
+      {
+        title: `Розблокувати: ${getName(player)}?`,
+        text: 'Гравець знову зможе ввійти. Ми надішлемо про це лист.',
+        action: 'Розблокувати',
+      },
+      async () => {
+        await request('/admin/unban', { userId: player.id });
+        void search();
+      },
+      false,
+    );
+
+  let hasSearched = false;
+  onOpen.players = () => {
+    if (hasSearched) return;
+    hasSearched = true;
+    void search();
   };
 
-  window.openDoc = async function (filename: string) {
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-    const modal = document.getElementById('modal');
-    const content = document.getElementById('doc-content');
+  // --- Documents
 
-    if (modal && content) {
-      modal.style.display = 'block';
-      content.innerHTML =
-        '<div style="text-align: center; padding: 4rem;"><h1>Loading...</h1></div>';
+  getById('doc-list').addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest('button');
+    const filename = button?.dataset.doc;
+    if (!filename) return;
 
-      try {
-        const response = await fetch('/admin/api/docs-content/' + filename);
-        const data = await response.json();
+    document
+      .querySelector('#doc-list [aria-current]')
+      ?.removeAttribute('aria-current');
+    button.setAttribute('aria-current', 'true');
 
-        content.innerHTML = data.html;
-      } catch (error: unknown) {
-        const errorMessage =
-          error instanceof Error ? error.message : String(error);
+    const page = getById('doc');
+    request<{ html: string }>(
+      `/admin/api/docs-content/${encodeURIComponent(filename)}`,
+    )
+      .then(({ html }) => (page.innerHTML = html))
+      .catch((error: Error) => (page.textContent = error.message));
+  });
 
-        content.innerHTML =
-          '<h1>Error loading documentation</h1><p>' + errorMessage + '</p>';
-      }
-    }
-  };
-
-  window.closeDoc = function () {
-    const modal = document.getElementById('modal');
-    if (modal) {
-      modal.style.display = 'none';
-      document.body.style.overflow = '';
-      document.documentElement.style.overflow = '';
-    }
-  };
-
-  window.onkeydown = function (event) {
-    if (event.keyCode === 27) window.closeDoc();
-  };
+  addEventListener('hashchange', showSection);
+  showSection();
+  void loadClosure();
+  setInterval(() => void loadClosure(), STATE_EVERY_MS);
 };

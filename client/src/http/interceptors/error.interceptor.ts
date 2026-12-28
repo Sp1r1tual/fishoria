@@ -1,6 +1,7 @@
 import type { AxiosInstance, AxiosError } from 'axios';
 import i18n from '@/i18n';
 
+import { isGameClosedError } from '@/common/utils/closure.util';
 import { isShownByCaller } from '@/common/utils/http.util';
 import { store } from '@/store/store';
 import { addToast, setNetworkOffline } from '@/store/slices/uiSlice';
@@ -34,7 +35,8 @@ export const errorInterceptors = (axiosInstance: AxiosInstance) => {
         status === 401 ||
         status === 403 ||
         url.includes('/auth/refresh') ||
-        isShownByCaller(error)
+        isShownByCaller(error) ||
+        isGameClosedError(error)
       ) {
         return Promise.reject(error);
       }

@@ -22,6 +22,7 @@ import { SharedThrottlerStorage } from './common/throttler/shared-throttler.stor
 import { AchievementsModule } from './achievements/achievements.module';
 import { SupabaseModule } from './common/supabase/supabase.module';
 import { AdminModule } from './admin/admin.module';
+import { ClosureModule } from './closure/closure.module';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -29,6 +30,7 @@ import { AppService } from './app.service';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 import { CsrfMiddleware } from './auth/middlewares/csrf.middleware';
 import { CsrfGuard } from './auth/guards/csrf.guard';
+import { ClosureGuard } from './closure/closure.guard';
 
 import { validateEnv } from './common/configs/env.validation';
 
@@ -45,6 +47,7 @@ import { validateEnv } from './common/configs/env.validation';
     PrismaModule,
     RedisModule,
     BansModule,
+    ClosureModule,
     SupabaseModule,
     MailModule,
     ShopModule,
@@ -79,6 +82,10 @@ import { validateEnv } from './common/configs/env.validation';
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: ClosureGuard,
     },
   ],
 })

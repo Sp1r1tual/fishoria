@@ -3,7 +3,7 @@ import type { UserBan } from '@prisma/client';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
-import { getBanKeyTtl } from '../utils/ban.util';
+import { getActiveBanFilter, getBanKeyTtl } from '../utils/ban.util';
 
 const getKey = (userId: string) => `ban:${userId}`;
 
@@ -19,10 +19,7 @@ export class BanService {
 
   async findActive(userId: string): Promise<UserBan | null> {
     return this.prisma.userBan.findFirst({
-      where: {
-        userId,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-      },
+      where: { userId, ...getActiveBanFilter() },
     });
   }
 

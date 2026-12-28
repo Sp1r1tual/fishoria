@@ -11,6 +11,7 @@ import { useLingering } from '@/hooks/ui/useLingering';
 
 import { LanguageSync } from '@/components/logic/LanguageSync';
 import { AudioController } from '@/components/logic/AudioController';
+import { ClosureWatch } from '@/components/logic/ClosureWatch';
 import { GlobalModals } from '@/components/logic/GlobalModals';
 import { PreloaderScreen } from '@/components/UI/Preloader/PreloaderScreen';
 import { StudioIntro } from '@/components/StudioIntro/StudioIntro';
@@ -51,6 +52,7 @@ function App() {
       {!isInitializing && (
         <>
           <LanguageSync />
+          <ClosureWatch />
           <GlobalModals />
           <GlobalLoader />
           <Outlet />

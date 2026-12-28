@@ -1,15 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { getActiveBanFilter } from '../../common/utils/ban.util';
 
 @Injectable()
 export class ReportEntity {
   constructor(private readonly prisma: PrismaService) {}
 
   async collect(since: Date) {
-    const activeBan = {
-      OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-    };
     const [
       players,
       newPlayers,
@@ -33,7 +31,7 @@ export class ReportEntity {
         where: { createdAt: { gte: since } },
       }),
       this.prisma.newsletterSubscription.count(),
-      this.prisma.userBan.count({ where: activeBan }),
+      this.prisma.userBan.count({ where: getActiveBanFilter() }),
       this.prisma.lakeStatistic.aggregate({
         _sum: { totalCaught: true, totalWeight: true },
       }),

@@ -59,6 +59,9 @@ export const ServerUnavailablePage = () =>
     Component: m.ServerUnavailablePage,
   }));
 
+export const MaintenancePage = () =>
+  import('./MaintenancePage').then((m) => ({ Component: m.MaintenancePage }));
+
 export const GamePage = () =>
   import('@/components/GameScreen/GameScreen').then((m) => ({
     Component: m.GameScreen,
