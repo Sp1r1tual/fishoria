@@ -2,13 +2,18 @@ import { useTranslation } from 'react-i18next';
 
 import type { SupportedLanguageType } from '@/i18n';
 
+import { SegmentedSwitch } from '@/components/UI/SegmentedSwitch/SegmentedSwitch';
+
 import { useChangeLanguage } from '@/hooks/core/useChangeLanguage';
 
-import styles from './LanguageSwitch.module.css';
-
-const LANGUAGES: { code: SupportedLanguageType; name: string }[] = [
-  { code: 'uk', name: 'Українська' },
-  { code: 'en', name: 'English' },
+const LANGUAGES: readonly {
+  value: SupportedLanguageType;
+  label: string;
+  title: string;
+  lang: string;
+}[] = [
+  { value: 'uk', label: 'Укр', title: 'Українська', lang: 'uk' },
+  { value: 'en', label: 'Eng', title: 'English', lang: 'en' },
 ];
 
 export const LanguageSwitch = () => {
@@ -16,25 +21,12 @@ export const LanguageSwitch = () => {
   const changeLanguage = useChangeLanguage();
 
   return (
-    <div
-      className={styles.switch}
-      role="group"
-      aria-label={t('settings.selectLanguage')}
-    >
-      {LANGUAGES.map(({ code, name }) => (
-        <button
-          key={code}
-          type="button"
-          lang={code}
-          className={styles.option}
-          aria-pressed={i18n.language === code}
-          aria-label={name}
-          title={name}
-          onClick={() => changeLanguage(code)}
-        >
-          {name.slice(0, 3)}
-        </button>
-      ))}
-    </div>
+    <SegmentedSwitch
+      size="sm"
+      segments={LANGUAGES}
+      value={LANGUAGES.find(({ value }) => value === i18n.language)?.value}
+      onChange={changeLanguage}
+      ariaLabel={t('settings.selectLanguage')}
+    />
   );
 };

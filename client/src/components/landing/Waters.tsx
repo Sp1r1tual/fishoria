@@ -1,10 +1,12 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FISH_SPECIES, LAKES } from '@/common/configs/game';
-import { useLakeView } from '@/hooks/ui/useLakeView';
+
+import { SegmentedSwitch } from '@/components/UI/SegmentedSwitch/SegmentedSwitch';
 
 import { Crossfade } from './Crossfade';
+import { LivePicture } from './LivePicture';
 
 import styles from './Waters.module.css';
 
@@ -20,31 +22,22 @@ export const Waters = () => {
   const { bgImageUrl, thumbnailUrl } = lake.timeOfDayConfig[half];
   const name = t(`lakes.${lake.id}.name`);
 
-  const viewRef = useRef<HTMLDivElement>(null);
-  useLakeView(viewRef, { lake, hour: HOURS[half], className: styles.live });
-
   return (
     <>
-      <div ref={viewRef} className={styles.view}>
+      <LivePicture lake={lake} hour={HOURS[half]} className={styles.view}>
         <Crossfade src={bgImageUrl} preview={thumbnailUrl} alt={name} />
-      </div>
+      </LivePicture>
 
-      <div
+      <SegmentedSwitch
+        segments={HALVES.map((value) => ({
+          value,
+          label: t(`landing.waters.${value}`),
+        }))}
+        value={half}
+        onChange={setHalf}
+        ariaLabel={t('landing.waters.timeOfDay')}
         className={styles.halves}
-        role="group"
-        aria-label={t('landing.waters.timeOfDay')}
-      >
-        {HALVES.map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={half === value}
-            onClick={() => setHalf(value)}
-          >
-            {t(`landing.waters.${value}`)}
-          </button>
-        ))}
-      </div>
+      />
 
       <div className={styles.info} aria-live="polite">
         <h3>{name}</h3>

@@ -65,34 +65,6 @@ void main() {
   color = vec4(vec3(0.44, 0.78, 0.88) * light, light * 0.55);
 }`;
 
-/** The net of light that waves throw on the stones of the bottom. */
-const CAUSTICS = `#version 300 es
-precision highp float;
-uniform vec2 size;
-uniform float scale, floorTop, floorBottom, time;
-out vec4 color;
-${NOISE}
-
-float web(vec2 p) {
-  p += 0.45 * vec2(noise(p * 1.3 + time * 0.32), noise(p * 1.3 - time * 0.27 + 9.0));
-  float a = abs(noise(p + vec2(time * 0.11, 0.0)) - 0.5);
-  float b = abs(noise(p * 1.7 - vec2(3.0, time * 0.14)) - 0.5);
-  return pow(1.0 - 2.0 * min(a, b), 14.0);
-}
-
-void main() {
-  vec2 p = vec2(gl_FragCoord.x, size.y * scale - gl_FragCoord.y) / scale;
-  float near = (p.y - floorTop) / (floorBottom - floorTop);
-  if (near < 0.0 || near > 1.0) discard;
-  // The bottom goes away from the eye.
-  float far = 1.0 / (near + 0.22);
-  vec2 place = vec2((p.x - size.x * 0.5) / 150.0 * far, far * 5.5);
-  float patches = smoothstep(0.35, 0.75, noise(place * 0.35 + time * 0.03));
-  float light = web(place) * (0.35 + 0.65 * patches);
-  light *= smoothstep(0.0, 0.3, near) * (1.0 - smoothstep(0.46, 0.84, near));
-  color = vec4(vec3(0.5, 0.86, 0.8) * light * 0.3, light * 0.09);
-}`;
-
 const FISH_VERTEX = `#version 300 es
 uniform vec2 size;
 layout(location = 0) in vec2 place;
@@ -156,8 +128,6 @@ interface IWaterLevels {
   surface: number;
   end: number;
   bottom: number;
-  /** How high the stones are seen over `bottom`; 0 when there are none. */
-  floor: number;
 }
 
 interface IShoal {
@@ -290,12 +260,6 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
 
   const light = compile(gl, [FULL_SCREEN, LIGHT]);
   const body = compile(gl, [FISH_VERTEX, FISH_FRAGMENT]);
-  const caustics = compile(gl, [FULL_SCREEN, CAUSTICS]);
-  const causticsSize = caustics.uniform('size');
-  const causticsScale = caustics.uniform('scale');
-  const causticsTop = caustics.uniform('floorTop');
-  const causticsBottom = caustics.uniform('floorBottom');
-  const causticsTime = caustics.uniform('time');
   const bubble = compile(gl, [BUBBLE_VERTEX, BUBBLE_FRAGMENT]);
   const bubbleSize = bubble.uniform('size');
   const bubbleScale = bubble.uniform('scale');
@@ -423,18 +387,6 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2);
   };
 
-  const drawCaustics = ({ bottom, floor }: IWaterLevels) => {
-    if (!floor || bottom - floor > height) return;
-    gl.useProgram(caustics.program);
-    gl.bindVertexArray(empty);
-    gl.uniform2f(causticsSize, width, height);
-    gl.uniform1f(causticsScale, scale);
-    gl.uniform1f(causticsTop, bottom - floor);
-    gl.uniform1f(causticsBottom, bottom);
-    gl.uniform1f(causticsTime, time);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
-
   const drawBubbles = ({ surface, bottom }: IWaterLevels) => {
     // On a phone on its side they would crowd in a low piece.
     const pace = Math.max(screen, 700);
@@ -476,8 +428,6 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
 
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
-
-      drawCaustics(levels);
 
       gl.useProgram(body.program);
       gl.bindVertexArray(strip);

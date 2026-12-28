@@ -1,11 +1,10 @@
 import { useEffect, type RefObject } from 'react';
 
 import { createUnderwater } from '@/common/graphic/underwater';
+import { isMotionReduced } from '@/common/utils/a11y.util';
 
 /** How many screens high the scene is: `.scene` in the styles. */
 const SCENE_SCREENS = 1.6;
-/** The stones begin under the fade of the picture of the bottom. */
-const STONES_SHARE = 0.62;
 
 /**
  * `waterRef` is all the water of the page, `sceneRef` is its part around the
@@ -44,14 +43,11 @@ export const useUnderwater = (
     canvas.addEventListener('webglcontextlost', lose);
     canvas.addEventListener('webglcontextrestored', restore);
 
-    const isCalm = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
+    const isCalm = isMotionReduced();
     let frameId = 0;
     let lastTime = performance.now();
     let sceneTop = NaN;
     let end = Infinity;
-    let floor = 0;
 
     const step = (time: number) => {
       const deltaTime = Math.min(Math.max(time - lastTime, 0) / 1000, 0.05);
@@ -72,7 +68,6 @@ export const useUnderwater = (
         surface: -sceneTop,
         end: end - sceneTop,
         bottom: height - sceneTop,
-        floor,
       });
     };
 
@@ -81,10 +76,7 @@ export const useUnderwater = (
 
     const landscape =
       water.parentElement?.querySelector<HTMLElement>('[data-over-water]');
-    const stones =
-      water.parentElement?.querySelector<HTMLElement>('[data-lake-bottom]');
     const layout = new ResizeObserver(() => {
-      floor = (stones?.offsetHeight ?? 0) * STONES_SHARE;
       end = landscape
         ? landscape.getBoundingClientRect().top -
           water.getBoundingClientRect().top

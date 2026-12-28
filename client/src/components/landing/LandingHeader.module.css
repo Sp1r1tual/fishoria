@@ -40,7 +40,7 @@
   transition: opacity 0.25s ease;
 }
 
-.header:not([data-place='below']) .brand {
+.header:not(.below) .brand {
   opacity: 0;
   visibility: hidden;
 }

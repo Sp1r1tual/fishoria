@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Footer } from '@/components/Footer/Footer';
 import { DeepWater } from '@/components/landing/DeepWater';
 import { LanguageSwitch } from '@/components/landing/LanguageSwitch';
+import { ScrollToTop } from '@/components/UI/ScrollToTop/ScrollToTop';
 
 import styles from './LandingLayout.module.css';
 
@@ -38,5 +39,6 @@ export const LandingLayout = ({
     </div>
 
     <Footer />
+    <ScrollToTop />
   </div>
 );

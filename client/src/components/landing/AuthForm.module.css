@@ -62,24 +62,14 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-left: -8px;
+  margin-left: -4px;
+  border: 1px solid rgba(190, 228, 250, 0.26);
   border-radius: 50%;
-  background: none;
-  color: var(--clr-muted);
+  background: rgba(160, 215, 255, 0.12);
+  color: #e6f3fc;
   transition:
-    color 0.2s ease,
+    border-color 0.2s ease,
     background-color 0.2s ease;
-}
-
-.back svg,
-.messageIcon svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
 .field {
@@ -299,19 +289,14 @@
   color: var(--clr-accent);
 }
 
-.messageIcon svg {
-  width: 30px;
-  height: 30px;
-}
-
 .checking {
   margin: 60px auto;
 }
 
 @media (hover: hover) {
   .back:hover {
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--clr-text);
+    border-color: rgba(190, 228, 250, 0.5);
+    background: rgba(160, 215, 255, 0.24);
   }
 
   .eye:hover {

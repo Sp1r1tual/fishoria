@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 
+import { isMotionReduced } from '@/common/utils/a11y.util';
+
 interface IScrollRevealOptions {
   threshold?: number | number[];
   rootMargin?: string;
@@ -9,12 +11,7 @@ interface IScrollRevealOptions {
 export const useScrollReveal = <T extends HTMLElement = HTMLElement>(
   options: IScrollRevealOptions = {},
 ) => {
-  const [isVisible, setIsVisible] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    }
-    return false;
-  });
+  const [isVisible, setIsVisible] = useState(isMotionReduced);
 
   const elementRef = useRef<T>(null);
 

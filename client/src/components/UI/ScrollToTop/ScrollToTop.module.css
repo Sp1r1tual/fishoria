@@ -53,7 +53,7 @@
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
   }
 
-  .scrollToTop:hover .icon {
+  .scrollToTop:hover svg {
     transform: translateY(-2px);
   }
 }
@@ -62,15 +62,13 @@
   transform: scale(0.95);
 }
 
-.icon {
-  width: 24px;
-  height: 24px;
+.scrollToTop svg {
   transition: transform 0.3s ease;
 }
 
 @media (max-width: 768px) {
   .wrapper {
-    bottom: calc(75px + var(--bottom-bar, 0px));
+    bottom: calc(var(--to-top-gap, 75px) + var(--bottom-bar, 0px));
     height: 44px;
     margin-top: -64px;
     margin-bottom: 20px;
@@ -80,10 +78,5 @@
     margin-right: 20px;
     width: 44px;
     height: 44px;
-  }
-
-  .icon {
-    width: 20px;
-    height: 20px;
   }
 }

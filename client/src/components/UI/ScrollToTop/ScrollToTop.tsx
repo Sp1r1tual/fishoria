@@ -1,32 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { LineIcon } from '../icons/LineIcon';
+import { useScrolled } from '@/hooks/ui/useScrolled';
+
+import { ChevronIcon } from '../icons/ChevronIcon';
 
 import styles from './ScrollToTop.module.css';
 
 export const ScrollToTop = () => {
   const { t } = useTranslation();
-  const [isVisible, setIsVisible] = useState(false);
+  const isVisible = useScrolled(400);
   const buttonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const shouldBeVisible = scrollY > 400;
-      setIsVisible((prev) => {
-        if (prev !== shouldBeVisible) return shouldBeVisible;
-        return prev;
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
 
   const scrollToTop = () => {
     buttonRef.current?.blur();
@@ -45,9 +29,7 @@ export const ScrollToTop = () => {
         aria-label={t('landing.scrollToTop')}
         type="button"
       >
-        <LineIcon strokeWidth={3} className={styles.icon}>
-          <path d="M18 15l-6-6-6 6" />
-        </LineIcon>
+        <ChevronIcon to="up" />
       </button>
     </div>
   );

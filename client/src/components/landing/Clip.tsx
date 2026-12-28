@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { isDataPrecious } from '@/common/utils/connection.util';
+import { isMotionReduced } from '@/common/utils/a11y.util';
 
 import styles from './Clip.module.css';
 
@@ -9,9 +10,7 @@ interface ClipProps {
   mp4: string;
 }
 
-const canPlay = () =>
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-  !isDataPrecious();
+const canPlay = () => !isMotionReduced() && !isDataPrecious();
 
 export const Clip = ({ webm, mp4 }: ClipProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);

@@ -18,6 +18,7 @@ import { LakeBottom } from './LakeBottom';
 import { LandingHeader } from './LandingHeader';
 import { LandingSection } from './LandingSection';
 import { LastCast } from './LastCast';
+import { ScrollHint } from './ScrollHint';
 import { Shore } from './Shore';
 import { StudioLogo } from './StudioLogo';
 import { Waters } from './Waters';
@@ -63,6 +64,7 @@ export const Landing = () => {
       }
     >
       <main className={styles.page}>
+        <ScrollHint />
         <section
           id="top"
           className={styles.hero}

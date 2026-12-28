@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { getAudioContext, loadAudioBuffer } from '@/common/media/audio-engine';
 import { TrackPlayer } from '@/common/media/audio-track-player';
+import { isMotionReduced } from '@/common/utils/a11y.util';
 
 import {
   INTRO_LENGTH,
@@ -68,9 +69,7 @@ export function StudioIntro({
   useEffect(() => {
     if (!isPlaying) return;
 
-    const isCalm = window.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
+    const isCalm = isMotionReduced();
     const music = new TrackPlayer({
       bus: 'music',
       loop: false,

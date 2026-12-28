@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import { LineIcon } from '@/components/UI/icons/LineIcon';
+
 import styles from './AuthForm.module.css';
 
 const ICONS = {
@@ -17,9 +19,9 @@ interface AuthMessageProps {
 export const AuthMessage = ({ icon, title, children }: AuthMessageProps) => (
   <div className={`${styles.form} ${styles.message} fade-in`}>
     <span className={styles.messageIcon} data-icon={icon}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
+      <LineIcon size={30}>
         <path d={ICONS[icon]} />
-      </svg>
+      </LineIcon>
     </span>
     <h2 className={styles.title} tabIndex={-1}>
       {title}

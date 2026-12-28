@@ -2,6 +2,7 @@ import { useEffect, type RefObject } from 'react';
 
 import { drawFish } from '@/common/graphic/draw-fish';
 import { createTextFish } from '@/common/graphic/text-fish';
+import { isMotionReduced } from '@/common/utils/a11y.util';
 
 interface ILetter {
   char: string;
@@ -90,7 +91,7 @@ export const useFishText = (
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!area || !text || !canvas || !ctx) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (isMotionReduced()) return;
 
     const swimmer = createTextFish();
     let runs: ITextRun[] = [];

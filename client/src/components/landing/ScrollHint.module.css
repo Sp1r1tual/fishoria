@@ -1,0 +1,52 @@
+/* At the bottom edge of the first screen, however long the first section is. */
+.hint {
+  position: absolute;
+  top: calc(var(--surface) - var(--top-bar) - 60px);
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  border-radius: 50%;
+  color: #fff;
+  opacity: 0.55;
+  filter: drop-shadow(0 1px 3px rgba(0, 20, 40, 0.6));
+  transition:
+    opacity 0.4s ease,
+    visibility 0.4s ease;
+}
+
+.hint svg {
+  animation: sink 2.6s ease-in-out infinite;
+}
+
+.gone {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes sink {
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@media (hover: hover) {
+  .hint:hover {
+    opacity: 1;
+  }
+}
+
+/* No room for it there, and the content is cut by the edge anyway. */
+@media (max-width: 960px) and (max-height: 760px), (max-height: 550px) {
+  .hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint svg {
+    animation: none;
+  }
+}

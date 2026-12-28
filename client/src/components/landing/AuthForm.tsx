@@ -2,6 +2,7 @@ import { useId, type ReactNode, type SubmitEventHandler } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { DefaultButton } from '@/components/UI/buttons/DefaultButton/DefaultButton';
+import { ArrowIcon } from '@/components/UI/icons/ArrowIcon';
 
 import styles from './AuthForm.module.css';
 
@@ -42,9 +43,7 @@ export const AuthForm = ({
             onClick={onBack}
             aria-label={t('nav.back')}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M19 12H5m7 7-7-7 7-7" />
-            </svg>
+            <ArrowIcon />
           </button>
         )}
         <h2 id={titleId} className={styles.title} tabIndex={-1}>

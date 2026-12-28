@@ -2,6 +2,9 @@ import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 
+import { ChevronIcon } from '@/components/UI/icons/ChevronIcon';
+import { CloseIcon } from '@/components/UI/icons/CloseIcon';
+
 import { useDialog } from '@/hooks/ui/useDialog';
 
 import styles from './Lightbox.module.css';
@@ -89,9 +92,7 @@ export const Lightbox = ({
         onClick={() => turn(-1)}
         aria-label={t('landing.gallery.previous')}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m15 5-7 7 7 7" />
-        </svg>
+        <ChevronIcon to="left" />
       </button>
 
       <p className={styles.caption} aria-live="polite">
@@ -107,9 +108,7 @@ export const Lightbox = ({
         onClick={() => turn(1)}
         aria-label={t('landing.gallery.next')}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m9 5 7 7-7 7" />
-        </svg>
+        <ChevronIcon to="right" />
       </button>
 
       <button
@@ -118,9 +117,7 @@ export const Lightbox = ({
         onClick={onClose}
         aria-label={t('common.close')}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 6l12 12M18 6 6 18" />
-        </svg>
+        <CloseIcon />
       </button>
     </div>,
     document.getElementById('portal-root') ?? document.body,

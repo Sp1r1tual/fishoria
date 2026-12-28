@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef } from 'react';
 
 import { findScroller } from './useSlidingBar';
 
+import { isMotionReduced } from '@/common/utils/a11y.util';
+
 const SHIFT_PX = 44;
 const OUT_MS = 150;
 const IN_MS = 240;
@@ -21,8 +23,7 @@ const getPage = (zone: HTMLElement | null) =>
   zone?.querySelector<HTMLElement>(':scope > [data-page]') ?? null;
 
 const canAnimate = (element: HTMLElement): boolean =>
-  !!element.animate &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  !!element.animate && !isMotionReduced();
 
 /**
  * The zone gets its own height back, and what is under it (the footer) comes

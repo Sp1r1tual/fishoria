@@ -1,5 +1,7 @@
 import type { ILakeViewLook } from '@/game/engine/LakeView';
 
+import { isMotionReduced } from '@/common/utils/a11y.util';
+
 const ASPECT = 1.5;
 const MAX_DENSITY = 1.5;
 const MAX_WIDTH = 1700;
@@ -14,9 +16,7 @@ export const SMALL_LOOK: ILakeViewLook = {
 export const canBeAlive = (): boolean => {
   const { deviceMemory = 8 } = navigator as { deviceMemory?: number };
   return (
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-    deviceMemory > 2 &&
-    navigator.hardwareConcurrency > 2
+    !isMotionReduced() && deviceMemory > 2 && navigator.hardwareConcurrency > 2
   );
 };
 

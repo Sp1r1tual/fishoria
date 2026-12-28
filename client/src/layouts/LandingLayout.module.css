@@ -1,6 +1,7 @@
 .container {
   --surface: 0px;
   --top-bar: 64px;
+  --to-top-gap: calc(16px + var(--safe-bottom));
   --page-width: clamp(1376px, 62vw, 1720px);
   --page-gutter: clamp(16px, 4vw, 48px);
   position: relative;

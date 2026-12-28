@@ -1,3 +1,5 @@
+import { isMotionReduced } from '@/common/utils/a11y.util';
+
 const FRAME_MS = 33;
 const MAX_DENSITY = 2;
 const SPRITE_PX = 96;
@@ -79,7 +81,7 @@ export function startFireflies(
     createFirefly(index, spawnRangeY),
   );
   const sprite = drawSprite();
-  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isStill = isMotionReduced();
   let drawn: AreaType[] = [];
   let width = 0;
   let height = 0;
