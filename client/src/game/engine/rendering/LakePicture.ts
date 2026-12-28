@@ -6,6 +6,7 @@ import {
   UniformGroup,
   type Container,
   type Geometry,
+  type Renderer,
 } from 'pixi.js';
 
 import type { ILakeConfig, WeatherType } from '@/common/types';
@@ -21,6 +22,7 @@ import { createRippleTexture } from './ripple-texture';
 import type { ISceneLook } from './SceneLight';
 import { smoothstep } from './sprite-sheet';
 import type { WaterMirror } from './WaterMirror';
+import { WaterWake } from './WaterWake';
 import { MAX_WAVES, WaterWaves } from './WaterWaves';
 
 export interface ILakeState {
@@ -141,6 +143,8 @@ const vec = (size: 2 | 3 | 4) => ({
 
 export class LakePicture {
   readonly waves = new WaterWaves();
+  /** Only where a pointer sails: the water of the game costs no more. */
+  readonly wake: WaterWake | null;
   private readonly ripples = createRippleTexture();
   private readonly geometry: { water: Geometry; shore: Geometry };
   private readonly shaders: { water: Shader; shore: Shader };
@@ -187,7 +191,12 @@ export class LakePicture {
   private wasRaining = false;
   private sinceRainSec = Infinity;
 
-  constructor(parent: Container, config: ILakeConfig, mirror: WaterMirror) {
+  constructor(
+    parent: Container,
+    config: ILakeConfig,
+    mirror: WaterMirror,
+    hasWake = false,
+  ) {
     const {
       waterRippleScale = CALM_RIPPLES,
       waveSpeed,
@@ -201,6 +210,7 @@ export class LakePicture {
     this.horizonY = Math.max(...sky.skyline);
     this.water.uniforms.uWaves = this.waves.data;
     this.water.uniforms.uWaveKinds = this.waves.kinds;
+    this.wake = hasWake ? new WaterWake() : null;
 
     const pictures = {
       uPicture: Texture.EMPTY.source,
@@ -214,11 +224,17 @@ export class LakePicture {
         ...pictures,
         shore: this.shore,
       }),
-      water: createShader('lake-water', WATER_VERTEX, WATER_FRAGMENT, {
-        ...pictures,
-        uMirror: mirror.source,
-        water: this.water,
-      }),
+      water: createShader(
+        hasWake ? 'lake-water-wake' : 'lake-water',
+        WATER_VERTEX,
+        hasWake ? `#define HAS_WAKE\n${WATER_FRAGMENT}` : WATER_FRAGMENT,
+        {
+          ...pictures,
+          uMirror: mirror.source,
+          water: this.water,
+          ...(this.wake && { uWake: this.wake.source }),
+        },
+      ),
     };
     this.meshes = (['shore', 'water'] as const).map(
       (part) =>
@@ -245,10 +261,16 @@ export class LakePicture {
       Math.min(1.5, waterHeight / REFERENCE_WATER_HEIGHT),
     );
     this.water.uniforms.uWater.set([waterTop, waterHeight, width, scale]);
+    this.wake?.resize({ top: waterTop, height: waterHeight, width });
     const { uHorizon, uPlace } = this.light.uniforms;
     uHorizon[3] = this.horizonY;
     uPlace[0] = waterTop / height;
     this.shore.uniforms.uRainbow[1] = width / height;
+  }
+
+  drawWake(renderer: Renderer): void {
+    if (!this.wake?.draw(renderer)) return;
+    this.shaders.water.resources.uWake = this.wake.source;
   }
 
   setMirrorSeen(isSeen: boolean): void {
@@ -259,6 +281,7 @@ export class LakePicture {
     const { isNight, look, oldLook, oldShare } = state;
     this.time += dt;
     this.waves.update(dt);
+    this.wake?.update(dt);
     const weather = this.updateWeather(dt, state.weather);
 
     const light = this.light.uniforms;
@@ -343,5 +366,6 @@ export class LakePicture {
     for (const geometry of Object.values(this.geometry)) geometry.destroy(true);
     for (const shader of Object.values(this.shaders)) shader.destroy();
     this.ripples.destroy(true);
+    this.wake?.destroy();
   }
 }

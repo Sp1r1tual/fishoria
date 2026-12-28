@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { LAKES } from '@/common/configs/game';
 import { FloatEntity } from '@/game/engine/entities/FloatEntity';
 import { getMistStrength } from '@/game/engine/rendering/MorningMist';
+import { WaterWake } from '@/game/engine/rendering/WaterWake';
 import { MAX_WAVES, WaterWaves } from '@/game/engine/rendering/WaterWaves';
 import { DepthSystem } from '@/game/engine/systems/DepthSystem';
 import { getDepthInArea, getWaterArea } from '@/game/utils/water-area';
@@ -236,5 +237,59 @@ describe('the map of the depths', () => {
     expect(new Set(colors).size).toBe(6);
     expect(getDepthColor(-1)).toEqual(getDepthColor(0));
     expect(getDepthColor(2)).toEqual(getDepthColor(1));
+  });
+});
+
+describe('WaterWake', () => {
+  const WATER = { top: 300, height: 500, width: 1200 };
+
+  const createWake = () => {
+    const wake = new WaterWake();
+    wake.resize(WATER);
+    return wake;
+  };
+  const sail = (wake: WaterWake, y: number, frames = 30) =>
+    Array.from({ length: frames }, (_, i) => {
+      wake.lead({ x: 200 + i * 20, y });
+      return [...wake.update(1 / 60)];
+    }).flat();
+  const wait = (wake: WaterWake, sec: number) =>
+    Array.from({ length: sec * 60 }, () => [...wake.update(1 / 60)]).flat();
+
+  it('has no holes in the way of the boat', () => {
+    const steps = sail(createWake(), 700);
+
+    expect(steps.length).toBeGreaterThan(60);
+    steps.slice(1).forEach(({ from }, i) => expect(from).toEqual(steps[i].to));
+  });
+
+  it('goes a longer way on the far water than on the near one', () => {
+    const measure = (y: number) =>
+      sail(createWake(), y).reduce((sum, { way }) => sum + way, 0);
+
+    expect(measure(350)).toBeGreaterThan(measure(780) * 1.2);
+  });
+
+  it('pushes nothing when the boat stands, and later rests', () => {
+    const wake = createWake();
+    expect(wait(wake, 1)).toEqual([]);
+
+    sail(wake, 700);
+    const steps = wait(wake, 3);
+    expect(steps.length).toBeGreaterThan(0);
+    expect(steps.at(-1)?.way).toBe(0);
+
+    wait(wake, 15);
+    expect(wait(wake, 1)).toEqual([]);
+  });
+
+  it('does not draw a line to where the pointer comes back', () => {
+    const wake = createWake();
+    sail(wake, 700);
+    wake.lead(null);
+    expect(wait(wake, 1).every(({ way }) => way === 0)).toBe(true);
+
+    wake.lead({ x: 1000, y: 700 });
+    expect(wait(wake, 1).every(({ way }) => way === 0)).toBe(true);
   });
 });

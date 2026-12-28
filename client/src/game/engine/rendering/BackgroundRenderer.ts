@@ -41,9 +41,9 @@ export class BackgroundRenderer {
   private weather: WeatherType = 'clear';
   private isDestroyed = false;
 
-  constructor(bgLayer: Container, config: ILakeConfig) {
+  constructor(bgLayer: Container, config: ILakeConfig, hasWake = false) {
     this.config = config;
-    this.picture = new LakePicture(bgLayer, config, this.mirror);
+    this.picture = new LakePicture(bgLayer, config, this.mirror, hasWake);
     bgLayer.addChild(this.waterGfx, this.obstacleGfx);
     this.reflections.alpha = getMirrorAlpha(
       config.environment.waterRippleScale ?? 6,
@@ -65,6 +65,11 @@ export class BackgroundRenderer {
 
   addWave(x: number, y: number, strength: number, delay = 0): void {
     this.picture.waves.add(x, y, strength, delay);
+  }
+
+  /** The boat that leaves a wake goes there; `null`: it is gone. */
+  leadBoat(place: { x: number; y: number } | null): void {
+    this.picture.wake?.lead(place);
   }
 
   setPicture(timeOfDay: TimeOfDayType): void {
@@ -207,6 +212,7 @@ export class BackgroundRenderer {
 
   beforeRender(renderer: Renderer): void {
     this.picture.setMirrorSeen(this.mirror.draw(renderer));
+    this.picture.drawWake(renderer);
   }
 
   drawObstacles(W: number, H: number): void {

@@ -21,6 +21,8 @@ export interface ILakeViewLook {
   rainScale: number;
   /** Always this hour, whatever the clock of the game. See `setHour`. */
   hour?: number;
+  /** The pointer leaves a wake: see `sail`. */
+  hasWake?: boolean;
 }
 
 const HOUR_SPEED = 2.6;
@@ -96,7 +98,11 @@ export class LakeView {
     const layer = new Container();
     const air = new Container();
     app.stage.addChild(layer, air);
-    this.background = new BackgroundRenderer(layer, this.config);
+    this.background = new BackgroundRenderer(
+      layer,
+      this.config,
+      this.look.hasWake,
+    );
     this.background.setPicture(this.timeOfDay);
     this.nature = new LakeNature(
       { far: layer, near: air },
@@ -137,6 +143,12 @@ export class LakeView {
     const { background } = this;
     if (!background || y * height <= background.shoreY) return;
     background.addWave(x * width, y * height, strength);
+  }
+
+  sail(x: number, y: number): void {
+    const place = { x: x * this.look.width, y: y * this.look.height };
+    const { background } = this;
+    background?.leadBoat(place.y > background.shoreY ? place : null);
   }
 
   setVisible(isVisible: boolean): void {

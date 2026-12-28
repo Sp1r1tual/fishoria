@@ -8,8 +8,6 @@ import { isDataPrecious } from '@/common/utils/connection.util';
 
 const NEAR = '300px';
 const REST_MS = 180;
-const WAVE_STEP_PX = 26;
-const WAVE = { min: 0.26, max: 0.6, perPx: 0.008, tap: 1 };
 
 interface ILakeViewOptions {
   lake: ILakeConfig;
@@ -45,7 +43,7 @@ const waitForRest = () =>
 
 /**
  * The lake of the game itself comes over the picture in `placeRef`: the water
- * moves, the clouds go, and the cursor leaves rings. Where it cannot be drawn,
+ * moves, the clouds go, and the cursor leaves a wake like a boat. Where it cannot be drawn,
  * the picture stays.
  */
 export const useLakeView = (
@@ -68,7 +66,6 @@ export const useLakeView = (
     let isAsked = false;
     let isSeen = false;
     let canvas: HTMLCanvasElement | null = null;
-    let last = { x: 0, y: 0 };
 
     const open = async () => {
       await waitForPage();
@@ -78,6 +75,7 @@ export const useLakeView = (
       const view = new engine.LakeView(lake, 'clear', {
         ...getLook(place, maxWidth),
         hour: hourRef.current,
+        hasWake: window.matchMedia('(hover: hover)').matches,
       });
       viewRef.current = view;
       canvas = await view.start();
@@ -102,38 +100,28 @@ export const useLakeView = (
     );
     observer.observe(place);
 
-    const touch = (e: PointerEvent) => {
+    const disturb = (e: PointerEvent) => {
       if (!canvas || !isSeen) return;
-      const isTap = e.type === 'pointerdown';
-      const way = Math.hypot(e.clientX - last.x, e.clientY - last.y);
-      if (!isTap && way < WAVE_STEP_PX) return;
-      last = { x: e.clientX, y: e.clientY };
-
       const box = canvas.getBoundingClientRect();
-      if (e.clientY < box.top || e.clientY > box.bottom) return;
       const scale = Math.max(
         box.width / canvas.width,
         box.height / canvas.height,
       );
-      const x = (e.clientX - box.left - box.width / 2) / (canvas.width * scale);
-      const y =
-        (e.clientY - box.top - box.height / 2) / (canvas.height * scale);
-      viewRef.current?.touch(
-        x + 0.5,
-        y + 0.5,
-        isTap
-          ? WAVE.tap
-          : Math.min(WAVE.max, Math.max(WAVE.min, way * WAVE.perPx)),
-      );
+      const place = [
+        (e.clientX - box.left - box.width / 2) / (canvas.width * scale) + 0.5,
+        (e.clientY - box.top - box.height / 2) / (canvas.height * scale) + 0.5,
+      ] as const;
+      if (e.type === 'pointerdown') viewRef.current?.touch(...place, 1);
+      else viewRef.current?.sail(...place);
     };
-    window.addEventListener('pointermove', touch, { passive: true });
-    window.addEventListener('pointerdown', touch, { passive: true });
+    window.addEventListener('pointermove', disturb, { passive: true });
+    window.addEventListener('pointerdown', disturb, { passive: true });
 
     return () => {
       isGone = true;
       observer.disconnect();
-      window.removeEventListener('pointermove', touch);
-      window.removeEventListener('pointerdown', touch);
+      window.removeEventListener('pointermove', disturb);
+      window.removeEventListener('pointerdown', disturb);
       viewRef.current?.destroy();
       viewRef.current = null;
     };

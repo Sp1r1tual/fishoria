@@ -1,3 +1,4 @@
+import { WATER_PLANE } from './WaterWake';
 import { MAX_WAVES } from './WaterWaves';
 
 const createVertex = (declare = '', pass = '') => `
@@ -218,6 +219,28 @@ vec4 rings(vec2 spot, vec4 splash, vec4 kind) {
   return vec4(slope, slope * vec2(0.3, 1.0) * min(wide, 15.0 * uWater.w));
 }
 
+#ifdef HAS_WAKE
+uniform highp sampler2D uWake; // heights of the waves behind a boat
+${WATER_PLANE}
+
+// Their slope along x and y, and how far it moves what is mirrored.
+vec4 getWake(vec2 spot) {
+  vec2 at = vec2(spot.x / uWater.z, (spot.y - uWater.x) / uWater.y);
+  vec2 cell = 1.0 / WAKE_GRID;
+  vec2 plane = getPlane(clamp(at.y, 0.0, 1.0));
+  // In the units of the wake: a thousand of them is the width of the view.
+  vec2 units = 2.0 * cell * uWater.zy * 1000.0 / uWater.z / plane;
+  vec2 slope = vec2(
+    texture(uWake, at + vec2(cell.x, 0.0)).x -
+      texture(uWake, at - vec2(cell.x, 0.0)).x,
+    texture(uWake, at + vec2(0.0, cell.y)).x -
+      texture(uWake, at - vec2(0.0, cell.y)).x) / units;
+  slope /= 1.0 + 0.6 * length(slope);
+  slope *= mix(0.5, 1.0, clamp(at.y * 1.6, 0.0, 1.0));
+  return vec4(slope, slope * vec2(0.3, 1.0) * uWater.z * 0.007 * plane.x);
+}
+#endif
+
 void main(void) {
   vec2 screen = vec2(uWater.z, uWater.x + uWater.y);
   vec2 pos = vPlace * screen;
@@ -257,6 +280,9 @@ void main(void) {
     if (away.x > reach || away.y > reach * 0.47) continue;
     ring += rings(spot, uWaves[i], uWaveKinds[i]);
   }
+#ifdef HAS_WAKE
+  ring += getWake(spot);
+#endif
   ring *= free;
   bend = bend * free + ring.zw;
   shade *= free;
