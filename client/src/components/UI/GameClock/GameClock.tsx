@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { TimeManager } from '@/game/managers/TimeManager';
 import { GameEvents } from '@/game/engine/GameEvents';
 
-import clockIcon from '@/assets/ui/clock.webp';
+import clockIcon from '@/assets/ui/clock.svg';
 
 import styles from './GameClock.module.css';
 

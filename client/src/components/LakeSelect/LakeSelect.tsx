@@ -6,9 +6,11 @@ import { useSwipe } from '@/hooks/ui/useSwipe';
 
 import { LiveLake } from '../UI/LiveLake/LiveLake';
 import { StillLake } from '../UI/LiveLake/StillLake';
+import { CircleButton } from '../UI/buttons/CircleButton/CircleButton';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
 import { LakeInfo } from './LakeInfo';
 import { LakeStrip } from './LakeStrip';
+import { TimePlayer } from './TimePlayer';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { usePlayerQuery } from '@/queries/player.queries';
@@ -20,6 +22,7 @@ import { TimeManager } from '@/game/managers/TimeManager';
 import { isLakeUnlocked } from '@/common/utils/lake.util';
 
 import boatIcon from '@/assets/ui/boat.webp';
+import clockIcon from '@/assets/ui/clock.svg';
 
 import styles from './LakeSelect.module.css';
 
@@ -42,6 +45,7 @@ export function LakeSelect() {
   const playClick = useClickSound();
 
   const [chosen, setChosen] = useState<{ id: string; previousId: string }>();
+  const [isTimeOpen, setIsTimeOpen] = useState(false);
   const lastLakeId = useAppSelector((s) => s.game.currentLakeId);
 
   const isLocked = (lake: (typeof LAKES)[number]) =>
@@ -86,15 +90,28 @@ export function LakeSelect() {
           title={t('lakeSelect.title')}
           titleIcon={boatIcon}
           onBack={() => dispatch(navigateTo('mainMenu'))}
+          headerExtra={
+            <CircleButton
+              size="lg"
+              className={isTimeOpen ? styles.time_open : ''}
+              icon={<img src={clockIcon} alt="" className={styles.clock} />}
+              title={t('lakeSelect.time')}
+              isExpanded={isTimeOpen}
+              onClick={() => setIsTimeOpen(!isTimeOpen)}
+            />
+          }
         />
-        <LakeInfo
-          key={lake.id}
-          lake={lake}
-          stats={player?.lakeStats?.find(({ lakeId }) => lakeId === lake.id)}
-          isLocked={isLocked(lake)}
-          isFromLeft={isFromLeft}
-          onGo={handleGo}
-        />
+        <div className={styles.middle}>
+          <LakeInfo
+            key={lake.id}
+            lake={lake}
+            stats={player?.lakeStats?.find(({ lakeId }) => lakeId === lake.id)}
+            isLocked={isLocked(lake)}
+            isFromLeft={isFromLeft}
+            onGo={handleGo}
+          />
+          {isTimeOpen && <TimePlayer />}
+        </div>
         <LakeStrip
           lakes={LAKES.map((item) => ({
             lake: item,

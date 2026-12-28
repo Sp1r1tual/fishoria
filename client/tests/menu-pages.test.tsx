@@ -16,8 +16,12 @@ import { CategoryTabs } from '@/components/UI/CategoryTabs/CategoryTabs';
 import { SettingToggle } from '@/components/Settings/SettingToggle';
 import { QuantityInput } from '@/components/Shop/QuantityInput';
 import { ErrorView } from '@/components/UI/ErrorView/ErrorView';
+import { TimeManager } from '@/game/managers/TimeManager';
+import { useWorld } from '@/hooks/core/useWorld';
 import { errorInterceptors } from '@/http/interceptors/error.interceptor';
+import { GameService } from '@/services/game.service';
 import { store } from '@/store/store';
+import { updateSettings } from '@/store/slices/settingsSlice';
 import uiReducer, { addToast } from '@/store/slices/uiSlice';
 
 import uk from '../public/locales/uk/translation.json';
@@ -25,6 +29,7 @@ import {
   button,
   find,
   must,
+  pressKey,
   render,
   renderApp,
   setUpPage,
@@ -267,6 +272,66 @@ describe('LakeSelect', () => {
           : uk.lakeSelect.go,
       );
     }
+  });
+
+  it('lets only a player without the others wind the time', () => {
+    store.dispatch(updateSettings({ onlineMode: true }));
+    renderApp(<LakeSelect />, { player: { level: 1 } });
+    expect(document.querySelector('[role="slider"]')).toBeNull();
+    act(() => button(uk.lakeSelect.time).click());
+    const slider = find('[role="slider"]');
+    const press = (key: string) => {
+      act(() => slider.focus());
+      pressKey(key);
+      return store.getState().settings.timeShift;
+    };
+
+    expect(slider.getAttribute('aria-disabled')).toBe('true');
+    expect(press('End')).toBeNull();
+
+    act(() => find('[name="online-mode"]').click());
+    expect(store.getState().settings.onlineMode).toBe(false);
+    expect(press('End')).toEqual(expect.any(Number));
+
+    act(() => find('[name="online-mode"]').click());
+    expect(store.getState().settings.timeShift).toBeNull();
+  });
+
+  it('lets only a player without the others choose the weather', () => {
+    store.dispatch(updateSettings({ onlineMode: true }));
+    renderApp(<LakeSelect />, { player: { level: 1 } });
+    act(() => button(uk.lakeSelect.time).click());
+    const press = () => {
+      const rain = find(`[aria-label="${uk.weather.rain}"]`);
+      act(() => rain.click());
+      return store.getState().settings.ownWeather;
+    };
+
+    expect(press()).toBeNull();
+    act(() => find('[name="online-mode"]').click());
+    expect(press()).toBe('rain');
+    expect(press()).toBeNull();
+    expect(press()).toBe('rain');
+    act(() => find('[name="online-mode"]').click());
+    expect(store.getState().settings.ownWeather).toBeNull();
+  });
+
+  it('brings the common time back to one who goes online', () => {
+    vi.spyOn(GameService, 'getWorld').mockReturnValue(new Promise(() => {}));
+    const World = () => {
+      useWorld();
+      return null;
+    };
+    const getTime = () => TimeManager.getTime('game').getTime();
+    store.dispatch(updateSettings({ onlineMode: false }));
+    renderApp(<World />);
+    const usual = getTime();
+
+    // The terminal of a moderator does it so, past the settings.
+    act(() => TimeManager.setOwnShift(5 * 60 * 60 * 1000));
+    expect(getTime() - usual).toBeGreaterThan(60 * 60 * 1000);
+    act(() => void store.dispatch(updateSettings({ onlineMode: true })));
+    expect(getTime() - usual).toBeLessThan(60 * 60 * 1000);
   });
 });
 

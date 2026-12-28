@@ -1,7 +1,10 @@
+import { useEffect, useReducer } from 'react';
+
 import type { ILakeConfig, WeatherType } from '@/common/types';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 
+import { GameEvents } from '@/game/engine/GameEvents';
 import { getSceneLook } from '@/game/engine/rendering/SceneLight';
 import { TimeManager } from '@/game/managers/TimeManager';
 
@@ -9,6 +12,8 @@ import styles from './StillLake.module.css';
 
 interface IStillLakeProps {
   lake: ILakeConfig;
+  /** The living scene is over it: nobody sees what changes. */
+  isCovered?: boolean;
   className?: string;
 }
 
@@ -23,8 +28,18 @@ const toCss = (light: readonly number[], opacity = 1): string =>
   `rgb(${light.map((channel) => Math.round(channel * 255)).join(' ')} / ${opacity})`;
 
 /** Lit as the scene that comes over it, or the change would be seen. */
-export function StillLake({ lake, className = '' }: IStillLakeProps) {
+export function StillLake({
+  lake,
+  isCovered = false,
+  className = '',
+}: IStillLakeProps) {
   const weather = useAppSelector((s) => s.game.weather);
+  const [, refresh] = useReducer((count: number) => count + 1, 0);
+  useEffect(
+    () => (isCovered ? undefined : GameEvents.on('timeUpdate', refresh)),
+    [isCovered],
+  );
+
   const now = TimeManager.getTime();
   const { bgImageUrl, thumbnailUrl } =
     lake.timeOfDayConfig[TimeManager.getTimeOfDay()];

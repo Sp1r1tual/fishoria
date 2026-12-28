@@ -1,15 +1,13 @@
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 
-import type { WeatherType } from '@/common/types';
-
-import { useAppSelector } from '@/hooks/core/useAppStore';
+import { WEATHERS } from '@/common/configs/game';
+import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
 import { useAddMoneyMutation } from '@/queries/player.queries';
 import { getGameSocket } from '@/services/socket.service';
+import { updateSettings } from '@/store/slices/settingsSlice';
 
 import { TimeManager } from '@/game/managers/TimeManager';
-
-export const WEATHERS: WeatherType[] = ['clear', 'cloudy', 'rain'];
 
 export type LogType = 'cmd' | 'info' | 'error' | 'success';
 
@@ -33,6 +31,7 @@ export function useDebugCommands({
   onClose,
 }: IDebugCommandsOptions) {
   const { t } = useTranslation();
+  const dispatch = useAppDispatch();
   const onlineMode = useAppSelector((state) => state.settings.onlineMode);
   const { mutateAsync: addMoney } = useAddMoneyMutation();
 
@@ -53,6 +52,7 @@ export function useDebugCommands({
         getGameSocket().emit('game:admin:set_weather', { weather });
       } else {
         TimeManager.setWeather(weather);
+        dispatch(updateSettings({ ownWeather: weather }));
       }
       log(
         t(onlineMode ? 'debug.log.weatherForAll' : 'debug.log.weather', {

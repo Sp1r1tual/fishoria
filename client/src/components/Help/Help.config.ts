@@ -2,7 +2,7 @@ import { BAITS, FISH_SPECIES, GROUNDBAITS, LAKES } from '@/common/configs/game';
 
 import biteIcon from '@/assets/ui/bite_event.webp';
 import boatIcon from '@/assets/ui/boat.webp';
-import clockIcon from '@/assets/ui/clock.webp';
+import clockIcon from '@/assets/ui/clock.svg';
 import coinIcon from '@/assets/ui/coin.webp';
 import depthIcon from '@/assets/ui/depth.webp';
 import equipmentIcon from '@/assets/ui/equipment.webp';

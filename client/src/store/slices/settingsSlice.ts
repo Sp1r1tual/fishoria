@@ -22,6 +22,8 @@ const loadSettings = (): ISettingsState => {
     ambientVolume: 60,
     language: getInitialLanguage(),
     onlineMode: true,
+    timeShift: null,
+    ownWeather: null,
     biteNotifications: false,
   };
 
@@ -43,6 +45,11 @@ const settingsSlice = createSlice({
   reducers: {
     updateSettings(state, action: PayloadAction<Partial<ISettingsState>>) {
       Object.assign(state, action.payload);
+      // Everybody online has the same time and weather.
+      if (state.onlineMode) {
+        state.timeShift = null;
+        state.ownWeather = null;
+      }
       try {
         localStorage.setItem(SETTINGS_SAVE_KEY, JSON.stringify(state));
       } catch (err) {

@@ -26,6 +26,11 @@ export interface ILakeViewLook {
 /** In hours per second: the evening passes in front of the eyes. */
 const HOUR_SPEED = 2.6;
 
+/** The clock never goes so far in a frame: somebody winds it, in hours. */
+const WOUND_HOURS = 0.05;
+/** The scene keeps up with the hand that winds the time. */
+const WINDING = { speed: 7, seconds: 1.5 };
+
 export class LakeView {
   private readonly app = new Application();
   private readonly config: ILakeConfig;
@@ -38,6 +43,8 @@ export class LakeView {
   private timeOfDay: TimeOfDayType;
   private hour: number | null;
   private wantedHour = 0;
+  private shownHour: number | null = null;
+  private windingLeft = 0;
   private isVisible = true;
   private isDestroyed = false;
 
@@ -67,6 +74,14 @@ export class LakeView {
           antialias: true,
           preference: 'webgl',
           autoStart: false,
+          // Nothing here is pressed. Else Pixi measures the page at every move
+          // of the pointer, wherever it is.
+          eventFeatures: {
+            move: false,
+            globalMove: false,
+            click: false,
+            wheel: false,
+          },
         }),
         loadBackground(this.picture),
       ]);
@@ -150,6 +165,17 @@ export class LakeView {
     return this.hour;
   }
 
+  private followWinding(dt: number, hour: number): void {
+    const { background, shownHour } = this;
+    if (!background || this.hour !== null) return;
+    this.shownHour = hour;
+    this.windingLeft =
+      shownHour !== null && Math.abs(hour - shownHour) > WOUND_HOURS
+        ? WINDING.seconds
+        : Math.max(0, this.windingLeft - dt);
+    background.changeSpeed = this.windingLeft > 0 ? WINDING.speed : 1;
+  }
+
   private get picture(): string {
     return this.config.timeOfDayConfig[this.timeOfDay].bgImageUrl;
   }
@@ -177,6 +203,7 @@ export class LakeView {
       this.draw();
     }
 
+    this.followWinding(dt, hour);
     background.update(dt, hour);
     this.nature?.update(dt, hour, this.weather);
     this.birds?.update(

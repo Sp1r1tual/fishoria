@@ -1,0 +1,285 @@
+.player {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: 14px;
+  width: 58px;
+  min-height: 0;
+  padding: 20px 5px 12px;
+  color: #dbe4ee;
+  background: var(--window-bg);
+  border: 1px solid var(--window-border);
+  border-radius: 20px;
+  box-shadow: 0 16px 44px rgba(3, 10, 24, 0.5);
+  animation: open 0.16s ease-out;
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+.day {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  cursor: grab;
+}
+
+.winding {
+  cursor: grabbing;
+}
+
+/* The stops are the hours when the picture of the lake changes. */
+.track {
+  position: absolute;
+  inset: 0 auto 0 calc(50% + 4px);
+  width: 10px;
+  background: linear-gradient(
+      180deg,
+      #1b2a55 18%,
+      #f2b48a 24%,
+      #8fd0f5 42%,
+      #8fd0f5 66%,
+      #ef8f4e 82%,
+      #1b2a55 93%
+    )
+    border-box;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  transition: filter 0.25s ease;
+}
+
+.hour {
+  position: absolute;
+  right: calc(50% + 5px);
+  color: #a9b7ca;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+/* As high as the day, so that it is moved by a share of it without layout. */
+.hand {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.thumb {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 9px);
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  background: radial-gradient(circle at 50% 35%, #fff 0%, #d7e2ee 100%);
+  border: 3px solid var(--clr-accent);
+  border-radius: 50%;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+.day:focus-visible .thumb {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Away from the finger that would cover it. */
+.time {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + 28px);
+  padding: 4px 8px;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  background: #14203a;
+  border: 1px solid var(--window-border);
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(3, 10, 24, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease;
+}
+
+.winding .time,
+.player:not(.shared) .day:focus-visible .time {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .player:not(.shared) .day:hover .time {
+    opacity: 1;
+  }
+}
+
+.shared .day {
+  cursor: default;
+}
+
+.shared .track {
+  filter: grayscale(0.6) brightness(0.6);
+}
+
+.shared .thumb {
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background: #cbd5e1;
+  border-color: #64748b;
+}
+
+.weather {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sky {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  padding: 0;
+  background: var(--inset-bg);
+  border: 1px solid var(--inset-border);
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.sky svg {
+  width: 24px;
+  height: 24px;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.current svg {
+  opacity: 1;
+}
+
+.current {
+  border-color: rgba(160, 215, 255, 0.5);
+}
+
+.sky[aria-pressed='true'] {
+  background: rgba(251, 191, 36, 0.18);
+  border-color: var(--clr-accent);
+}
+
+.shared .sky {
+  cursor: default;
+}
+
+.shared .sky:not(.current) svg {
+  opacity: 0.3;
+}
+
+.online {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 7px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border-top: 1px solid var(--inset-border);
+  cursor: pointer;
+}
+
+.switch {
+  composes: switch from '../Settings/Settings.module.css';
+}
+
+.online .switch {
+  width: 38px;
+  height: 22px;
+}
+
+.online .switch::before {
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+}
+
+.online .switch:checked::before {
+  transform: translateX(16px);
+}
+
+@media (max-height: 480px) {
+  /* Too low for all in one column. */
+  .player {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 7px 6px;
+    width: 102px;
+    padding: 9px 7px 5px;
+    border-radius: 14px;
+  }
+
+  .day {
+    grid-area: 1 / 2;
+    margin-block: 6px 4px;
+  }
+
+  .weather {
+    grid-area: 1 / 1;
+    min-height: 0;
+  }
+
+  .sky {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+
+  .sky svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .time {
+    right: calc(100% + 64px);
+  }
+
+  .hour {
+    font-size: 0.64rem;
+  }
+
+  .online {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    padding-top: 5px;
+  }
+
+  .online .switch {
+    height: 20px;
+  }
+
+  .online .switch::before {
+    top: 1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player {
+    animation: none;
+  }
+}

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { ILakeConfig } from '@/common/types';
 import type { LakeView } from '@/game/engine/LakeView';
@@ -25,6 +25,7 @@ export function LiveLake({
   const placeRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<LakeView | null>(null);
   const weatherRef = useRef(weather);
+  const [isAlive, setIsAlive] = useState(false);
 
   useEffect(() => {
     weatherRef.current = weather;
@@ -54,6 +55,7 @@ export function LiveLake({
       if (!canvas) return;
       canvas.className = styles.view;
       place.append(canvas);
+      setIsAlive(true);
       observer.observe(place);
     };
     open().catch((error) =>
@@ -65,6 +67,7 @@ export function LiveLake({
       observer.disconnect();
       view?.destroy();
       viewRef.current = null;
+      setIsAlive(false);
     };
   }, [lake, isSmall]);
 
@@ -74,7 +77,7 @@ export function LiveLake({
       className={`${styles.place} ${className}`}
       aria-hidden="true"
     >
-      <StillLake lake={lake} />
+      <StillLake lake={lake} isCovered={isAlive} />
     </div>
   );
 }

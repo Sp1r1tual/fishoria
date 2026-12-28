@@ -22,6 +22,8 @@ const getMirrorAlpha = (rippleScale: number): number =>
 
 export class BackgroundRenderer {
   shoreY = 0;
+  /** How many times quicker than usual the light and the picture change. */
+  changeSpeed = 1;
   private screen = { width: 1, height: 1 };
   private readonly config: ILakeConfig;
   private readonly waterGfx = new Graphics({ visible: false });
@@ -87,7 +89,10 @@ export class BackgroundRenderer {
     if (texture === this.texture) return;
 
     const old = this.texture;
-    this.oldShare = old === Texture.EMPTY ? 0 : 1;
+    if (old === Texture.EMPTY) this.oldShare = 0;
+    // There are only two pictures: back in the middle of a change, the new one
+    // is still seen a little, and a start from nothing would be a jump.
+    else this.oldShare = this.oldShare > 0 ? 1 - this.oldShare : 1;
     this.texture = texture;
     this.oldLightMap = this.lightMap;
     this.lightMap = getLightMap(texture);
@@ -189,8 +194,9 @@ export class BackgroundRenderer {
   }
 
   update(dtSeconds: number, hour: number): void {
-    this.updatePictureFade(dtSeconds);
-    this.light.update(dtSeconds, hour, this.weather, this.isNight);
+    const changeDt = dtSeconds * this.changeSpeed;
+    this.updatePictureFade(changeDt);
+    this.light.update(changeDt, hour, this.weather, this.isNight);
     this.picture.update(dtSeconds, {
       weather: this.weather,
       hour,

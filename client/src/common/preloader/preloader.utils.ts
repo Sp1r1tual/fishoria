@@ -30,7 +30,8 @@ export function discoverAssets(): IPreloadPlan {
 
   for (const [path, url] of Object.entries({ ...sounds, ...pictures })) {
     const p = path.toLowerCase();
-    if (SKIPPED_FOLDERS.test(p)) continue;
+    // A small picture is in the code itself: there is nothing to load.
+    if (SKIPPED_FOLDERS.test(p) || url.startsWith('data:')) continue;
 
     if (FIRST_SCREENS.test(p)) required.add(url);
     else later.add(url);

@@ -59,6 +59,9 @@ export class Game {
       powerPreference: 'high-performance',
       preference: 'webgl',
       autoStart: false,
+      // The scene listens to the pointer itself. Else Pixi measures the page
+      // at every move of it, wherever it is.
+      eventFeatures: { move: false, globalMove: false },
     });
 
     if (this.isDestroyed) {

@@ -15,6 +15,7 @@ interface ICircleButtonProps {
   className?: string;
   title?: string;
   ariaLabel?: string;
+  isExpanded?: boolean;
   disabled?: boolean;
 }
 
@@ -26,6 +27,7 @@ export const CircleButton = ({
   className = '',
   title,
   ariaLabel,
+  isExpanded,
   disabled = false,
 }: ICircleButtonProps) => {
   const { t } = useTranslation();
@@ -45,6 +47,7 @@ export const CircleButton = ({
       onClick={handleClick}
       title={title}
       aria-label={ariaLabel ?? title ?? (icon ? undefined : t('common.close'))}
+      aria-expanded={isExpanded}
       disabled={disabled}
       type="button"
     >

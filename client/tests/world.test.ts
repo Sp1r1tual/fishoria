@@ -23,6 +23,8 @@ const usual = (rest: Partial<IWorld> = {}): IWorld => ({
 beforeEach(() => {
   vi.useFakeTimers({ now: Date.UTC(2026, 11, 26, 17) });
   TimeManager.setWorld(usual());
+  TimeManager.setOwnShift(null);
+  TimeManager.setWeather(null);
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -71,6 +73,54 @@ describe('the clock of the world', () => {
     const before = TimeManager.getGameTimeHours();
     TimeManager.setGameTime((getHour() + 9) % 24);
     expect(TimeManager.getGameTimeHours()).toBe(before);
+  });
+});
+
+describe('the time of a player without the others', () => {
+  const getShown = () => TimeManager.getTime('game').toISOString();
+
+  it('is wound to every minute of the same day, there and back', () => {
+    const day = getShown().slice(0, 10);
+    for (const minute of [0, 1439, 605, 330, 1320, 0]) {
+      TimeManager.setOwnShift(TimeManager.getShiftTo(minute));
+      const clock = new Date(minute * 60_000).toISOString().slice(11, 16);
+      expect(getShown().slice(0, 16)).toBe(`${day}T${clock}`);
+    }
+  });
+
+  it('goes on from there, whatever happens to the world', () => {
+    TimeManager.setOwnShift(TimeManager.getShiftTo(6 * 60));
+    vi.setSystemTime(
+      Date.now() + (3.5 * 60 * 60 * 1000) / TIME_SYSTEM.gameTimeSpeedMultiplier,
+    );
+    TimeManager.setWorld(usual({ shiftHours: 7 }));
+    expect(getHour()).toBe(9);
+    TimeManager.setOwnShift(null);
+    const now = Date.now();
+    expect(getHour()).toBe((getHourIndex(now) + 7) % 24);
+  });
+
+  it('brings the weather that was forecast', () => {
+    TimeManager.setOwnShift(TimeManager.getShiftTo(0));
+    const day = TimeManager.getForecast();
+    for (const hour of [18, 3, 11, 23]) {
+      TimeManager.setOwnShift(TimeManager.getShiftTo(hour * 60));
+      expect(TimeManager.getForecast()[0]).toBe(day[hour]);
+    }
+  });
+});
+
+describe('the weather of a player without the others', () => {
+  it('holds whatever the time, until the forecast is back', () => {
+    const forecast = TimeManager.getForecast();
+    TimeManager.setWeather('rain');
+    for (const hour of [0, 9, 20]) {
+      TimeManager.setOwnShift(TimeManager.getShiftTo(hour * 60));
+      expect(new Set(TimeManager.getForecast())).toEqual(new Set(['rain']));
+    }
+    TimeManager.setOwnShift(null);
+    TimeManager.setWeather(null);
+    expect(TimeManager.getForecast()).toEqual(forecast);
   });
 });
 

@@ -1,3 +1,5 @@
+import type { WeatherType } from '@/common/types';
+
 export const GEAR_WEAR = {
   rodWearPerSecond: 0.007,
 
@@ -34,6 +36,8 @@ export const CATCH_RESULT = {
   trashItems: ['old_boot', 'rusty_can', 'tangled_line', 'driftwood'],
   trashWeight: { min: 0.2, max: 1.2 },
 } as const;
+
+export const WEATHERS: readonly WeatherType[] = ['clear', 'cloudy', 'rain'];
 
 export const TIME_SYSTEM = {
   /**

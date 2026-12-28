@@ -46,6 +46,24 @@
     calc(20px + var(--safe-bottom)) calc(24px + var(--safe-left));
 }
 
+/* As high as the text about the lake: the time stands beside it. */
+.middle {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 0;
+  margin-block: auto;
+}
+
+.clock {
+  width: 30px;
+  height: 30px;
+}
+
+.content .time_open {
+  border-color: var(--clr-accent);
+}
+
 @media (max-width: 599px) {
   .content {
     gap: 8px;

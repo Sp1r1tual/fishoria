@@ -107,7 +107,7 @@
     "newsletter": "News by email",
     "newsletterToggle": "Get emails with news of the game",
     "newsletterHint": "New lakes, fish and big updates, and a reminder when you have been away for long. One email a day at most, unsubscribe at any time.",
-    "onlineHint": "Chat at the lakes and news of what other players catch.",
+    "onlineHint": "Chat at the lakes and news of what other players catch. Offline, you can change the time of day and the weather on the location screen.",
     "sections": {
       "network": "Network"
     },
@@ -505,7 +505,12 @@
     "title": "Select Location",
     "go": "Go Fishing",
     "playOnline": "Play Online",
-    "opensAt": "Opens at level {{level}}"
+    "opensAt": "Opens at level {{level}}",
+    "online": "Online",
+    "time": "Time of day",
+    "worldIsShared": "Turn online off to change the time and weather",
+    "weather": "Weather",
+    "byForecast": "Back to the forecast"
   },
   "shop": {
     "title": "The Shop",

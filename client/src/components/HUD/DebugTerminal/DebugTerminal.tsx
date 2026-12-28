@@ -10,7 +10,8 @@ import { useTranslation } from 'react-i18next';
 import { LineIcon } from '@/components/UI/icons/LineIcon';
 import { WeatherIcon } from '@/components/UI/WeatherIcon/WeatherIcon';
 
-import { useDebugCommands, WEATHERS, type LogType } from './useDebugCommands';
+import { WEATHERS } from '@/common/configs/game';
+import { useDebugCommands, type LogType } from './useDebugCommands';
 
 import styles from './DebugTerminal.module.css';
 

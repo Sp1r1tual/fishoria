@@ -3,8 +3,7 @@
   flex-direction: column;
   gap: 14px;
   width: min(100%, 420px);
-  min-height: 0;
-  margin-block: auto;
+  min-width: 0;
   padding: 20px 22px 22px;
   overflow-y: auto;
   color: #dbe4ee;
