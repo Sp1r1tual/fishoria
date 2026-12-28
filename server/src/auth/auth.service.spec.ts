@@ -9,9 +9,10 @@ type AuthServiceDeps = ConstructorParameters<typeof AuthService>;
 
 describe('AuthService', () => {
   const setup = (entity: Record<string, jest.Mock>) => {
-    const redis = {
-      get: jest.fn().mockResolvedValue(null),
-      set: jest.fn().mockResolvedValue('OK'),
+    const bans = {
+      findActive: jest.fn().mockResolvedValue(null),
+      getReason: jest.fn().mockResolvedValue(null),
+      remember: jest.fn().mockResolvedValue(undefined),
     };
     const mail = {
       sendActivationMail: jest.fn().mockResolvedValue(undefined),
@@ -20,17 +21,16 @@ describe('AuthService', () => {
     const authEntity = {
       cleanUpRefreshTokens: jest.fn().mockResolvedValue(undefined),
       createRefreshToken: jest.fn().mockResolvedValue({ token: 'new-refresh' }),
-      findActiveBan: jest.fn().mockResolvedValue(null),
       ...entity,
     };
     const service = new AuthService(
       { sign: () => 'access' } as unknown as AuthServiceDeps[0],
       { get: () => '7d' } as unknown as AuthServiceDeps[1],
-      redis as unknown as AuthServiceDeps[2],
+      bans as unknown as AuthServiceDeps[2],
       mail as unknown as AuthServiceDeps[3],
       authEntity as unknown as AuthServiceDeps[4],
     );
-    return { service, redis, mail, authEntity };
+    return { service, bans, mail, authEntity };
   };
 
   const savedToken = {
@@ -62,25 +62,21 @@ describe('AuthService', () => {
     });
   });
 
-  it('remembers a temporary ban no longer than it lasts', async () => {
-    const { service, redis } = setup({
+  it('does not let a banned player in, and keeps the ban at hand', async () => {
+    const { service, bans } = setup({
       findUserByEmail: jest.fn().mockResolvedValue({
         id: 'user-id',
         isActivated: true,
         password: await bcrypt.hash('password', 4),
       }),
-      findActiveBan: jest.fn().mockResolvedValue({
-        reason: 'spam',
-        expiresAt: new Date(Date.now() + 60_000),
-      }),
     });
+    const ban = { userId: 'user-id', reason: 'spam', expiresAt: null };
+    bans.findActive.mockResolvedValue(ban);
 
     await expect(service.validateUser('a@b.c', 'password')).rejects.toThrow(
       UnauthorizedException,
     );
-    const { ex } = redis.set.mock.calls[0][2] as { ex: number };
-    expect(ex).toBeGreaterThan(0);
-    expect(ex).toBeLessThanOrEqual(60);
+    expect(bans.remember).toHaveBeenCalledWith(ban);
   });
 
   it('stores the email of a new account in lower case', async () => {

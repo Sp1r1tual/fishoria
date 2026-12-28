@@ -7,15 +7,6 @@ import { PrismaService } from '../../common/prisma/prisma.service';
 export class AdminEntity {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findActiveBan(userId: string) {
-    return this.prisma.userBan.findFirst({
-      where: {
-        userId,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-      },
-    });
-  }
-
   async createBan(data: Prisma.UserBanCreateInput) {
     return this.prisma.userBan.create({ data });
   }

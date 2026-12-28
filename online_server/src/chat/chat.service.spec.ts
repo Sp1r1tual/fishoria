@@ -15,7 +15,22 @@ const user: IChatUser = {
 
 describe('ChatService', () => {
   const createService = (redis: Record<string, jest.Mock>) =>
-    new ChatService({} as Deps[0], redis as unknown as Deps[1]);
+    new ChatService(
+      {} as Deps[0],
+      {
+        attempt: async (
+          action: () => Promise<unknown>,
+          otherwise: () => unknown,
+        ) => {
+          try {
+            return await action();
+          } catch {
+            return otherwise();
+          }
+        },
+        ...redis,
+      } as unknown as Deps[1],
+    );
 
   beforeEach(() => {
     jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
@@ -44,6 +59,54 @@ describe('ChatService', () => {
 
     expect(event.type).toBe('system');
     expect(onUnhandled).not.toHaveBeenCalled();
+  });
+
+  it('talks on without Redis', async () => {
+    const service = createService({});
+    await expect(service.getLakeRoomState('sea')).resolves.toMatchObject({
+      onlineCount: 0,
+    });
+    await expect(service.getHistory('sea')).resolves.toEqual({
+      messages: [],
+      events: [],
+    });
+    await expect(service.getAllLakesOnlineCount()).resolves.toEqual({});
+    await expect(service.addOnlineUser('sea', user)).resolves.toBeUndefined();
+    await expect(
+      service.createChatMessage(user, 'sea', { text: 'hi' }),
+    ).resolves.toMatchObject({ text: 'hi' });
+  });
+
+  it.each([
+    ['PLAYER', 'msg_1_mine', true],
+    ['PLAYER', 'msg_1_other', false],
+    ['PLAYER', 'catch_1_mine', false],
+    ['MODERATOR', 'msg_1_other', true],
+    ['MODERATOR', 'catch_1_other', true],
+    ['MODERATOR', 'msg_1_gone', false],
+  ])('a %s deletes %s: %s', async (role, id, isAllowed) => {
+    const lists: Record<string, object[]> = {
+      chat: [
+        { id: 'msg_1_mine', userId: user.id },
+        { id: 'msg_1_other', userId: 'other' },
+      ],
+      system: [
+        { id: 'catch_1_mine', userId: user.id },
+        { id: 'catch_1_other', userId: 'other' },
+      ],
+    };
+    const lrem = jest.fn().mockResolvedValue(1);
+    const service = createService({
+      lrem,
+      lrange: jest.fn((key: string) =>
+        Promise.resolve(lists[key.split(':').at(-1) ?? '']),
+      ),
+    });
+    const who = { ...user, role: role as IChatUser['role'] };
+    await expect(service.deleteMessage('sea', id, who)).resolves.toBe(
+      isAllowed,
+    );
+    expect(lrem).toHaveBeenCalledTimes(isAllowed ? 1 : 0);
   });
 
   it('drops empty messages and messages sent too fast', async () => {

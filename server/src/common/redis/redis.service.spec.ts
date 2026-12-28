@@ -4,10 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { RedisService } from './redis.service';
 
 describe('RedisService cache helpers', () => {
-  const service = new RedisService({
-    get: (key: string) =>
-      key.endsWith('URL') ? 'https://redis.test' : 'token',
-  } as unknown as ConfigService);
+  let service: RedisService;
 
   const fetchMock = jest.fn();
   const realFetch = global.fetch;
@@ -20,6 +17,10 @@ describe('RedisService cache helpers', () => {
     );
 
   beforeEach(() => {
+    service = new RedisService({
+      get: (key: string) =>
+        key.endsWith('URL') ? 'https://redis.test' : 'token',
+    } as unknown as ConfigService);
     fetchMock.mockReset();
     global.fetch = fetchMock;
     jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
@@ -55,5 +56,22 @@ describe('RedisService cache helpers', () => {
 
     fail();
     await expect(service.setCached('key', [1], 60)).resolves.toBeUndefined();
+  });
+
+  it('starts and answers without Redis, and does not wait for it each time', async () => {
+    fail();
+    await expect(service.onModuleInit()).resolves.toBeUndefined();
+    const { length } = fetchMock.mock.calls;
+    const ask = () =>
+      service.attempt(
+        () => service.get<string>('key'),
+        () => 'other',
+      );
+    await expect(ask()).resolves.toBe('other');
+    expect(fetchMock).toHaveBeenCalledTimes(length);
+
+    jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+    answer(JSON.stringify('back'));
+    await expect(ask()).resolves.toBe('back');
   });
 });

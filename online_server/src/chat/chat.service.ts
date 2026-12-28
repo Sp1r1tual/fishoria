@@ -123,18 +123,27 @@ export class ChatService implements OnModuleInit {
   }
 
   async addOnlineUser(lakeId: string, chatUser: IChatUser): Promise<void> {
-    await this.redis.hset(redisKeys.online(lakeId), {
-      [chatUser.id]: JSON.stringify(chatUser),
-    });
+    await this.redis.attempt<unknown>(
+      () =>
+        this.redis.hset(redisKeys.online(lakeId), {
+          [chatUser.id]: JSON.stringify(chatUser),
+        }),
+      () => null,
+    );
   }
 
   async removeOnlineUser(lakeId: string, userId: string): Promise<void> {
-    await this.redis.hdel(redisKeys.online(lakeId), userId);
+    await this.redis.attempt<unknown>(
+      () => this.redis.hdel(redisKeys.online(lakeId), userId),
+      () => null,
+    );
   }
 
   async getLakeRoomState(lakeId: string): Promise<IChatRoomState> {
-    const raw = await this.redis.hgetall<Record<string, string>>(
-      redisKeys.online(lakeId),
+    const raw = await this.redis.attempt(
+      () =>
+        this.redis.hgetall<Record<string, string>>(redisKeys.online(lakeId)),
+      () => null,
     );
 
     const users: IChatUser[] = raw
@@ -149,17 +158,19 @@ export class ChatService implements OnModuleInit {
   async getHistory(
     lakeId: string,
   ): Promise<{ messages: IChatMessage[]; events: IChatMessage[] }> {
+    const read = (type: 'chat' | 'system') =>
+      this.redis.attempt(
+        () =>
+          this.redis.lrange<string>(
+            redisKeys.history(lakeId, type),
+            0,
+            MAX_HISTORY - 1,
+          ),
+        () => [],
+      );
     const [messagesRaw, eventsRaw] = await Promise.all([
-      this.redis.lrange<string>(
-        redisKeys.history(lakeId, 'chat'),
-        0,
-        MAX_HISTORY - 1,
-      ),
-      this.redis.lrange<string>(
-        redisKeys.history(lakeId, 'system'),
-        0,
-        MAX_HISTORY - 1,
-      ),
+      read('chat'),
+      read('system'),
     ]);
 
     const messages = (messagesRaw || []).map((item) =>
@@ -173,25 +184,20 @@ export class ChatService implements OnModuleInit {
   }
 
   async getAllLakesOnlineCount(): Promise<Record<string, number>> {
-    try {
-      const keys = await this.redis.keys('chat:lake:*:online');
-      if (!keys || keys.length === 0) return {};
-
-      const counts: Record<string, number> = {};
-      await Promise.all(
-        keys.map(async (key) => {
-          const parts = key.split(':');
-          const lakeId = parts[2];
-          if (lakeId) {
-            counts[lakeId] = await this.redis.hlen(key);
-          }
-        }),
-      );
-      return counts;
-    } catch (error) {
-      this.logger.error('Failed to get all lakes online count', error);
-      return {};
-    }
+    return this.redis.attempt<Record<string, number>>(
+      async () => {
+        const keys = await this.redis.keys('chat:lake:*:online');
+        const counts: Record<string, number> = {};
+        await Promise.all(
+          keys.map(async (key) => {
+            const lakeId = key.split(':')[2];
+            if (lakeId) counts[lakeId] = await this.redis.hlen(key);
+          }),
+        );
+        return counts;
+      },
+      () => ({}),
+    );
   }
 
   async getLastReadPointers(
@@ -201,10 +207,14 @@ export class ChatService implements OnModuleInit {
     const chatField = `${lakeId}:chat`;
     const systemField = `${lakeId}:system`;
 
-    const values = await this.redis.hmget<Record<string, string>>(
-      redisKeys.readPointers(userId),
-      chatField,
-      systemField,
+    const values = await this.redis.attempt(
+      () =>
+        this.redis.hmget<Record<string, string>>(
+          redisKeys.readPointers(userId),
+          chatField,
+          systemField,
+        ),
+      () => null,
     );
 
     if (!values) {
@@ -223,25 +233,32 @@ export class ChatService implements OnModuleInit {
     messageId: string,
     type: 'chat' | 'system',
   ): Promise<void> {
-    await this.redis.hset(redisKeys.readPointers(userId), {
-      [`${lakeId}:${type}`]: messageId,
-    });
+    await this.redis.attempt<unknown>(
+      () =>
+        this.redis.hset(redisKeys.readPointers(userId), {
+          [`${lakeId}:${type}`]: messageId,
+        }),
+      () => null,
+    );
   }
 
   async deleteMessage(
     lakeId: string,
     messageId: string,
-    userId: string,
+    { id: userId, role }: IChatUser,
   ): Promise<boolean> {
+    const isModerator = role === 'MODERATOR';
+    const isCatch = isModerator && messageId.startsWith('catch_');
     try {
-      const key = redisKeys.history(lakeId, 'chat');
+      const key = redisKeys.history(lakeId, isCatch ? 'system' : 'chat');
       const raw = await this.redis.lrange<string>(key, 0, MAX_HISTORY - 1);
       if (!raw || raw.length === 0) return false;
 
       let targetItem: string | null = null;
       for (const item of raw) {
         const msg = typeof item === 'string' ? JSON.parse(item) : item;
-        if (msg.id === messageId && msg.userId === userId) {
+        if (msg.id !== messageId) continue;
+        if (isModerator || msg.userId === userId) {
           targetItem = typeof item === 'string' ? item : JSON.stringify(item);
           break;
         }
@@ -261,13 +278,14 @@ export class ChatService implements OnModuleInit {
     lakeId: string,
     message: IChatMessage,
   ): Promise<void> {
-    try {
-      const type = message.type === 'system' ? 'system' : 'chat';
-      const key = redisKeys.history(lakeId, type);
-      await this.redis.lpush(key, JSON.stringify(message));
-      await this.redis.ltrim(key, 0, MAX_HISTORY - 1);
-    } catch (error) {
-      this.logger.warn('Failed to save message to Redis history', error);
-    }
+    const type = message.type === 'system' ? 'system' : 'chat';
+    const key = redisKeys.history(lakeId, type);
+    await this.redis.attempt<unknown>(
+      async () => {
+        await this.redis.lpush(key, JSON.stringify(message));
+        await this.redis.ltrim(key, 0, MAX_HISTORY - 1);
+      },
+      () => null,
+    );
   }
 }

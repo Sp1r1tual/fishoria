@@ -4,13 +4,13 @@ import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 
-import { RedisService } from '../../common/redis/redis.service';
+import { BanService } from '../../common/bans/ban.service';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
   constructor(
     private readonly configService: ConfigService,
-    private readonly redis: RedisService,
+    private readonly bans: BanService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
@@ -30,7 +30,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
     role: string;
     language: string;
   }) {
-    const banReason = await this.redis.get(`ban:${payload.sub}`);
+    const banReason = await this.bans.getReason(payload.sub);
 
     if (banReason) {
       throw new ForbiddenException(`ACCOUNT_BANNED:::${banReason}`);

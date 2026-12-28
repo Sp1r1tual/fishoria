@@ -13,6 +13,7 @@ import { ChatTabs } from './ChatTabs';
 import { ChatWaking } from './ChatWaking';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
+import { selectIsModerator } from '@/store/slices/authSlice';
 import { useGameChat } from '@/hooks/game/useGameChat';
 import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
 import { usePlayerQuery } from '@/queries/player.queries';
@@ -33,6 +34,7 @@ export function GameChat() {
   const { t } = useTranslation();
   const { listRef, handleScroll, ...chat } = useGameChat();
   const userId = useAppSelector((s) => s.auth.user?.id);
+  const isModerator = useAppSelector(selectIsModerator);
   const status = useAppSelector((s) => s.online.connectionStatus);
   const connectingSince = useAppSelector((s) => s.online.connectingSince);
   const onlineCount = useAppSelector((s) => s.online.roomState?.onlineCount);
@@ -94,7 +96,8 @@ export function GameChat() {
               isFirstUnread={message.id === chat.firstUnreadId}
               onOpenProfile={openProfile}
               onDelete={
-                message.type === 'chat' && message.userId === userId
+                isModerator ||
+                (message.type === 'chat' && message.userId === userId)
                   ? chat.deleteMessage
                   : undefined
               }

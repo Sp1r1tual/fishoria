@@ -74,7 +74,7 @@ export class AuthController {
   @Post('refresh')
   @Throttle({ default: { limit: 10, ttl: 60000 } })
   async refresh(@Req() req: Request, @Res() res: Response) {
-    const refreshToken = req.cookies?.Refresh || req.body?.refreshToken;
+    const refreshToken = req.cookies?.Refresh;
 
     if (!refreshToken) {
       throw new UnauthorizedException('Refresh token is missing');
@@ -106,8 +106,6 @@ export class AuthController {
 
     res.send({
       user: tokens.user,
-      accessToken: tokens.access_token,
-      refreshToken: tokens.refresh_token,
       success: true,
       expiresIn,
     });
@@ -117,7 +115,7 @@ export class AuthController {
   // otherwise the Refresh cookie survives and the session comes back.
   @Post('logout')
   async logout(@Req() req: Request, @Res() res: Response) {
-    const refreshToken = req.cookies?.Refresh || req.body?.refreshToken;
+    const refreshToken = req.cookies?.Refresh;
 
     if (refreshToken) {
       await this.authService.logout(refreshToken);
@@ -198,8 +196,6 @@ export class AuthController {
 
     return res.json({
       user,
-      accessToken: tokens.access_token,
-      refreshToken: tokens.refresh_token,
       success: true,
       expiresIn,
     });
@@ -220,6 +216,7 @@ export class AuthController {
     }
   }
 
+  /** Only as cookies: a script of the page must not be able to read them. */
   private setCookies(res: Response, accessToken: string, refreshToken: string) {
     const isProd = this.configService.get('NODE_ENV') === 'production';
     const cookieDomain = this.configService.get<string>('COOKIE_DOMAIN');

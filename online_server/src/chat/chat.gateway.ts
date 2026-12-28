@@ -231,7 +231,7 @@ export class ChatGateway
     const deleted = await this.chatService.deleteMessage(
       lakeId,
       payload.messageId,
-      user.id,
+      user,
     );
 
     if (deleted) {

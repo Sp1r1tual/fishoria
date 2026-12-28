@@ -195,16 +195,10 @@ export class PlayerService {
   }
 
   private async syncQuests(profileId: string, currentCount: number) {
-    let total: number;
-
-    const cached = await this.redis.get(QUEST_COUNT_CACHE_KEY);
-    if (cached !== null && cached !== undefined) {
-      total = Number(cached);
-    } else {
+    let total = await this.redis.getCached<number>(QUEST_COUNT_CACHE_KEY);
+    if (total === null) {
       total = await this.playerEntity.countQuests();
-      await this.redis.set(QUEST_COUNT_CACHE_KEY, total.toString(), {
-        ex: QUEST_COUNT_TTL,
-      });
+      await this.redis.setCached(QUEST_COUNT_CACHE_KEY, total, QUEST_COUNT_TTL);
     }
 
     if (currentCount >= total) return;

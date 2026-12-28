@@ -219,6 +219,35 @@ describe('a player whose server is asleep', () => {
     expect(find('[role=log]').textContent).toBe(uk.hud.chat.no_events);
   });
 
+  it.each([
+    ['PLAYER', 0],
+    ['MODERATOR', 1],
+  ] as const)('lets a %s delete %i messages of others', (role, count) => {
+    store.dispatch(
+      setUser({ id: 'me', role } as Parameters<typeof setUser>[0]),
+    );
+    renderApp(<GameChat />, {});
+    act(
+      () =>
+        void store.dispatch(
+          addChatMessage({
+            id: 'msg_1_other',
+            type: 'chat',
+            user: 'Perch',
+            userId: 'other',
+            isModerator: false,
+            text: 'spam',
+            timestamp: new Date().toISOString(),
+          }),
+        ),
+    );
+    act(() => button(uk.hud.chat.tabs.messages).click());
+    expect(find('[role=log]').textContent).toContain('spam');
+    expect(
+      document.querySelectorAll(`[aria-label="${uk.common.delete}"]`),
+    ).toHaveLength(count);
+  });
+
   it('tells about the biggest fish when the server is awake', () => {
     const land = (weight: number) =>
       act(

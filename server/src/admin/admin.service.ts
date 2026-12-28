@@ -8,8 +8,7 @@ import * as path from 'path';
 import type { marked as MarkedType } from 'marked';
 
 import { MailService } from '../mail/mail.service';
-import { RedisService } from '../common/redis/redis.service';
-import { getBanKeyTtl } from '../common/utils/ban.util';
+import { BanService } from '../common/bans/ban.service';
 
 import { AdminEntity } from './entities/admin.entity';
 
@@ -17,7 +16,7 @@ import { AdminEntity } from './entities/admin.entity';
 export class AdminService {
   constructor(
     private readonly adminEntity: AdminEntity,
-    private readonly redis: RedisService,
+    private readonly bans: BanService,
     private readonly mailService: MailService,
   ) {}
 
@@ -31,7 +30,7 @@ export class AdminService {
       throw new BadRequestException('auth.errors.cannotBanSelf');
     }
 
-    const existingBan = await this.adminEntity.findActiveBan(userId);
+    const existingBan = await this.bans.findActive(userId);
 
     if (existingBan) {
       throw new BadRequestException('User is already banned');
@@ -44,9 +43,7 @@ export class AdminService {
       expiresAt,
     });
 
-    await this.redis.set(`ban:${userId}`, reason, {
-      ex: getBanKeyTtl(expiresAt),
-    });
+    await this.bans.remember(ban);
 
     await this.adminEntity.deleteRefreshTokensByUser(userId);
 
@@ -60,11 +57,13 @@ export class AdminService {
   }
 
   async unbanUser(userId: string) {
+    // First: with the ban gone from the database there is no second try.
+    await this.bans.forget(userId);
+
     const result = await this.adminEntity.deleteBansByUser(userId);
     if (result.count === 0) {
       throw new BadRequestException('User is not currently banned');
     }
-    await this.redis.del(`ban:${userId}`);
 
     const user = await this.adminEntity.findUserById(userId);
     if (user) {
@@ -73,8 +72,7 @@ export class AdminService {
   }
 
   async isUserBanned(userId: string) {
-    const ban = await this.adminEntity.findActiveBan(userId);
-    return !!ban;
+    return !!(await this.bans.findActive(userId));
   }
 
   async getStats() {

@@ -30,15 +30,6 @@ export class AuthEntity {
     return this.prisma.user.delete({ where: { id: userId } });
   }
 
-  async findActiveBan(userId: string) {
-    return this.prisma.userBan.findFirst({
-      where: {
-        userId,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-      },
-    });
-  }
-
   /**
    * New accounts are stored in lower case. Older ones may not be, so the
    * address is tried as typed first.

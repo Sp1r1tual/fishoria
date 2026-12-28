@@ -10,13 +10,12 @@ import { randomBytes } from 'crypto';
 import ms from 'ms';
 import * as bcrypt from 'bcrypt';
 
-import { RedisService } from '../common/redis/redis.service';
+import { BanService } from '../common/bans/ban.service';
 import { MailService, type IRecipient } from '../mail/mail.service';
 import { AuthEntity } from './entities/auth.entity';
 import { GoogleAuthPayloadDto } from './dto/google-payload.dto';
 import { RegisterDto } from './dto/register.dto';
 import { DEFAULT_AVATAR } from '../common/configs/starter-kit';
-import { getBanKeyTtl } from '../common/utils/ban.util';
 import { normalizeEmail } from '../common/utils/email.util';
 
 const GOOGLE_AVATAR_URL = /^https:\/\/[^/]+\.googleusercontent\.com\//;
@@ -26,7 +25,7 @@ export class AuthService {
   constructor(
     private readonly jwtService: JwtService,
     private readonly configService: ConfigService,
-    private readonly redis: RedisService,
+    private readonly bans: BanService,
     private readonly mailService: MailService,
     private readonly authEntity: AuthEntity,
   ) {}
@@ -83,12 +82,10 @@ export class AuthService {
   }
 
   private async assertNotBanned(userId: string) {
-    const ban = await this.authEntity.findActiveBan(userId);
+    const ban = await this.bans.findActive(userId);
     if (!ban) return;
 
-    await this.redis.set(`ban:${userId}`, ban.reason, {
-      ex: getBanKeyTtl(ban.expiresAt),
-    });
+    await this.bans.remember(ban);
     throw new UnauthorizedException(
       `landing.auth.errors.accountBanned:::${ban.reason}`,
     );
@@ -264,7 +261,7 @@ export class AuthService {
       return null;
     }
 
-    const banReason = await this.redis.get(`ban:${savedToken.userId}`);
+    const banReason = await this.bans.getReason(savedToken.userId);
     if (banReason) {
       await this.authEntity.deleteRefreshTokenById(savedToken.id);
       throw new ForbiddenException(`ACCOUNT_BANNED:::${banReason}`);

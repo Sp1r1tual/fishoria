@@ -16,6 +16,9 @@ import { MailModule } from './mail/mail.module';
 import { MaintenanceModule } from './maintenance/maintenance.module';
 import { PrismaModule } from './common/prisma/prisma.module';
 import { RedisModule } from './common/redis/redis.module';
+import { RedisService } from './common/redis/redis.service';
+import { BansModule } from './common/bans/bans.module';
+import { SharedThrottlerStorage } from './common/throttler/shared-throttler.storage';
 import { AchievementsModule } from './achievements/achievements.module';
 import { SupabaseModule } from './common/supabase/supabase.module';
 import { AdminModule } from './admin/admin.module';
@@ -32,14 +35,16 @@ import { validateEnv } from './common/configs/env.validation';
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
-    ThrottlerModule.forRoot([
-      {
-        ttl: 60000,
-        limit: 100,
-      },
-    ]),
+    ThrottlerModule.forRootAsync({
+      inject: [RedisService],
+      useFactory: (redis: RedisService) => ({
+        throttlers: [{ ttl: 60000, limit: 100 }],
+        storage: new SharedThrottlerStorage(redis),
+      }),
+    }),
     PrismaModule,
     RedisModule,
+    BansModule,
     SupabaseModule,
     MailModule,
     ShopModule,
