@@ -51,6 +51,7 @@ export function ScreenHeader({
         <div className={styles.back_wrapper}>
           {canGoBack && (
             <WoodyButton
+              id="btn-back"
               variant="brown"
               size="sm"
               isBackBtn

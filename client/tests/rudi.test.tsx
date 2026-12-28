@@ -1,4 +1,5 @@
 import { act } from 'react';
+import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
@@ -7,19 +8,31 @@ import type {
   ITacklePlace,
 } from '@/common/types';
 import { hasCaughtFish } from '@/common/utils/lake-stats.util';
+import { IntroSequenceManager } from '@/components/logic/IntroSequenceManager';
 import { RudiCoach } from '@/components/Rudi/RudiCoach';
+import { RudiGuide } from '@/components/Rudi/RudiGuide';
 import { chooseSide, type IBox } from '@/components/Rudi/rudi-place';
+import {
+  readProgress,
+  saveProgress,
+  type SkillType,
+} from '@/components/Rudi/rudi-progress';
+import { chooseCorner } from '@/components/Rudi/rudi-tour';
 import { GameEvents } from '@/game/engine/GameEvents';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
+import { navigateTo } from '@/store/slices/uiSlice';
+import { store } from '@/store/store';
 
 import uk from '../public/locales/uk/translation.json';
-import { renderApp, setUpPage } from './helpers';
+import { button, find, render, renderApp, setUpPage } from './helpers';
 
 vi.mock('@/i18n', async () => ({ default: (await import('i18next')).default }));
 
 setUpPage();
 
 const newcomer: Partial<IPlayerProfile> = {
+  id: 'newcomer',
+  money: 1000,
   level: 1,
   gearItems: [],
   consumables: [],
@@ -110,6 +123,181 @@ describe('Rudi', () => {
   });
 });
 
+const teach = (...done: SkillType[]) =>
+  saveProgress('newcomer', { isOver: false, done });
+const withFish: Partial<IPlayerProfile> = {
+  ...newcomer,
+  fishCatches: caught('perch'),
+};
+const withoutFish: Partial<IPlayerProfile> = {
+  ...newcomer,
+  lakeStats: [{ totalCaught: 1 }] as IPlayerProfile['lakeStats'],
+};
+
+describe('Rudi after the first fish', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({
+      toFake: [
+        'performance',
+        'setTimeout',
+        'setInterval',
+        'clearInterval',
+        'requestAnimationFrame',
+      ],
+    });
+    // Nothing has a size here, and what has none is hidden.
+    vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([
+      new DOMRect(0, 0, 10, 10),
+    ] as unknown as DOMRectList);
+  });
+  afterEach(() => {
+    act(() => {
+      store.dispatch(navigateTo('mainMenu'));
+    });
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  const look = () => act(() => vi.advanceTimersByTime(300));
+
+  it('praises at the lake, shows the keepnet and steps aside', () => {
+    act(() => {
+      store.dispatch(navigateTo('game'));
+    });
+    teach();
+    const client = new QueryClient();
+    const show = (player: Partial<IPlayerProfile>) => {
+      renderApp(<RudiCoach sceneRef={noScene} />, { player, client });
+      look();
+    };
+    show(newcomer);
+    show(withFish);
+    expect(says()).toBe(uk.rudi.praise);
+    enter('waiting');
+    expect(says()).toBeUndefined();
+
+    show(newcomer);
+    show(withoutFish);
+    expect(says()).toBe(uk.rudi.praiseFree);
+    act(() => vi.advanceTimersByTime(12000));
+    expect(says()).toBeUndefined();
+  });
+
+  it('leads from the menu to the keepnet, the shop and the gear', () => {
+    const visit = (
+      player: Partial<IPlayerProfile>,
+      url: string,
+      ids: string[],
+    ) => {
+      render(null);
+      renderApp(
+        <>
+          {ids.map((id) => (
+            <button key={id} id={id} />
+          ))}
+          <RudiGuide />
+        </>,
+        { player, url },
+      );
+      look();
+      return says();
+    };
+
+    expect(visit(newcomer, '/', ['btn-start-fishing'])).toBeUndefined();
+    act(() => teach());
+    expect(visit(newcomer, '/', ['btn-start-fishing'])).toBe(uk.rudi.toLake);
+    expect(visit(withFish, '/', ['btn-inventory'])).toBe(uk.rudi.toKeepnet);
+    expect(visit(withoutFish, '/', ['btn-shop'])).toBe(uk.rudi.toShop);
+    act(() => teach('buy'));
+    expect(visit(withoutFish, '/', ['btn-gear'])).toBe(uk.rudi.toGear);
+    act(() => teach('buy', 'gear'));
+    expect(visit(withoutFish, '/', [])).toBe(uk.rudi.bye);
+
+    act(() => button(uk.rudi.thanks).click());
+    expect(readProgress('newcomer')?.isOver).toBe(true);
+    expect(says()).toBeUndefined();
+  });
+
+  it('waits while a window covers the page', () => {
+    act(() => teach());
+    renderApp(
+      <>
+        <button id="btn-start-fishing" />
+        <div aria-modal="true" />
+        <RudiGuide />
+      </>,
+      { player: newcomer },
+    );
+    look();
+    expect(says()).toBeUndefined();
+    find('[aria-modal]').removeAttribute('aria-modal');
+    look();
+    expect(says()).toBe(uk.rudi.toLake);
+  });
+});
+
+describe('The windows of the start', () => {
+  const bonus = { dailyReward: { day: 1, money: 100 } };
+  const open = (player: Partial<IPlayerProfile>) => {
+    render(null);
+    renderApp(<IntroSequenceManager />, { player: { ...player, ...bonus } });
+  };
+  const title = () => document.querySelector('[role="dialog"] h2')?.textContent;
+
+  it('greets every newcomer once, though they share a browser', () => {
+    open(newcomer);
+    expect(title()).toBe(uk.rudi.welcome.title);
+    act(() => button(uk.rudi.welcome.start).click());
+    expect(title()).toBe(uk.fullscreen.title);
+    act(() => find('[role="dialog"] button').click());
+    expect(title()).toBe(uk.dailyReward.title);
+
+    open({ ...newcomer, id: 'another' });
+    expect(title()).toBe(uk.rudi.welcome.title);
+    open({ ...withFish, id: 'old' });
+    expect(title()).toBe(uk.dailyReward.title);
+  });
+
+  it('teaches nobody who refused', () => {
+    open(newcomer);
+    act(() => button(uk.rudi.welcome.skip).click());
+    renderApp(<RudiCoach sceneRef={noScene} />, { player: newcomer });
+    expect(says()).toBeUndefined();
+  });
+
+  it('keeps the bonus for the menu while the player fishes', () => {
+    localStorage.setItem('fishoria_fullscreen_tip_shown', 'true');
+    act(() => {
+      store.dispatch(navigateTo('game'));
+    });
+    open(withFish);
+    expect(title()).toBeUndefined();
+    act(() => {
+      store.dispatch(navigateTo('mainMenu'));
+    });
+    expect(title()).toBe(uk.dailyReward.title);
+  });
+});
+
+describe('The corner of Rudi on a page', () => {
+  const view = {
+    size: { width: 320, height: 110 },
+    screen: { width: 568, height: 320 },
+    bottomBar: 0,
+  };
+
+  it('does not cover what he points at', () => {
+    const atTop = { left: 20, top: 90, right: 540, bottom: 130 };
+    expect(chooseCorner('bottomRight', { ...view, target: atTop })).toBe(
+      'bottomRight',
+    );
+    const atRight = { left: 300, top: 220, right: 540, bottom: 260 };
+    expect(chooseCorner('bottomRight', { ...view, target: atRight })).toBe(
+      'topRight',
+    );
+  });
+});
+
 /** The lake of a laptop: he sits in the right corner, his words beside him. */
 const WIDTH = 1280;
 const HEIGHT = 634;
@@ -187,8 +375,10 @@ describe('the place of Rudi', () => {
     // His words, he himself, and all the rest is the lake.
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(
       function (this: Element) {
-        const isWords = this.getAttribute('role') === 'status';
-        const isCat = !!this.previousElementSibling?.matches('[role="status"]');
+        const isBubble = (element: Element | null) =>
+          !!element?.firstElementChild?.matches('[role="status"]');
+        const isWords = isBubble(this);
+        const isCat = isBubble(this.previousElementSibling);
         const { left, top, right, bottom } = isWords
           ? boxes[0]
           : isCat

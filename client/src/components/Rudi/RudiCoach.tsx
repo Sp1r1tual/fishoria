@@ -1,20 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 
-import { usePlayerQuery } from '@/queries/player.queries';
+import { useAppSelector } from '@/hooks/core/useAppStore';
+import { useIsPortrait } from '@/hooks/ui/useIsPortrait';
 
 import { resolveEquippedGear } from '@/common/utils/gear.util';
-import { hasCaughtFish } from '@/common/utils/lake-stats.util';
 
+import { GameEvents } from '@/game/engine/GameEvents';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
-import { RudiPortrait, type RudiMoodType } from './RudiPortrait';
+import { RudiFigure } from './RudiFigure';
+import type { RudiMoodType } from './RudiPortrait';
+import { RudiRing } from './RudiRing';
+import { useRudiProgress } from './rudi-progress';
 import { useRudi, type RudiLineType } from './useRudi';
 import { useRudiSide } from './useRudiSide';
 
 import styles from './RudiCoach.module.css';
 
-const PRAISE_MS = 9000;
+const NEWS_MS = 12000;
 
 const MOODS: Record<RudiLineType, RudiMoodType> = {
   hello: 'calm',
@@ -32,7 +35,15 @@ const MOODS: Record<RudiLineType, RudiMoodType> = {
   slack: 'sad',
   strain: 'sad',
   heavy: 'sad',
-  praise: 'happy',
+};
+
+type NewsType = 'praise' | 'praiseFree' | 'soldAtLake';
+
+/** Where he sends the player after the first fish. */
+const NEWS: Record<NewsType, { mood: RudiMoodType; target: string }> = {
+  praise: { mood: 'happy', target: '#hud-keepnet' },
+  praiseFree: { mood: 'happy', target: '#hud-exit' },
+  soldAtLake: { mood: 'calm', target: '#hud-exit' },
 };
 
 interface IRudiCoachProps {
@@ -41,57 +52,74 @@ interface IRudiCoachProps {
 
 interface IRudiLessonProps extends IRudiCoachProps {
   isSpinning: boolean;
-  hasFish: boolean;
+  news: NewsType | null;
 }
 
-function RudiLesson({ sceneRef, isSpinning, hasFish }: IRudiLessonProps) {
-  const { t } = useTranslation();
-
+function RudiLesson({ sceneRef, isSpinning, news }: IRudiLessonProps) {
   const lesson = useRudi(isSpinning);
-  const line = hasFish ? 'praise' : lesson;
+  const isPortrait = useIsPortrait();
 
   const coachRef = useRef<HTMLDivElement>(null);
   const { side, isLeaving } = useRudiSide(coachRef, sceneRef);
 
   const className = [
     styles.coach,
-    styles[side],
+    side === 'left' ? styles.left : '',
     isSpinning ? styles.aside : '',
     isLeaving ? styles.leaving : '',
   ].join(' ');
 
   return (
-    <div ref={coachRef} className={className}>
-      <p key={line} className={styles.bubble} role="status">
-        {t(`rudi.${line}`)}
-      </p>
-      <div className={styles.cat}>
-        <RudiPortrait mood={MOODS[line]} />
-      </div>
-    </div>
+    <>
+      {news && !isPortrait && <RudiRing target={NEWS[news].target} />}
+      <RudiFigure
+        ref={coachRef}
+        className={className}
+        line={news ?? lesson}
+        mood={news ? NEWS[news].mood : MOODS[lesson]}
+        side={side}
+      />
+    </>
   );
 }
 
-/** The cat teaches until the first fish, praises it and goes away. */
+/** At a lake the cat teaches until the first fish, and says where to go on. */
 export function RudiCoach({ sceneRef }: IRudiCoachProps) {
-  const { data: player } = usePlayerQuery();
+  const { player, lesson } = useRudiProgress();
+  const isLakeOpen = useAppSelector((s) => s.ui.screen === 'game');
 
-  const hasFish = !!player && hasCaughtFish(player);
-  const [isNeeded, setIsNeeded] = useState(!!player && !hasFish);
+  const [lastLesson, setLastLesson] = useState(lesson);
+  const [news, setNews] = useState<NewsType | null>(null);
 
+  if (lesson !== lastLesson) {
+    setLastLesson(lesson);
+    if (lesson && lastLesson === 'fish') {
+      setNews(lesson === 'sell' ? 'praise' : 'praiseFree');
+    } else {
+      setNews(lesson && lastLesson === 'sell' ? 'soldAtLake' : null);
+    }
+  }
+
+  // Then he does not stand between the player and the water.
   useEffect(() => {
-    if (!hasFish || !isNeeded) return;
-    const timer = setTimeout(() => setIsNeeded(false), PRAISE_MS);
-    return () => clearTimeout(timer);
-  }, [hasFish, isNeeded]);
+    if (!news || !isLakeOpen) return;
+    const timer = setTimeout(() => setNews(null), NEWS_MS);
+    const stopPhase = GameEvents.on('phase', (phase) => {
+      if (phase === 'waiting') setNews(null);
+    });
+    return () => {
+      clearTimeout(timer);
+      stopPhase();
+    };
+  }, [news, isLakeOpen]);
 
-  if (!player || !isNeeded) return null;
+  if (!player || (lesson !== 'fish' && !news)) return null;
 
   return (
     <RudiLesson
       sceneRef={sceneRef}
       isSpinning={resolveEquippedGear(player).rod?.rodCategory === 'spinning'}
-      hasFish={hasFish}
+      news={news}
     />
   );
 }

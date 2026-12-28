@@ -1,0 +1,29 @@
+.ring {
+  position: fixed;
+  z-index: calc(var(--z-modal) + 1);
+  border-radius: 16px;
+  outline: 4px solid var(--clr-accent);
+  outline-offset: 4px;
+  box-shadow: 0 0 26px 10px rgba(251, 191, 36, 0.6);
+  pointer-events: none;
+  animation: call 1.2s ease-in-out infinite;
+}
+
+.dimmed {
+  box-shadow:
+    0 0 26px 10px rgba(251, 191, 36, 0.6),
+    0 0 0 200vmax rgba(2, 6, 23, 0.45);
+}
+
+@keyframes call {
+  50% {
+    outline-offset: 9px;
+    outline-color: #fde68a;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    animation: none;
+  }
+}

@@ -107,4 +107,8 @@ export const {
   setNetworkOffline,
 } = uiSlice.actions;
 
+/** Also while the keepnet or the gear is open over the lake. */
+export const selectIsAtLake = ({ ui }: { ui: IUiState }) =>
+  ui.screen === 'game' || ui.screen === 'inventory' || ui.screen === 'gear';
+
 export default uiSlice.reducer;

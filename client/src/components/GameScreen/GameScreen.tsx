@@ -12,7 +12,7 @@ import { Modal } from '@/components/UI/modals/Modal/Modal';
 import { PortraitOverlay } from '@/components/GameCanvas/PortraitOverlay';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
-import { navigateTo } from '@/store/slices/uiSlice';
+import { navigateTo, selectIsAtLake } from '@/store/slices/uiSlice';
 
 import { holdBack } from '@/common/utils/back-guard.util';
 
@@ -22,8 +22,7 @@ export function GameScreen() {
   const isPortrait = useIsPortrait();
   const { t } = useTranslation();
 
-  const isGameActive =
-    screen === 'game' || screen === 'inventory' || screen === 'gear';
+  const isGameActive = useAppSelector(selectIsAtLake);
 
   const isMenu = screen === 'mainMenu';
   useEffect(() => (isMenu ? undefined : holdBack()), [isMenu]);

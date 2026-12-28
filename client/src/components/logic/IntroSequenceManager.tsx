@@ -1,43 +1,40 @@
 import { useState } from 'react';
 
-import { WelcomeModal } from '../UI/WelcomeModal/WelcomeModal';
+import { useAppSelector } from '@/hooks/core/useAppStore';
+
+import { RudiWelcome } from '../Rudi/RudiWelcome';
+import { useRudiProgress } from '../Rudi/rudi-progress';
 import { FullscreenTip } from '../UI/FullscreenTip/FullscreenTip';
 import { DailyRewardModal } from '../UI/modals/DailyRewardModal/DailyRewardModal';
 
-type SequenceStep = 'welcome' | 'fullscreen' | 'none';
+import { selectIsAtLake } from '@/store/slices/uiSlice';
 
-const WELCOME_KEY = 'fishoria_welcome_shown';
+import { isWholeScreen } from '@/common/utils/device.util';
+
 const FULLSCREEN_KEY = 'fishoria_fullscreen_tip_shown';
 
 export const IntroSequenceManager = () => {
-  const [step, setStep] = useState<SequenceStep>(() => {
-    if (!localStorage.getItem(WELCOME_KEY)) return 'welcome';
-    if (!localStorage.getItem(FULLSCREEN_KEY) && !document.fullscreenElement) {
-      return 'fullscreen';
-    }
-    return 'none';
-  });
+  const { progress, lesson, start, stop } = useRudiProgress();
+  const isAtLake = useAppSelector(selectIsAtLake);
+  const [isTipDue, setIsTipDue] = useState(
+    () => !localStorage.getItem(FULLSCREEN_KEY) && !isWholeScreen(),
+  );
 
-  if (step === 'welcome') {
-    return (
-      <WelcomeModal
-        onClose={() =>
-          setStep(localStorage.getItem(FULLSCREEN_KEY) ? 'none' : 'fullscreen')
-        }
-      />
-    );
+  if (lesson === 'fish' && !progress) {
+    return <RudiWelcome onStart={start} onSkip={stop} />;
   }
 
-  if (step === 'fullscreen') {
+  if (isTipDue) {
     return (
       <FullscreenTip
         onClose={() => {
           localStorage.setItem(FULLSCREEN_KEY, 'true');
-          setStep('none');
+          setIsTipDue(false);
         }}
       />
     );
   }
 
-  return <DailyRewardModal />;
+  // At a lake it would come in the middle of fishing: it waits in the menu.
+  return isAtLake ? null : <DailyRewardModal />;
 };

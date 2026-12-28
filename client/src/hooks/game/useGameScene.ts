@@ -30,6 +30,8 @@ import {
 } from '@/queries/game.queries';
 import { useExitLake } from '@/hooks/game/useExitLake';
 
+import { getLesson, readProgress } from '@/components/Rudi/rudi-progress';
+
 import { Game } from '@/game/engine/Game';
 import { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { getEscapeLoss } from '@/game/domain/mechanics/escape-loss';
@@ -37,7 +39,6 @@ import { GameEvents } from '@/game/engine/GameEvents';
 
 import { getLakeById, GAME_CHANCES } from '@/common/configs/game';
 import { getSafeAreaInsets } from '@/common/utils/device.util';
-import { hasCaughtFish } from '@/common/utils/lake-stats.util';
 import { formatWeight } from '@/common/utils/fish.utils';
 import { showBiteNotification } from '@/common/notifications/bite-notification';
 import {
@@ -172,8 +173,10 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
 
     // Rudi explains everything until the first fish: the usual messages about
     // the same would only be in the way.
-    const isTaught = () =>
-      !!playerRef.current && !hasCaughtFish(playerRef.current);
+    const isTaught = () => {
+      const pupil = playerRef.current;
+      return !!pupil && getLesson(pupil, readProgress(pupil.id)) === 'fish';
+    };
 
     async function start() {
       if (!containerRef.current || !currentLakeId || !playerRef.current) return;

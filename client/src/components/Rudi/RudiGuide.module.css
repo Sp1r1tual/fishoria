@@ -1,0 +1,41 @@
+/* The margins are the same as EDGE in rudi-tour. */
+.guide {
+  position: fixed;
+  max-width: calc(100vw - 24px);
+  /* Over the windows of the lake, where he teaches too. */
+  z-index: calc(var(--z-modal) + 2);
+  animation: arrive 0.35s ease-out;
+}
+
+.bottomRight,
+.bottomLeft {
+  bottom: calc(12px + var(--bottom-bar, 0px) + var(--safe-bottom));
+}
+
+.topRight,
+.topLeft {
+  top: calc(12px + var(--safe-top));
+}
+
+.bottomRight,
+.topRight {
+  right: calc(12px + var(--safe-right));
+}
+
+.bottomLeft,
+.topLeft {
+  left: calc(12px + var(--safe-left));
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide {
+    animation: none;
+  }
+}

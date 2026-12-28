@@ -1,7 +1,7 @@
 .cookie-consent {
   position: fixed;
   inset: auto 0 0;
-  z-index: var(--z-modal-top);
+  z-index: calc(var(--z-modal) - 1);
   display: flex;
   align-items: center;
   justify-content: center;

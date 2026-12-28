@@ -14,6 +14,14 @@ export const isWindows =
 
 export const isMobile = isIOS || isAndroid;
 
+/** The game has the whole screen: opened from the home screen or by F11. */
+export const isWholeScreen = () =>
+  !!document.fullscreenElement ||
+  !!(navigator as { standalone?: boolean }).standalone ||
+  !!window.matchMedia?.(
+    '(display-mode: standalone), (display-mode: fullscreen)',
+  ).matches;
+
 export const isSafari =
   typeof navigator !== 'undefined' &&
   (/^((?!chrome|android).)*safari/i.test(navigator.userAgent) || isIOS);

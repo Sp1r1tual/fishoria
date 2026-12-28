@@ -1,5 +1,6 @@
 import { ProfileModal } from '../UI/modals/ProfileModal/ProfileModal';
 import { WeatherForecastModal } from '../UI/modals/WeatherForecastModal/WeatherForecastModal';
+import { RudiGuide } from '../Rudi/RudiGuide';
 import { IntroSequenceManager } from './IntroSequenceManager';
 import { LossSync } from '../GameCanvas/LossSync';
 
@@ -27,6 +28,7 @@ export function GlobalModals() {
       />
 
       <IntroSequenceManager />
+      <RudiGuide />
       <LossSync />
     </>
   );

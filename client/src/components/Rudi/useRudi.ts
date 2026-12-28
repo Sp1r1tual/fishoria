@@ -19,8 +19,7 @@ export type RudiLineType =
   | 'weak'
   | 'slack'
   | 'strain'
-  | 'heavy'
-  | 'praise';
+  | 'heavy';
 
 /** Presses this short do not turn the reel, see `reelSpinUpSec`. */
 const SHORT_PRESS_MS = 300;

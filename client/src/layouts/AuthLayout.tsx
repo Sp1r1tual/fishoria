@@ -41,7 +41,8 @@ export const AuthLayout = () => {
     (state) => state.auth,
   );
 
-  const isFishing = useAppSelector((state) => state.ui.screen === 'game');
+  // At a lake, its windows and the choice of it the bar would cover the game.
+  const isMenu = useAppSelector((state) => state.ui.screen === 'mainMenu');
 
   const [searchParams] = useSearchParams();
 
@@ -112,7 +113,7 @@ export const AuthLayout = () => {
         <Outlet />
       </Suspense>
 
-      {!isFishing && <CookieConsent />}
+      {isMenu && <CookieConsent />}
     </>
   );
 };

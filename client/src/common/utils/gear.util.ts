@@ -42,6 +42,8 @@ export const updateProfilePreservingGear = (
 
   return {
     ...data,
+    // Given once, and shown only when the player leaves the lake.
+    dailyReward: data.dailyReward ?? old.dailyReward,
     activeBait: old.activeBait,
     activeGroundbait: old.activeGroundbait,
     equippedRodUid: preserveValidGearSelection(

@@ -1,6 +1,7 @@
 import styles from './HUDSlot.module.css';
 
 interface IHUDSlotProps {
+  id?: string;
   label: string;
   children?: React.ReactNode;
   badge?: React.ReactNode;
@@ -16,6 +17,7 @@ interface IHUDSlotProps {
  * Space that hooks the fish does not also press the slot clicked last.
  */
 export function HUDSlot({
+  id,
   label,
   children,
   badge,
@@ -36,6 +38,7 @@ export function HUDSlot({
   return (
     <div className={styles['hud-slot']}>
       <button
+        id={id}
         type="button"
         className={circleClass}
         onClick={onClick}

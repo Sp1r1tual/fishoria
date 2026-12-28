@@ -95,6 +95,7 @@ export function LakeInfo({
       </div>
 
       <WoodyButton
+        id="btn-go-to-lake"
         variant={isLocked ? 'glass' : 'green'}
         size="lg"
         className={styles.go}

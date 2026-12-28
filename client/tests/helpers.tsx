@@ -56,13 +56,14 @@ export const render = (node: ReactNode) => act(() => root.render(node));
 interface IAppOptions {
   player?: Partial<IPlayerProfile>;
   url?: string;
+  /** Given to change the player on an open page. */
+  client?: QueryClient;
 }
 
 export const renderApp = (
   node: ReactNode,
-  { player, url = '/' }: IAppOptions = {},
+  { player, url = '/', client = new QueryClient() }: IAppOptions = {},
 ) => {
-  const client = new QueryClient();
   if (player) client.setQueryData(PLAYER_KEYS.profile(), player);
 
   return render(

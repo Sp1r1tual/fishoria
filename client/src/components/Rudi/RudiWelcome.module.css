@@ -1,0 +1,105 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-welcome);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right))
+    calc(16px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  background: rgba(2, 6, 23, 0.7);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: overlay-in 0.3s ease;
+}
+
+@keyframes overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.window {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 100%;
+  padding: 28px 32px;
+  overflow-y: auto;
+  border: 1px solid var(--window-border);
+  border-radius: var(--radius-xl);
+  background: var(--window-bg);
+  box-shadow: var(--window-shadow);
+}
+
+.cat {
+  flex-shrink: 0;
+  width: 210px;
+}
+
+/* He looks at his words, and they are on his other hand here. */
+.cat > * {
+  transform: scaleX(-1);
+}
+
+.title {
+  color: #fff;
+  font-size: clamp(1.35rem, 4.5vw, 2rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.text {
+  margin-top: 10px;
+  color: #c6d1de;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 540px) {
+  .window {
+    flex-direction: column;
+    gap: 14px;
+    padding: 22px 18px;
+    text-align: center;
+  }
+
+  .cat {
+    width: 150px;
+  }
+
+  .buttons {
+    justify-content: center;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 541px) {
+  .window {
+    gap: 20px;
+    padding: 18px 22px;
+  }
+
+  .cat {
+    width: 150px;
+  }
+
+  .text {
+    margin-top: 6px;
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+
+  .buttons {
+    margin-top: 14px;
+  }
+}

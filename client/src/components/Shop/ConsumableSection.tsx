@@ -71,6 +71,7 @@ export function ConsumableSection({
                     onChange={(value) => onQtyChange(item.id, value)}
                   />
                   <WoodyButton
+                    id={`btn-buy-${item.id}`}
                     variant="green"
                     size="sm"
                     className={styles['shop-item__buy-btn']}

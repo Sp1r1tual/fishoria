@@ -1565,7 +1565,18 @@
     "lureHasty": "The fuss scared the predator off. Make the pulls and the pauses longer."
   },
   "rudi": {
-    "hello": "Hi, I am Rudi! I will teach you to fish. Tap the water to cast.",
+    "welcome": {
+      "title": "Hi, I am Rudi!",
+      "text": "I will show you how to catch your first fish, sell it and get ready to fish again. It does not take long.",
+      "start": "Show me!",
+      "skip": "I know how"
+    },
+    "understood": "Got it",
+    "thanks": "Thank you!",
+    "toLake": "The fish are waiting! Press “Start Fishing”.",
+    "chooseLake": "The Forest Lake is the best place to start. Press “Go Fishing”.",
+    "lockedLake": "This lake is still locked. Choose the Forest Lake, it is the first in the row.",
+    "hello": "Here we are! Tap the water where you want to cast.",
     "cast": "Tap the water to cast again.",
     "wait": "Watch the float. As soon as it goes under, press the reel and hold it.",
     "waitLure": "Work the lure: press the reel and let go. When the rod jerks, press and hold.",
@@ -1580,7 +1591,18 @@
     "slack": "The line went slack and the fish got off. Do not let go of the reel for long.",
     "heavy": "This fish is too heavy for our tackle. Cast again, a smaller one may bite.",
     "strain": "The tackle did not hold. When the bar is full, let go of the reel for a moment.",
-    "praise": "Well done, your first fish! You can sell it in the keepnet. You will manage without me now."
+    "praise": "Well done, your first fish! Open the keepnet, you can sell it there.",
+    "praiseFree": "Well done, your first fish! I will show you the rest in the menu: leave the lake whenever you like.",
+    "soldAtLake": "The shop is in the menu too. Leave the lake whenever you like, and I will show you.",
+    "toKeepnet": "Your fish is in the keepnet. Open it to sell the fish.",
+    "sell": "Press “Sell”. A heavier fish costs more.",
+    "afterSale": "Sold! Now I will show you the shop. Go back.",
+    "toShop": "Every fish takes some bait. Open the shop, we will stock up.",
+    "buyBait": "Many kinds of fish bite on a worm. Buy a few.",
+    "afterShop": "Good choice! Only the gear is left to show. Go back.",
+    "toGear": "Now look at your tackle: open “Equipment”.",
+    "gear": "Here you see how big a fish your tackle can hold. The shop has stronger ones.",
+    "bye": "That is all you need to start! Look for goals in the quests, and for answers in the help."
   },
   "game": {
     "groundbait_expired": "Groundbait effect has expired!",
@@ -1595,19 +1617,6 @@
   "metadata": {
     "defaultTitle": "Fishoria – Online Fishing Simulator",
     "defaultDescription": "Fishoria is an online fishing simulator. Catch fish, explore reservoirs and upgrade your equipment directly in your browser."
-  },
-  "welcome": {
-    "title": "Welcome to Fishoria!",
-    "subtitle": "Your journey as a legendary angler begins here",
-    "depth_title": "Depth and relief",
-    "depth_desc": "Every lake has a unique bottom. Explore the depths, as each fish species has its own preferences.",
-    "weather_title": "Time and weather",
-    "weather_desc": "Time of day and weather critically affect fish activity. Become a master of observation!",
-    "spinning_title": "Realistic spinning",
-    "spinning_desc": "Lures move through the water column realistically. Watch your retrieval to avoid snags and trigger bites.",
-    "economy_title": "Economy and trophies",
-    "economy_desc": "Catch and sell fish to buy better gear and pull out true heavyweight monsters of our lakes.",
-    "start_btn": "Start Adventure"
   },
   "online": {
     "reconnect": "Reconnect",

@@ -41,6 +41,7 @@ export const HUDActionButtons = React.memo(function HUDActionButtons({
   return (
     <>
       <HUDSlot
+        id="hud-keepnet"
         label={t('mainMenu.keepnet')}
         onClick={() => dispatch(navigateTo('inventory'))}
       >

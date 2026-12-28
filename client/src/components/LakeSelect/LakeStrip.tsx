@@ -34,6 +34,7 @@ export function LakeStrip({ lakes, chosenId, onChoose }: ILakeStripProps) {
       {lakes.map(({ lake, isLocked }) => (
         <button
           key={lake.id}
+          id={`lake-${lake.id}`}
           type="button"
           className={`${styles.card} ${isLocked ? styles.locked : ''}`}
           aria-pressed={lake.id === chosenId}

@@ -34,6 +34,7 @@ export function GearSummary({ player }: { player: IPlayerProfile }) {
 
   return (
     <p
+      id="gear-summary"
       className={`panel ${styles.summary} ${problem ? styles.summary_bad : ''}`}
     >
       {problem || (
