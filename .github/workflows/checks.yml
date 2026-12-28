@@ -1,0 +1,60 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: client/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn tsc -b
+      - run: yarn test:types
+      - run: yarn test
+
+  servers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [server, online_server]
+    defaults:
+      run:
+        working-directory: ${{ matrix.app }}
+    env:
+      # Only for the Prisma client to be generated: nothing connects to it.
+      DATABASE_URL: postgresql://checks:checks@localhost:5432/checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: ${{ matrix.app }}/yarn.lock
+      - run: yarn install --frozen-lockfile
+      - run: yarn prisma generate
+      - run: yarn lint
+      - run: yarn tsc --noEmit
+      - run: yarn test

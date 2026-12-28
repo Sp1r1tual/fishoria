@@ -4,9 +4,6 @@ import { TimeManager } from '@/game/managers/TimeManager';
 
 import { LAKES } from '@/common/configs/game';
 
-const WOOD_PATTERN_URL =
-  'https://www.transparenttextures.com/patterns/wood-pattern.png';
-
 /** The lakes are heavy: each one loads when the player looks at it. */
 const SKIPPED_FOLDERS = /\/assets\/(global|landing|fish|intro|locations)\//;
 const FIRST_SCREENS = /\/assets\/(ui\/|music\/click\.)/;
@@ -26,7 +23,7 @@ export function discoverAssets(): IPreloadPlan {
   });
 
   const required = new Set<string>();
-  const later = new Set([WOOD_PATTERN_URL, getFirstLakeUrl()]);
+  const later = new Set([getFirstLakeUrl()]);
 
   for (const [path, url] of Object.entries({ ...sounds, ...pictures })) {
     const p = path.toLowerCase();
