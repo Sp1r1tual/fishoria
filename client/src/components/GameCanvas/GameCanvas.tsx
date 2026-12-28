@@ -2,7 +2,7 @@ import { useGameScene } from '@/hooks/game/useGameScene';
 import { useAppSelector } from '@/hooks/core/useAppStore';
 
 import { HUD } from '@/components/HUD/HUD';
-import { RudkoCoach } from '@/components/Rudko/RudkoCoach';
+import { RudiCoach } from '@/components/Rudi/RudiCoach';
 import { SnagMinigame } from '@/components/UI/SnagMinigame/SnagMinigame';
 import { SceneSync } from './SceneSync';
 import { CatchSync } from './CatchSync';
@@ -44,7 +44,7 @@ export function GameCanvas() {
           debugActive={debugActive}
           isLoading={isLoading}
         />
-        {!isLoading && <RudkoCoach />}
+        {!isLoading && <RudiCoach sceneRef={sceneRef} />}
       </div>
 
       <div className={styles['game-canvas__hud-tray']}>

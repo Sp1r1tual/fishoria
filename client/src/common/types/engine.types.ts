@@ -108,6 +108,18 @@ export interface IDebugReadings {
   bait: { depthM: number; groundDepthM: number } | null;
 }
 
+export interface IScreenPoint {
+  x: number;
+  y: number;
+}
+
+/** The tackle in the pixels of the lake; `rig` is what lies on the water. */
+export interface ITacklePlace {
+  base: IScreenPoint;
+  tip: IScreenPoint;
+  rig: IScreenPoint | null;
+}
+
 export type GameUiEventMap = {
   tension: {
     value: number;

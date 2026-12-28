@@ -170,7 +170,7 @@ export function useGameScene({ currentLakeId }: UseGameSceneOptions) {
       };
     };
 
-    // Rudko explains everything until the first fish: the usual messages about
+    // Rudi explains everything until the first fish: the usual messages about
     // the same would only be in the way.
     const isTaught = () =>
       !!playerRef.current && !hasCaughtFish(playerRef.current);

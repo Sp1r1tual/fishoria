@@ -21,6 +21,7 @@ import type {
   SceneHintType,
   IDebugPlace,
   IDebugReadings,
+  ITacklePlace,
 } from '@/common/types';
 import { roundTo } from '@/common/utils/round.util';
 
@@ -1179,6 +1180,14 @@ export class LakeScene implements IScene {
 
   beforeRender(): void {
     this.bgRenderer.beforeRender(this.app.renderer);
+  }
+
+  getTacklePlace(): ITacklePlace {
+    return {
+      base: { x: this.rodBaseX ?? 0, y: this.app.screen.height },
+      tip: { x: this.rod.tipX, y: this.rod.tipY },
+      rig: this.phase === 'idle' ? null : { x: this.hookX, y: this.hookY },
+    };
   }
 
   private updateWildlife(

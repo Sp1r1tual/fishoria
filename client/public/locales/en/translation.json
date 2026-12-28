@@ -1564,21 +1564,21 @@
     "lureLongPause": "The predator turned back: the pause was too long. Move the lure sooner.",
     "lureHasty": "The fuss scared the predator off. Make the pulls and the pauses longer."
   },
-  "rudko": {
-    "cast": "Tap the water to cast. I am hungry!",
-    "wait": "Quiet… Press the reel as soon as the float goes under.",
-    "waitLure": "Move the lure: press the reel and let go. The rod jerked? Press again and hold!",
-    "early": "Too soon! Cast again and wait until the float goes under.",
-    "bite": "Lunch is biting! Press the reel and hold it!",
-    "hold": "Got it! Hold the reel, do not let go!",
-    "dontTap": "Do not tap! Press the reel and hold it.",
-    "ease": "The bar is full! Let go for a moment, then press again.",
-    "late": "Lunch swam away… Press the reel as soon as it bites.",
+  "rudi": {
+    "cast": "I am Rudi. You catch, I eat! Tap the water to cast.",
+    "wait": "Now we wait… Hold the reel as soon as the float goes under!",
+    "waitLure": "Work the lure: press the reel and let go. Did the rod jerk? Press and hold!",
+    "early": "Too soon! Cast again and wait for the float to go under.",
+    "bite": "A bite! Press the reel and hold it!",
+    "hold": "Hooked! Keep holding the reel, do not let go!",
+    "dontTap": "Do not tap, hold! Press the reel and keep it pressed.",
+    "ease": "The bar is full! Let go of the reel for a moment, then press again.",
+    "late": "There goes my lunch… Next time press the reel as soon as the float goes under.",
     "weak": "The hook did not set. It happens! Cast again.",
-    "slack": "It got off… The reel has to stay pressed.",
-    "heavy": "Too big for us! Never mind, cast again.",
-    "strain": "Pulled too hard! When the bar is full, let go for a moment.",
-    "praise": "Our first catch! You can sell fish in the keepnet. And I am waiting for seconds."
+    "slack": "It got away… Next time keep the reel pressed.",
+    "heavy": "What a fish! Too heavy for our tackle. Cast again.",
+    "strain": "Pulled too hard! When the bar is full, let go of the reel for a moment.",
+    "praise": "Our first catch! You can sell fish in the keepnet. You will manage without me now."
   },
   "game": {
     "groundbait_expired": "Groundbait effect has expired!",

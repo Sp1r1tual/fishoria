@@ -8,12 +8,37 @@
   align-items: flex-start;
   gap: 14px;
   pointer-events: none;
+  /* The time is the same as LEAVE_MS in useRudiSide. */
+  transition:
+    opacity 0.2s ease-in,
+    transform 0.2s ease-in;
   animation: arrive 0.5s ease-out;
+}
+
+/* The float or the rod is where he sat: he goes over to the other side. */
+.left {
+  right: auto;
+  left: calc(24px + var(--safe-left));
+  flex-direction: row-reverse;
+}
+
+.left .cat {
+  transform: scaleX(-1);
+}
+
+.leaving {
+  opacity: 0;
+  transform: translateY(40px);
 }
 
 /* Beside the scale of the depth of a lure. */
 .aside {
   right: calc(88px + var(--safe-right));
+}
+
+.left.aside {
+  right: auto;
+  left: calc(88px + var(--safe-left));
 }
 
 .cat {
@@ -49,6 +74,12 @@
   transform: rotate(45deg);
 }
 
+.left .bubble::after {
+  right: auto;
+  left: -7px;
+  transform: rotate(-135deg);
+}
+
 @media (max-width: 1080px) {
   /* His words are over him: beside him they would lie on the float. */
   .coach {
@@ -58,8 +89,18 @@
     gap: 9px;
   }
 
+  .left {
+    right: auto;
+    left: calc(12px + var(--safe-left));
+    align-items: flex-start;
+  }
+
   .aside {
     right: calc(62px + var(--safe-right));
+  }
+
+  .left.aside {
+    left: calc(62px + var(--safe-left));
   }
 
   .cat {
@@ -77,6 +118,12 @@
     top: auto;
     right: 42px;
     bottom: -7px;
+    transform: rotate(135deg);
+  }
+
+  .left .bubble::after {
+    right: auto;
+    left: 42px;
     transform: rotate(135deg);
   }
 }

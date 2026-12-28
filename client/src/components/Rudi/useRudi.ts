@@ -4,7 +4,7 @@ import type { GamePhaseType } from '@/common/types';
 
 import { GameEvents } from '@/game/engine/GameEvents';
 
-export type RudkoLineType =
+export type RudiLineType =
   | 'cast'
   | 'wait'
   | 'waitLure'
@@ -28,8 +28,8 @@ const FULL_BAR = 0.92;
 const CALM_BAR = 0.55;
 
 /** What to tell somebody who has never landed a fish, by what they do. */
-export function useRudko(isSpinning: boolean): RudkoLineType {
-  const [line, setLine] = useState<RudkoLineType>('cast');
+export function useRudi(isSpinning: boolean): RudiLineType {
+  const [line, setLine] = useState<RudiLineType>('cast');
 
   useEffect(() => {
     let phase: GamePhaseType = 'idle';
