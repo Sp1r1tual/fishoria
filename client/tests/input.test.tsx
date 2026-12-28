@@ -1,9 +1,13 @@
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { Container } from 'pixi.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { GamePhaseType } from '@/common/types';
+import { LAKES } from '@/common/configs/game';
+import { CastAim } from '@/game/engine/input/CastAim';
 import { InputHandler } from '@/game/engine/input/InputHandler';
+import { validateCast } from '@/game/domain/mechanics/CastingSystem';
 import { useDialog } from '@/hooks/ui/useDialog';
 
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -24,8 +28,10 @@ describe('InputHandler', () => {
   let phase: GamePhaseType;
   let handler: InputHandler;
   let canvas: HTMLCanvasElement;
+  let aim: CastAim;
   const on = {
     cast: vi.fn(),
+    castAtAim: vi.fn(),
     hook: vi.fn(),
     reelStart: vi.fn(),
     reelStop: vi.fn(),
@@ -37,6 +43,7 @@ describe('InputHandler', () => {
     Object.values(on).forEach((fn) => fn.mockReset());
     phase = 'reeling';
     canvas = document.createElement('canvas');
+    aim = new CastAim(new Container(), LAKES[0]);
     handler = new InputHandler(
       canvas,
       { renderer: { width: 100, height: 100 } } as ConstructorParameters<
@@ -52,6 +59,8 @@ describe('InputHandler', () => {
       vi.fn(),
       () => phase,
       () => false,
+      aim,
+      on.castAtAim,
     );
   });
 
@@ -76,6 +85,61 @@ describe('InputHandler', () => {
     press('Space');
     expect(on.hook).toHaveBeenCalledTimes(1);
     expect(on.reelStart).toHaveBeenCalledTimes(1);
+  });
+
+  const release = (code: string) =>
+    window.dispatchEvent(new KeyboardEvent('keyup', { code }));
+  const lead = (code: string, seconds: number) => {
+    press(code);
+    for (let i = 0; i < seconds * 60; i++) aim.update(1 / 60, 100, 100, true);
+    release(code);
+    return aim.take(100, 100);
+  };
+
+  it('leads the aim over the water with the keys and casts there', () => {
+    phase = 'idle';
+    const start = aim.take(100, 100);
+    expect(lead('ArrowLeft', 0.5).x).toBeLessThan(start.x);
+    expect(lead('KeyD', 2).x).toBeGreaterThan(start.x);
+    const still = aim.take(100, 100);
+    aim.update(1, 100, 100, true);
+    expect(aim.take(100, 100)).toEqual(still);
+
+    press('Space');
+    expect(on.castAtAim).toHaveBeenCalledTimes(1);
+    expect(on.reelStart).not.toHaveBeenCalled();
+    expect(on.relaxStart).not.toHaveBeenCalled();
+  });
+
+  it.each(LAKES.map((lake) => [lake.id, lake] as const))(
+    'does not lead the aim out of the water: %s',
+    (_, lake) => {
+      phase = 'idle';
+      aim = new CastAim(new Container(), lake);
+      for (const code of ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']) {
+        aim.press(code);
+        for (let i = 0; i < 600; i++) aim.update(1 / 60, 100, 100, true);
+        aim.release(code);
+        const target = validateCast(
+          aim.take(100, 100),
+          100,
+          100,
+          lake.allowedCastArea,
+          lake.environment.waterBoundaryY,
+        );
+        expect(target).not.toBeNull();
+      }
+    },
+  );
+
+  it('keeps the keys of the fight for the fight', () => {
+    const start = aim.take(100, 100);
+    press('ArrowUp');
+    expect(on.reelStart).toHaveBeenCalledTimes(1);
+    press('ArrowDown');
+    expect(on.relaxStart).toHaveBeenCalledTimes(1);
+    aim.update(1, 100, 100, true);
+    expect(aim.take(100, 100)).toEqual(start);
   });
 
   it('keeps a held Space away from the focused HUD button', () => {

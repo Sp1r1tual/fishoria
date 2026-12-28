@@ -126,6 +126,25 @@ describe('list above a button of the bottom bar', () => {
     expect(isOpen()).toBe(false);
   });
 
+  it('is led by the arrows, which the lake does not get', () => {
+    show();
+    click(button('Bait'));
+    const { onKey, stop } = watchGameKeys();
+    const at = () => document.activeElement?.textContent;
+    pressKey('ArrowDown');
+    expect(at()).toBe('Corn');
+    pressKey('ArrowDown');
+    expect(at()).toBe('Corn');
+    pressKey('Home');
+    expect(at()).toBe('Worm');
+    expect(pressKey(' ').defaultPrevented).toBe(false);
+    stop();
+    expect(onKey).not.toHaveBeenCalled();
+
+    click(button('Corn'));
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Bait');
+  });
+
   it('closes when the player presses the water', () => {
     show();
     click(button('Bait'));

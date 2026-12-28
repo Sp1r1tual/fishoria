@@ -28,15 +28,6 @@ export function GameScreen() {
   const isMenu = screen === 'mainMenu';
   useEffect(() => (isMenu ? undefined : holdBack()), [isMenu]);
 
-  useEffect(() => {
-    if (screen !== 'lakeSelect') return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dispatch(navigateTo('mainMenu'));
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [screen, dispatch]);
-
   return (
     <>
       {isGameActive && isPortrait && <PortraitOverlay t={t} />}

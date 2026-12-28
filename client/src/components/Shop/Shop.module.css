@@ -107,6 +107,7 @@
 .shop-item__qty:focus {
   outline: none;
   background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 2px var(--focus-ring);
 }
 
 button.shop-item__buy-btn {

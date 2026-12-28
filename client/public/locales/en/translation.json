@@ -229,6 +229,10 @@
           {
             "q": "How does weather affect fishing?",
             "a": "Weather changes dynamically. Rain and clouds increase fish activity, especially for predators, while clear skies favor species that prefer bright conditions."
+          },
+          {
+            "q": "How do I play with a keyboard?",
+            "a": "At the lake the arrows or WASD lead the aim over the water, and Space casts. On a bite press Space and hold it: it strikes and turns the reel, and stops it when released. The down arrow or S eases the line. While nothing bites, Space takes a float or a feeder out, and on a spinning rod it leads the lure; the digits 1–3 change the speed of the retrieve. Tab goes from button to button, Enter presses them, Esc closes a window or goes back. On the location screen the left and right arrows turn over the lakes."
           }
         ]
       },

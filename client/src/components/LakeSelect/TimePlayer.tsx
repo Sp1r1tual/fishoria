@@ -2,7 +2,7 @@ import {
   useEffect,
   useRef,
   useState,
-  type KeyboardEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +20,6 @@ import { WeatherPicker } from './WeatherPicker';
 import styles from './TimePlayer.module.css';
 
 const DAY_MINUTES = 24 * 60;
-/** A step of the pointer: a finger is no more exact than that. */
 const STEP = 5;
 const HOURS = [0, 6, 12, 18, 24];
 
@@ -42,8 +41,11 @@ const getMinute = () => {
 
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
-/** The day from the top down. Only a player who is not online can wind it. */
-export function TimePlayer() {
+interface ITimePlayerProps {
+  onClose: () => void;
+}
+
+export function TimePlayer({ onClose }: ITimePlayerProps) {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const playClick = useClickSound();
@@ -62,6 +64,24 @@ export function TimePlayer() {
       clearInterval(timer);
       unbind();
     };
+  }, []);
+
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('[aria-modal="true"]'))
+        return;
+      e.preventDefault();
+      e.stopPropagation();
+      onCloseRef.current();
+    };
+    // Capture phase, so the panel sees Escape before the screen does.
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
   }, []);
 
   const windTo = (wanted: number) => {
@@ -105,7 +125,7 @@ export function TimePlayer() {
     if (e.currentTarget.hasPointerCapture(e.pointerId)) windToPointer(e);
   };
 
-  const handleKeyDown = (e: KeyboardEvent) => {
+  const handleKeyDown = (e: ReactKeyboardEvent) => {
     const step = KEY_STEPS[e.key];
     if (!step || isOnline) return;
     e.preventDefault();

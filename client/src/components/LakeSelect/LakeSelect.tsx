@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useClickSound } from '@/hooks/audio/useSoundEffect';
@@ -67,8 +67,50 @@ export function LakeSelect() {
     playClick();
     choose(next.id);
   });
+  const isByKeyRef = useRef(false);
+  const middleRef = useRef<HTMLDivElement>(null);
+  const stepRef = useRef<(step: number) => void>(undefined);
+  useEffect(() => {
+    stepRef.current = (step) => {
+      const next = LAKES[LAKES.indexOf(lake) + step];
+      if (!next) return;
+      isByKeyRef.current = true;
+      playClick();
+      choose(next.id);
+    };
+  });
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (!step || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey)
+        return;
+      const isBusy =
+        (e.target instanceof Element && e.target.closest('[role="slider"]')) ||
+        document.querySelector('[aria-modal="true"]');
+      if (!isBusy) stepRef.current?.(step);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // The arrows choose the lake, and Enter goes there.
+  useEffect(() => {
+    if (!isByKeyRef.current) return;
+    isByKeyRef.current = false;
+    middleRef.current
+      ?.querySelector<HTMLElement>('article > button:last-child')
+      ?.focus();
+  }, [lake]);
+
   const isFromLeft =
     !!previousLake && LAKES.indexOf(previousLake) > LAKES.indexOf(lake);
+
+  const timeButtonRef = useRef<HTMLSpanElement>(null);
+  const closeTime = () => {
+    setIsTimeOpen(false);
+    timeButtonRef.current?.querySelector('button')?.focus();
+  };
 
   const handleGo = () => {
     dispatch(setCurrentLake(lake.id));
@@ -91,17 +133,19 @@ export function LakeSelect() {
           titleIcon={boatIcon}
           onBack={() => dispatch(navigateTo('mainMenu'))}
           headerExtra={
-            <CircleButton
-              size="lg"
-              className={isTimeOpen ? styles.time_open : ''}
-              icon={<img src={clockIcon} alt="" className={styles.clock} />}
-              title={t('lakeSelect.time')}
-              isExpanded={isTimeOpen}
-              onClick={() => setIsTimeOpen(!isTimeOpen)}
-            />
+            <span ref={timeButtonRef}>
+              <CircleButton
+                size="lg"
+                className={isTimeOpen ? styles.time_open : ''}
+                icon={<img src={clockIcon} alt="" className={styles.clock} />}
+                title={t('lakeSelect.time')}
+                isExpanded={isTimeOpen}
+                onClick={() => setIsTimeOpen(!isTimeOpen)}
+              />
+            </span>
           }
         />
-        <div className={styles.middle}>
+        <div ref={middleRef} className={styles.middle}>
           <LakeInfo
             key={lake.id}
             lake={lake}
@@ -110,7 +154,7 @@ export function LakeSelect() {
             isFromLeft={isFromLeft}
             onGo={handleGo}
           />
-          {isTimeOpen && <TimePlayer />}
+          {isTimeOpen && <TimePlayer onClose={closeTime} />}
         </div>
         <LakeStrip
           lakes={LAKES.map((item) => ({

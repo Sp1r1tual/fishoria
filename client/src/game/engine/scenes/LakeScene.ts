@@ -43,6 +43,7 @@ import { PredatorEffect } from '../effects/PredatorEffect';
 import { SplashEffect } from '../effects/SplashEffect';
 import { BirdsEffect } from '../effects/BirdsEffect';
 import { DragonflyEffect } from '../effects/DragonflyEffect';
+import { CastAim } from '../input/CastAim';
 import { InputHandler } from '../input/InputHandler';
 import { validateCast } from '@/game/domain/mechanics/CastingSystem';
 import { detectSectorBite } from '@/game/domain/mechanics/SectorBiteDetection';
@@ -134,6 +135,7 @@ export class LakeScene implements IScene {
   private float!: FloatEntity;
   private debugLayer!: DebugLayer;
   private inputHandler!: InputHandler;
+  private castAim!: CastAim;
 
   private phase: GamePhaseType = 'idle';
   private hookedFish: Fish | null = null;
@@ -263,6 +265,7 @@ export class LakeScene implements IScene {
     this.uiLayer = new Container();
     this.strikeHintGfx = new Graphics();
     this.uiLayer.addChild(this.strikeHintGfx);
+    this.castAim = new CastAim(this.uiLayer, this.config);
 
     stage.addChild(bgLayer);
     stage.addChild(this.fishLayer);
@@ -390,6 +393,8 @@ export class LakeScene implements IScene {
       },
       () => this.phase,
       () => this.hookConfig?.rigType === 'spinning',
+      this.castAim,
+      () => this.cast(this.castAim.take(app.screen.width, app.screen.height)),
     );
 
     this.callbacks.onTimeOfDayChange?.(this.timeOfDay);
@@ -938,6 +943,7 @@ export class LakeScene implements IScene {
     this.debugLayer.update(deltaTime);
 
     this.updateStrikeHint();
+    this.castAim.update(deltaTime, W, H, !isCast);
     const now = TimeManager.getTime(this.timeMode);
     const hour = now.getUTCHours() + now.getUTCMinutes() / 60;
     this.bgRenderer.update(deltaTime, hour);
@@ -1284,6 +1290,7 @@ export class LakeScene implements IScene {
     this.birdsEffect.destroy();
     this.dragonflyEffect.destroy();
     this.strikeHintGfx.destroy({ children: true });
+    this.castAim.destroy();
     this.bgRenderer.destroy();
     releaseBackgrounds(this.backgroundUrls);
   }

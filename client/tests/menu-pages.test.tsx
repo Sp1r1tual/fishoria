@@ -22,7 +22,7 @@ import { errorInterceptors } from '@/http/interceptors/error.interceptor';
 import { GameService } from '@/services/game.service';
 import { store } from '@/store/store';
 import { updateSettings } from '@/store/slices/settingsSlice';
-import uiReducer, { addToast } from '@/store/slices/uiSlice';
+import uiReducer, { addToast, navigateTo } from '@/store/slices/uiSlice';
 
 import uk from '../public/locales/uk/translation.json';
 import {
@@ -272,6 +272,25 @@ describe('LakeSelect', () => {
           : uk.lakeSelect.go,
       );
     }
+  });
+
+  it('is turned over by the arrows, and Escape closes the time first', () => {
+    renderApp(<LakeSelect />, { player: { level: 1 } });
+    const name = () => find('h1').textContent;
+    const first = name();
+    pressKey('ArrowRight');
+    expect(name()).toBe(i18n.t(`lakes.${LAKES[1].id}.name`));
+    pressKey('ArrowLeft');
+    expect(name()).toBe(first);
+    expect(document.activeElement?.textContent).toBe(uk.lakeSelect.go);
+
+    store.dispatch(navigateTo('lakeSelect'));
+    act(() => button(uk.lakeSelect.time).click());
+    pressKey('Escape');
+    expect(document.querySelector('[role="slider"]')).toBeNull();
+    expect(store.getState().ui.screen).toBe('lakeSelect');
+    pressKey('Escape');
+    expect(store.getState().ui.screen).toBe('mainMenu');
   });
 
   it('lets only a player without the others wind the time', () => {

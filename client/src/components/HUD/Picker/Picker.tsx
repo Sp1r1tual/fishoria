@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { usePopover } from '@/hooks/ui/usePopover';
@@ -49,6 +49,22 @@ export function Picker<T extends string | number>({
     activeRowRef.current?.focus({ preventScroll: true });
   }, [isOpen]);
 
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    // The lake must not see it: there Space and the arrows are the tackle.
+    e.stopPropagation();
+    const rows = [...e.currentTarget.querySelectorAll('button')];
+    const index = rows.findIndex((row) => row === document.activeElement);
+    const next = {
+      ArrowDown: index + 1,
+      ArrowUp: index - 1,
+      Home: 0,
+      End: rows.length - 1,
+    }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    rows[Math.max(0, Math.min(rows.length - 1, next))]?.focus();
+  };
+
   return (
     <div className={styles['picker-container']} ref={ref}>
       <HUDSlot
@@ -72,7 +88,7 @@ export function Picker<T extends string | number>({
           className={`${styles['picker__dropdown']} ${styles[`picker__dropdown--${size}`] ?? ''}`}
         >
           <div className={styles['picker__label']}>{label}</div>
-          <div className={styles['picker__wheel']}>
+          <div className={styles['picker__wheel']} onKeyDown={handleKeyDown}>
             {options.map((option) => {
               const isActive = option.id === activeId;
               return (
@@ -89,6 +105,8 @@ export function Picker<T extends string | number>({
                   onClick={() => {
                     onPick(option.id);
                     setIsOpen(false);
+                    // The row goes away, and the focus must not go with it.
+                    ref.current?.querySelector('button')?.focus();
                   }}
                 >
                   <ItemIcon

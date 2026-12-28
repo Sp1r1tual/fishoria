@@ -2,10 +2,18 @@ import type { Application } from 'pixi.js';
 
 import type { GamePhaseType } from '@/common/types';
 
+import type { CastAim } from './CastAim';
+
 const GAME_KEYS = new Set([
   'Space',
   'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
   'KeyW',
+  'KeyA',
+  'KeyS',
+  'KeyD',
   'Digit1',
   'Digit2',
   'Digit3',
@@ -37,6 +45,8 @@ export class InputHandler {
     onSpeedChange: (speed: 1 | 2 | 3) => void,
     getPhase: () => GamePhaseType,
     getIsSpinning: () => boolean,
+    aim: CastAim,
+    onCastAtAim: () => void,
   ) {
     this.canvas = canvas;
 
@@ -50,6 +60,7 @@ export class InputHandler {
         phase === 'escaped'
       )
         return;
+      aim.hide();
       const rect = canvas.getBoundingClientRect();
       let cx: number, cy: number;
       if (
@@ -87,6 +98,13 @@ export class InputHandler {
         onToggleDebug();
         return;
       }
+      if (phase === 'idle') {
+        if (aim.press(e.code)) return;
+        if (e.code === 'Space') {
+          onCastAtAim();
+          return;
+        }
+      }
       if (e.code === 'Space') {
         if (phase === 'bite') {
           onHook();
@@ -119,6 +137,7 @@ export class InputHandler {
     };
 
     this.keyUpBound = (e: KeyboardEvent) => {
+      aim.release(e.code);
       if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space')
         onReelingStop();
       if (e.code === 'ArrowDown' || e.code === 'KeyS') onRelaxStop();
@@ -126,6 +145,7 @@ export class InputHandler {
 
     // The keyup of a key held while switching windows never arrives here.
     this.blurBound = () => {
+      aim.releaseAll();
       onReelingStop();
       onRelaxStop();
     };
