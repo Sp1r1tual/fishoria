@@ -129,6 +129,51 @@
   scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
 }
 
+.person {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+}
+
+.person > button:first-child {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 2px 0;
+  color: #e8eef6;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.person b {
+  overflow: hidden;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .person > button:first-child:hover b {
+    color: var(--clr-accent);
+  }
+}
+
+.request {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.where {
+  color: #a9b7ca;
+  font-size: max(0.72rem, 11px);
+}
+
 .empty {
   margin: auto;
   color: #a9b7ca;
@@ -231,6 +276,15 @@
 
 .message p .moderator {
   color: #4ade80;
+}
+
+.message p .friend {
+  color: #ffc48a;
+}
+
+.friend svg {
+  margin-right: 3px;
+  vertical-align: -1px;
 }
 
 @media (hover: hover) {

@@ -4,11 +4,14 @@ import type { ChatTabType, IChatMessage } from '@/common/types';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 import { useOnlineChat } from '@/hooks/game/useOnlineChat';
+import { useFriendsNews, useFriendsQuery } from '@/queries/friends.queries';
 
-const TYPES = {
+const TYPES: Record<ChatTabType, IChatMessage['type'] | null> = {
   events: 'system',
   messages: 'chat',
-} as const satisfies Record<ChatTabType, IChatMessage['type']>;
+  // The friends are not a list of messages of the lake.
+  friends: null,
+};
 
 const END_PX = 24;
 
@@ -18,9 +21,19 @@ const getTime = (id: string | undefined): number =>
 
 export function useGameChat() {
   const lakeId = useAppSelector((s) => s.game.currentLakeId);
-  const messages = useAppSelector((s) => s.online.messages);
+  const allMessages = useAppSelector((s) => s.online.messages);
+  const { data: friendLists } = useFriendsQuery();
+  const friendsNews = useFriendsNews();
   const readPointers = useAppSelector((s) => s.online.readPointers);
   const { sendMessage, deleteMessage, markAsRead } = useOnlineChat(lakeId);
+
+  const messages = allMessages.filter(
+    ({ type, userId, isModerator }) =>
+      type !== 'chat' ||
+      // The warnings of moderators are for everybody.
+      isModerator ||
+      !friendLists?.blocked.some(({ id }) => id === userId),
+  );
 
   const [tab, setTab] = useState<ChatTabType>('events');
   const [isOpen, setIsOpen] = useState(false);
@@ -71,10 +84,12 @@ export function useGameChat() {
     return () => observer.disconnect();
   }, [lastId, tab, isOpen, isAtEnd]);
 
-  const isLastUnread = getTime(lastId) > getTime(readPointers[type]);
+  const isLastUnread = !!type && getTime(lastId) > getTime(readPointers[type]);
 
   useEffect(() => {
-    if (isOpen && isAtEnd && lastId && isLastUnread) markAsRead(lastId, type);
+    if (isOpen && isAtEnd && lastId && type && isLastUnread) {
+      markAsRead(lastId, type);
+    }
   }, [isOpen, isAtEnd, lastId, isLastUnread, type, markAsRead]);
 
   const unreadMessages = getUnread('messages');
@@ -88,11 +103,17 @@ export function useGameChat() {
     unread: {
       events: getUnread('events').length,
       messages: unreadMessages.length,
+      friends: friendsNews,
     },
     newMessage: unreadMessages.at(-1),
     listRef,
     open,
-    openNew: () => open(unreadMessages.length > 0 ? 'messages' : tab),
+    openNew: () => {
+      // A request may wait for days, so it does not lead to the friends.
+      const requests = friendLists?.incoming.length ?? 0;
+      if (friendsNews > requests) open('friends');
+      else open(unreadMessages.length > 0 ? 'messages' : tab);
+    },
     close: () => setIsOpen(false),
     toggle: () => (isOpen ? setIsOpen(false) : open(tab)),
     goToEnd: () => setIsAtEnd(true),

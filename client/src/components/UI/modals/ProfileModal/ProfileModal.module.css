@@ -15,23 +15,6 @@
   text-shadow: 0 1px 4px rgba(3, 10, 24, 0.9);
 }
 
-.xp {
-  padding: 12px 16px 14px;
-}
-
-.xp p {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  color: #fff;
-  font-weight: 800;
-}
-
-.xp p span {
-  color: #a9b7ca;
-  font-weight: 700;
-}
-
 .trophies {
   padding: 12px 16px 14px;
 }
@@ -108,63 +91,10 @@
     padding: 0;
   }
 
-  .own {
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  }
-
-  .own > :first-child {
-    grid-row: 1 / 4;
-    grid-column: 1;
-  }
-
-  .own > :first-child:not(:has(~ .edit)) {
-    grid-row: 1 / 5;
-  }
-
-  .own > .xp,
-  .own > .stats,
-  .own > .trophies {
-    grid-column: 2;
-  }
-
-  .own > .trophies {
-    grid-row: 3 / 5;
-  }
-
-  .own > .edit {
-    grid-row: 4;
-    grid-column: 1;
-    align-self: end;
-    width: 100%;
-    min-width: 0;
-    min-height: 36px;
-  }
-
   .since {
     gap: 5px;
     font-size: max(0.7rem, 11px);
     white-space: nowrap;
-  }
-
-  .xp {
-    padding: 5px 12px 7px;
-    font-size: 0.82rem;
-  }
-
-  .xp p {
-    margin-bottom: 4px;
-  }
-
-  .bar {
-    --bar-height: 6px;
-  }
-
-  .stats li {
-    gap: 0;
-    padding: 3px 4px;
-    font-size: max(0.72rem, 11px);
   }
 
   .trophies {

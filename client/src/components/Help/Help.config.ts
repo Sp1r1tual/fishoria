@@ -6,6 +6,7 @@ import clockIcon from '@/assets/ui/clock.svg';
 import coinIcon from '@/assets/ui/coin.webp';
 import depthIcon from '@/assets/ui/depth.webp';
 import equipmentIcon from '@/assets/ui/equipment.webp';
+import friendsIcon from '@/assets/ui/profile_03.webp';
 import guideIcon from '@/assets/ui/guide.webp';
 import reelIcon from '@/assets/ui/reel.webp';
 import repairIcon from '@/assets/ui/repair_kit.webp';
@@ -74,4 +75,5 @@ export const HELP_TOPICS: {
     ],
   },
   { icon: coinIcon, pictures: [repairIcon, equipmentIcon, coinIcon] },
+  { icon: friendsIcon },
 ];

@@ -1,0 +1,46 @@
+.table {
+  width: 100%;
+  padding: 10px 12px;
+  color: #dbe4ee;
+  font-size: 0.95rem;
+  text-align: center;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  width: 34%;
+  padding: 4px;
+  vertical-align: middle;
+}
+
+.table thead th {
+  overflow: hidden;
+  color: #fff;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table tbody th {
+  color: #a9b7ca;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.table tbody td {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.table small {
+  display: block;
+  color: #a9b7ca;
+  font-size: max(0.75rem, 11px);
+  font-weight: 700;
+}
+
+.table .best {
+  color: var(--clr-accent);
+}

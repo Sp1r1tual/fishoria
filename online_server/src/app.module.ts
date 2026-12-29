@@ -7,6 +7,7 @@ import { PrismaModule } from './common/prisma/prisma.module';
 import { RedisModule } from './common/redis/redis.module';
 import { StatusModule } from './status/status.module';
 import { ChatModule } from './chat/chat.module';
+import { FriendsModule } from './friends/friends.module';
 import { AuthModule } from './auth/auth.module';
 import { GameModule } from './game/game.module';
 
@@ -30,6 +31,7 @@ import { validateEnv } from './common/configs/env.validation';
     PrismaModule,
     RedisModule,
     ChatModule,
+    FriendsModule,
     AuthModule,
     GameModule,
   ],

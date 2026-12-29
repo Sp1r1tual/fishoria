@@ -8,12 +8,12 @@ import { useNewsState } from '@/hooks/game/useNewsState';
 import { Footer } from '../Footer/Footer';
 import { Modal } from '../UI/modals/Modal/Modal';
 import { ProfileEdit } from '../ProfileEdit/ProfileEdit';
+import { FriendsButton } from '../Friends/FriendsButton';
 import { Balance } from '../UI/Balance/Balance';
 import { GameClock } from '../UI/GameClock/GameClock';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { EditButton } from '../UI/buttons/EditButton/EditButton';
 import { WeatherStatus } from '../UI/WeatherStatus/WeatherStatus';
-import { OnlineDot } from '../UI/OnlineDot/OnlineDot';
 import { ProgressBar } from '../UI/ProgressBar/ProgressBar';
 import { Fireflies } from '../Effects/Fireflies/Fireflies';
 import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
@@ -68,6 +68,9 @@ export function MainMenu() {
     dispatch(openProfileModal({ player: player || null }));
   };
 
+  const network = onlineMode ? connectionStatus : 'disabled';
+  const networkText = `${t('common.status')}: ${t(`online.status.${network}`)}`;
+
   const menuActions = getMenuActions(t);
   const hasUnclaimedQuests = player?.playerQuests?.some(
     (pq) => pq.isCompleted && !pq.isClaimed,
@@ -101,8 +104,11 @@ export function MainMenu() {
             <div className={styles['main-menu__player-top']}>
               <button
                 type="button"
-                className={styles['main-menu__avatar']}
-                aria-label={t('profile.playerProfile')}
+                className={`${styles['main-menu__avatar']} ${
+                  styles[`main-menu__avatar--${network}`] ?? ''
+                }`}
+                title={networkText}
+                aria-label={`${t('profile.playerProfile')}. ${networkText}`}
                 onClick={handleOpenProfile}
               >
                 <SkeletonImage
@@ -127,12 +133,7 @@ export function MainMenu() {
                     onClick={() => setIsProfileModalOpen(true)}
                     title={t('profile.editTitle')}
                   />
-                  {onlineMode && (
-                    <OnlineDot
-                      status={connectionStatus}
-                      className={styles['main-menu__online-dot']}
-                    />
-                  )}
+                  <FriendsButton />
                 </div>
                 <div className={styles['main-menu__level-row']}>
                   <div className={styles['main-menu__player-meta']}>
@@ -152,20 +153,18 @@ export function MainMenu() {
             </div>
 
             <div className={styles['main-menu__player-bottom']}>
+              <WeatherStatus
+                className={styles['main-menu__weather']}
+                iconClassName={styles['main-menu__weather-icon']}
+                onClick={() => dispatch(openWeatherModal())}
+              />
+
               <Balance money={money} className={styles['main-menu__money']} />
 
-              <div className={styles['main-menu__now']}>
-                <WeatherStatus
-                  className={styles['main-menu__weather']}
-                  iconClassName={styles['main-menu__weather-icon']}
-                  onClick={() => dispatch(openWeatherModal())}
-                />
-
-                <GameClock
-                  className={styles['main-menu__time']}
-                  iconClassName={styles['main-menu__clock-icon']}
-                />
-              </div>
+              <GameClock
+                className={styles['main-menu__time']}
+                iconClassName={styles['main-menu__clock-icon']}
+              />
             </div>
           </section>
         )}

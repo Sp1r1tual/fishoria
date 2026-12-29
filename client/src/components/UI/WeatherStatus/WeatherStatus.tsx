@@ -52,7 +52,7 @@ export function WeatherStatus({
         isNight={TimeManager.getTimeOfDayAt(currentHour) === 'night'}
         className={`${styles.icon} ${iconClassName}`}
       />
-      {t(`weather.${weather}`)}
+      <span>{t(`weather.${weather}`)}</span>
     </button>
   );
 }

@@ -158,9 +158,34 @@
   width: 64px;
   height: 64px;
   background: #1a2740;
-  border: 3px solid var(--clr-accent);
+  border: 3px solid var(--network, #7c8ba1);
   border-radius: 50%;
   box-shadow: 0 4px 14px rgba(3, 10, 24, 0.5);
+  transition: border-color 0.4s ease;
+}
+
+/* The frame tells about the connection; it is grey when that is turned off. */
+.main-menu__avatar--online {
+  --network: #28ca91;
+}
+
+.main-menu__avatar--connecting {
+  --network: #fbbf24;
+}
+
+.main-menu__avatar--offline,
+.main-menu__avatar--error {
+  --network: #ef4444;
+}
+
+.main-menu__avatar--connecting .main-menu__avatar-img {
+  animation: connecting 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes connecting {
+  to {
+    border-color: rgba(251, 191, 36, 0.3);
+  }
 }
 
 .main-menu__player-info {
@@ -172,10 +197,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-
-.main-menu__online-dot {
-  margin-left: auto;
 }
 
 .main-menu__player-name {
@@ -236,23 +257,15 @@
   margin-top: 6px;
 }
 
-/* A sum that leaves no room for the weather and the clock takes a line of its
-   own, and they go under it together. */
+/* The coins are in the middle, and the sides are always equally wide. */
 .main-menu__player-bottom {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 8px;
   width: 100%;
 }
 
-.main-menu__now {
-  display: flex;
-  flex: 2 1 auto;
-  gap: inherit;
-}
-
 .main-menu__money {
-  flex: 1 1 auto;
   min-height: 44px;
   font-size: 0.95rem;
 }
@@ -260,9 +273,9 @@
 .main-menu__weather,
 .main-menu__time {
   display: flex;
-  flex: 1 1 auto;
   align-items: center;
   justify-content: center;
+  container-type: inline-size;
   gap: 6px;
   min-height: 44px;
   padding: 4px 6px;
@@ -303,10 +316,19 @@
   object-fit: contain;
 }
 
-/* The room goes to the coins: the hour is clear without a picture. */
-@media (max-width: 430px) {
-  .main-menu__time .main-menu__clock-icon {
+/* The room goes to the coins: a picture of the weather and the hour are clear
+   alone. The word stays for screen readers. */
+@container (max-width: 6em) {
+  .main-menu__clock-icon {
     display: none;
+  }
+
+  .main-menu__weather-icon + span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
 
@@ -352,6 +374,7 @@
   }
 
   .main-menu__player-bottom {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
 

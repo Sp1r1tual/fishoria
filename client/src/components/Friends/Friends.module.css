@@ -1,0 +1,258 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.search {
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 18px;
+  color: #fff;
+  font-family: var(--font-sans);
+  /* Smaller text in a field makes iOS zoom the whole page in. */
+  font-size: 1rem;
+  font-weight: 700;
+  background: #101b30;
+  border: 1px solid rgba(160, 215, 255, 0.28);
+  border-radius: 14px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.search::placeholder {
+  color: #a9b7ca;
+}
+
+.search:focus {
+  outline: none;
+  border-color: var(--clr-accent);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+}
+
+.section {
+  padding: 16px;
+}
+
+.title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.title span {
+  color: #a9b7ca;
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 10px;
+}
+
+.person {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 0 8px 10px;
+  color: #fff;
+  font-family: var(--font-sans);
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .person:hover .name {
+    color: var(--clr-accent);
+  }
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  background: #1a2740;
+  border: 2px solid var(--clr-accent);
+  border-radius: 50%;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: #a9b7ca;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.place {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.here {
+  color: #6ee7b7;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.round {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.boat {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+.write {
+  position: relative;
+}
+
+.unread {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 16px;
+  text-align: center;
+  background: #ef4444;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.note {
+  padding: 12px 16px;
+  color: #dbe4ee;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.note a {
+  color: var(--clr-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.tools > button {
+  flex: 1 1 0;
+  max-width: 260px;
+}
+
+.block {
+  align-self: center;
+  padding: 8px 12px;
+  color: #a9b7ca;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .block:hover {
+    color: #fca5a5;
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  padding: 40px 20px;
+  color: #dbe4ee;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+@media (max-width: 480px) {
+  .section {
+    padding: 14px 10px;
+  }
+
+  /* Two buttons and a long name do not fit in one line. */
+  .row:has(.actions > :nth-child(2)) {
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+  }
+
+  .row:has(.actions > :nth-child(2)) .person {
+    flex-basis: 100%;
+    padding-bottom: 0;
+  }
+
+  .actions:has(> :nth-child(2)) {
+    flex: 1;
+    padding-left: 10px;
+  }
+
+  .actions:has(> :nth-child(2)) > button {
+    flex: 1;
+  }
+}

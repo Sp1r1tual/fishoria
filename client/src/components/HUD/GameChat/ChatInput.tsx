@@ -9,14 +9,19 @@ import styles from './GameChat.module.css';
 
 /** The same limit as on the server. */
 const MAX_LENGTH = 100;
-const COUNT_FROM = 80;
+const COUNT_FROM_LEFT = 20;
 
 interface IChatInputProps {
   isConnected: boolean;
+  maxLength?: number;
   onSend: (text: string) => Promise<boolean>;
 }
 
-export function ChatInput({ isConnected, onSend }: IChatInputProps) {
+export function ChatInput({
+  isConnected,
+  maxLength = MAX_LENGTH,
+  onSend,
+}: IChatInputProps) {
   const { t } = useTranslation();
   const [value, setValue] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -52,7 +57,7 @@ export function ChatInput({ isConnected, onSend }: IChatInputProps) {
           aria-label={t('hud.chat.placeholder')}
           autoComplete="off"
           enterKeyHint="send"
-          maxLength={MAX_LENGTH}
+          maxLength={maxLength}
           disabled={!isConnected}
           value={value}
           onChange={(e) => {
@@ -61,8 +66,8 @@ export function ChatInput({ isConnected, onSend }: IChatInputProps) {
           }}
           {...inputProps}
         />
-        {value.length >= COUNT_FROM && (
-          <span className={styles.left}>{MAX_LENGTH - value.length}</span>
+        {maxLength - value.length <= COUNT_FROM_LEFT && (
+          <span className={styles.left}>{maxLength - value.length}</span>
         )}
         <button
           type="submit"

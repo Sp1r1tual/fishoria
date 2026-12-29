@@ -81,6 +81,19 @@ The server will be available at `ws://localhost:5001`.
 | `chat:message`      | Out  | `IChatMessage`            | New message broadcast            |
 | `chat:room_state`   | Out  | `{ onlineCount: number }` | Online users in the current lake |
 
+Between friends, in the same namespace:
+
+| Event                 | Type | Payload              | Description                                                |
+| :-------------------- | :--- | :------------------- | :--------------------------------------------------------- |
+| `chat:friends_online` | In   | –                    | Answers with the friends in the game and their lakes       |
+| `dm:history`          | In   | `{ friendId }`       | Answers with the last 100 messages with a friend           |
+| `dm:send`             | In   | `{ friendId, text }` | Send a message, up to 300 symbols. Answers with `{ ok }`   |
+| `dm:unread`           | In   | –                    | Answers with the numbers of unread messages by friends     |
+| `dm:read`             | Both | `{ friendId }`       | The messages of a friend are read; also told to other tabs |
+| `dm:message`          | Out  | `DirectMessage`      | A new message, to both friends                             |
+| `friends:notify`      | In   | `{ friendId }`       | The API has changed something between the two players      |
+| `friends:changed`     | Out  | –                    | Ask the API for the lists of friends again                 |
+
 ### Namespace: `/status`
 
 | Event           | Type | Description                        |
@@ -104,6 +117,7 @@ The server will be available at `ws://localhost:5001`.
 src/
 ├── auth/           # JWT Validation, WsAuthGuard & WsRolesGuard
 ├── chat/           # Room logic, messaging & Redis history
+├── friends/        # Messages between friends and notices about requests
 ├── game/           # Global game state sync (time & weather)
 ├── status/         # Boot phase tracking & status gateway
 ├── common/         # Redis & Prisma shared services

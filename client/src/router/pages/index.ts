@@ -32,6 +32,9 @@ export const HelpPage = () =>
 export const NewsPage = () =>
   import('./NewsPage').then((m) => ({ Component: m.NewsPage }));
 
+export const FriendsPage = () =>
+  import('./FriendsPage').then((m) => ({ Component: m.FriendsPage }));
+
 export const ResetPasswordPage = () =>
   import('./ResetPasswordPage').then((m) => ({
     Component: m.ResetPasswordPage,

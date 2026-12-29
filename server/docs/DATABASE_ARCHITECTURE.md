@@ -58,6 +58,9 @@ For entities where text is controlled by the server (`News`, `Quest`, `Achieveme
 | `RefreshToken`       | `refresh_tokens`        | JWT refresh tokens with rotation and revocation          |
 | `PasswordResetToken` | `password_reset_tokens` | Password reset tokens with expiration                    |
 | `UserBan`            | `user_bans`             | Ban records with reason, issuer, and optional expiration |
+| `Friendship`         | `friendships`           | Friends and friend requests, one row per pair            |
+| `DirectMessage`      | `direct_messages`       | The last 100 messages of every two friends               |
+| `PlayerBlock`        | `player_blocks`         | Who has blocked whom                                     |
 
 ### Game Models
 
@@ -90,6 +93,9 @@ User (1) <-> (N) RefreshToken
 User (1) <-> (N) PasswordResetToken
 User (1) <-> (N) UserBan (as banned user)
 User (1) <-> (N) UserBan (as moderator who issued ban)
+User (N) <-> (N) User (through Friendship)
+User (N) <-> (N) User (through PlayerBlock)
+Friendship (1) <-> (N) DirectMessage
 
 PlayerProfile <-> (N) GearItem
 PlayerProfile <-> (N) ConsumableItem
@@ -116,6 +122,7 @@ Achievement (1) <-> (N) PlayerAchievement
 
 ### Key Constraints
 
+- `Friendship`: primary key `[userAId, userBId]`, and `userAId` is the smaller id – one row per pair.
 - `ConsumableItem`: unique `[profileId, itemId]` – only one stack per item type per player.
 - `LakeStatistic`: unique `[profileId, lakeId]` – one stats object per lake per player.
 - `PlayerQuest`: unique `[profileId, questId]` – one quest assignment per player.

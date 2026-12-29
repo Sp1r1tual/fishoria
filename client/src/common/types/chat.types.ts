@@ -1,1 +1,1 @@
-export type ChatTabType = 'events' | 'messages';
+export type ChatTabType = 'events' | 'messages' | 'friends';

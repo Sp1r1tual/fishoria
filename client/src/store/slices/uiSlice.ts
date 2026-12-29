@@ -1,6 +1,11 @@
 import { createSlice, type PayloadAction, nanoid } from '@reduxjs/toolkit';
 
-import type { ScreenType, IToast, IPublicPlayerProfile } from '@/common/types';
+import type {
+  ConversationType,
+  ScreenType,
+  IToast,
+  IPublicPlayerProfile,
+} from '@/common/types';
 
 interface IUiState {
   screen: ScreenType;
@@ -11,6 +16,8 @@ interface IUiState {
     player: IPublicPlayerProfile | null;
     isError: boolean;
   };
+  /** The friend whose messages are open. */
+  conversation: ConversationType | null;
   isWeatherModalOpen: boolean;
   isNetworkOffline: boolean;
 }
@@ -24,6 +31,7 @@ const INITIAL_STATE: IUiState = {
     player: null,
     isError: false,
   },
+  conversation: null,
   isWeatherModalOpen: false,
   isNetworkOffline:
     typeof navigator !== 'undefined' ? !navigator.onLine : false,
@@ -80,6 +88,13 @@ const uiSlice = createSlice({
     closeProfileModal(state) {
       state.profileModal.isOpen = false;
     },
+    openConversation(state, action: PayloadAction<ConversationType>) {
+      const { id, username } = action.payload;
+      state.conversation = { id, username };
+    },
+    closeConversation(state) {
+      state.conversation = null;
+    },
     openWeatherModal(state) {
       state.isWeatherModalOpen = true;
     },
@@ -99,6 +114,8 @@ export const {
   setGameAssetsLoaded,
   openProfileModal,
   closeProfileModal,
+  openConversation,
+  closeConversation,
   openWeatherModal,
   closeWeatherModal,
   setNetworkOffline,

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { IChatMessage } from '@/common/types';
 
 import { LineIcon } from '@/components/UI/icons/LineIcon';
+import { PeopleIcon } from '@/components/UI/icons/PeopleIcon';
 import { Medal } from '@/components/UI/Medal/Medal';
 
 import { FISH_SPECIES } from '@/common/configs/game';
@@ -14,6 +15,7 @@ import styles from './GameChat.module.css';
 interface IChatMessageProps {
   message: IChatMessage;
   isFirstUnread: boolean;
+  isFriend?: boolean;
   onOpenProfile: (userId: string) => void;
   onDelete?: (id: string) => void;
 }
@@ -21,6 +23,7 @@ interface IChatMessageProps {
 export function ChatMessage({
   message,
   isFirstUnread,
+  isFriend = false,
   onOpenProfile,
   onDelete,
 }: IChatMessageProps) {
@@ -41,9 +44,13 @@ export function ChatMessage({
           </time>{' '}
           <button
             type="button"
-            className={message.isModerator ? styles.moderator : undefined}
+            className={`${message.isModerator ? styles.moderator : ''} ${
+              isFriend ? styles.friend : ''
+            }`}
+            title={isFriend ? t('friends.yourFriend') : undefined}
             onClick={() => onOpenProfile(message.userId)}
           >
+            {isFriend && <PeopleIcon size={11} />}
             {message.user}
           </button>{' '}
           {isEvent ? <Catch message={message} /> : message.text}

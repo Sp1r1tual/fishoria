@@ -54,7 +54,8 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
     return localStorage.getItem(`last_custom_avatar_${player.user.id}`);
   });
 
-  const [customFile, setCustomFile] = useState<File | null>(null);
+  const [customPicture, setCustomPicture] = useState<Blob | null>(null);
+  const [isPreparing, setIsPreparing] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -67,22 +68,27 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
     }
   }, [customPreview, player.user.id]);
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
     if (!file) return;
 
     setUploadError(null);
-
-    const errorKey = AvatarService.validateAvatar(file);
-    if (errorKey) {
-      setUploadError(t(errorKey));
-      return;
+    setIsPreparing(true);
+    try {
+      // At once, not on saving: by then a phone may have taken back the
+      // access to a photo from its gallery.
+      const picture = await AvatarService.prepare(file);
+      setCustomPreview(URL.createObjectURL(picture));
+      setCustomPicture(picture);
+      setSelectedAvatar('custom');
+    } catch (err: unknown) {
+      setUploadError(t((err as Error).message));
+    } finally {
+      setIsPreparing(false);
+      // Otherwise picking the same file again would change nothing.
+      input.value = '';
     }
-
-    const previewUrl = URL.createObjectURL(file);
-    setCustomPreview(previewUrl);
-    setCustomFile(file);
-    setSelectedAvatar('custom');
   };
 
   const handleSave = async () => {
@@ -108,19 +114,15 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
     let avatarValue = selectedAvatar;
 
     if (selectedAvatar === 'custom') {
-      if (customFile) {
+      if (customPicture) {
         try {
           setIsUploading(true);
-          const publicUrl = await AvatarService.uploadAvatar(customFile);
+          const publicUrl = await AvatarService.upload(customPicture);
           avatarValue = publicUrl;
-          setCustomFile(null);
+          setCustomPicture(null);
           setCustomPreview(publicUrl);
         } catch (err: unknown) {
-          const message =
-            err instanceof Error
-              ? err.message
-              : 'profile.avatarErrors.uploadFailed';
-          setUploadError(t(message));
+          setUploadError(t((err as Error).message));
           return;
         } finally {
           setIsUploading(false);
@@ -143,12 +145,13 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
     );
   };
 
-  const isPending = updateProfileMutation.isPending || isUploading;
+  const isPending =
+    updateProfileMutation.isPending || isUploading || isPreparing;
 
   const hasChanges =
     username.trim() !== (player.user.username || '') ||
     (selectedAvatar === 'custom' &&
-      (customFile !== null || !isCurrentExternal)) ||
+      (customPicture !== null || !isCurrentExternal)) ||
     (selectedAvatar !== 'custom' && selectedAvatar !== currentAvatar);
 
   const avatars = [
@@ -266,7 +269,7 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif"
           hidden
-          onChange={handleFileSelect}
+          onChange={(e) => void handleFileSelect(e)}
         />
 
         {uploadError && (
@@ -292,7 +295,7 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
           type="submit"
           variant="green"
           label={
-            isUploading
+            isUploading || isPreparing
               ? t('profile.uploading')
               : isPending
                 ? t('profile.processing')

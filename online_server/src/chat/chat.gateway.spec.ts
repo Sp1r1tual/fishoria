@@ -22,9 +22,11 @@ describe('ChatGateway', () => {
       getAllLakesOnlineCount: jest.fn().mockResolvedValue({}),
       createChatMessage: jest.fn(),
     };
+    const friendsService = { getFriendIds: jest.fn().mockResolvedValue([]) };
     const gateway = new ChatGateway(
       chatService as unknown as Deps[0],
       {} as Deps[1],
+      friendsService as unknown as Deps[2],
     );
     const emit = jest.fn();
     gateway.server = {
@@ -39,7 +41,13 @@ describe('ChatGateway', () => {
       emit: jest.fn(),
     } as unknown as JoinArgs[0];
 
-    return { gateway, chatService, client, answer: () => answer() };
+    return {
+      gateway,
+      chatService,
+      friendsService,
+      client,
+      answer: () => answer(),
+    };
   };
 
   beforeEach(() => {
@@ -58,6 +66,31 @@ describe('ChatGateway', () => {
       expect(chatService.addOnlineUser).not.toHaveBeenCalled();
     },
   );
+
+  it('tells only about friends, and at which lake they are', async () => {
+    const { gateway, friendsService, client, answer } = setUp();
+    const joining = gateway.handleJoin(client, { lakeId: 'forest_lake' });
+    answer();
+    await joining;
+
+    const socket = (id: string, sub: string) =>
+      [id, { id, data: { user: { sub } } }] as const;
+    const sockets = new Map([
+      socket('s1', 'u1'),
+      socket('s2', 'u1'),
+      socket('s3', 'u3'),
+      socket('s4', 'stranger'),
+    ]);
+    Object.assign(gateway.server, { sockets });
+    const ask = { user: { sub: 'u2' } } as unknown as JoinArgs[0];
+
+    await expect(gateway.handleFriendsOnline(ask)).resolves.toEqual({});
+    friendsService.getFriendIds.mockResolvedValue(['u1', 'u3', 'u4']);
+    await expect(gateway.handleFriendsOnline(ask)).resolves.toEqual({
+      u1: 'forest_lake',
+      u3: null,
+    });
+  });
 
   it('tells whether the message is taken', async () => {
     const { gateway, chatService, client, answer } = setUp();

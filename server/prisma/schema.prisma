@@ -28,6 +28,10 @@ model User {
   bansIssued          UserBan[]               @relation("BannedByModerator")
   profile             PlayerProfile?
   newsletter          NewsletterSubscription?
+  friendshipsA        Friendship[]            @relation("FriendshipA")
+  friendshipsB        Friendship[]            @relation("FriendshipB")
+  blocksMade          PlayerBlock[]           @relation("Blocker")
+  blocksReceived      PlayerBlock[]           @relation("Blocked")
   createdAt           DateTime                @default(now())
   updatedAt           DateTime                @updatedAt
 
@@ -46,6 +50,51 @@ model NewsletterSubscription {
   createdAt      DateTime  @default(now())
 
   @@map("newsletter_subscriptions")
+}
+
+/// One row for two players, whoever has asked: `userAId` is the smaller id.
+model Friendship {
+  userAId       String
+  userA         User            @relation("FriendshipA", fields: [userAId], references: [id], onDelete: Cascade)
+  userBId       String
+  userB         User            @relation("FriendshipB", fields: [userBId], references: [id], onDelete: Cascade)
+  requestedById String
+  /// Empty while the request waits for an answer.
+  acceptedAt    DateTime?
+  messages      DirectMessage[]
+  createdAt     DateTime        @default(now())
+
+  @@id([userAId, userBId])
+  @@index([userBId])
+  @@map("friendships")
+}
+
+/// A message between two friends. It goes away together with the friendship.
+model DirectMessage {
+  id         String     @id @default(uuid())
+  userAId    String
+  userBId    String
+  friendship Friendship @relation(fields: [userAId, userBId], references: [userAId, userBId], onDelete: Cascade)
+  senderId   String
+  text       String
+  readAt     DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@index([userAId, userBId, createdAt])
+  @@map("direct_messages")
+}
+
+/// The blocked player cannot send requests to the one who has blocked them.
+model PlayerBlock {
+  blockerId String
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("player_blocks")
 }
 
 model PasswordResetToken {

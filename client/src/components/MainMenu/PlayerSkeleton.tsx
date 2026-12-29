@@ -40,18 +40,16 @@ export const PlayerSkeleton = () => {
       </div>
 
       <div className={styles['main-menu__player-bottom']}>
-        <div className={styles['main-menu__money']}>
-          <Skeleton width={60} height={24} />
+        <div className={styles['main-menu__weather']}>
+          <Skeleton width={50} height={20} />
         </div>
 
-        <div className={styles['main-menu__now']}>
-          <div className={styles['main-menu__weather']}>
-            <Skeleton width={70} height={20} />
-          </div>
+        <div className={styles['main-menu__money']}>
+          <Skeleton width={110} height={24} />
+        </div>
 
-          <div className={styles['main-menu__time']}>
-            <Skeleton width={50} height={20} />
-          </div>
+        <div className={styles['main-menu__time']}>
+          <Skeleton width={50} height={20} />
         </div>
       </div>
     </section>

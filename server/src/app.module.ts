@@ -23,6 +23,7 @@ import { AchievementsModule } from './achievements/achievements.module';
 import { SupabaseModule } from './common/supabase/supabase.module';
 import { AdminModule } from './admin/admin.module';
 import { ClosureModule } from './closure/closure.module';
+import { FriendsModule } from './friends/friends.module';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -54,6 +55,7 @@ import { validateEnv } from './common/configs/env.validation';
     AuthModule,
     AdminModule,
     PlayerModule,
+    FriendsModule,
     InventoryModule,
     GameModule,
     NewsModule,

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { IChatMessage } from '@/common/types';
 
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
-import { LineIcon } from '@/components/UI/icons/LineIcon';
+import { ChatIcon } from '@/components/UI/icons/ChatIcon';
 
 import { useEscape } from '@/hooks/ui/useEscape';
 import { useLingering } from '@/hooks/ui/useLingering';
@@ -48,11 +48,7 @@ export function ChatDrawer({
           aria-expanded={isOpen}
           aria-label={t('hud.chat.title')}
           title={t('hud.chat.title')}
-          icon={
-            <LineIcon size={19} strokeWidth={2.4}>
-              <path d="M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12z" />
-            </LineIcon>
-          }
+          icon={<ChatIcon />}
         />
         {unreadCount > 0 && (
           <span className={styles.count}>

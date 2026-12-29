@@ -16,8 +16,12 @@ import type { IChatUser } from './types/chat.types';
 import { WsAuthGuard } from '../auth/guards/ws-auth.guard';
 
 import { ChatService } from './chat.service';
+import { FriendsService } from '../friends/friends.service';
 import { AuthService, type IJwtPayload } from '../auth/auth.service';
-import { createWsAuthMiddleware } from '../auth/ws-auth.middleware';
+import {
+  createWsAuthMiddleware,
+  type ISocketData,
+} from '../auth/ws-auth.middleware';
 
 import { JoinDto } from './dto/join.dto';
 import { SendMessageDto } from './dto/send-message.dto';
@@ -56,6 +60,7 @@ export class ChatGateway
   constructor(
     private readonly chatService: ChatService,
     private readonly authService: AuthService,
+    private readonly friendsService: FriendsService,
   ) {}
 
   afterInit(namespace: Namespace) {
@@ -174,6 +179,32 @@ export class ChatGateway
     this.logger.debug(
       `User ${chatUser.username} joined lake ${lakeId} (${client.id})`,
     );
+  }
+
+  /**
+   * Which friends are in the game now, and at which lake (`null`: in the
+   * menu). Nobody but friends learns it.
+   */
+  @UseGuards(WsAuthGuard)
+  @SubscribeMessage('chat:friends_online')
+  async handleFriendsOnline(
+    @ConnectedSocket() client: IAuthenticatedSocket,
+  ): Promise<Record<string, string | null>> {
+    const friendIds = new Set(
+      await this.friendsService.getFriendIds(client.user.sub),
+    );
+    const online: Record<string, string | null> = {};
+    if (friendIds.size === 0) return online;
+
+    // A gateway with a namespace gets the namespace here, not the server.
+    const { sockets } = this.server as unknown as Namespace;
+    for (const socket of sockets.values()) {
+      const id = (socket.data as ISocketData).user?.sub;
+      if (!id || !friendIds.has(id)) continue;
+      // One of several open tabs may be at a lake.
+      online[id] = this.socketMeta.get(socket.id)?.lakeId ?? online[id] ?? null;
+    }
+    return online;
   }
 
   @UseGuards(WsAuthGuard)

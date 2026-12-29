@@ -7,7 +7,7 @@ import { OnlineDot } from '@/components/UI/OnlineDot/OnlineDot';
 
 import styles from './GameChat.module.css';
 
-const TABS: ChatTabType[] = ['events', 'messages'];
+const TABS: ChatTabType[] = ['events', 'messages', 'friends'];
 
 interface IChatTabsProps {
   tab: ChatTabType;

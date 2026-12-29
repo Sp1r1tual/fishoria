@@ -107,7 +107,6 @@
     "title": "Trophy room",
     "totalWeight": "Total weight",
     "minWeight": "Smallest",
-    "maxWeight": "Record weight",
     "speciesWeight": "In total",
     "count": "Caught",
     "collection": "Species in the collection",
@@ -403,6 +402,27 @@
             "a": "Every next lake pays more but needs stronger tackle: buy a rod, reel, line and hook that hold the weight of the local fish first. Grass and Silver Carp bite well by day, Zander and Catfish in the evening and at night. And do not forget the groundbait."
           }
         ]
+      },
+      {
+        "title": "Friends",
+        "items": [
+          {
+            "q": "How do I add a friend?",
+            "a": "Press “Friends” next to your name in the menu and find a player by name. Or tap a name in the chat of a lake and press the green button at the top of the profile. The player becomes your friend after accepting the request."
+          },
+          {
+            "q": "How do we fish together?",
+            "a": "The list of friends shows who is in the game and at which lake. The button with a boat takes you straight to your friend if that lake is already open to you."
+          },
+          {
+            "q": "How do I write to a friend?",
+            "a": "Press the button with a speech bubble next to your friend's name, or open the “Friends” tab of the chat at a lake. The last 100 messages are kept. Online must be turned on to write."
+          },
+          {
+            "q": "What if a player bothers me?",
+            "a": "Open their profile and press “Block player”. They won't be able to send you requests, and you won't see their messages in the lake chat. You can unblock them at the bottom of the “Friends” page."
+          }
+        ]
       }
     ]
   },
@@ -457,7 +477,8 @@
       "unread_events": "New events",
       "tabs": {
         "events": "Events",
-        "messages": "Chat"
+        "messages": "Chat",
+        "friends": "Friends"
       },
       "actions": {
         "minimize": "Minimize",
@@ -554,6 +575,65 @@
     "loadError": "Failed to load the news",
     "openImage": "Open the image"
   },
+  "friends": {
+    "title": "Friends",
+    "search": "Find a player by name",
+    "found": "Players found",
+    "notFound": "No player named “{{name}}” was found.",
+    "incoming": "Friend requests",
+    "outgoing": "Sent requests",
+    "empty": "Your friends will be here. Find a player by name or open their profile in the chat of a lake.",
+    "offline": "Not in the game",
+    "inMenu": "In the menu",
+    "loadError": "Failed to load friends",
+    "searchError": "The search has failed",
+    "sent": "Request sent",
+    "nowFriends": "{{name}} is your friend now",
+    "cancelQuestion": "Cancel the request to {{name}}?",
+    "removeQuestion": "Remove {{name}} from your friends? Your messages will be deleted too.",
+    "wants": "{{name}} wants to be friends",
+    "news": "New",
+    "write": "Write",
+    "goTo": "Join your friend: {{lake}}",
+    "goToFriend": "Join",
+    "you": "You",
+    "biggest": "Biggest fish",
+    "yourFriend": "Your friend",
+    "blocked": "Blocked",
+    "block": "Block player",
+    "blockShort": "Block",
+    "blockQuestion": "Block {{name}}? You will stop being friends, your messages will be deleted, and you won't see theirs in the lake chat.",
+    "unblocked": "{{name}} is unblocked",
+    "noMessages": "It's quiet here. Write something!",
+    "messagesError": "Failed to load messages",
+    "emptyShort": "No friends yet. Tap a name in the chat to add a player.",
+    "onlineOff": "Online is turned off, so you can't see who is in the game or write to friends.",
+    "turnOn": "Turn it on in the settings",
+    "connecting": "Connecting. In a moment you will see who is in the game.",
+    "actions": {
+      "add": "Add friend",
+      "cancel": "Cancel request",
+      "accept": "Accept request",
+      "refuse": "Decline",
+      "remove": "Remove friend",
+      "unblock": "Unblock"
+    },
+    "short": {
+      "add": "Add",
+      "cancel": "Cancel",
+      "accept": "Accept",
+      "refuse": "Decline",
+      "unblock": "Unblock"
+    },
+    "errors": {
+      "self": "You can't add yourself as a friend.",
+      "notFound": "This player no longer exists.",
+      "limit": "Too many friends and requests: you can have up to 100.",
+      "noRequest": "This request has already been cancelled.",
+      "unavailable": "You can't send a request to this player.",
+      "notFriends": "You are not friends."
+    }
+  },
   "gear": {
     "title": "My Equipment",
     "categories": {
@@ -611,8 +691,7 @@
     "uploadAvatar": "Upload",
     "uploading": "Uploading...",
     "avatarErrors": {
-      "invalidType": "Only JPG, PNG, WebP or GIF images are allowed",
-      "tooLarge": "Image must be under 5 MB",
+      "cannotOpen": "This photo can't be opened. Pick another one, JPG or PNG works best.",
       "uploadFailed": "Failed to upload avatar. Please try again.",
       "avatarNotice": "Uploading inappropriate content may result in blocking. For details, see ",
       "avatarNoticeLink": "Terms of Service",
@@ -620,7 +699,6 @@
     },
     "since": "Playing since {{date}}",
     "caught": "Fish caught",
-    "record": "Record: {{fish}}",
     "edit": "Edit profile",
     "ownAvatar": "Your own picture",
     "playerProfile": "Player Profile",
@@ -1247,6 +1325,7 @@
     "quests": "Complete fishing quests and earn rewards in Fishoria.",
     "help": "Get help and support for Fishoria. Find answers to common questions.",
     "news": "Latest news, updates and patch notes for Fishoria.",
+    "friends": "Your friends in Fishoria: who is in the game now and at which lake.",
     "achievements": "View your unlocked achievements and milestones in Fishoria.",
     "base": "Your cabin in Fishoria: a workshop with a workbench, a hall with the way to your own lake and a kitchen with a smokehouse."
   },
@@ -1309,6 +1388,10 @@
           {
             "name": "Chat",
             "text": "The latest messages of every lake. Everyone fishing there can see them."
+          },
+          {
+            "name": "Friends",
+            "text": "Your list of friends and requests, the players you have blocked and the last 100 messages with every friend. Other players don't see these messages, and they are deleted together with the friendship. Only friends see whether you are in the game, at which lake and how much you have caught. Any player can find you by name."
           }
         ]
       },
