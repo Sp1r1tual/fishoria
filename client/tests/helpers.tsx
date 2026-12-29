@@ -122,5 +122,8 @@ export const pressKey = (key: string) => {
 
 export const settle = () =>
   act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 5));
+    // By turns: a busy computer may do nothing in a set time.
+    for (let turn = 0; turn < 5; turn++) {
+      await new Promise((resolve) => setTimeout(resolve, 2));
+    }
   });

@@ -18,14 +18,28 @@ const respond = () =>
     { headers: { 'content-length': '100' } },
   );
 
+/**
+ * The rest goes on loading after the player is let in. Without the wait it
+ * would outlive the page of the tests and fail there.
+ */
+const finishLater = async () => {
+  const { required, later } = discoverAssets();
+  await vi.waitFor(
+    () => expect(fetch).toHaveBeenCalledTimes(required.length + later.length),
+    { timeout: 15_000 },
+  );
+  // The last files have only been asked for.
+  for (let i = 0; i < 5; i++) await wait();
+};
+
 describe('preloader', () => {
   beforeEach(() => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
-  // `fetch` stays stubbed: the lakes go on loading after a test has ended.
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('holds the player only for the first screens', () => {
@@ -56,6 +70,7 @@ describe('preloader', () => {
     expect(steps.at(-1)).toBe(100);
     expect(steps.filter((p) => p === 100)).toHaveLength(1);
     expect(steps).toEqual([...new Set(steps)].sort((a, b) => a - b));
+    await finishLater();
   });
 
   it('lets the player in when files are missing', async () => {
@@ -68,6 +83,7 @@ describe('preloader', () => {
     const onProgress = vi.fn();
     await preloadGameAssets(onProgress);
     expect(onProgress).toHaveBeenLastCalledWith(100);
+    await finishLater();
   });
 
   it('says nothing after it is stopped', async () => {

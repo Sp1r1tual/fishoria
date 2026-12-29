@@ -31,15 +31,7 @@ import {
 import { store } from '@/store/store';
 
 import uk from '../public/locales/uk/translation.json';
-import {
-  button,
-  find,
-  must,
-  renderApp,
-  settle,
-  setUpPage,
-  typeInto,
-} from './helpers';
+import { button, find, must, renderApp, setUpPage, typeInto } from './helpers';
 
 vi.mock(import('@/hooks/audio/useSoundEffect'), async (original) => ({
   ...(await original()),
@@ -90,6 +82,19 @@ const NOBODY: IFriendLists = {
 };
 
 let client: QueryClient;
+
+/** A set time is not enough when the computer is busy with other tests. */
+const settle = () =>
+  act(async () => {
+    for (
+      let turn = 0;
+      turn < 5 || client?.isFetching({ queryKey: ['friends'] });
+      turn++
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 2));
+    }
+  });
+
 const open = async (node: React.ReactNode, lists?: IFriendLists) => {
   client = new QueryClient();
   if (lists) client.setQueryData(FRIENDS_KEYS.lists, lists);

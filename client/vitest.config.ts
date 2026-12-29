@@ -11,5 +11,7 @@ export default defineConfig({
     environment: 'happy-dom',
     include: ['tests/**/*.test.{ts,tsx}'],
     restoreMocks: true,
+    // A busy computer, such as the one of GitHub, may be many times slower.
+    testTimeout: 20_000,
   },
 });

@@ -23,7 +23,7 @@ const until = (check: () => void) =>
   vi.waitFor(async () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
     check();
-  }, 3000);
+  }, 15_000);
 
 const findSkip = () =>
   document.querySelector<HTMLButtonElement>(
