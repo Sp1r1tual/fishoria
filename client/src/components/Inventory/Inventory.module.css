@@ -28,7 +28,8 @@
 .stat {
   display: flex;
   flex-direction: column-reverse;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
   gap: 2px;
   padding: 2px 8px;
   text-align: center;
@@ -76,9 +77,14 @@
   flex: 1 0 auto;
   flex-direction: column;
   min-height: 240px;
-  /* The rim is wider than the water: its poles lie on the edge of the boards. */
   margin: calc(var(--pole) * 0.25);
   isolation: isolate;
+  /* The rim is wider than the water: its poles lie on the edge of the boards.
+     Not in a pseudo-element: Safari on iPhone does not paint one that has only
+     a `border-image` and lies over a scrolled list. */
+  border: 1px solid transparent;
+  border-image: url('@/assets/keepnet/rim.webp') 80 / var(--pole) /
+    calc(var(--pole) * 0.46) round;
   background:
     radial-gradient(
       ellipse 70% 60% at 30% 10%,
@@ -92,16 +98,6 @@
     inset 0 30px 34px -8px rgba(2, 12, 12, 0.75),
     inset 26px 0 30px -12px rgba(2, 12, 12, 0.6),
     inset -10px -10px 40px rgba(2, 12, 12, 0.55);
-}
-
-.pond::after {
-  content: '';
-  position: absolute;
-  inset: calc(var(--pole) * -0.46);
-  z-index: 1;
-  pointer-events: none;
-  border: var(--pole) solid transparent;
-  border-image: url('@/assets/keepnet/rim.webp') 80 / var(--pole) round;
 }
 
 .window .pond {
@@ -122,14 +118,19 @@
 .window .catches {
   gap: 20px 12px;
   min-height: 0;
-  /* The scrollbar is beside the pole, not under it. */
-  margin-inline: calc(var(--pole) * 0.34);
-  padding: 32px 10px 28px;
-  scrollbar-width: thin;
-  scrollbar-color: #8d6a45 transparent;
+  /* Inside of the poles: they are painted under the list. */
+  margin: calc(var(--pole) * 0.3) calc(var(--pole) * 0.34);
+  padding: 20px 10px 18px;
+  scrollbar-width: auto;
+  scrollbar-color: #e0ad6b rgba(10, 4, 0, 0.55);
   scrollbar-gutter: stable both-edges;
   overflow: hidden auto;
   overscroll-behavior: contain;
+}
+
+.rail {
+  right: calc(var(--pole) * 0.4);
+  inset-block: calc(var(--pole) * 0.55);
 }
 
 .catch {
@@ -229,7 +230,7 @@
   }
 
   .window .catches {
-    padding: 24px 4px 20px;
+    padding: 15px 4px 12px;
   }
 
   .stats {
@@ -307,7 +308,7 @@
 
   .window .catches {
     gap: 12px 10px;
-    padding: 18px 6px 14px;
+    padding: 10px 6px 8px;
   }
 
   .inner {
@@ -352,5 +353,16 @@
 @media (max-height: 480px) and (min-width: 600px) {
   .catches {
     --in-row: 4;
+  }
+}
+
+@media (hover: none) {
+  .window .catches {
+    padding-right: 14px;
+    scrollbar-width: none;
+  }
+
+  .window .catches::-webkit-scrollbar {
+    display: none;
   }
 }

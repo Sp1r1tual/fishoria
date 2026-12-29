@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="240" viewBox="0 0 240 240">
+  <defs>
+    <linearGradient id="leather" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8a5a33"/>
+      <stop offset=".55" stop-color="#5a3519"/>
+      <stop offset="1" stop-color="#3d210d"/>
+    </linearGradient>
+    <g id="corner">
+      <path d="M4 12Q4 4 12 4H90Q46 46 4 90Z" fill="#1e0d02" opacity=".38" transform="translate(3 4)"/>
+      <path d="M4 12Q4 4 12 4H88Q44 44 4 88Z" fill="url(#leather)"/>
+      <path d="M5 13Q5 5 13 5H84" fill="none" stroke="#c79a68" stroke-width="1.6" opacity=".7"/>
+      <path d="M76 9Q39 39 9 76" fill="none" stroke="#e2b765" stroke-width="3"/>
+      <path d="M65 13Q34 34 13 65" fill="none" stroke="#e2b765" stroke-width="1.4" opacity=".75"/>
+      <circle cx="23" cy="23" r="5" fill="#e2b765"/>
+      <circle cx="22" cy="22" r="2" fill="#fff0c4"/>
+    </g>
+  </defs>
+  <use xlink:href="#corner"/>
+  <use xlink:href="#corner" transform="matrix(-1 0 0 1 240 0)"/>
+  <use xlink:href="#corner" transform="matrix(1 0 0 -1 0 240)"/>
+  <use xlink:href="#corner" transform="matrix(-1 0 0 -1 240 240)"/>
+</svg>

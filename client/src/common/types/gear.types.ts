@@ -31,7 +31,7 @@ export interface IRodConfig {
   isBroken?: boolean;
   rodCategory?: 'float' | 'feeder' | 'spinning';
   icon?: string;
-  /** How far under the middle of the picture the rod goes when it lies flat, in
+  /** How far under the middle of the picture a level rod goes, in
       parts of the picture. */
   lowest: number;
 }

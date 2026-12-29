@@ -536,7 +536,8 @@ describe('the shop', () => {
     const shop = probe(useShop);
     act(() => buy(shop.current));
     expect(shop.current.modal).toMatchObject({ isOpen: true });
-    expect(shop.current.modal.message).toContain(name);
+    const { title, message } = shop.current.modal;
+    expect(`${title} ${message}`).toContain(name);
     expect(shop.current.modal.price).toBeGreaterThan(0);
     expect(requests).toEqual([]);
 
@@ -606,7 +607,7 @@ describe('the shop', () => {
     act(() => buy(shop.current));
     expect(shop.current.modal).toMatchObject({
       isOpen: true,
-      refusal: uk.shop.notEnoughMoney,
+      refusal: expect.any(String),
     });
   });
 

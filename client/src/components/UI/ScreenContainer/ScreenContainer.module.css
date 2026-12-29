@@ -83,17 +83,6 @@
   );
 }
 
-.container__content::-webkit-scrollbar {
-  width: 4px;
-}
-.container__content::-webkit-scrollbar-track {
-  background: transparent;
-}
-.container__content::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-}
-
 @media (max-height: 480px) {
   .container__inner {
     padding: 6px calc(8px + var(--safe-right)) 6px calc(8px + var(--safe-left));

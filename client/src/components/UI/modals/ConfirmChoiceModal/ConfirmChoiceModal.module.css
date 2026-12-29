@@ -27,6 +27,33 @@
   line-height: 1.5;
 }
 
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #cbd5e1;
+  line-height: 1.4;
+  text-align: left;
+  list-style: none;
+}
+
+.points li {
+  position: relative;
+  padding-left: 24px;
+}
+
+.points li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: #6fbf7c;
+  font-weight: 900;
+}
+
+.points ~ .refusal {
+  color: #cbd5e1;
+}
+
 .price {
   display: flex;
   align-items: center;
@@ -81,6 +108,11 @@
 
   .message {
     font-size: 0.95rem;
+  }
+
+  .points {
+    gap: 2px;
+    font-size: 0.88rem;
   }
 
   .price {

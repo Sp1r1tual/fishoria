@@ -32,7 +32,7 @@
   --plank-edge: 10px;
   background:
     linear-gradient(rgba(20, 9, 2, 0.58), rgba(20, 9, 2, 0.5)),
-    url('@/assets/trophies/bar.webp') 50% 50% / auto 104px;
+    url('@/assets/trophies/bar.webp') 50% var(--board-y, 50%) / auto 104px;
   background-clip: padding-box;
   border: var(--plank-edge) solid transparent;
   border-image: url('@/assets/trophies/panel.webp') 120 /

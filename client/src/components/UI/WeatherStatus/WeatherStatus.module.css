@@ -6,6 +6,12 @@
   white-space: nowrap;
 }
 
+:where(.weather) > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 :where(.icon) {
   flex-shrink: 0;
   width: 20px;

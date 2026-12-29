@@ -127,7 +127,7 @@
     "title": "Keepnet",
     "fish": "Fish",
     "totalKg": "Total KG",
-    "sellValue": "Sell Value",
+    "sellValue": "Value",
     "balance": "Balance",
     "empty": "The keepnet is empty",
     "goFish": "Time to go fishing!",
@@ -173,7 +173,6 @@
     },
     "sometimes": "sometimes {{text}}",
     "any": "Any",
-    "record": "Your record: {{weight}} kg",
     "previous": "Previous fish",
     "next": "Next fish",
     "habitats": "Habitats",
@@ -195,7 +194,7 @@
   },
   "help": {
     "title": "Help & FAQ",
-    "search": "What do you want to know? For example, pike",
+    "search": "Search, for example: pike",
     "fishGuide": "Fish guide",
     "found": "Found",
     "nothing": "Nothing found. Try another word.",
@@ -564,7 +563,16 @@
       "freeItemOwned": "You already have this free item."
     },
     "less": "Less",
-    "more": "More"
+    "more": "More",
+    "echoSounder": {
+      "message": "See the bottom before you cast: the holes, the shallows and the drop-offs.",
+      "points": [
+        "A depth map of every lake",
+        "Easier to choose the place and the depth",
+        "You buy it once and keep it forever"
+      ],
+      "saveUp": "Coins still to earn: {{value}}. Sell your catch and come back for it."
+    }
   },
   "news": {
     "title": "News & Updates",

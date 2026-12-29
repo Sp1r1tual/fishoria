@@ -18,6 +18,8 @@ import { activateOnKey } from '@/common/utils/a11y.util';
 import coinIcon from '@/assets/ui/coin.webp';
 import questsIcon from '@/assets/ui/quests.webp';
 
+import { hyphenate } from '@/common/utils/hyphenate.util';
+
 import styles from './Quests.module.css';
 
 interface IQuestItemProps {
@@ -87,8 +89,8 @@ export function QuestItem({
       {isReady && <span className={styles.stamp}>{t('quests.completed')}</span>}
 
       <div className={styles.info}>
-        <h3 className={styles.title}>{quest.title}</h3>
-        <p className={styles.description}>{quest.description}</p>
+        <h3 className={styles.title}>{hyphenate(quest.title)}</h3>
+        <p className={styles.description}>{hyphenate(quest.description)}</p>
       </div>
 
       {!isClaimed && (
@@ -118,7 +120,7 @@ export function QuestItem({
                     <span className={styles.tick} aria-hidden>
                       {isDone && '✓'}
                     </span>
-                    <span>{cond.label}</span>
+                    <span>{hyphenate(cond.label)}</span>
                     {cond.target > 1 && (
                       <strong>
                         {getProgress(cond)} / {cond.target}

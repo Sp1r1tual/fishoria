@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke-linecap="round"><defs>
 <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".35" stop-color="#e2a83c"/><stop offset=".65" stop-color="#a86a1c"/><stop offset="1" stop-color="#f0c465"/></linearGradient>
 <linearGradient id="inner" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b3f10"/><stop offset="1" stop-color="#d79b3a"/></linearGradient>
-<radialGradient id="face" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#fffaf0"/><stop offset=".65" stop-color="#f6e6c4"/><stop offset="1" stop-color="#d9bb86"/></radialGradient>
+<radialGradient id="face" cx=".42" cy=".36" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#fff6e0"/><stop offset="1" stop-color="#ecd5a6"/></radialGradient>
 </defs>
-<circle cx="48" cy="48" r="46" fill="url(#brass)" stroke="#5a3509" stroke-width="2"/>
+<circle cx="48" cy="48" r="46" fill="url(#brass)" stroke="#2b1603" stroke-width="4"/>
 <circle cx="48" cy="48" r="37" fill="url(#face)" stroke="url(#inner)" stroke-width="3"/>
-<path d="M48.0 16.0L48.0 22.0" stroke="#7a4a18" stroke-width="4.5" stroke-opacity="1"/><path d="M80.0 48.0L74.0 48.0" stroke="#7a4a18" stroke-width="4.5" stroke-opacity="1"/><path d="M48.0 80.0L48.0 74.0" stroke="#7a4a18" stroke-width="4.5" stroke-opacity="1"/><path d="M16.0 48.0L22.0 48.0" stroke="#7a4a18" stroke-width="4.5" stroke-opacity="1"/>
-<path d="M48 48L32.9 37.4" stroke="#3a2410" stroke-width="7"/><path d="M48 48L69.1 30.3" stroke="#3a2410" stroke-width="5"/>
+<path d="M48.0 16.0L48.0 22.0" stroke="#5a300a" stroke-width="6" stroke-opacity="1"/><path d="M80.0 48.0L74.0 48.0" stroke="#5a300a" stroke-width="6" stroke-opacity="1"/><path d="M48.0 80.0L48.0 74.0" stroke="#5a300a" stroke-width="6" stroke-opacity="1"/><path d="M16.0 48.0L22.0 48.0" stroke="#5a300a" stroke-width="6" stroke-opacity="1"/>
+<path d="M48 48L32.9 37.4" stroke="#1c0e03" stroke-width="9"/><path d="M48 48L69.1 30.3" stroke="#1c0e03" stroke-width="7"/>
 <circle cx="48" cy="48" r="5" fill="url(#brass)" stroke="#3a2410" stroke-width="2"/>
 <path d="M6.5 42A41 41 0 0 1 42 6.5" stroke="#fff" stroke-opacity=".7" stroke-width="3"/></svg>

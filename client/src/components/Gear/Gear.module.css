@@ -35,11 +35,27 @@
   min-height: 0;
   margin: -16px -14px -15px;
   overflow: hidden auto;
-  scrollbar-width: thin;
+  scrollbar-width: auto;
   /* A dark groove: the boards under the scrollbar do not move. */
-  scrollbar-color: #8d6a45 #2b180b;
+  scrollbar-color: #e0ad6b #2b180b;
   mask-image: linear-gradient(transparent, black 8px);
   -webkit-mask-image: linear-gradient(transparent, black 8px);
+}
+
+.rail {
+  right: -11px;
+  bottom: -5px;
+  height: calc(var(--view) - 22px);
+}
+
+@media (hover: none) {
+  .scroller {
+    scrollbar-width: none;
+  }
+
+  .scroller::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .gear--modal .gear__inner {

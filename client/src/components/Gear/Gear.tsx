@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { GearTypeType, IGearItemBase } from '@/common/types';
@@ -11,6 +11,7 @@ import { ConfirmChoiceModal } from '../UI/modals/ConfirmChoiceModal/ConfirmChoic
 import { Modal } from '../UI/modals/Modal/Modal';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
 import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
+import { ScrollRail } from '../UI/ScrollRail/ScrollRail';
 import { Spinner } from '../UI/Spinner/Spinner';
 import { GearCategory, type IGearCategoryProps } from './GearCategory';
 import { GearSummary } from './GearSummary';
@@ -41,6 +42,7 @@ const getFirstTab = (): GearTabType =>
     : 'all';
 
 export function Gear({ onClose }: { onClose?: () => void }) {
+  const listRef = useRef<HTMLDivElement>(null);
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(getFirstTab);
   const isAll = activeTab === 'all';
@@ -178,7 +180,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
         />
       )}
 
-      <div className={onClose ? styles.scroller : undefined}>
+      <div ref={listRef} className={onClose ? styles.scroller : undefined}>
         <div className={styles['gear__container']}>
           {/* The boards go away together with the cabinets that hang on them. */}
           {onClose && <CabinBackdrop hasFloor={false} />}
@@ -208,6 +210,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
           </CategoryTabs>
         </div>
       </div>
+      {onClose && <ScrollRail listRef={listRef} className={styles.rail} />}
     </div>
   );
 

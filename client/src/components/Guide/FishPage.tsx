@@ -8,12 +8,12 @@ import { useSwipe } from '@/hooks/ui/useSwipe';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { ChevronIcon } from '../UI/icons/ChevronIcon';
-import { Medal } from '../UI/Medal/Medal';
 
 import { BAITS, GROUNDBAITS, LAKES, SHOP_HOOKS } from '@/common/configs/game';
 import { getBaitName } from '@/common/utils/bait.util';
-import { formatWeight, getMedal } from '@/common/utils/fish.utils';
 import { formatRange } from '@/common/utils/number.util';
+
+import { hyphenate } from '@/common/utils/hyphenate.util';
 
 import styles from './Guide.module.css';
 
@@ -41,19 +41,12 @@ const Thing = ({ icon, name }: { icon?: string; name: string }) => (
 
 interface IFishPageProps {
   fish: IFishSpeciesConfig;
-  record?: number;
   number: number;
   total: number;
   onTurn: (step: number) => void;
 }
 
-export function FishPage({
-  fish,
-  record,
-  number,
-  total,
-  onTurn,
-}: IFishPageProps) {
+export function FishPage({ fish, number, total, onTurn }: IFishPageProps) {
   const { t } = useTranslation();
   const playClick = useClickSound();
   const swipe = useSwipe((direction) => {
@@ -71,7 +64,6 @@ export function FishPage({
   const lakes = LAKES.filter(({ fishSpawns }) =>
     fishSpawns.species?.some(({ speciesId }) => speciesId === fish.id),
   );
-  const medal = record ? getMedal(fish.id, record) : undefined;
   const mix = GROUNDBAITS[fish.preferredGroundbait];
 
   const describeRetrieve = ({ rhythm, speed, share = 1 }: IRetrieveStyle) => {
@@ -125,18 +117,9 @@ export function FishPage({
           </p>
         </header>
 
-        <p className={`${styles.record} ${record ? '' : styles.record_none}`}>
-          {record ? (
-            <>
-              {t('guide.record', { weight: formatWeight(record) })}
-              {medal && <Medal medal={medal} className={styles.medal} />}
-            </>
-          ) : (
-            t('statistics.notCaught')
-          )}
+        <p className={styles.description}>
+          {hyphenate(t(`fish.${fish.id}.description`))}
         </p>
-
-        <p className={styles.description}>{t(`fish.${fish.id}.description`)}</p>
 
         <dl className={styles.facts}>
           <Fact label={t('guide.habitats')}>

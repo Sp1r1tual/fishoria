@@ -7,11 +7,15 @@ import { formatDecimal } from '@/common/utils/number.util';
 import { WoodenTag } from '../Cabin/Cabin';
 import { ItemIcon } from '../ItemIcon/ItemIcon';
 
+import { hyphenate } from '@/common/utils/hyphenate.util';
+
 import styles from './ItemCard.module.css';
 
 /** Everything else stands on the shelf. */
 const PLACES: Partial<Record<GearTypeType, string>> = {
-  rod: styles.lying,
+  rod: styles.hanging,
+  reel: styles.small,
+  line: styles.small,
   hook: styles.cork,
   bait: styles.plate,
 };
@@ -100,10 +104,14 @@ export function ItemCard({
       </div>
 
       <WoodenTag isPlain className={styles.tag}>
-        <div className={styles.name}>{name}</div>
+        <div className={styles.name}>
+          {typeof name === 'string' ? hyphenate(name) : name}
+        </div>
         {owned && <div className={styles.owned}>{owned}</div>}
         {children}
-        {description && <div className={styles.description}>{description}</div>}
+        {description && (
+          <div className={styles.description}>{hyphenate(description)}</div>
+        )}
 
         {rows.length > 0 && (
           <div className={styles.stats}>

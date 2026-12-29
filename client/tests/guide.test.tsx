@@ -87,13 +87,4 @@ describe('the fish guide', () => {
     press(uk.guide.previous);
     expect(getName()).toBe(names.at(-1));
   });
-
-  it("shows the player's best catch over all the lakes", () => {
-    const createStats = (weight: number) => ({ records: { pike: weight } });
-    renderApp(<Guide />, {
-      player: { lakeStats: [createStats(2), createStats(4.5)] } as never,
-    });
-    expect(getPage('pike')).toContain('4,50');
-    expect(getPage('perch')).toContain(uk.statistics.notCaught);
-  });
 });

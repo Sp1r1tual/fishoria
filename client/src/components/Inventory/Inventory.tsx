@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useGameAudio } from '@/hooks/audio/useGameAudio';
@@ -8,6 +9,7 @@ import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { CabinBackdrop, WoodenTag } from '../UI/Cabin/Cabin';
 import { Medal } from '../UI/Medal/Medal';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
+import { ScrollRail } from '../UI/ScrollRail/ScrollRail';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
 
 import { useAppDispatch } from '@/hooks/core/useAppStore';
@@ -25,12 +27,15 @@ import { formatDecimal } from '@/common/utils/number.util';
 import coinIcon from '@/assets/ui/coin.webp';
 import keepnetIcon from '@/assets/ui/keepnet.webp';
 
+import { hyphenate } from '@/common/utils/hyphenate.util';
+
 import styles from './Inventory.module.css';
 
 export function Inventory({ isModal = false }: { isModal?: boolean }) {
   const dispatch = useAppDispatch();
   const goBack = useGoBack();
   const { data: player } = usePlayerQuery();
+  const listRef = useRef<HTMLUListElement>(null);
   const sellMutation = useSellMutation();
 
   const money = player?.money ?? 0;
@@ -140,7 +145,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
             </WoodenTag>
           </div>
         ) : (
-          <ul className={styles.catches}>
+          <ul ref={listRef} className={styles.catches}>
             {inventory.map((f: IFishCatchMetadata) => {
               const medal = getMedal(f.speciesId, f.weight);
 
@@ -154,7 +159,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
                   />
                   <WoodenTag className={styles.tag}>
                     <p className={styles.name}>
-                      {t(`fish.${f.speciesId}.name`)}
+                      {hyphenate(t(`fish.${f.speciesId}.name`))}
                       {medal && (
                         <Medal medal={medal} className={styles.medal} />
                       )}
@@ -185,6 +190,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
             })}
           </ul>
         )}
+        {isModal && <ScrollRail listRef={listRef} className={styles.rail} />}
       </section>
     </div>
   );

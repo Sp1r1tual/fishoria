@@ -15,6 +15,8 @@ import { FISH_SPECIES } from '@/common/configs/game';
 import { getTrophies } from '@/common/utils/trophy.util';
 import { formatRange } from '@/common/utils/number.util';
 
+import { hyphenate } from '@/common/utils/hyphenate.util';
+
 import styles from './LakeInfo.module.css';
 
 interface ILakeInfoProps {
@@ -56,7 +58,9 @@ export function LakeInfo({
         )}
       </div>
 
-      <p className={styles.description}>{t(`lakes.${lake.id}.description`)}</p>
+      <p className={styles.description}>
+        {hyphenate(t(`lakes.${lake.id}.description`))}
+      </p>
 
       <div className={styles.facts}>
         <WeatherStatus

@@ -23,6 +23,7 @@ import { countBaits, isLure } from '@/common/utils/bait.util';
 import { getEquips, resolveEquippedGear } from '@/common/utils/gear.util';
 import { addToast } from '@/store/slices/uiSlice';
 import { useAppDispatch } from '@/hooks/core/useAppStore';
+import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useEquipMutation } from '@/queries/inventory.queries';
 import { useBuyMutation } from '@/queries/shop.queries';
@@ -38,6 +39,10 @@ interface IOffer extends IBuyItemPayload {
   icon?: string;
   price: number;
   quantity: number;
+  pitch?: Pick<
+    IModalConfig,
+    'title' | 'message' | 'points' | 'cancelLabel' | 'refusal'
+  >;
 }
 
 export function useShop() {
@@ -47,6 +52,7 @@ export function useShop() {
   const equipMutation = useEquipMutation();
   const { onPurchase } = useGameAudio(false);
   const { t } = useTranslation();
+  const formatNumber = useFormatNumber();
 
   const money = player?.money ?? 0;
 
@@ -177,7 +183,7 @@ export function useShop() {
   };
 
   const offer = (item: IOffer) => {
-    const { title, name, icon, price, quantity } = item;
+    const { title, name, icon, price, quantity, pitch } = item;
     const total = price * quantity;
     if (total < CONFIRM_FROM && money >= total) {
       void buy(item);
@@ -193,7 +199,11 @@ export function useShop() {
           : t('shop.confirmOne', { name }),
       icon,
       price: total,
-      refusal: money < total ? t('shop.notEnoughMoney') : undefined,
+      ...pitch,
+      refusal:
+        money < total
+          ? (pitch?.refusal ?? t('shop.notEnoughMoney'))
+          : undefined,
       onConfirm: () => {
         closeModal();
         void buy(item);
@@ -224,6 +234,7 @@ export function useShop() {
   const handleBuyGear = (
     itemType: IBuyItemPayload['itemType'],
     { id, icon, price }: GearItemType | IGadgetConfig,
+    pitch?: IOffer['pitch'],
   ) =>
     offer({
       title: t('shop.purchaseGear'),
@@ -233,11 +244,26 @@ export function useShop() {
       itemId: id,
       itemType,
       quantity: 1,
+      pitch,
     });
 
   const handleBuyGadget = (item: IGadgetConfig) => {
     if (item.id === ECHO_SOUNDER && player?.hasEchoSounder) {
       dispatch(addToast({ type: 'error', message: t('shop.alreadyOwned') }));
+      return;
+    }
+    if (item.id === ECHO_SOUNDER) {
+      handleBuyGear('gadget', item, {
+        title: t('gear_items.echo_sounder.name'),
+        message: t('shop.echoSounder.message'),
+        points: t('shop.echoSounder.points', {
+          returnObjects: true,
+        }) as string[],
+        cancelLabel: t('shop.later'),
+        refusal: t('shop.echoSounder.saveUp', {
+          value: formatNumber(item.price - money),
+        }),
+      });
       return;
     }
     handleBuyGear(item.id === 'repair_kit' ? 'repair_kit' : 'gadget', item);

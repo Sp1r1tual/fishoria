@@ -8,7 +8,7 @@
   gap: 24px var(--gap);
 }
 
-/* The tag stands on the shelf, and the thing lies on the tag. */
+/* The tag stands on the shelf, and the thing is in the middle above it. */
 .card {
   position: relative;
   display: flex;
@@ -81,11 +81,9 @@
   }
 }
 
-/* There is a different empty edge under every thing in its picture, so its foot
-   is a little behind the tag. */
 .image {
   position: absolute;
-  inset: var(--head) 8% -14px;
+  inset: var(--head) 8% 8px;
   z-index: 3;
   width: auto;
   height: auto;
@@ -97,13 +95,12 @@
 .image img {
   position: absolute;
   inset: 0;
-  object-position: 50% 100%;
 }
 
 .plate .picture::before {
   content: '';
   position: absolute;
-  bottom: -9px;
+  bottom: 8px;
   left: 50%;
   z-index: 2;
   width: min(84%, 212px);
@@ -113,17 +110,13 @@
 }
 
 .plate .image {
-  inset: var(--head) 8% -17px;
-}
-
-.plate .image img {
-  object-position: 50% 50%;
+  inset: 0 8%;
 }
 
 .cork .picture::before {
   content: '';
   position: absolute;
-  inset: calc(var(--head) - 8px) max(8%, 50% - 100px) -5px;
+  inset: calc(var(--head) - 2px) max(8%, 50% - 100px) 6px;
   z-index: 2;
   background:
     linear-gradient(rgba(246, 224, 184, 0.42) 0 0),
@@ -136,27 +129,31 @@
 }
 
 .cork .image {
-  inset: calc(var(--head) + 6px) 14% 8px;
+  inset: calc(var(--head) + 18px) 20% 26px;
   filter: drop-shadow(0 0 1px rgba(45, 18, 2, 0.95))
     drop-shadow(3px 4px 2px rgba(45, 18, 2, 0.6));
 }
 
-.cork .image img {
-  object-position: 50% 50%;
-}
-
-.grid.lying {
+.grid.hanging {
   --thing: 92px;
 }
 
-/* The rods are drawn from corner to corner, and lie on the tag. */
-.lying .image {
-  inset: auto auto -2px 50%;
+.grid.small {
+  --thing: 108px;
+}
+
+.grid.cork {
+  --thing: 124px;
+}
+
+/* The rods are drawn from corner to corner, and the reel is under the middle. */
+.hanging .image {
+  --up: calc(var(--lowest) * -50% - 47%);
+  inset: 50% auto auto 50%;
   width: min(80%, 200px);
   aspect-ratio: 1;
-  filter: drop-shadow(-2px 3px 2px rgba(20, 8, 0, 0.75))
-    drop-shadow(-1px 7px 5px rgba(20, 8, 0, 0.35));
-  transform: translate(-50%, calc(50% - var(--lowest) * 100%)) rotate(-45deg);
+  filter: drop-shadow(-3px 5px 3px rgba(20, 8, 0, 0.6));
+  transform: translate(-50%, var(--up)) rotate(-45deg);
 }
 
 @media (hover: hover) {
@@ -164,9 +161,8 @@
     transform: translateY(-4px);
   }
 
-  .lying .card:hover .image {
-    transform: translate(-50%, calc(50% - var(--lowest) * 100% - 4px))
-      rotate(-45deg);
+  .hanging .card:hover .image {
+    transform: translate(-50%, calc(var(--up) - 4px)) rotate(-45deg);
   }
 }
 
@@ -250,7 +246,7 @@
   );
 }
 
-.lying .active::before {
+.hanging .active::before {
   top: 6px;
 }
 
@@ -317,8 +313,16 @@
     row-gap: 18px;
   }
 
-  .grid.lying {
+  .grid.hanging {
     --thing: 82px;
+  }
+
+  .grid.small {
+    --thing: 80px;
+  }
+
+  .grid.cork {
+    --thing: 92px;
   }
 
   .tag {
@@ -361,8 +365,16 @@
     row-gap: 14px;
   }
 
-  .grid.lying {
-    --thing: 88px;
+  .grid.grid.hanging {
+    --thing: 80px;
+  }
+
+  .grid.grid.small {
+    --thing: 74px;
+  }
+
+  .grid.grid.cork {
+    --thing: 84px;
   }
 
   .tag {

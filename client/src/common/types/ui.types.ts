@@ -19,6 +19,7 @@ export interface IModalConfig {
   isOpen: boolean;
   title: string;
   message: string;
+  points?: string[];
   onConfirm: () => void;
   confirmLabel?: string;
   cancelLabel?: string;

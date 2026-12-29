@@ -12,6 +12,7 @@ import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { SideNav } from '../UI/SideNav/SideNav';
 import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
+import { SearchIcon } from '../UI/icons/SearchIcon';
 import { HelpQuestion } from './HelpQuestion';
 import { HELP_TOPICS } from './Help.config';
 import { searchHelp, type IHelpMatch, type IHelpTopic } from './help-search';
@@ -29,7 +30,7 @@ export function Help() {
 
   const [topicIndex, setTopicIndex] = useState(0);
   const [search, setSearch] = useState('');
-  const [openId, setOpenId] = useState<string | null>('0-0');
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const topics = t('help.sections', { returnObjects: true }) as IHelpTopic[];
   const isSearching = search.trim().length > 1;
@@ -94,21 +95,24 @@ export function Help() {
     >
       <CabinWall label={t('help.title')} className={styles.content}>
         <div className={`panel ${styles.top}`}>
-          <input
-            type="search"
-            value={search}
-            placeholder={t('help.search')}
-            aria-label={t('help.search')}
-            autoComplete="off"
-            enterKeyHint="search"
-            className={styles.search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setOpenId(null);
-            }}
-          />
+          <label className={styles.search}>
+            <SearchIcon />
+            <input
+              type="search"
+              value={search}
+              placeholder={t('help.search')}
+              aria-label={t('help.search')}
+              autoComplete="off"
+              enterKeyHint="search"
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setOpenId(null);
+              }}
+            />
+          </label>
           <WoodyButton
-            variant="brown"
+            variant="green"
+            className={styles.guide}
             icon={guideIcon}
             label={t('help.fishGuide')}
             onClick={() => navigate('/guide')}

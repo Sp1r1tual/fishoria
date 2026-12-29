@@ -1,6 +1,8 @@
 import { Collapse } from '../UI/Collapse/Collapse';
 import { ExpandButton } from '../UI/buttons/ExpandButton/ExpandButton';
 
+import { hyphenate } from '@/common/utils/hyphenate.util';
+
 import styles from './Help.module.css';
 
 interface IHelpQuestionProps {
@@ -37,7 +39,7 @@ export const HelpQuestion = ({
       </button>
     </h3>
     <Collapse isOpen={isOpen}>
-      <p className={styles.answer}>{answer}</p>
+      <p className={styles.answer}>{hyphenate(answer)}</p>
     </Collapse>
   </article>
 );

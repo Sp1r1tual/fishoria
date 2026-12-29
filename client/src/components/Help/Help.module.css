@@ -14,35 +14,64 @@
 }
 
 .search {
+  display: flex;
   flex: 1;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
-  min-height: 46px;
-  padding: 8px 16px;
-  color: #fff;
-  font-family: var(--font-sans);
-  /* Smaller text in a field makes iOS zoom the whole page in. */
-  font-size: max(1rem, 16px);
-  background: rgba(16, 7, 1, 0.62);
-  border: 1px solid rgba(232, 184, 124, 0.4);
+  min-height: 50px;
+  padding: 0 14px;
+  color: #7a4e1a;
+  background: url('@/assets/board/paper.webp') 50% 0 / 512px;
+  border: 2px solid #c08a45;
   border-radius: 8px;
+  box-shadow:
+    inset 0 2px 5px rgba(96, 58, 16, 0.35),
+    0 2px 6px rgba(12, 5, 0, 0.5);
+  cursor: text;
   transition:
     border-color 0.2s ease,
     box-shadow 0.2s ease;
 }
 
-.search::placeholder {
-  color: #b59a7a;
+.search svg {
+  flex-shrink: 0;
 }
 
-.search:focus {
+.search input {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  color: #2f1c0a;
+  font-family: var(--font-sans);
+  /* Smaller text in a field makes iOS zoom the whole page in. */
+  font-size: max(1rem, 16px);
+  font-weight: 700;
+  background: none;
+  border: 0;
+}
+
+.search input::placeholder {
+  color: #80603a;
+  opacity: 1;
+}
+
+.search input:focus {
   outline: none;
-  border-color: var(--clr-accent);
-  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
 }
 
-.search::-webkit-search-cancel-button {
-  filter: invert(1) brightness(1.4);
+.search:focus-within {
+  border-color: var(--clr-accent);
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
+}
+
+.search input::-webkit-search-cancel-button {
   cursor: pointer;
+}
+
+.guide.guide {
+  min-height: 50px;
+  font-size: 0.95rem;
 }
 
 .columns {
@@ -53,6 +82,7 @@
 }
 
 .panel {
+  --board-y: 0;
   padding: 14px 16px 18px;
 }
 
@@ -82,7 +112,7 @@
   overflow: hidden;
   background:
     linear-gradient(rgba(20, 9, 2, 0.24) 0 0),
-    url('@/assets/trophies/bar.webp') 50% 50% / auto 104px;
+    url('@/assets/trophies/bar.webp') 50% -20px / auto 104px;
   border-radius: 7px;
   box-shadow:
     inset 0 1px 0 rgba(255, 224, 178, 0.28),
@@ -189,9 +219,9 @@
     padding: 8px;
   }
 
-  .search {
-    min-height: 38px;
-    padding: 4px 14px;
+  .search,
+  .guide.guide {
+    min-height: 40px;
   }
 
   .columns {

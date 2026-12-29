@@ -3,12 +3,13 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  color: var(--clr-accent);
-  background: rgba(251, 191, 36, 0.1);
-  border: 1px solid rgba(251, 191, 36, 0.3);
+  width: 34px;
+  height: 34px;
+  color: #2a1803;
+  background: #f0b840;
+  border: 1px solid #8a5a14;
   border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(12, 5, 0, 0.5);
   transition: transform 0.3s ease;
 }
 

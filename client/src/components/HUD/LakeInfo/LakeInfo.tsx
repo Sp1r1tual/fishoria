@@ -83,9 +83,10 @@ export function LakeInfo({ sceneRef }: ILakeInfoProps) {
               icon={GROUNDBAITS[activeGroundbait]?.icon}
               className={styles['lake-info__gb-icon']}
             />
-            <span>
-              {t('hud.throwMix')} ({portionsLeft})
-            </span>
+            <span className={styles['lake-info__gb-label']}>
+              {t('hud.throwMix')}
+            </span>{' '}
+            <span>({portionsLeft})</span>
           </button>
         ) : (
           <div className={styles['lake-info__groundbait-timer-wrap']}>

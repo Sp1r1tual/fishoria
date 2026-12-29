@@ -7,6 +7,7 @@ import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 import { ItemCard } from '@/components/UI/ItemCard/ItemCard';
 import { ConditionBar } from '@/components/Gear/ConditionBar';
 import { activateOnKey } from '@/common/utils/a11y.util';
+import { hyphenate } from '@/common/utils/hyphenate.util';
 import { isLure } from '@/common/utils/bait.util';
 
 import { getConditionColor } from './condition-color';
@@ -59,7 +60,7 @@ export function GearItem({
       icon={item.icon}
       name={
         <>
-          {name}
+          {hyphenate(name)}
           {item.count !== undefined && item.count > 1 && item.id !== 'none' && (
             <span className={styles['gear-item__count']}> ×{item.count}</span>
           )}

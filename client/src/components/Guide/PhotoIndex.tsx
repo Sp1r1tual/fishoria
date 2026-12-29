@@ -5,6 +5,8 @@ import type { IFishSpeciesConfig, ILakeConfig } from '@/common/types';
 
 import { useCenteredItem } from '@/hooks/ui/useCenteredItem';
 
+import { hyphenate } from '@/common/utils/hyphenate.util';
+
 import styles from './Guide.module.css';
 
 const EDGE_PX = 14;
@@ -13,7 +15,6 @@ interface IPhotoIndexProps {
   lake?: ILakeConfig;
   fishList: IFishSpeciesConfig[];
   chosenId: string;
-  records: Record<string, number>;
   onChoose: (id: string) => void;
 }
 
@@ -21,7 +22,6 @@ export function PhotoIndex({
   lake,
   fishList,
   chosenId,
-  records,
   onChoose,
 }: IPhotoIndexProps) {
   const { t } = useTranslation();
@@ -59,7 +59,7 @@ export function PhotoIndex({
             </div>
             <figcaption>
               <b>{t(`lakes.${lake.id}.name`)}</b>
-              {t(`lakes.${lake.id}.description`)}
+              {hyphenate(t(`lakes.${lake.id}.description`))}
             </figcaption>
           </figure>
         )}
@@ -79,12 +79,7 @@ export function PhotoIndex({
               onClick={() => onChoose(id)}
             >
               <img src={imageUrl} alt="" loading="lazy" draggable={false} />
-              <span>{t(`fish.${id}.name`)}</span>
-              {records[id] > 0 && (
-                <i className={styles.caught} title={t('statistics.count')}>
-                  ✓
-                </i>
-              )}
+              <span>{hyphenate(t(`fish.${id}.name`))}</span>
             </button>
           ))}
         </div>

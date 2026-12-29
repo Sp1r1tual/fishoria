@@ -10,10 +10,7 @@ import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { FishPage } from './FishPage';
 import { PhotoIndex } from './PhotoIndex';
 
-import { usePlayerQuery } from '@/queries/player.queries';
-
 import { FISH_SPECIES, LAKES } from '@/common/configs/game';
-import { parseStat } from '@/common/utils/lake-stats.util';
 
 import guideIcon from '@/assets/ui/guide.webp';
 
@@ -33,7 +30,6 @@ export function Guide() {
   const goBack = useGoBack('/help');
   const { t } = useTranslation();
   const playClick = useClickSound();
-  const { data: player } = usePlayerQuery();
   const [lakeId, setLakeId] = useState(ALL);
   const [fishId, setFishId] = useState<string | null>(null);
 
@@ -43,13 +39,6 @@ export function Guide() {
     fishList.findIndex(({ id }) => id === fishId),
   );
   const fish = fishList[index];
-
-  const records: Record<string, number> = {};
-  for (const lake of player?.lakeStats ?? []) {
-    for (const [id, weight] of Object.entries(parseStat(lake.records))) {
-      records[id] = Math.max(records[id] ?? 0, weight);
-    }
-  }
 
   const turnPage = (step: number) => {
     const next = (index + step + fishList.length) % fishList.length;
@@ -81,7 +70,6 @@ export function Guide() {
               lake={LAKES.find(({ id }) => id === lakeId)}
               fishList={fishList}
               chosenId={fish.id}
-              records={records}
               onChoose={(id) => {
                 playClick();
                 setFishId(id);
@@ -89,7 +77,6 @@ export function Guide() {
             />
             <FishPage
               fish={fish}
-              record={records[fish.id]}
               number={index + 1}
               total={fishList.length}
               onTurn={turnPage}

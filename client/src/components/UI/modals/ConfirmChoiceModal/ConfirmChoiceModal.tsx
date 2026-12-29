@@ -12,6 +12,7 @@ interface IConfirmChoiceModalProps {
   isOpen: boolean;
   title: string;
   message: string;
+  points?: string[];
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
@@ -28,6 +29,7 @@ export function ConfirmChoiceModal({
   isOpen,
   title,
   message,
+  points,
   confirmLabel,
   cancelLabel,
   onConfirm,
@@ -58,6 +60,13 @@ export function ConfirmChoiceModal({
           </div>
         )}
         <p className={styles.message}>{message}</p>
+        {points && (
+          <ul className={styles.points}>
+            {points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        )}
 
         {price !== undefined && coinIcon && (
           <div className={styles.price}>

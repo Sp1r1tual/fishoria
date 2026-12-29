@@ -257,7 +257,8 @@ describe('the lake', () => {
 
     const dialog = find('[role="dialog"]');
     expect(dialog.textContent).toContain(uk.gear_items.echo_sounder.name);
-    expect(dialog.textContent.includes(uk.shop.notEnoughMoney)).toBe(isRefused);
+    const saveUp = uk.shop.echoSounder.saveUp.split('{{')[0];
+    expect(dialog.textContent.includes(saveUp)).toBe(isRefused);
     const buy = [...dialog.querySelectorAll('button')].at(-1);
     expect(buy?.disabled).toBe(isRefused);
   });
