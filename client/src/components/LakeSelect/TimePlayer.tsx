@@ -64,6 +64,7 @@ export function TimePlayer({ onClose }: ITimePlayerProps) {
   const save = () => dispatch(updateSettings({ timeShift: shiftRef.current }));
 
   const handleRelease = () => {
+    if (!isWinding) return;
     setIsWinding(false);
     save();
   };
@@ -91,8 +92,10 @@ export function TimePlayer({ onClose }: ITimePlayerProps) {
     windToPointer(e);
   };
 
+  // Not `hasPointerCapture`: a finger is captured by the browser itself, even
+  // when the time is not the player's to wind.
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) windToPointer(e);
+    if (isWinding) windToPointer(e);
   };
 
   const handleKeyDown = (e: KeyboardEvent) => {

@@ -291,6 +291,26 @@ describe('LakeSelect', () => {
     expect(store.getState().ui.screen).toBe('mainMenu');
   });
 
+  it('leaves the time alone under a finger while online', () => {
+    store.dispatch(updateSettings({ onlineMode: true }));
+    renderApp(<LakeSelect />, { player: { level: 1 } });
+    act(() => button(uk.lakeSelect.time).click());
+    const slider = find('[role="slider"]');
+    // A browser captures every touch by itself.
+    slider.hasPointerCapture = () => true;
+    const setOwnShift = vi.spyOn(TimeManager, 'setOwnShift');
+    act(() => {
+      for (const type of ['pointerdown', 'pointermove', 'lostpointercapture']) {
+        slider.dispatchEvent(
+          new PointerEvent(type, { bubbles: true, clientY: 120 }),
+        );
+      }
+    });
+    expect(setOwnShift).not.toHaveBeenCalled();
+    expect(store.getState().settings.timeShift).toBeNull();
+    setOwnShift.mockRestore();
+  });
+
   it('lets only a player without the others wind the time', () => {
     store.dispatch(updateSettings({ onlineMode: true }));
     renderApp(<LakeSelect />, { player: { level: 1 } });
