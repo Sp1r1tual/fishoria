@@ -98,7 +98,7 @@
   background: rgba(2, 12, 26, 0.55);
   color: var(--clr-text);
   font-family: var(--font-sans);
-  font-size: 1rem;
+  font-size: max(1rem, 16px);
   transition:
     border-color 0.2s ease,
     background-color 0.2s ease,

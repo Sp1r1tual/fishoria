@@ -1,191 +1,76 @@
+/**
+ * Compares the texts of the game in both languages with the code.
+ *
+ *   yarn translations:check
+ *
+ * Fails when a text is missing. A text that nobody seems to use is only shown.
+ */
 const fs = require("fs");
 const path = require("path");
 
-const enTranslations = JSON.parse(
-  fs.readFileSync(
-    path.join(__dirname, "../client/public/locales/en/translation.json"),
-    "utf8",
-  ),
+const ROOT = path.join(__dirname, "..");
+const LANGUAGES = ["uk", "en"];
+/** The servers answer with the keys of the texts. */
+const CODE = ["client/src", "server/src", "online_server/src"];
+
+const PLURAL = /_(zero|one|two|few|many|other)$/;
+
+const flatten = (texts, prefix = "") =>
+  Object.entries(texts).flatMap(([key, value]) =>
+    typeof value === "object" && value !== null && !Array.isArray(value)
+      ? flatten(value, `${prefix}${key}.`)
+      : [`${prefix}${key}`.replace(PLURAL, "")],
+  );
+
+const readKeys = (language) => {
+  const file = `client/public/locales/${language}/translation.json`;
+  return new Set(
+    flatten(JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"))),
+  );
+};
+
+const readCode = (folder) =>
+  fs.readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(folder, entry.name);
+    if (entry.isDirectory()) return readCode(file);
+    return /\.tsx?$/.test(entry.name) && !/\.spec\.ts$/.test(entry.name)
+      ? [fs.readFileSync(file, "utf8")]
+      : [];
+  });
+
+const findAll = (text, pattern) =>
+  [...text.matchAll(pattern)].map(([, found]) => found);
+
+const code = CODE.flatMap((folder) => readCode(path.join(ROOT, folder))).join(
+  "\n",
 );
-const ukTranslations = JSON.parse(
-  fs.readFileSync(
-    path.join(__dirname, "../client/public/locales/uk/translation.json"),
-    "utf8",
-  ),
+const literals = new Set(findAll(code, /["'`]([\w.-]+)["'`]/g));
+const asked = findAll(code, /(?<!\w)t\(\s*["'`]([\w.-]+)["'`]/g);
+
+/** `fish.${id}.name` may be any key that begins and ends like this. */
+const patterns = findAll(code, /`((?:[\w.-]|\$\{[^{}]*\})+)`/g)
+  .map((template) => template.split(/\$\{[^{}]*\}/))
+  .filter((parts) => parts.length > 1 && parts.join("").length > 1)
+  .map(
+    (parts) =>
+      new RegExp(`^${parts.map((p) => p.replace(/\./g, "\\.")).join(".+")}$`),
+  );
+
+const keys = Object.fromEntries(LANGUAGES.map((l) => [l, readKeys(l)]));
+const allKeys = new Set(LANGUAGES.flatMap((l) => [...keys[l]]));
+
+const missing = [...new Set([...allKeys, ...asked])].flatMap((key) =>
+  LANGUAGES.filter((l) => !keys[l].has(key)).map((l) => `${l}: ${key}`),
+);
+const unused = [...allKeys].filter(
+  (key) => !literals.has(key) && !patterns.some((p) => p.test(key)),
 );
 
-function flattenKeys(obj, prefix = "") {
-  let keys = [];
-  for (const key of Object.keys(obj)) {
-    const fullKey = prefix ? `${prefix}.${key}` : key;
-    if (
-      typeof obj[key] === "object" &&
-      obj[key] !== null &&
-      !Array.isArray(obj[key])
-    ) {
-      keys = keys.concat(flattenKeys(obj[key], fullKey));
-    } else {
-      keys.push(fullKey);
-    }
-  }
-  return keys;
-}
+const report = (title, list) => {
+  console.log(`${title}: ${list.length}`);
+  for (const line of list.sort()) console.log(`  ${line}`);
+};
+report("Missing texts", missing);
+report("Texts nobody seems to use", unused);
 
-const enKeys = new Set(flattenKeys(enTranslations));
-const ukKeys = new Set(flattenKeys(ukTranslations));
-
-function findTranslationKeysInCode(dir, extensions = [".ts", ".tsx"]) {
-  const keys = new Set();
-  const dynamicKeys = [];
-
-  function walk(d) {
-    const entries = fs.readdirSync(d, { withFileTypes: true });
-    for (const entry of entries) {
-      const fullPath = path.join(d, entry.name);
-      if (entry.isDirectory()) {
-        if (entry.name === "node_modules" || entry.name === ".git") continue;
-        walk(fullPath);
-      } else if (extensions.some((ext) => entry.name.endsWith(ext))) {
-        const content = fs.readFileSync(fullPath, "utf8");
-
-        const patterns = [
-          /(?<!\w)t\(\s*['"]([^'"]+)['"]/g,
-          /(?<!\w)t\(\s*`([^`$]+)`/g,
-          /i18n\.t\(\s*['"]([^'"]+)['"]/g,
-        ];
-
-        for (const pattern of patterns) {
-          let match;
-          while ((match = pattern.exec(content)) !== null) {
-            keys.add(match[1]);
-          }
-        }
-
-        const dynamicPattern = /(?<!\w)t\(\s*`([^`]*\$\{[^`]+\}[^`]*)`/g;
-        let dynMatch;
-        while ((dynMatch = dynamicPattern.exec(content)) !== null) {
-          const relPath = path.relative(dir, fullPath);
-          dynamicKeys.push({ file: relPath, pattern: dynMatch[1] });
-        }
-      }
-    }
-  }
-
-  walk(dir);
-  return { keys, dynamicKeys };
-}
-
-const clientSrcDir = path.join(__dirname, "../client/src");
-const { keys: codeKeys, dynamicKeys } = findTranslationKeysInCode(clientSrcDir);
-
-const serverSrcDir = path.join(__dirname, "../server/src");
-let serverKeys = new Set();
-let serverDynamic = [];
-if (fs.existsSync(serverSrcDir)) {
-  const serverResult = findTranslationKeysInCode(serverSrcDir);
-  serverKeys = serverResult.keys;
-  serverDynamic = serverResult.dynamicKeys;
-}
-
-console.log("=== TRANSLATION ANALYSIS ===\n");
-
-console.log("--- Keys in EN but MISSING in UK ---");
-let missingInUk = 0;
-for (const key of enKeys) {
-  if (!ukKeys.has(key)) {
-    console.log(`  MISSING UK: ${key}`);
-    missingInUk++;
-  }
-}
-if (missingInUk === 0) console.log("  ✅ All EN keys exist in UK");
-console.log("");
-
-console.log("--- Keys in UK but MISSING in EN ---");
-let missingInEn = 0;
-for (const key of ukKeys) {
-  if (!enKeys.has(key)) {
-    console.log(`  MISSING EN: ${key}`);
-    missingInEn++;
-  }
-}
-if (missingInEn === 0) console.log("  ✅ All UK keys exist in EN");
-console.log("");
-
-console.log("--- Keys used in CODE but MISSING from translation files ---");
-const allTranslationKeys = new Set([...enKeys, ...ukKeys]);
-let missingFromTranslations = 0;
-const sortedCodeKeys = [...codeKeys].sort();
-for (const key of sortedCodeKeys) {
-  if (!allTranslationKeys.has(key) && !key.includes("${")) {
-    const missingIn = [];
-    if (!enKeys.has(key)) missingIn.push("EN");
-    if (!ukKeys.has(key)) missingIn.push("UK");
-    console.log(`  ❌ ${key} (missing in: ${missingIn.join(", ")})`);
-    missingFromTranslations++;
-  }
-}
-if (missingFromTranslations === 0)
-  console.log("  ✅ All static code keys exist in translations");
-console.log("");
-
-console.log("--- Dynamic translation keys (manual check recommended) ---");
-for (const dk of dynamicKeys) {
-  console.log(`  📝 ${dk.file}: t(\`${dk.pattern}\`)`);
-}
-if (dynamicKeys.length === 0) console.log("  No dynamic keys found");
-console.log("");
-
-if (serverKeys.size > 0 || serverDynamic.length > 0) {
-  console.log("--- Server translation keys ---");
-  for (const key of [...serverKeys].sort()) {
-    const missingIn = [];
-    if (!enKeys.has(key)) missingIn.push("EN");
-    if (!ukKeys.has(key)) missingIn.push("UK");
-    if (missingIn.length > 0) {
-      console.log(`  ❌ ${key} (missing in: ${missingIn.join(", ")})`);
-    } else {
-      console.log(`  ✅ ${key}`);
-    }
-  }
-  for (const dk of serverDynamic) {
-    console.log(`  📝 ${dk.file}: t(\`${dk.pattern}\`)`);
-  }
-  console.log("");
-}
-
-console.log(
-  "--- Translation keys NOT used in any code (potentially unused) ---",
-);
-const dynamicPrefixes = dynamicKeys
-  .map((dk) => {
-    const idx = dk.pattern.indexOf("${");
-    return idx > 0 ? dk.pattern.substring(0, idx) : null;
-  })
-  .filter(Boolean);
-
-let unusedCount = 0;
-const allCodeAndServerKeys = new Set([...codeKeys, ...serverKeys]);
-for (const key of [...allTranslationKeys].sort()) {
-  if (!allCodeAndServerKeys.has(key)) {
-    const matchesDynamic = dynamicPrefixes.some((prefix) =>
-      key.startsWith(prefix),
-    );
-    if (!matchesDynamic) {
-      console.log(`  ⚠️  ${key}`);
-      unusedCount++;
-    }
-  }
-}
-if (unusedCount === 0)
-  console.log("  ✅ All translation keys are used in code");
-console.log("");
-
-console.log("=== SUMMARY ===");
-console.log(`EN keys: ${enKeys.size}`);
-console.log(`UK keys: ${ukKeys.size}`);
-console.log(`Code static keys: ${codeKeys.size}`);
-console.log(`Code dynamic keys: ${dynamicKeys.length}`);
-console.log(`Missing in UK: ${missingInUk}`);
-console.log(`Missing in EN: ${missingInEn}`);
-console.log(`Missing from translations: ${missingFromTranslations}`);
-console.log(`Potentially unused: ${unusedCount}`);
+process.exitCode = missing.length > 0 ? 1 : 0;

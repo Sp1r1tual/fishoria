@@ -1,5 +1,7 @@
 import { Container, Texture, TilingSprite } from 'pixi.js';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import type { WeatherType } from '@/common/types';
 
 const TEXTURE_WIDTH = 512;
@@ -32,7 +34,7 @@ const LAYERS: readonly ILayer[] = [
 ];
 
 const smoothstep = (from: number, to: number, x: number): number => {
-  const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
+  const t = clamp01((x - from) / (to - from));
   return t * t * (3 - 2 * t);
 };
 

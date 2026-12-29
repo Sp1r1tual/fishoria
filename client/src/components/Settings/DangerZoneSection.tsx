@@ -37,7 +37,7 @@ export function DangerZoneSection() {
 
   return (
     <>
-      <section className={`panel ${styles.section} ${styles.stretched}`}>
+      <section className={`panel ${styles.section}`}>
         <SectionHeader title={t('settings.dangerZone')} isDanger />
         <div className={styles.centered}>
           <p className={styles.warning}>{t('settings.resetWarning')}</p>

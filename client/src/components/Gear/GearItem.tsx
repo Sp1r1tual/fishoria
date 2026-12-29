@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 import type { IGearItemBase, IGearItemDisplay } from '@/common/types';
 
@@ -7,6 +7,11 @@ import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 import { ItemCard } from '@/components/UI/ItemCard/ItemCard';
 import { ConditionBar } from '@/components/Gear/ConditionBar';
 import { activateOnKey } from '@/common/utils/a11y.util';
+import { isLure } from '@/common/utils/bait.util';
+
+import { getConditionColor } from './condition-color';
+
+import styles from './Gear.module.css';
 
 interface IGearItemProps {
   item: IGearItemBase;
@@ -15,13 +20,10 @@ interface IGearItemProps {
   onDelete?: (item: IGearItemBase) => void;
   onRepair?: (item: IGearItemBase) => void;
   isRepairable?: boolean;
-  styles: Record<string, string>;
-  t: TFunction;
   name: string;
   description?: string;
   equippedLabel: string;
   actionLabel?: string;
-  deleteTooltip?: string;
 }
 
 export function GearItem({
@@ -31,14 +33,12 @@ export function GearItem({
   onDelete,
   onRepair,
   isRepairable = false,
-  styles,
-  t,
   name,
   description,
   equippedLabel,
   actionLabel,
-  deleteTooltip,
 }: IGearItemProps) {
+  const { t } = useTranslation();
   const isBroken =
     item.isBroken || (item.condition != null && item.condition <= 0);
 
@@ -47,16 +47,10 @@ export function GearItem({
       ? Math.floor(item.condition)
       : null;
 
-  const isHook =
-    (item.id || '').startsWith('lure_') || (item.id || '').startsWith('hook_');
-
-  const showConditionBar = conditionVal !== null && !isHook;
+  const isHook = isLure(item.id) || item.id.startsWith('hook_');
 
   const lineLengthVal = item.meters != null ? Math.floor(item.meters) : null;
   const lineTotalVal = item.meters != null ? (item.totalLength ?? 100) : null;
-
-  const conditionColor = (val: number) =>
-    val < 20 ? '#f87171' : val < 50 ? '#fbbf24' : '#4ade80';
 
   const canEquip = !isSelected && !isBroken && !!onEquip;
 
@@ -85,7 +79,7 @@ export function GearItem({
               e.stopPropagation();
               onDelete(item);
             }}
-            title={deleteTooltip || t('common.remove')}
+            title={t('common.remove')}
           />
         )
       }
@@ -129,7 +123,7 @@ export function GearItem({
       }}
       style={{ cursor: canEquip ? 'pointer' : 'default' }}
     >
-      {showConditionBar && conditionVal !== null && (
+      {conditionVal !== null && !isHook && (
         <ConditionBar
           value={conditionVal}
           max={100}
@@ -138,8 +132,7 @@ export function GearItem({
               ? t('hud.broken')
               : `${t('gear.condition')}: ${conditionVal}%`
           }
-          styles={styles}
-          color={conditionColor(conditionVal)}
+          color={getConditionColor(conditionVal)}
         />
       )}
 
@@ -148,14 +141,7 @@ export function GearItem({
           value={lineLengthVal}
           max={lineTotalVal}
           label={`${t('gear.line')}: ${lineLengthVal} / ${lineTotalVal} ${t('units.m')}`}
-          styles={styles}
-          color={
-            lineLengthVal < 20
-              ? '#f87171'
-              : lineLengthVal < lineTotalVal * 0.3
-                ? '#fbbf24'
-                : '#4ade80'
-          }
+          color={getConditionColor(lineLengthVal, lineTotalVal * 0.3)}
         />
       )}
     </ItemCard>

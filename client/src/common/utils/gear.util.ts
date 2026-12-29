@@ -1,7 +1,12 @@
 import type {
   GearTypeType,
   IGearAction,
+  IGearItemBase,
+  IHookConfig,
+  ILineConfig,
   IPlayerProfile,
+  IReelConfig,
+  IRodConfig,
   IOwnedGearItem,
 } from '../types';
 import {
@@ -104,6 +109,29 @@ export const resolveEquippedGear = (player: IPlayerProfile) => {
   };
 };
 
+export const isWornOut = ({
+  isBroken,
+  condition,
+}: Pick<IGearItemBase, 'isBroken' | 'condition'>): boolean =>
+  !!isBroken || condition === 0;
+
+/** Whether it can be cast: a spinning rod goes only with a lure. */
+export const isTackleReady = ({
+  rod,
+  reel,
+  line,
+  hook,
+}: {
+  rod: IRodConfig | null;
+  reel: IReelConfig | null;
+  line: ILineConfig | null;
+  hook: IHookConfig | null;
+}): boolean => {
+  if (!rod || !reel || !line || !hook) return false;
+  if (isWornOut(rod) || isWornOut(reel)) return false;
+  return (rod.rodCategory === 'spinning') === (hook.rigType === 'spinning');
+};
+
 export const getWeakestPart = (player: IPlayerProfile) => {
   const { rod, reel, line, hook } = resolveEquippedGear(player);
   return [line, hook, reel, rod]
@@ -117,14 +145,12 @@ export const getWeakestPart = (player: IPlayerProfile) => {
 
 export const resolveActiveBait = (player: IPlayerProfile) => {
   const id = player.activeBait || 'worm';
-  const isLure = id.startsWith('lure_');
-
-  const isAvailable = isLure
+  const isAvailable = isLure(id)
     ? player.gearItems.some((g: IOwnedGearItem) => g.itemId === id)
     : (player.consumables.find((c) => c.itemId === id && c.itemType === 'bait')
         ?.quantity ?? 0) > 0;
 
-  return { id, isLure, isAvailable };
+  return { id, isAvailable };
 };
 
 const findOwnedHook = (

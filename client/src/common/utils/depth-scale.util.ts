@@ -1,3 +1,5 @@
+import { clamp01 } from '@/common/utils/math.util';
+
 type RgbType = readonly [number, number, number];
 
 const COLORS: RgbType[] = [
@@ -10,7 +12,7 @@ const COLORS: RgbType[] = [
 ];
 
 export function getDepthColor(share: number): RgbType {
-  const place = Math.min(1, Math.max(0, share)) * (COLORS.length - 1);
+  const place = clamp01(share) * (COLORS.length - 1);
   const index = Math.min(COLORS.length - 2, Math.floor(place));
   const [from, to] = [COLORS[index], COLORS[index + 1]];
   const mix = (channel: number) =>

@@ -1,5 +1,7 @@
 import type { ITensionState, ITensionUpdateParams } from '@/common/types';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import { mix } from '@/game/utils/MathUtils';
 import { isImmovable } from './ReelingPhysics';
 
@@ -149,10 +151,7 @@ function getStrain(params: ITensionUpdateParams, value: number): number {
   const limitSec = feel.strainSec * reserve.limitSec;
   const isOverpulled = playerReeling && value >= 1;
   const rate = isOverpulled ? 1 + runStrain * runPower : -reserve.recovery;
-  return Math.max(
-    0,
-    Math.min(1, current.strain + (deltaTime / limitSec) * rate),
-  );
+  return clamp01(current.strain + (deltaTime / limitSec) * rate);
 }
 
 function getEscapeRate(

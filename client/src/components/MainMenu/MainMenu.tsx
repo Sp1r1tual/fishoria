@@ -118,9 +118,10 @@ export function MainMenu() {
                   <button
                     type="button"
                     className={styles['main-menu__player-name']}
+                    title={name}
                     onClick={handleOpenProfile}
                   >
-                    {name}
+                    <span>{name}</span>
                   </button>
                   <EditButton
                     onClick={() => setIsProfileModalOpen(true)}

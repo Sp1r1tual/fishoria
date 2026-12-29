@@ -13,6 +13,7 @@ import { Medal } from '../UI/Medal/Medal';
 import { BAITS, GROUNDBAITS, LAKES, SHOP_HOOKS } from '@/common/configs/game';
 import { getBaitName } from '@/common/utils/bait.util';
 import { formatWeight, getMedal } from '@/common/utils/fish.utils';
+import { formatRange } from '@/common/utils/number.util';
 
 import styles from './Guide.module.css';
 
@@ -119,7 +120,8 @@ export function FishPage({
         <header className={styles.heading}>
           <h3>{t(`fish.${fish.id}.name`)}</h3>
           <p>
-            {fish.weightRange.min}–{fish.weightRange.max} {t('units.kg')}
+            {formatRange(fish.weightRange.min, fish.weightRange.max)}{' '}
+            {t('units.kg')}
           </p>
         </header>
 

@@ -144,7 +144,7 @@
 
   .since {
     gap: 5px;
-    font-size: 0.7rem;
+    font-size: max(0.7rem, 11px);
     white-space: nowrap;
   }
 
@@ -164,7 +164,7 @@
   .stats li {
     gap: 0;
     padding: 3px 4px;
-    font-size: 0.72rem;
+    font-size: max(0.72rem, 11px);
   }
 
   .trophies {

@@ -118,7 +118,7 @@
 }
 
 .time {
-  font-size: 0.72rem;
+  font-size: max(0.72rem, 11px);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -176,7 +176,7 @@
 
   .when,
   .part {
-    font-size: 0.75rem;
+    font-size: max(0.75rem, 11px);
   }
 
   .heading {
@@ -195,7 +195,7 @@
   }
 
   .time {
-    font-size: 0.68rem;
+    font-size: max(0.68rem, 11px);
   }
 
   .small {

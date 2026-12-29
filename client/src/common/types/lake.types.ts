@@ -10,7 +10,7 @@ export interface IDepthMapConfig {
   maxDepth: number;
 }
 
-export interface ISpeciesSpawnRate {
+interface ISpeciesSpawnRate {
   speciesId: string;
   preferredDepthRange: { min: number; max: number };
   baseCatchChance?: number;
@@ -29,7 +29,7 @@ export interface IAllowedCastArea {
   radius?: number;
 }
 
-export interface IObstacle {
+interface IObstacle {
   id: string;
   type: 'circle' | 'polygon';
   position: IVec2;
@@ -37,7 +37,7 @@ export interface IObstacle {
   points?: IVec2[];
 }
 
-export interface ITimeOfDayLakeConfig {
+interface ITimeOfDayLakeConfig {
   waterColor: number;
   bgImageUrl: string;
   thumbnailUrl: string;
@@ -72,7 +72,7 @@ export interface IShoreLight {
 /** How each of them looks is in `VapourEffect.ts`. A campfire smokes itself. */
 export type VapourType = 'chimney' | 'campfire' | 'slope';
 
-export interface IVapour {
+interface IVapour {
   kind: VapourType;
   x: number;
   y: number;
@@ -88,7 +88,7 @@ export interface IShoreConfig {
 
 export type DriftType = 'leaves' | 'fluff';
 
-export interface IEnvironmentConfig {
+interface IEnvironmentConfig {
   waterBoundaryY: number;
   /** How high and long the waves are: 6 is a calm lake, 8 is a sea. */
   waterRippleScale?: number;

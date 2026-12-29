@@ -25,6 +25,8 @@
 
 import { getOnset, getSeamlessLoop } from './audio-shaping';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 export type AudioBusType = 'music' | 'ambient' | 'sfx';
 
 const BUS_TYPES: AudioBusType[] = ['music', 'ambient', 'sfx'];
@@ -53,8 +55,6 @@ let hasRun = false;
 let inGesture = false;
 
 const noop = () => {};
-
-const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
 /**
  * Safari 16.4+: the kind of sound this is. 'playback' keeps the game audible

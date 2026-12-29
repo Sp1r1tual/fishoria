@@ -639,21 +639,18 @@ describe('the tackle box', () => {
 
   it('puts the same things together and leaves the worn ones apart', () => {
     const { current } = probe(useGear);
-    expect(current.getHookInstances()).toEqual([
+    expect(current.lists?.hooks).toEqual([
       expect.objectContaining({ id: floatHook, uid: 'hook1', count: 2 }),
     ]);
-    expect(current.getLineInstances()).toEqual([
+    expect(current.lists?.lines).toEqual([
       expect.objectContaining({ id: 'line_mono', uid: 'line1', count: 1 }),
     ]);
-    expect(current.getRodInstances().map(({ uid }) => uid)).toEqual([
-      'rod1',
-      'rod2',
-    ]);
-    expect(current.getRepairableItems().map(({ uid }) => uid)).toEqual([
+    expect(current.lists?.rods.map(({ uid }) => uid)).toEqual(['rod1', 'rod2']);
+    expect(current.lists?.repairable.map(({ uid }) => uid)).toEqual([
       'rod1',
       'reel1',
     ]);
-    expect(current.getOwnedBaits().map(({ id }) => id)).toEqual([
+    expect(current.lists?.baits.map(({ id }) => id)).toEqual([
       'worm',
       'maggot',
     ]);

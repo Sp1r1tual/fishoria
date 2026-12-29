@@ -1,3 +1,5 @@
+import { clamp01 } from '@/common/utils/math.util';
+
 export const INTRO_LENGTH = 12.1;
 
 type Rect = readonly [x: number, y: number, width: number, height: number];
@@ -93,8 +95,6 @@ const PICTURES = import.meta.glob<string>('/src/assets/intro/*.webp', {
   query: '?url',
   import: 'default',
 });
-
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
 export const smoothstep = (from: number, to: number, value: number) => {
   const u = clamp01((value - from) / (to - from));

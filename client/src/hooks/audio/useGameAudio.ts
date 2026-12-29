@@ -145,25 +145,17 @@ export function useGameAudio(manageAmbient = true) {
   }, [playOnce, stopAllLoops]);
 
   const lastBellTimeRef = useRef(0);
-  const playBell = useCallback(() => {
+  const onBite = useCallback(() => {
     const now = Date.now();
     if (now - lastBellTimeRef.current < 500) return;
     lastBellTimeRef.current = now;
     playOnce('fishingBell');
   }, [playOnce]);
 
-  const onBite = useCallback(() => {
-    playBell();
-  }, [playBell]);
-
   const onCatch = useCallback(() => {
     stopAllLoops();
     playOnce('hauling');
   }, [playOnce, stopAllLoops]);
-
-  const onLineBroke = useCallback(() => {
-    stopAllLoops();
-  }, [stopAllLoops]);
 
   const onPurchase = useCallback(() => {
     playOnce('purchase');
@@ -201,13 +193,7 @@ export function useGameAudio(manageAmbient = true) {
   );
 
   const onTensionChange = useCallback(
-    (
-      tension: number,
-      _broken: boolean,
-      _isOverloaded?: boolean,
-      _escapeProgress?: number,
-      isFishPulling?: boolean,
-    ) => {
+    (tension: number, isFishPulling = false) => {
       if (!isFishPulling) {
         stopUnwinding();
       } else if (currentPhaseRef.current === 'reeling') {
@@ -254,7 +240,7 @@ export function useGameAudio(manageAmbient = true) {
     onCatch,
     onPurchase,
     onClick,
-    onLineBroke,
+    onLineBroke: stopAllLoops,
     onReelingState,
     onPhaseChange,
     onTensionChange,

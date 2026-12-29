@@ -1,3 +1,5 @@
+import { isLure } from '../utils/lure.util';
+
 /**
  * Server-side tackle registry.
  * Must stay in sync with client gear.config.ts.
@@ -65,6 +67,6 @@ export const isSpinningRod = (rodId: string): boolean =>
   rodId.startsWith('rod_spinning_');
 
 export const getRigType = (hookId: string): RigType => {
-  if (hookId.startsWith('lure_')) return 'spinning';
+  if (isLure(hookId)) return 'spinning';
   return hookId.startsWith('hook_feeder_') ? 'feeder' : 'float';
 };

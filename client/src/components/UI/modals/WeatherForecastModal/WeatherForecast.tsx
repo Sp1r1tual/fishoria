@@ -55,7 +55,7 @@ export function WeatherForecast() {
           isNight={chosen.timeOfDay === 'night'}
           className={styles.icon}
         />
-        <div className={styles.now}>
+        <div>
           <p className={styles.when}>
             {chosenIndex === 0
               ? t('weather.now')

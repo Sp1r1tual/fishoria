@@ -58,3 +58,11 @@ export const PUBLIC_PROFILE_SELECT = {
     },
   },
 } as const;
+
+/** Where the profile keeps the uid of what is in use. */
+export const EQUIPPED_FIELDS = {
+  rod: 'equippedRodUid',
+  reel: 'equippedReelUid',
+  line: 'equippedLineUid',
+  hook: 'equippedHookUid',
+} as const;

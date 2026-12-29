@@ -1,3 +1,5 @@
+import { clamp01 } from '@/common/utils/math.util';
+
 type VectorType = [number, number, number];
 
 interface IPull {
@@ -88,7 +90,7 @@ export class RodBend {
     const { tension, scale } = pull;
     const x = (pull.hookX - pull.baseX) / scale;
     const up = (pull.baseY - pull.hookY) / scale;
-    const held = Math.max(0, Math.min(1, tension * 1.6));
+    const held = clamp01(tension * 1.6);
 
     if (Math.abs(x) > SIDE.from) this.wantedSide = Math.sign(x);
     this.side +=

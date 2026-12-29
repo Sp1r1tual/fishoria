@@ -101,7 +101,7 @@
 
   .sign dl div {
     padding: 4px 0;
-    font-size: 0.76rem;
+    font-size: max(0.76rem, 11px);
   }
 
   .window {
@@ -147,7 +147,7 @@
 
   .sign dl div {
     padding: 2px 0;
-    font-size: 0.76rem;
+    font-size: max(0.76rem, 11px);
   }
 
   .others {

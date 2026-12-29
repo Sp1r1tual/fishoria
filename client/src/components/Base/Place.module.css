@@ -162,7 +162,7 @@
 
   .sign p,
   .sign b {
-    font-size: 0.76rem;
+    font-size: max(0.76rem, 11px);
   }
 
   .sign b {

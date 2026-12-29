@@ -1,4 +1,4 @@
-import { useClickSound } from '@/hooks/audio/useSoundEffect';
+import { useClickWithSound } from '@/hooks/audio/useClickWithSound';
 
 import styles from './DefaultButton.module.css';
 
@@ -23,12 +23,7 @@ export const DefaultButton = ({
   onClick,
   ...props
 }: DefaultButtonProps) => {
-  const playClick = useClickSound();
-
-  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (playSound) playClick();
-    if (onClick) onClick(e);
-  };
+  const handleClick = useClickWithSound(onClick, playSound);
 
   const buttonClasses = [
     styles['default-button'],
@@ -36,8 +31,8 @@ export const DefaultButton = ({
     styles[`size-${size}`],
     className,
   ]
-    .join(' ')
-    .trim();
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <button className={buttonClasses} onClick={handleClick} {...props}>

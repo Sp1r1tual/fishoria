@@ -230,16 +230,6 @@ export class Game {
     if (this.currentScene && !this.isCovered) this.renderFrame();
   }
 
-  get canvas(): HTMLCanvasElement | undefined {
-    return this.app?.canvas;
-  }
-  get width(): number {
-    return this.app?.renderer?.width ?? 0;
-  }
-  get height(): number {
-    return this.app?.renderer?.height ?? 0;
-  }
-
   destroy(): void {
     this.isDestroyed = true;
     clearTimeout(this.frameTimer);

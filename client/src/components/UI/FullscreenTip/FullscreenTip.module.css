@@ -88,7 +88,7 @@
 }
 
 .isMobile .hint {
-  font-size: 0.75rem;
+  font-size: max(0.75rem, 11px);
 }
 
 .isMobile.isLandscape .modal {
@@ -114,5 +114,5 @@
 }
 
 .isMobile.isLandscape .hint {
-  font-size: 0.75rem;
+  font-size: max(0.75rem, 11px);
 }

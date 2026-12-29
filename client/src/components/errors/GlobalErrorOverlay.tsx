@@ -121,9 +121,7 @@ export const GlobalErrorOverlay = () => {
 
   return (
     <div className={styles.overlay} role="alert" aria-live="assertive">
-      <div className={styles.overlayHeader}>
-        <strong>Runtime errors</strong>
-      </div>
+      <strong>Runtime errors</strong>
 
       {errors.map((error) => (
         <div key={error.id} className={styles.messageBox}>

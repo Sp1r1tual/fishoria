@@ -6,7 +6,12 @@ import {
   FULL_PROFILE_INCLUDE,
   PUBLIC_PROFILE_SELECT,
 } from '../constants/player.constants';
-import { getXpNeededForLevel } from '../utils/player-experience.util';
+import { gainXp } from '../utils/player-experience.util';
+import {
+  addConsumable,
+  findFullProfile,
+  lockProfile,
+} from '../utils/profile-queries.util';
 import { DailyReward } from '../../common/configs/daily-rewards.config';
 
 @Injectable()
@@ -65,7 +70,7 @@ export class PlayerEntity {
     }) => { consecutiveDays: number; reward: DailyReward } | null,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profileId} FOR UPDATE`;
+      await lockProfile(tx, profileId);
 
       const current = await tx.playerProfile.findUnique({
         where: { id: profileId },
@@ -92,53 +97,24 @@ export class PlayerEntity {
         data: updateData,
       });
 
-      if (reward.consumables) {
-        for (const cons of reward.consumables) {
-          const existing = await tx.consumableItem.findFirst({
-            where: {
-              profileId,
-              itemId: cons.itemId,
-              itemType: cons.itemType,
-            },
-          });
-          if (existing) {
-            await tx.consumableItem.update({
-              where: { id: existing.id },
-              data: { quantity: { increment: cons.quantity } },
-            });
-          } else {
-            await tx.consumableItem.create({
-              data: {
-                profileId,
-                itemType: cons.itemType,
-                itemId: cons.itemId,
-                quantity: cons.quantity,
-              },
-            });
-          }
-        }
+      for (const item of reward.consumables ?? []) {
+        await addConsumable(tx, profileId, item);
       }
 
       if (reward.gearItems) {
-        for (const gear of reward.gearItems) {
-          const q = gear.quantity || 1;
-          for (let i = 0; i < q; i++) {
-            await tx.gearItem.create({
-              data: {
-                profileId,
-                itemType: gear.itemType,
-                itemId: gear.itemId,
-                condition: 100,
-              },
-            });
-          }
-        }
+        await tx.gearItem.createMany({
+          data: reward.gearItems.flatMap(({ itemType, itemId, quantity }) =>
+            Array.from({ length: quantity || 1 }, () => ({
+              profileId,
+              itemType,
+              itemId,
+              condition: 100,
+            })),
+          ),
+        });
       }
 
-      const profile = await tx.playerProfile.findUnique({
-        where: { id: profileId },
-        include: FULL_PROFILE_INCLUDE,
-      });
+      const profile = await findFullProfile(tx, profileId);
 
       return profile ? { profile, reward } : null;
     });
@@ -198,19 +174,12 @@ export class PlayerEntity {
       where: { id: profileId },
     });
 
-    let newXp = (currentProfile?.xp || 0) + xpGain;
-    let newLevel = currentProfile?.level || 1;
-    let xpNeeded = getXpNeededForLevel(newLevel);
-
-    while (newXp >= xpNeeded) {
-      newXp -= xpNeeded;
-      newLevel += 1;
-      xpNeeded = getXpNeededForLevel(newLevel);
-    }
-
     await tx.playerProfile.update({
       where: { id: profileId },
-      data: { xp: newXp, level: newLevel },
+      data: gainXp(
+        { level: currentProfile?.level || 1, xp: currentProfile?.xp || 0 },
+        xpGain,
+      ),
     });
   }
 }

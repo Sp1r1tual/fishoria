@@ -1,4 +1,6 @@
-import { PrismaClient, Prisma } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
+
+import { toTranslations } from './translations';
 
 export async function seedAchievements(prisma: PrismaClient) {
   const achievements = [
@@ -17,7 +19,7 @@ export async function seedAchievements(prisma: PrismaClient) {
       code: 'sportsman_fisher',
       title: {
         en: 'Sportsman fisher',
-        uk: 'Рибак спортсмен',
+        uk: 'Рибалка-спортсмен',
       },
       description: {
         en: 'Catch a trophy fish.',
@@ -43,59 +45,19 @@ export async function seedAchievements(prisma: PrismaClient) {
     },
   ];
 
-  for (const ach of achievements) {
-    const existing = await prisma.achievement.findUnique({
-      where: { code: ach.code },
-    });
+  for (const achievement of achievements) {
+    const { code, imageUrl, order } = achievement;
+    const translations = toTranslations(achievement);
 
-    const createInput: Prisma.AchievementCreateInput = {
-      code: ach.code,
-      imageUrl: ach.imageUrl,
-      order: ach.order,
-      translations: {
-        create: [
-          {
-            language: 'en',
-            title: ach.title.en,
-            description: ach.description.en,
-          },
-          {
-            language: 'uk',
-            title: ach.title.uk,
-            description: ach.description.uk,
-          },
-        ],
+    await prisma.achievement.upsert({
+      where: { code },
+      create: { code, imageUrl, order, translations: { create: translations } },
+      update: {
+        imageUrl,
+        order,
+        translations: { deleteMany: {}, create: translations },
       },
-    };
-
-    if (existing) {
-      await prisma.achievement.update({
-        where: { id: existing.id },
-        data: {
-          imageUrl: ach.imageUrl,
-          order: ach.order,
-          translations: {
-            deleteMany: {},
-            create: [
-              {
-                language: 'en',
-                title: ach.title.en,
-                description: ach.description.en,
-              },
-              {
-                language: 'uk',
-                title: ach.title.uk,
-                description: ach.description.uk,
-              },
-            ],
-          },
-        },
-      });
-    } else {
-      await prisma.achievement.create({
-        data: createInput,
-      });
-    }
+    });
   }
 
   console.log('Achievements seeded successfully.');

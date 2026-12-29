@@ -13,13 +13,14 @@ import {
 } from '@/queries/auth.queries';
 import { useAppSelector } from '@/hooks/core/useAppStore';
 import { useLogout } from '@/hooks/core/useLogout';
-import { getAuthErrorText, isAuthError } from '@/common/utils/auth-error.util';
+import { isAuthError } from '@/common/utils/auth-error.util';
 import { passwordRules, repeatRules } from '@/common/utils/auth-rules.util';
 
 import { AuthForm } from './AuthForm';
 import { AuthMessage } from './AuthMessage';
 import { AuthNotice } from './AuthNotice';
 import { NewPasswordFields } from './NewPasswordFields';
+import { RequestError } from './RequestError';
 
 import styles from './AuthForm.module.css';
 
@@ -108,9 +109,7 @@ export const ResetPasswordForm = () => {
       isPending={isPending}
       onSubmit={handleSubmit(({ password }) => mutate({ token, password }))}
     >
-      {error && (
-        <AuthNotice type="error">{getAuthErrorText(t, error)}</AuthNotice>
-      )}
+      <RequestError error={error} />
 
       {link.data && (
         <input

@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+
+import { clamp01 } from '@/common/utils/math.util';
+import { formatDecimal } from '@/common/utils/number.util';
 import { useTranslation } from 'react-i18next';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
@@ -51,9 +54,10 @@ export function LureDepthIndicator() {
       depth += (lureRef.current.depth - depth) * SMOOTHING;
       ground += (lureRef.current.ground - ground) * SMOOTHING;
 
-      const share = Math.min(1, Math.max(0, depth / ground));
+      const share = clamp01(depth / ground);
       if (lineRef.current) lineRef.current.style.top = `${share * 100}%`;
-      if (valueRef.current) valueRef.current.textContent = depth.toFixed(1);
+      if (valueRef.current)
+        valueRef.current.textContent = formatDecimal(depth, 1);
 
       frame = requestAnimationFrame(draw);
     };

@@ -2,7 +2,10 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma/prisma.service';
-import { FULL_PROFILE_INCLUDE } from '../../player/constants/player.constants';
+import {
+  addConsumable,
+  lockProfile,
+} from '../../player/utils/profile-queries.util';
 import { getFishSellPrice } from '../../common/configs/prices.config';
 
 @Injectable()
@@ -23,49 +26,31 @@ export class ShopEntity {
     qty: number,
   ) {
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profileId} FOR UPDATE`;
-
-      const profile = await tx.playerProfile.findUnique({
-        where: { id: profileId },
-      });
-      if (!profile || profile.money < price) {
-        throw new BadRequestException('Not enough money');
-      }
+      await this.lockBuyer(tx, profileId, price);
 
       await tx.playerProfile.update({
         where: { id: profileId },
         data: { money: { decrement: price } },
       });
 
-      const existing = await tx.consumableItem.findFirst({
-        where: { profileId, itemId, itemType },
-      });
-
-      if (existing) {
-        await tx.consumableItem.update({
-          where: { id: existing.id },
-          data: { quantity: { increment: qty } },
-        });
-      } else {
-        await tx.consumableItem.create({
-          data: {
-            profileId,
-            itemId,
-            itemType,
-            quantity: qty,
-          },
-        });
-      }
+      await addConsumable(tx, profileId, { itemId, itemType, quantity: qty });
     });
-
-    return await this.findProfileWithFullInclude(profileId);
   }
 
-  private async findProfileWithFullInclude(profileId: string) {
-    return await this.prisma.playerProfile.findUnique({
+  private async lockBuyer(
+    tx: Prisma.TransactionClient,
+    profileId: string,
+    price: number,
+  ) {
+    await lockProfile(tx, profileId);
+
+    const profile = await tx.playerProfile.findUnique({
       where: { id: profileId },
-      include: FULL_PROFILE_INCLUDE,
     });
+    if (!profile || profile.money < price) {
+      throw new BadRequestException('Not enough money');
+    }
+    return profile;
   }
 
   async executeBuyGearTx(
@@ -77,14 +62,7 @@ export class ShopEntity {
     maxOwned?: number,
   ) {
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profileId} FOR UPDATE`;
-
-      const profile = await tx.playerProfile.findUnique({
-        where: { id: profileId },
-      });
-      if (!profile || profile.money < price) {
-        throw new BadRequestException('Not enough money');
-      }
+      const profile = await this.lockBuyer(tx, profileId, price);
 
       // Ownership is checked under the lock: a double click sends two requests
       // at once, and both would pass a check made before it.
@@ -131,13 +109,11 @@ export class ShopEntity {
         });
       }
     });
-
-    return await this.findProfileWithFullInclude(profileId);
   }
 
   async executeSellAllFishTx(profileId: string) {
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profileId} FOR UPDATE`;
+      await lockProfile(tx, profileId);
 
       const catches = await tx.fishCatch.findMany({
         where: { profileId, isReleased: false },
@@ -157,7 +133,5 @@ export class ShopEntity {
         data: { money: { increment: total } },
       });
     });
-
-    return await this.findProfileWithFullInclude(profileId);
   }
 }

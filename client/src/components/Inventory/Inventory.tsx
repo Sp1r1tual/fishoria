@@ -20,6 +20,7 @@ import { useSellMutation } from '@/queries/shop.queries';
 import { FISH_SPECIES } from '@/common/configs/game';
 import { getBaitName } from '@/common/utils/bait.util';
 import { getFishPrice, getMedal } from '@/common/utils/fish.utils';
+import { formatDecimal } from '@/common/utils/number.util';
 
 import coinIcon from '@/assets/ui/coin.webp';
 import keepnetIcon from '@/assets/ui/keepnet.webp';
@@ -92,7 +93,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
 
   const stats = [
     { label: t('inventory.fish'), value: inventory.length },
-    { label: t('inventory.totalKg'), value: totalWeight.toFixed(3) },
+    { label: t('inventory.totalKg'), value: formatDecimal(totalWeight, 3) },
     {
       label: t('inventory.sellValue'),
       value: formatNumber(totalValue, true),
@@ -160,7 +161,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
                     </p>
                     <p className={styles.worth}>
                       <span title={t('inventory.table.weight')}>
-                        {f.weight.toFixed(3)} {t('units.kg')}
+                        {formatDecimal(f.weight, 3)} {t('units.kg')}
                       </span>
                       <span
                         className={styles.money}

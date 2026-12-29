@@ -17,6 +17,7 @@ import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
 import { getBaitName, isLure } from '@/common/utils/bait.util';
 import { getMedal } from '@/common/utils/fish.utils';
+import { formatDecimal } from '@/common/utils/number.util';
 
 import trashIcon from '@/assets/ui/trash_icon.webp';
 
@@ -125,7 +126,7 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
             </>
           )}
           <span>
-            {fish.weight.toFixed(3)} {t('units.kg')}
+            {formatDecimal(fish.weight, 3)} {t('units.kg')}
           </span>
         </div>
       }

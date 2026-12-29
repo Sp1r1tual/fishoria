@@ -23,7 +23,7 @@ export const BottomInfo = () => {
       <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
       <div ref={textRef} className={styles.text}>
         {sections.map(({ title, text }) => (
-          <div key={text} className={title ? styles.part : styles.intro}>
+          <div key={text} className={title ? undefined : styles.intro}>
             {title && <h3 className={styles.title}>{title}</h3>}
             <p>{text}</p>
           </div>

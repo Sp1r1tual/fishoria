@@ -1,7 +1,7 @@
-import { useCallback, type MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useClickSound } from '@/hooks/audio/useSoundEffect';
+import { useClickWithSound } from '@/hooks/audio/useClickWithSound';
 
 import { CloseIcon } from '../../icons/CloseIcon';
 
@@ -31,15 +31,7 @@ export const CircleButton = ({
   disabled = false,
 }: ICircleButtonProps) => {
   const { t } = useTranslation();
-  const playClick = useClickSound();
-
-  const handleClick = useCallback(
-    (e: MouseEvent) => {
-      playClick();
-      if (onClick) onClick(e);
-    },
-    [onClick, playClick],
-  );
+  const handleClick = useClickWithSound(onClick);
 
   return (
     <button

@@ -288,13 +288,13 @@
 
   .scale p {
     margin-top: 5px;
-    font-size: 0.74rem;
+    font-size: max(0.74rem, 11px);
   }
 
   .hint {
     gap: 4px;
     padding: 8px 10px;
-    font-size: 0.76rem;
+    font-size: max(0.76rem, 11px);
     line-height: 1.3;
   }
 

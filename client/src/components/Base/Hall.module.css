@@ -161,7 +161,7 @@
   }
 
   .bags-sign p {
-    font-size: 0.78rem;
+    font-size: max(0.78rem, 11px);
   }
 
   .corner {
@@ -191,7 +191,7 @@
   }
 
   .bags-sign p {
-    font-size: 0.72rem;
+    font-size: max(0.72rem, 11px);
   }
 }
 

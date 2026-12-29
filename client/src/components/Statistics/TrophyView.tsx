@@ -19,6 +19,7 @@ import {
 } from '@/common/utils/fish.utils';
 import { getPercent } from '@/common/utils/percent.util';
 import type { ITrophy } from '@/common/utils/trophy.util';
+import { formatDecimal, formatRange } from '@/common/utils/number.util';
 
 import styles from './TrophyView.module.css';
 
@@ -146,7 +147,9 @@ export function TrophyView({ trophy, onClose, onStep }: ITrophyViewProps) {
                       })
                     : t('statistics.bestMedal')}
                   <span>
-                    {t('statistics.upTo', { weight: weightRange.max })}
+                    {t('statistics.upTo', {
+                      weight: formatDecimal(weightRange.max),
+                    })}
                   </span>
                 </p>
               </div>
@@ -181,7 +184,7 @@ export function TrophyView({ trophy, onClose, onStep }: ITrophyViewProps) {
               <p>
                 {t('guide.weightRange')}:{' '}
                 <b>
-                  {weightRange.min}–{weightRange.max} {kg}
+                  {formatRange(weightRange.min, weightRange.max)} {kg}
                 </b>
               </p>
             </div>

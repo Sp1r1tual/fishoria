@@ -1,3 +1,5 @@
+import { clamp01 } from '@/common/utils/math.util';
+
 export const MAX_WAVES = 12;
 
 const LIFE_SEC = { base: 1.2, perStrength: 4.6 };
@@ -35,7 +37,7 @@ export class WaterWaves {
       x,
       y,
       age: -delay,
-      strength: Math.max(0, Math.min(1, strength)),
+      strength: clamp01(strength),
       turn: Math.random() * Math.PI * 2,
     };
 

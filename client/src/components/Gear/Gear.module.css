@@ -42,11 +42,17 @@
   -webkit-mask-image: linear-gradient(transparent, black 8px);
 }
 
+.gear--modal .gear__inner {
+  container-type: inline-size;
+}
+
 .scroller .gear__container {
   --bar-gap: 12px;
   position: relative;
   min-height: 100%;
   padding: 8px 14px 24px;
+  /* As wide as the header: the scrollbar takes its room from the margin. */
+  padding-right: max(0px, 100% - 100cqw - 14px);
   isolation: isolate;
 }
 

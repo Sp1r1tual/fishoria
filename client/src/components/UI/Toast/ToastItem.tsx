@@ -6,12 +6,22 @@ import {
   useAchievementSound,
 } from '@/hooks/audio/useSoundEffect';
 
-import type { IToast } from '@/common/types';
+import type { IToast, ToastType } from '@/common/types';
 
 import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { removeToast } from '@/store/slices/uiSlice';
 
 import styles from './Toast.module.css';
+
+/** For an achievement and a quest, only when their picture is not there. */
+const ICONS: Record<ToastType, string> = {
+  success: '✓',
+  error: '⚠️',
+  warning: '!',
+  info: 'ⓘ',
+  achievement: '🏆',
+  quest: '📋',
+};
 
 /** How long a toast takes to leave. Same as in Toast.module.css. */
 const EXIT_MS = 250;
@@ -67,41 +77,17 @@ export function ToastItem({
       className={`${styles.toast} ${typeClass} ${isExiting ? styles.toastExiting : ''}`}
     >
       <div className={styles.toast__icon} aria-hidden="true">
-        {type === 'success' && '✓'}
-        {type === 'error' && '⚠️'}
-        {type === 'warning' && '⚡'}
-        {type === 'info' && 'ⓘ'}
-        {type === 'achievement' && (
-          <>
-            {imageUrl && !imgError ? (
-              <img
-                src={imageUrl}
-                alt=""
-                className={styles.toast__achievementImg}
-                onError={() => setImgError(true)}
-                loading="eager"
-                crossOrigin="anonymous"
-              />
-            ) : (
-              '🏆'
-            )}
-          </>
-        )}
-        {type === 'quest' && (
-          <>
-            {imageUrl && !imgError ? (
-              <img
-                src={imageUrl}
-                alt=""
-                className={styles.toast__achievementImg}
-                onError={() => setImgError(true)}
-                loading="eager"
-                crossOrigin="anonymous"
-              />
-            ) : (
-              '📋'
-            )}
-          </>
+        {imageUrl && !imgError ? (
+          <img
+            src={imageUrl}
+            alt=""
+            className={styles.toast__achievementImg}
+            onError={() => setImgError(true)}
+            loading="eager"
+            crossOrigin="anonymous"
+          />
+        ) : (
+          ICONS[type]
         )}
       </div>
       <div className={styles.toast__message}>{message}</div>

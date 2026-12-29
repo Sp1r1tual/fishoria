@@ -1,5 +1,7 @@
 import type { TimeOfDayType, WeatherType } from '@/common/types';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import { TIME_SYSTEM } from '@/common/configs/game';
 
 type RgbType = [number, number, number];
@@ -144,8 +146,7 @@ const getDistance = (a: ISceneLook, b: ISceneLook): number =>
 
 const toHex = (color: RgbType): number =>
   color.reduce(
-    (hex, channel) =>
-      (hex << 8) | Math.round(255 * Math.max(0, Math.min(1, channel))),
+    (hex, channel) => (hex << 8) | Math.round(255 * clamp01(channel)),
     0,
   );
 
@@ -168,7 +169,7 @@ const underClouds = (
   { dim, warmth }: IWeatherLight,
 ): RgbType => {
   const brightness = 0.3 * color[0] + 0.59 * color[1] + 0.11 * color[2];
-  const blue = Math.max(0, Math.min(1, (3 * (color[2] - color[0])) / color[2]));
+  const blue = clamp01((3 * (color[2] - color[0])) / color[2]);
   const kept = warmth + (1 - warmth) * 0.85 * blue;
   return color.map(
     (channel) => (brightness + (channel - brightness) * kept) * dim,

@@ -48,7 +48,7 @@
 .name span {
   padding: 2px 9px;
   color: var(--clr-accent);
-  font-size: 0.75rem;
+  font-size: max(0.75rem, 11px);
   font-weight: 800;
   background: rgba(251, 191, 36, 0.1);
   border: 1px solid rgba(251, 191, 36, 0.3);
@@ -159,11 +159,11 @@
 
   .name span {
     padding: 1px 7px;
-    font-size: 0.68rem;
+    font-size: max(0.68rem, 11px);
   }
 
   .copyright,
   .links a {
-    font-size: 0.75rem;
+    font-size: max(0.75rem, 11px);
   }
 }

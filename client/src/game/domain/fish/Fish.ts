@@ -5,14 +5,10 @@ import { FISH_STATES } from './FishState';
 
 import { FISH_AI, CATCH_RESULT } from '@/common/configs/game';
 
-let _counter = 0;
-
 export class Fish {
-  id: string;
   config: IFishSpeciesConfig;
   position: { x: number; y: number };
   state: FishStateType;
-  interestLevel: number = 0;
   depth: number = 0;
   weight: number = 0;
   stateTimer: number = 0;
@@ -20,7 +16,6 @@ export class Fish {
 
   biteTimeout: number =
     FISH_AI.biteTimeoutBase + Math.random() * FISH_AI.biteTimeoutRange;
-  hasLostInterest: boolean = false;
 
   fight: IFightState = createFight();
 
@@ -32,7 +27,6 @@ export class Fish {
   targetNibbles: number = 1;
 
   constructor(config: IFishSpeciesConfig, x: number, y: number) {
-    this.id = `fish_${++_counter}_${config.id}`;
     this.config = config;
     this.position = { x, y };
     this.state = FISH_STATES.Idle;

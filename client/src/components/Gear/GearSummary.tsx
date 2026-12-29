@@ -2,7 +2,12 @@ import { useTranslation } from 'react-i18next';
 
 import type { IPlayerProfile } from '@/common/types';
 
-import { getWeakestPart, resolveEquippedGear } from '@/common/utils/gear.util';
+import {
+  getWeakestPart,
+  isWornOut,
+  resolveEquippedGear,
+} from '@/common/utils/gear.util';
+import { formatDecimal } from '@/common/utils/number.util';
 
 import styles from './Gear.module.css';
 
@@ -15,7 +20,7 @@ export function GearSummary({ player }: { player: IPlayerProfile }) {
   const gear = resolveEquippedGear(player);
   const lacking = PARTS.filter((part) => !gear[part]);
   const broken = PARTS.map((part) => gear[part]).find(
-    (item) => item && (item.isBroken || item.condition === 0),
+    (item) => item && isWornOut(item),
   );
   const weakest = getWeakestPart(player);
   const isEven = PARTS.every(
@@ -39,7 +44,7 @@ export function GearSummary({ player }: { player: IPlayerProfile }) {
     >
       {problem || (
         <>
-          <b>{t('gear.holds', { value: gear.maxWeight })}</b>
+          <b>{t('gear.holds', { value: formatDecimal(gear.maxWeight) })}</b>
           {weakest && !isEven && (
             <span>{t('gear.weakest', { name: getName(weakest.itemId) })}</span>
           )}

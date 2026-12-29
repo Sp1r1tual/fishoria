@@ -2,6 +2,8 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 
 import { InventoryEntity } from './entities/inventory.entity';
 import { PlayerService } from '../player/player.service';
+import { EQUIPPED_FIELDS } from '../player/constants/player.constants';
+import { isLure } from '../common/utils/lure.util';
 import { isBaitId, isGroundbaitId } from '../common/configs/prices.config';
 
 const NO_GROUNDBAIT = 'none';
@@ -16,6 +18,12 @@ export class InventoryService {
     private readonly playerService: PlayerService,
   ) {}
 
+  private async getOwnProfile(userId: string) {
+    const profile = await this.inventoryEntity.findProfile(userId);
+    if (!profile) throw new BadRequestException('Profile not found');
+    return profile;
+  }
+
   async equipGear(
     userId: string,
     equips: {
@@ -24,8 +32,7 @@ export class InventoryService {
       targetId?: string | null;
     }[],
   ) {
-    const profile = await this.inventoryEntity.findProfile(userId);
-    if (!profile) throw new BadRequestException('Profile not found');
+    const profile = await this.getOwnProfile(userId);
 
     const updateData: Record<string, string | null> = {};
     const equippedItems: Record<
@@ -41,7 +48,7 @@ export class InventoryService {
           throw new BadRequestException('Bait is required');
         }
 
-        if (baitId.startsWith('lure_')) {
+        if (isLure(baitId)) {
           const lure = await this.inventoryEntity.findGearByItemId(
             profile.id,
             baitId,
@@ -88,14 +95,7 @@ export class InventoryService {
         equippedItems[action.targetType] = item;
       }
 
-      if (action.targetType === 'rod')
-        updateData.equippedRodUid = action.uid || null;
-      if (action.targetType === 'reel')
-        updateData.equippedReelUid = action.uid || null;
-      if (action.targetType === 'line')
-        updateData.equippedLineUid = action.uid || null;
-      if (action.targetType === 'hook')
-        updateData.equippedHookUid = action.uid || null;
+      updateData[EQUIPPED_FIELDS[action.targetType]] = action.uid || null;
     }
 
     let rodItemId: string | undefined = equippedItems.rod?.itemId;
@@ -112,12 +112,9 @@ export class InventoryService {
       rodItemId = item?.itemId;
     }
 
-    const finalBaitId =
-      updateData.activeBait !== undefined
-        ? updateData.activeBait
-        : profile.activeBait;
-    const isSpinningRod = rodItemId?.includes('spinning') || false;
-    const isLureBait = finalBaitId ? finalBaitId.startsWith('lure_') : false;
+    const finalBaitId = updateData.activeBait ?? profile.activeBait;
+    const isSpinningRod = !!rodItemId?.includes('spinning');
+    const isLureBait = isLure(finalBaitId);
 
     // A leftover mismatch is a normal state: the last lure may have been lost
     // together with the line. Only a request that touches the bait or the hook
@@ -128,10 +125,10 @@ export class InventoryService {
     // With a new rod in the same request the bait was picked for the old one:
     // a player without lures has nothing else to go with a spinning rod.
     if (rodItemId && changesBait && !updateData.equippedRodUid) {
-      if (isSpinningRod && isLureBait === false) {
+      if (isSpinningRod && !isLureBait) {
         throw new BadRequestException('Spinning rod can only use lures');
       }
-      if (!isSpinningRod && isLureBait === true) {
+      if (!isSpinningRod && isLureBait) {
         throw new BadRequestException('Classic rod cannot use lures');
       }
     }
@@ -160,8 +157,7 @@ export class InventoryService {
     targetUid: string,
     targetType: 'rod' | 'reel',
   ) {
-    const profile = await this.inventoryEntity.findProfile(userId);
-    if (!profile) throw new BadRequestException('Profile not found');
+    const profile = await this.getOwnProfile(userId);
 
     const kit = await this.inventoryEntity.findGearItem(
       kitUid,
@@ -190,17 +186,15 @@ export class InventoryService {
   }
 
   async deleteGear(userId: string, uid: string) {
-    const profile = await this.inventoryEntity.findProfile(userId);
-    if (!profile) throw new BadRequestException('Profile not found');
+    const profile = await this.getOwnProfile(userId);
 
     const item = await this.inventoryEntity.findGearItem(uid, profile.id);
     if (!item) throw new BadRequestException('Item not found in inventory');
 
     const updateData: Record<string, string | null> = {};
-    if (profile.equippedRodUid === uid) updateData.equippedRodUid = null;
-    if (profile.equippedReelUid === uid) updateData.equippedReelUid = null;
-    if (profile.equippedLineUid === uid) updateData.equippedLineUid = null;
-    if (profile.equippedHookUid === uid) updateData.equippedHookUid = null;
+    for (const field of Object.values(EQUIPPED_FIELDS)) {
+      if (profile[field] === uid) updateData[field] = null;
+    }
 
     await this.inventoryEntity.executeDeleteGearTx(uid, profile.id, updateData);
     return this.playerService.getProfile(userId);
@@ -212,8 +206,7 @@ export class InventoryService {
     itemType: 'bait' | 'groundbait',
     quantity: number = 1,
   ) {
-    const profile = await this.inventoryEntity.findProfile(userId);
-    if (!profile) throw new BadRequestException('Profile not found');
+    const profile = await this.getOwnProfile(userId);
 
     const item = await this.inventoryEntity.findConsumableItem(
       profile.id,

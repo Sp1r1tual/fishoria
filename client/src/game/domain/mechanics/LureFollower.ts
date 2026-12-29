@@ -4,6 +4,8 @@ import type {
   RetrieveSpeedType,
 } from '@/common/types';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import { FISH_SPECIES, LURE_FOLLOW } from '@/common/configs/game';
 
 const SPEEDS: RetrieveSpeedType[] = ['slow', 'normal', 'fast'];
@@ -64,7 +66,7 @@ class StyleInterest {
     this.rate = this.getRate(params);
     const change = this.rate < 0 ? this.rate * caution : this.rate;
     this.interest += change * deltaTime;
-    this.interest = Math.max(0, Math.min(1, this.interest));
+    this.interest = clamp01(this.interest);
   }
 
   private turn(isMoving: boolean, caution: number): void {

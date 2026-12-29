@@ -108,7 +108,7 @@
 
 .lake-info__weather {
   position: relative;
-  font-size: 0.75rem;
+  font-size: max(0.75rem, 11px);
   color: #bae6fd;
   font-weight: 700;
   letter-spacing: 0.3px;
@@ -177,7 +177,7 @@
 
 .lake-info__activate-gb span {
   white-space: nowrap;
-  font-size: 0.75rem;
+  font-size: max(0.75rem, 11px);
   font-weight: 700;
   color: #fff;
   text-transform: uppercase;
@@ -210,7 +210,7 @@
     height: 16px;
   }
   .lake-info__activate-gb span {
-    font-size: 0.7rem;
+    font-size: max(0.7rem, 11px);
   }
 }
 
@@ -239,7 +239,7 @@
 
 .lake-info__groundbait-timer {
   padding: 0 12px;
-  font-size: 0.75rem;
+  font-size: max(0.75rem, 11px);
   font-weight: 700;
   color: #fff;
   flex: 1;
@@ -254,7 +254,7 @@
 @media (max-width: 1080px) {
   .lake-info__groundbait-timer {
     padding: 0 6px;
-    font-size: 0.7rem;
+    font-size: max(0.7rem, 11px);
   }
 }
 

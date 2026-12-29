@@ -1,10 +1,13 @@
 export type ScreenType =
   'mainMenu' | 'lakeSelect' | 'game' | 'shop' | 'inventory' | 'gear';
 
+export type ToastType =
+  'success' | 'info' | 'error' | 'warning' | 'achievement' | 'quest';
+
 export interface IToast {
   id: string;
   message: string;
-  type: 'success' | 'info' | 'error' | 'warning' | 'achievement' | 'quest';
+  type: ToastType;
   duration?: number;
   imageUrl?: string;
 }

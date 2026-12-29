@@ -43,7 +43,6 @@ interface IReelingUpdateParams {
   activeBaitId: string;
   lakeId: string;
   lakeName: string;
-  trashChance: number;
   waterBoundaryY: number;
   getDepthAt: (x: number, y: number) => number;
   isPositionAllowed?: (x: number, y: number) => boolean;
@@ -139,22 +138,21 @@ export function updateReelingPhase(
   );
 
   const wearMulti = 1.0 + tension.value * GEAR_WEAR.tensionWearMultiplier;
-  const dtSec = deltaTime;
   let accumRodWear =
-    params.accumRodWear + dtSec * GEAR_WEAR.rodWearPerSecond * wearMulti;
+    params.accumRodWear + deltaTime * GEAR_WEAR.rodWearPerSecond * wearMulti;
   let accumReelWear =
     params.accumReelWear +
-    dtSec *
+    deltaTime *
       (playerReeling ? GEAR_WEAR.reelWearReeling : GEAR_WEAR.reelWearIdle) *
       wearMulti;
 
-  if (
-    accumRodWear >= GEAR_WEAR.wearFlushThreshold ||
-    accumReelWear >= GEAR_WEAR.wearFlushThreshold
-  ) {
+  const flushWear = () => {
     callbacks.onGearDamaged?.(accumRodWear, accumReelWear);
     accumRodWear = 0;
     accumReelWear = 0;
+  };
+  if (Math.max(accumRodWear, accumReelWear) >= GEAR_WEAR.wearFlushThreshold) {
+    flushWear();
   }
 
   const finish = (
@@ -171,11 +169,7 @@ export function updateReelingPhase(
   });
 
   if (tension.isBroken) {
-    if (accumRodWear > 0 || accumReelWear > 0) {
-      callbacks.onGearDamaged?.(accumRodWear, accumReelWear);
-      accumRodWear = 0;
-      accumReelWear = 0;
-    }
+    if (accumRodWear > 0 || accumReelWear > 0) flushWear();
 
     if (tension.brokenGearType === 'rod' || tension.brokenGearType === 'reel') {
       callbacks.onGearBroke(tension.brokenGearType);
@@ -216,17 +210,15 @@ export function updateReelingPhase(
     H - hookY <= Math.max(10 * scale, REELING_PHYSICS.shoreBoundaryPx);
 
   if (isAtShore && playerReeling && !isRunning && !isImmovable(load)) {
-    const result = generateCatch(
-      hookedFish.config,
-      hookedFish.weight,
-      activeBaitId,
-      rig,
-      lakeId,
-      lakeName,
-      hookedFish.isTrash,
+    return finish(
+      'caught',
+      generateCatch(hookedFish, {
+        baitUsed: activeBaitId,
+        method: rig,
+        lakeId,
+        lakeName,
+      }),
     );
-
-    return finish('caught', result);
   }
 
   return finish(null);

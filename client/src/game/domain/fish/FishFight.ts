@@ -1,5 +1,7 @@
 import type { IFightStyle, IFishSpeciesConfig, IRigFeel } from '@/common/types';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import { mix } from '@/game/utils/MathUtils';
 import { randomIn } from '@/game/utils/random';
 
@@ -37,8 +39,6 @@ interface IFightParams {
   isTrash: boolean;
   deltaTime: number;
 }
-
-const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
 
 const approach = (value: number, target: number, step: number): number =>
   value < target

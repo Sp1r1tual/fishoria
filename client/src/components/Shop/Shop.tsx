@@ -147,8 +147,6 @@ export function Shop() {
                       ? favoriteRigs[gear.type]
                       : 'all'
                   }
-                  styles={styles}
-                  t={t}
                 />
               )}
             </CabinWall>
@@ -157,16 +155,8 @@ export function Shop() {
       </ScreenContainer>
 
       <ConfirmChoiceModal
-        isOpen={modal.isOpen}
-        title={modal.title}
-        message={modal.message}
-        icon={modal.icon}
-        price={modal.price}
-        refusal={modal.refusal}
+        {...modal}
         coinIcon={coinIcon}
-        confirmLabel={modal.confirmLabel}
-        cancelLabel={modal.cancelLabel}
-        onConfirm={modal.onConfirm}
         onCancel={closeModal}
       />
     </>

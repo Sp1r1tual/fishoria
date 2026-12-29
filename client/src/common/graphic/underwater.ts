@@ -1,5 +1,7 @@
 import { bendFish } from './fish-body';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import carp from '@/assets/fish/carp.webp';
 import catfish from '@/assets/fish/catfish.webp';
 import pike from '@/assets/fish/pike.webp';
@@ -374,7 +376,7 @@ export const createUnderwater = (canvas: HTMLCanvasElement) => {
       }
     }
 
-    const deep = Math.min(1, Math.max(0, (level - surface) / screen / 1.5));
+    const deep = clamp01((level - surface) / screen / 1.5);
     gl.uniform3f(
       bodyWater,
       0.05 - 0.025 * deep,

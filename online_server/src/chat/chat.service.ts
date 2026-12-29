@@ -23,6 +23,10 @@ const redisKeys = {
   readPointers: (userId: string) => `chat:user:${userId}:read_pointers`,
 };
 
+/** The Redis client parses some of the stored JSON by itself. */
+const parseStored = <T>(item: unknown): T =>
+  (typeof item === 'string' ? JSON.parse(item) : item) as T;
+
 @Injectable()
 export class ChatService implements OnModuleInit {
   private readonly logger = new Logger(ChatService.name);
@@ -147,9 +151,7 @@ export class ChatService implements OnModuleInit {
     );
 
     const users: IChatUser[] = raw
-      ? Object.values(raw).map((val) =>
-          typeof val === 'string' ? JSON.parse(val) : val,
-        )
+      ? Object.values(raw).map(parseStored<IChatUser>)
       : [];
 
     return { lakeId, onlineCount: users.length, users };
@@ -173,14 +175,10 @@ export class ChatService implements OnModuleInit {
       read('system'),
     ]);
 
-    const messages = (messagesRaw || []).map((item) =>
-      typeof item === 'string' ? JSON.parse(item) : item,
-    );
-    const events = (eventsRaw || []).map((item) =>
-      typeof item === 'string' ? JSON.parse(item) : item,
-    );
-
-    return { messages, events };
+    return {
+      messages: (messagesRaw || []).map(parseStored<IChatMessage>),
+      events: (eventsRaw || []).map(parseStored<IChatMessage>),
+    };
   }
 
   async getAllLakesOnlineCount(): Promise<Record<string, number>> {
@@ -256,7 +254,7 @@ export class ChatService implements OnModuleInit {
 
       let targetItem: string | null = null;
       for (const item of raw) {
-        const msg = typeof item === 'string' ? JSON.parse(item) : item;
+        const msg = parseStored<IChatMessage>(item);
         if (msg.id !== messageId) continue;
         if (isModerator || msg.userId === userId) {
           targetItem = typeof item === 'string' ? item : JSON.stringify(item);

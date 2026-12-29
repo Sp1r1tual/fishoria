@@ -3,12 +3,7 @@ import { useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
 
-import type {
-  GearTypeType,
-  IGearItemBase,
-  IOwnedGearItem,
-  IGearAction,
-} from '@/common/types';
+import type { GearTypeType, IGearItemBase, IGearAction } from '@/common/types';
 
 import { useClickSound } from '@/hooks/audio/useSoundEffect';
 
@@ -19,41 +14,11 @@ import {
   useRepairMutation,
   useDeleteMutation,
 } from '@/queries/inventory.queries';
-import { countBaits } from '@/common/utils/bait.util';
 import { getEquips } from '@/common/utils/gear.util';
+import { sortOwnedGear } from '@/common/utils/gear-lists.util';
 import { addToast } from '@/store/slices/uiSlice';
 
 import { InventoryService } from '@/services/inventory.service';
-import {
-  SHOP_RODS,
-  SHOP_REELS,
-  SHOP_LINES,
-  SHOP_HOOKS,
-  GROUNDBAITS,
-  BAITS,
-  SHOP_GADGETS,
-} from '@/common/configs/game';
-
-type StackedItemType = IGearItemBase & { count?: number };
-
-class Stacks {
-  private readonly counts: Record<string, number> = {};
-  private readonly uids: Record<string, string> = {};
-
-  add({ id, uid }: IGearItemBase, isEquipped: boolean): void {
-    this.counts[id] = (this.counts[id] ?? 0) + 1;
-    if (uid && (isEquipped || !this.uids[id])) this.uids[id] = uid;
-  }
-
-  toList(shop: readonly { id: string }[]): StackedItemType[] {
-    return Object.entries(this.counts).flatMap(([id, count]) => {
-      const base = shop.find((item) => item.id === id);
-      return base
-        ? [{ ...base, id, uid: this.uids[id], count } as StackedItemType]
-        : [];
-    });
-  }
-}
 
 interface IRepairModal {
   isOpen: boolean;
@@ -92,14 +57,8 @@ export function useGear() {
       }
     };
   }, [queryClient]);
-  const activeBait = player?.activeBait || 'worm';
-  const activeGroundbait = player?.activeGroundbait || 'none';
-  const { t } = useTranslation();
 
-  const { baitCounts, groundbaitCounts } = useMemo(
-    () => countBaits(player?.consumables),
-    [player?.consumables],
-  );
+  const { t } = useTranslation();
 
   const equipMutation = useEquipMutation();
   const repairMutation = useRepairMutation();
@@ -128,12 +87,10 @@ export function useGear() {
   );
 
   const handleEquip = useCallback(
-    (type: GearTypeType, _item: IGearItemBase, uid: string | null = null) => {
+    (type: GearTypeType, { id }: IGearItemBase, uid: string | null = null) => {
       if (phase !== 'idle') return;
-
       playClick();
-
-      if (player) equip(getEquips(player, type, _item.id, uid));
+      if (player) equip(getEquips(player, type, id, uid));
     },
     [player, phase, equip, playClick],
   );
@@ -191,201 +148,11 @@ export function useGear() {
     [navigate, bufferedEquips, equipMutation],
   );
 
-  const lists = useMemo(() => {
-    const defaultRes = {
-      rods: [] as IGearItemBase[],
-      reels: [] as IGearItemBase[],
-      lines: [] as StackedItemType[],
-      hooks: [] as StackedItemType[],
-      gadgets: [] as StackedItemType[],
-      repairable: [] as IGearItemBase[],
-      baits: [] as StackedItemType[],
-      groundbaits: [] as StackedItemType[],
-      hiddenHookCount: 0,
-      isSpinningRod: false,
-    };
-    if (!player) return defaultRes;
-
-    const equippedRod = player.gearItems.find(
-      (g: IOwnedGearItem) => g.uid === player.equippedRodUid,
-    );
-    const rodConfig = SHOP_RODS.find((r) => r.id === equippedRod?.itemId);
-    const isSpinningRod = rodConfig?.rodCategory === 'spinning';
-    const rodCategory = rodConfig?.rodCategory || 'float';
-
-    const categoryOrder: Record<string, number> = {
-      float: 0,
-      spinning: 1,
-      feeder: 2,
-    };
-    const rigOrder = categoryOrder;
-
-    const rods: IGearItemBase[] = [];
-    const reels: IGearItemBase[] = [];
-    const repairable: IGearItemBase[] = [];
-
-    const linesGrouped: StackedItemType[] = [];
-    const hooksGrouped: StackedItemType[] = [];
-
-    const lineStacks = new Stacks();
-    const hookStacks = new Stacks();
-
-    let repairKitCount = 0;
-    let repairKitUid = '';
-    const brokenRepairKits: IGearItemBase[] = [];
-    let hiddenHookCount = 0;
-
-    for (const inst of player.gearItems) {
-      if (inst.itemType === 'rod' || inst.itemType === 'reel') {
-        const { itemType } = inst;
-        const [shop, list] =
-          itemType === 'rod' ? [SHOP_RODS, rods] : [SHOP_REELS, reels];
-        const base = shop.find((item) => item.id === inst.itemId);
-
-        if (base) {
-          const item = { ...base, ...inst, id: inst.itemId } as IGearItemBase;
-          list.push(item);
-
-          if (item.condition !== undefined && item.condition < 100)
-            repairable.push({ ...item, itemType });
-        }
-      } else if (inst.itemType === 'line') {
-        const base = SHOP_LINES.find((r) => r.id === inst.itemId);
-        if (base) {
-          const item = { ...base, ...inst, id: inst.itemId } as IGearItemBase &
-            IOwnedGearItem;
-          const isEquipped = item.uid === player.equippedLineUid;
-          const currentMeters = item.meters ?? 0;
-          const totalLength = item.totalLength ?? 300;
-
-          if (item.meters === null || currentMeters >= totalLength) {
-            lineStacks.add(item, isEquipped);
-          } else {
-            linesGrouped.push(item);
-          }
-        }
-      } else if (inst.itemType === 'hook') {
-        const base = SHOP_HOOKS.find((h) => h.id === inst.itemId);
-
-        if (base) {
-          if (
-            !base.rigType ||
-            (rodCategory === 'spinning'
-              ? base.rigType === 'spinning'
-              : base.rigType !== 'spinning')
-          ) {
-            const item = {
-              ...base,
-              ...inst,
-              id: inst.itemId,
-            } as IGearItemBase & IOwnedGearItem;
-            const isEquipped = item.uid === player.equippedHookUid;
-            const currentCondition = item.condition ?? 100;
-
-            if (item.condition === null || currentCondition >= 100) {
-              hookStacks.add(item, isEquipped);
-            } else {
-              hooksGrouped.push(item);
-            }
-          } else {
-            hiddenHookCount++;
-          }
-        }
-      } else if (inst.itemId === 'repair_kit') {
-        const base = SHOP_GADGETS.find((i) => i.id === 'repair_kit');
-        if (base) {
-          const item = {
-            ...base,
-            uid: inst.uid,
-            id: inst.itemId,
-            condition: inst.condition,
-          } as IGearItemBase;
-
-          if (item.condition === null || (item.condition ?? 100) >= 100) {
-            repairKitCount++;
-            if (!repairKitUid && item.uid) repairKitUid = item.uid;
-          } else {
-            brokenRepairKits.push(item);
-          }
-        }
-      }
-    }
-
-    linesGrouped.push(...lineStacks.toList(SHOP_LINES));
-    hooksGrouped.push(...hookStacks.toList(SHOP_HOOKS));
-
-    const gadgets = [...brokenRepairKits] as StackedItemType[];
-    if (repairKitCount > 0) {
-      const base = SHOP_GADGETS.find((i) => i.id === 'repair_kit');
-
-      if (base) {
-        gadgets.push({
-          ...base,
-          id: 'repair_kit',
-          uid: repairKitUid,
-          count: repairKitCount,
-          condition: 100,
-        } as IGearItemBase);
-      }
-    }
-
-    const echoSounder = SHOP_GADGETS.find(({ id }) => id === 'echo_sounder');
-    if (player.hasEchoSounder && echoSounder) gadgets.push({ ...echoSounder });
-
-    const sortPrice = (a: IGearItemBase, b: IGearItemBase) =>
-      (a.price ?? 0) - (b.price ?? 0);
-
-    rods.sort((a, b) => {
-      const orderA = a.rodCategory ? categoryOrder[a.rodCategory] : 99;
-      const orderB = b.rodCategory ? categoryOrder[b.rodCategory] : 99;
-      if (orderA !== orderB) return orderA - orderB;
-      return sortPrice(a, b);
-    });
-
-    reels.sort(sortPrice);
-    linesGrouped.sort(sortPrice);
-    hooksGrouped.sort((a, b) => {
-      const orderA = a.rigType ? rigOrder[a.rigType] : 99;
-      const orderB = b.rigType ? rigOrder[b.rigType] : 99;
-      if (orderA !== orderB) return orderA - orderB;
-      return sortPrice(a, b);
-    });
-
-    const baits = Object.keys(BAITS)
-      .filter((id) => {
-        const isLure = id.startsWith('lure_');
-        return (baitCounts[id] ?? 0) > 0 && (isSpinningRod ? isLure : !isLure);
-      })
-      .map((id) => ({ ...BAITS[id], id, count: baitCounts[id] ?? 0 }));
-
-    const groundbaits = Object.keys(GROUNDBAITS)
-      .filter((id) => (groundbaitCounts[id] ?? 0) > 0 || id === 'none')
-      .map((id) => ({
-        ...GROUNDBAITS[id as keyof typeof GROUNDBAITS],
-        id,
-        count: groundbaitCounts[id] ?? 0,
-      }));
-
-    return {
-      rods,
-      reels,
-      lines: linesGrouped,
-      hooks: hooksGrouped,
-      gadgets,
-      repairable,
-      baits,
-      groundbaits,
-      hiddenHookCount,
-      isSpinningRod,
-    };
-  }, [player, baitCounts, groundbaitCounts]);
+  const lists = useMemo(() => player && sortOwnedGear(player), [player]);
 
   return {
-    t,
-    isLoading: !player,
     player,
-    activeBait,
-    activeGroundbait,
+    lists,
     itemToDelete,
     setItemToDelete,
     repairModal,
@@ -395,25 +162,5 @@ export function useGear() {
     handleRepair,
     isRepairing: repairMutation.isPending,
     handleBack,
-    getRodInstances: () => lists.rods,
-    getReelInstances: () => lists.reels,
-    getLineInstances: () => lists.lines,
-    getHookInstances: () => lists.hooks,
-    getGadgetInstances: () => lists.gadgets,
-    getOwnedBaits: () => lists.baits,
-    getOwnedGroundbaits: () => lists.groundbaits,
-    getRepairableItems: () => lists.repairable,
-    hiddenHookCount: lists.hiddenHookCount,
-    isSpinningRod: lists.isSpinningRod,
-    /** The least worn one: it mends the most. */
-    repairKitUid: lists.gadgets
-      .filter(({ id }) => id === 'repair_kit')
-      .reduce<StackedItemType | null>(
-        (best, kit) =>
-          best && (best.condition ?? 100) >= (kit.condition ?? 100)
-            ? best
-            : kit,
-        null,
-      )?.uid,
   };
 }

@@ -7,7 +7,6 @@ import type {
   GearItemType,
   GearTypeType,
   IModalConfig,
-  IOwnedGearItem,
   IPlayerProfile,
 } from '@/common/types';
 
@@ -31,9 +30,7 @@ import { useBuyMutation } from '@/queries/shop.queries';
 /** Smaller purchases are made at once, without a question. */
 const CONFIRM_FROM = 100;
 
-const UNIQUE_GADGET_IDS = ['echo_sounder'] as const;
-const isUniqueGadget = (id: string) =>
-  UNIQUE_GADGET_IDS.includes(id as (typeof UNIQUE_GADGET_IDS)[number]);
+const ECHO_SOUNDER = 'echo_sounder';
 
 interface IOffer extends IBuyItemPayload {
   title: string;
@@ -45,7 +42,7 @@ interface IOffer extends IBuyItemPayload {
 
 export function useShop() {
   const dispatch = useAppDispatch();
-  const { data: player, isLoading } = usePlayerQuery();
+  const { data: player } = usePlayerQuery();
   const buyMutation = useBuyMutation();
   const equipMutation = useEquipMutation();
   const { onPurchase } = useGameAudio(false);
@@ -80,12 +77,6 @@ export function useShop() {
     onConfirm: () => {},
   });
 
-  const notifySuccess = (message: string) =>
-    dispatch(addToast({ message, type: 'success' }));
-
-  const notifyError = (message: string) =>
-    dispatch(addToast({ message, type: 'error' }));
-
   const closeModal = () => setModal((p) => ({ ...p, isOpen: false }));
 
   const setQty = (id: string, qty: number) =>
@@ -98,13 +89,8 @@ export function useShop() {
       if (type === 'groundbait') return groundbaitCounts[id] ?? 0;
 
       if (type === 'gadget') {
-        if (id === 'echo_sounder') return player.hasEchoSounder ? 1 : 0;
-        if (id === 'repair_kit') {
-          return player.gearItems.filter(
-            (g: IOwnedGearItem) => g.itemId === 'repair_kit',
-          ).length;
-        }
-        return 0;
+        if (id === ECHO_SOUNDER) return player.hasEchoSounder ? 1 : 0;
+        return player.gearItems.filter(({ itemId }) => itemId === id).length;
       }
       return gearCounts[`${type}_${id}`] ?? 0;
     },
@@ -120,7 +106,7 @@ export function useShop() {
 
   /** The server gives the echo sounder and the free things only once. */
   const isOwnedOnce = ({ id, price }: GearItemType | IGadgetConfig) =>
-    isUniqueGadget(id)
+    id === ECHO_SOUNDER
       ? !!player?.hasEchoSounder
       : price === 0 &&
         !!player?.gearItems.some((g) => g.itemId === id && !g.isBroken);
@@ -178,7 +164,12 @@ export function useShop() {
       });
       onPurchase();
       if (profile && offerToTake(profile, knownUids, item)) return;
-      notifySuccess(t('shop.boughtSuccess', { qty: quantity, name }));
+      dispatch(
+        addToast({
+          type: 'success',
+          message: t('shop.boughtSuccess', { qty: quantity, name }),
+        }),
+      );
     } catch (error) {
       // The toast with the reason comes from the request itself.
       console.error('Failed to buy', error);
@@ -245,16 +236,14 @@ export function useShop() {
     });
 
   const handleBuyGadget = (item: IGadgetConfig) => {
-    if (isUniqueGadget(item.id) && getOwnedCount('gadget', item.id) > 0) {
-      notifyError(t('shop.alreadyOwned'));
+    if (item.id === ECHO_SOUNDER && player?.hasEchoSounder) {
+      dispatch(addToast({ type: 'error', message: t('shop.alreadyOwned') }));
       return;
     }
     handleBuyGear(item.id === 'repair_kit' ? 'repair_kit' : 'gadget', item);
   };
 
   return {
-    player,
-    isLoading,
     money,
     baitCounts,
     groundbaitCounts,

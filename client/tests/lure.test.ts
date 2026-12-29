@@ -236,7 +236,6 @@ describe('a strike at the lure', () => {
       splashEffect: { spawn: vi.fn() },
       bgRenderer: { addWave: vi.fn() },
       syncEnvironmentDepth: vi.fn(),
-      deltaTime: 0.1,
       phase: 'waiting',
       currentLureDepthM: 1.5,
     });
@@ -244,7 +243,7 @@ describe('a strike at the lure', () => {
       hookedFish: Fish | null;
       activeFollower: LureFollower | null;
       strikeLure(fish: Fish, width: number): void;
-      updateBitePhase(): void;
+      updateBitePhase(deltaTime: number): void;
     };
     const strike = (isTrash = false) => {
       const fish = new Fish(FISH_SPECIES.pike, 400, 400);
@@ -255,7 +254,7 @@ describe('a strike at the lure', () => {
     };
     const wait = (sec: number) => {
       for (let i = 0; i < sec * 10 && scene.getPhase() === 'bite'; i++) {
-        inside.updateBitePhase();
+        inside.updateBitePhase(0.1);
       }
     };
     return { scene, inside, callbacks, strike, wait };

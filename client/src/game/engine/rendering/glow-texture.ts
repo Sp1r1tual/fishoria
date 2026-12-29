@@ -1,4 +1,6 @@
-import { BufferImageSource, Texture } from 'pixi.js';
+import type { Texture } from 'pixi.js';
+
+import { createPixelTexture } from './pixel-texture';
 
 const SIZE = 64;
 
@@ -24,13 +26,5 @@ export function createGlowTexture([red, green, blue]: readonly [
       });
     }
   }
-  return new Texture({
-    source: new BufferImageSource({
-      resource: pixels,
-      width: SIZE,
-      height: SIZE,
-      format: 'rgba8unorm',
-      alphaMode: 'premultiplied-alpha',
-    }),
-  });
+  return createPixelTexture(pixels, SIZE);
 }

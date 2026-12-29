@@ -150,20 +150,27 @@
 
 .size-sm {
   padding: 6px 12px;
-  font-size: 0.68rem;
+  font-size: max(0.78rem, 12px);
   min-height: 32px;
 }
 
 .size-md {
   padding: 10px 20px;
-  font-size: 0.75rem;
+  font-size: max(0.78rem, 12px);
   min-height: 44px;
 }
 
 @media (max-width: 480px) {
   .size-md {
     padding: 8px 12px;
-    font-size: 0.7rem;
+    font-size: max(0.75rem, 12px);
+  }
+}
+
+@media (max-width: 340px) {
+  .size-md {
+    padding-inline: 6px;
+    letter-spacing: 0.02em;
   }
 }
 
@@ -344,6 +351,7 @@
   }
 
   .tile-style .label {
+    font-size: 0.7rem;
     letter-spacing: 0.02em;
   }
 
@@ -354,6 +362,10 @@
 }
 
 @media (max-width: 380px) {
+  .size-lg {
+    padding: 14px 12px;
+  }
+
   .tile-style {
     flex-direction: column;
     justify-content: center;
@@ -365,7 +377,10 @@
   .tile-style .label {
     flex: none;
     width: 100%;
-    font-size: 0.65rem;
+    margin: 0;
+    padding: 0;
+    font-size: min(12px, 3.4vw);
+    letter-spacing: 0;
   }
 
   .tile-style .icon {
@@ -385,20 +400,9 @@
   }
 }
 
-.mobile-only {
-  display: inline-flex;
-}
-
-.desktop-only {
-  display: none;
-}
-
 @media (min-width: 680px) {
   .mobile-only {
     display: none;
-  }
-  .desktop-only {
-    display: inline-flex;
   }
 }
 
@@ -428,7 +432,7 @@
 @media (max-height: 480px) {
   .size-md {
     padding: 6px 12px;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
     min-height: 36px;
   }
 

@@ -159,7 +159,7 @@
     font-size: 0.95rem;
   }
   .description {
-    font-size: 0.75rem;
+    font-size: max(0.75rem, 11px);
   }
 }
 

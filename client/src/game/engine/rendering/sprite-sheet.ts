@@ -1,5 +1,7 @@
 import { Rectangle, Texture } from 'pixi.js';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 type RgbType = [number, number, number];
 
 const toRgb = (color: number): RgbType => [
@@ -35,12 +37,12 @@ export const mixPaint = (
 };
 
 export const smoothstep = (from: number, to: number, x: number): number => {
-  const t = Math.max(0, Math.min(1, (x - from) / (to - from)));
+  const t = clamp01((x - from) / (to - from));
   return t * t * (3 - 2 * t);
 };
 
 export const sample = (points: readonly number[], t: number): number => {
-  const at = Math.max(0, Math.min(1, t)) * (points.length - 1);
+  const at = clamp01(t) * (points.length - 1);
   const i = Math.min(points.length - 2, Math.floor(at));
   return points[i] + (points[i + 1] - points[i]) * (at - i);
 };

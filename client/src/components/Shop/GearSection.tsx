@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 import type {
   GearItemType,
@@ -15,6 +15,8 @@ import { Cabinet } from '../UI/Cabinet/Cabinet';
 import { ItemCard, ItemGrid } from '../UI/ItemCard/ItemCard';
 import { GearFilter, type GearFilterType } from '../UI/GearFilter/GearFilter';
 
+import styles from './Shop.module.css';
+
 interface IGearSectionProps {
   title: string;
   items: GearItemType[];
@@ -24,8 +26,6 @@ interface IGearSectionProps {
   ownedCountFn: (type: GearTypeType, id: string) => number;
   isOwnedOnce: (item: GearItemType) => boolean;
   defaultFilter: GearFilterType;
-  styles: Record<string, string>;
-  t: TFunction;
 }
 
 export function GearSection({
@@ -37,9 +37,8 @@ export function GearSection({
   ownedCountFn,
   isOwnedOnce,
   defaultFilter,
-  styles,
-  t,
 }: IGearSectionProps) {
+  const { t } = useTranslation();
   const formatNumber = useFormatNumber();
   const [filter, setFilter] = useState(defaultFilter);
 

@@ -149,6 +149,7 @@
     "allLakes": "All Lakes",
     "favoredBaits": "Favored Baits",
     "favoredMix": "Favored Groundbait",
+    "weightRange": "Weight Range",
     "fight": "On the hook",
     "fights": {
       "dasher": "short sharp dashes one after another",
@@ -1168,10 +1169,6 @@
     "tension": {
       "title": "Tension too high!",
       "msg": "The fish weighed {{weight}} kg, and the tackle holds up to {{limit}} kg. Its weakest part is “{{item}}”. Such a fish needs a stronger one."
-    },
-    "bite": {
-      "title": "Fish bit off the bait!",
-      "msg": "The predator was too toothy."
     },
     "escape": {
       "title": "Fish got away!",

@@ -12,15 +12,18 @@ The Achievements module provides a system of in-game achievements that are autom
 
 ## 🛠 Technical Details
 
-### 1. Check on Catch (`checkAndAssignCatchAchievements`)
+### 1. Awarding (`AchievementEntity.award`)
 
-Every time a player catches a fish, `AchievementEntity` evaluates the conditions. Examples of system codes:
+`GameEntity` decides which achievement is due and awards it by its code, inside the transaction of the catch or of the breakage.
 
-- `sportsman_fisher`: Awarded for catching a trophy fish. A fish is considered a trophy if `sizeRank === 'trophy'` or its weight exceeds 75% of the species' maximum weight (`maxWeight`).
+After a catch:
 
-### 2. Check on Break (`checkAndAssignRecklessAchievement`)
+- `sportsman_fisher`: a trophy fish. The server decides it by the weight of the fish (`TROPHY_WEIGHT_RATIO`).
+- `on_the_edge`: a fish heavier than the tackle holds.
 
-When a gear breakage event occurs (rod, reel, line, or hook), the system checks for the `reckless` achievement and awards it if the player hasn't received it yet.
+### 2. Breakage
+
+- `reckless`: a broken rod or reel, a torn line or a lost hook.
 
 ### 3. Duplicate Protection
 
@@ -57,6 +60,6 @@ Achievements are also returned as part of the player profile via `GET /player/pr
 
 ## 💡 Developer Tip
 
-All achievements are identified by a unique `code` (e.g., `sportsman_fisher`, `reckless`). When adding a new achievement to the database, make sure the code in the seeder (`seeders/achievements.ts`) matches the code you are checking in `AchievementEntity`.
+All achievements are identified by a unique `code` (e.g., `sportsman_fisher`, `reckless`). When adding a new achievement to the database, make sure the code in the seeder (`seeders/achievements.ts`) matches the one passed to `AchievementEntity.award`.
 
 Achievements do not grant in-game benefits (XP or currency) unless this is explicitly defined in the transaction logic.

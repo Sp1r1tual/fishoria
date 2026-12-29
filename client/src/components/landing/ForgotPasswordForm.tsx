@@ -2,12 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 
 import { useForgotPasswordMutation } from '@/queries/auth.queries';
-import { getAuthErrorText } from '@/common/utils/auth-error.util';
 import { emailRules } from '@/common/utils/auth-rules.util';
 
-import { AuthField } from './AuthField';
 import { AuthForm } from './AuthForm';
-import { AuthNotice } from './AuthNotice';
+import { EmailField } from './EmailField';
+import { RequestError } from './RequestError';
 
 import styles from './AuthForm.module.css';
 
@@ -44,18 +43,9 @@ export const ForgotPasswordForm = ({
     >
       <p className={styles.text}>{t('landing.forgotPassword.subtitle')}</p>
 
-      {error && (
-        <AuthNotice type="error">{getAuthErrorText(t, error)}</AuthNotice>
-      )}
+      <RequestError error={error} />
 
-      <AuthField
-        label={t('landing.login.email')}
-        error={errors.email}
-        type="email"
-        autoComplete="username"
-        placeholder="mail@example.com"
-        {...register('email', emailRules)}
-      />
+      <EmailField field={register('email', emailRules)} error={errors.email} />
     </AuthForm>
   );
 };

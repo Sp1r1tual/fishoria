@@ -93,7 +93,7 @@ describe('the fish guide', () => {
     renderApp(<Guide />, {
       player: { lakeStats: [createStats(2), createStats(4.5)] } as never,
     });
-    expect(getPage('pike')).toContain('4.50');
+    expect(getPage('pike')).toContain('4,50');
     expect(getPage('perch')).toContain(uk.statistics.notCaught);
   });
 });

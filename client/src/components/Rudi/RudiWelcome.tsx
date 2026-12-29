@@ -32,7 +32,7 @@ export function RudiWelcome({ onStart, onSkip }: IRudiWelcomeProps) {
         <div className={styles.cat}>
           <RudiPortrait mood="calm" />
         </div>
-        <div className={styles.words}>
+        <div>
           <h2 id={titleId} className={styles.title}>
             {t('rudi.welcome.title')}
           </h2>

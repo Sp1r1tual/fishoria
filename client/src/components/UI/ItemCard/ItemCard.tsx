@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { GearTypeType, IGearItemDisplay } from '@/common/types';
+import { formatDecimal } from '@/common/utils/number.util';
 
 import { WoodenTag } from '../Cabin/Cabin';
 import { ItemIcon } from '../ItemIcon/ItemIcon';
@@ -73,9 +74,12 @@ export function ItemCard({
   const rows = [
     stats.maxWeight !== undefined && [
       t('gear.stats.maxWeight'),
-      `${stats.maxWeight} ${t('units.kg')}`,
+      `${formatDecimal(stats.maxWeight)} ${t('units.kg')}`,
     ],
-    stats.speed !== undefined && [t('gear.stats.speed'), `×${stats.speed}`],
+    stats.speed !== undefined && [
+      t('gear.stats.speed'),
+      `×${formatDecimal(stats.speed)}`,
+    ],
     stats.quality !== undefined && [
       t('gear.stats.quality'),
       `${Math.round(stats.quality * 100)}%`,

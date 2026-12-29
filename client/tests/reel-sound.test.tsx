@@ -83,9 +83,9 @@ describe('the reel in a fight', () => {
 
   it('gives way to a fish that takes line', () => {
     start('reeling');
-    audio.onTensionChange(0.9, false, false, 0, true);
+    audio.onTensionChange(0.9, true);
     vi.advanceTimersByTime(100);
-    audio.onTensionChange(0.9, false, false, 0, true);
+    audio.onTensionChange(0.9, true);
     expect(levelOf('unwinding')).toBeGreaterThan(levelOf('winding'));
   });
 });

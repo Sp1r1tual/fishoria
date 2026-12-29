@@ -1,7 +1,7 @@
 .legend {
   padding: 7px 11px 8px 9px;
   color: #fff;
-  font-size: 0.72rem;
+  font-size: max(0.72rem, 11px);
   font-variant-numeric: tabular-nums;
   background: rgba(13, 21, 40, 0.86);
   border: 1px solid var(--panel-border);
@@ -47,7 +47,7 @@
 
 @media (max-height: 480px) {
   .legend {
-    font-size: 0.66rem;
+    font-size: max(0.66rem, 11px);
   }
 
   .color {

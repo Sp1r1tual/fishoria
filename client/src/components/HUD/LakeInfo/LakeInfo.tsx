@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState } from 'react';
 
 import type { GroundbaitTypeType, IThrownGroundbait } from '@/common/types';
 
@@ -7,6 +7,7 @@ import { GameClock } from '@/components/UI/GameClock/GameClock';
 import { ItemIcon } from '@/components/UI/ItemIcon/ItemIcon';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
+import { useClockTick } from '@/hooks/ui/useClockTick';
 import { setThrownGroundbait } from '@/store/slices/gameSlice';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useConsumeMutation } from '@/queries/inventory.queries';
@@ -14,7 +15,6 @@ import { WeatherForecastModal } from '@/components/UI/modals/WeatherForecastModa
 import { WeatherStatus } from '@/components/UI/WeatherStatus/WeatherStatus';
 
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
-import { GameEvents } from '@/game/engine/GameEvents';
 import { TimeManager } from '@/game/managers/TimeManager';
 
 import { GROUNDBAITS, GROUNDBAIT_DURATION_HOURS } from '@/common/configs/game';
@@ -63,27 +63,10 @@ export function LakeInfo({ sceneRef }: ILakeInfoProps) {
 
   const timerRef = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    if (expiresAt === null) return;
-
-    const update = () => {
-      if (timerRef.current) {
-        timerRef.current.innerText = TimeManager.formatTimeRemaining(
-          expiresAt,
-          t,
-        );
-      }
-    };
-
-    update();
-    const interval = setInterval(update, 1000);
-    const unbind = GameEvents.on('timeUpdate', update);
-
-    return () => {
-      clearInterval(interval);
-      unbind();
-    };
-  }, [expiresAt, t]);
+  useClockTick(() => {
+    if (!timerRef.current || expiresAt === null) return;
+    timerRef.current.innerText = TimeManager.formatTimeRemaining(expiresAt, t);
+  }, expiresAt !== null);
 
   const renderGroundbaitStatus = () => {
     if (!thrownHere && portionsLeft <= 0) return null;

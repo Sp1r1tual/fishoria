@@ -1,10 +1,14 @@
-import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 
 import type { IGearItemBase } from '@/common/types';
 
 import { ProgressBar } from '../UI/ProgressBar/ProgressBar';
 import { UniversalModal } from '@/components/UI/modals/UniversalModal/UniversalModal';
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
+
+import { getConditionColor } from './condition-color';
+
+import styles from './Gear.module.css';
 
 interface IRepairModalProps {
   repairableItems: IGearItemBase[];
@@ -16,8 +20,6 @@ interface IRepairModalProps {
   ) => void;
   isRepairing: boolean;
   onClose: () => void;
-  styles: Record<string, string>;
-  t: TFunction;
 }
 
 export function RepairModal({
@@ -26,11 +28,8 @@ export function RepairModal({
   onRepair,
   isRepairing,
   onClose,
-  styles,
-  t,
 }: IRepairModalProps) {
-  const conditionColor = (val: number) =>
-    val < 20 ? '#f87171' : val < 50 ? '#fbbf24' : '#4ade80';
+  const { t } = useTranslation();
 
   return (
     <UniversalModal
@@ -51,7 +50,6 @@ export function RepairModal({
         ) : (
           repairableItems.map((item) => {
             const condVal = Math.floor(item.condition ?? 0);
-            const color = conditionColor(condVal);
             return (
               <button
                 key={item.uid}
@@ -81,7 +79,7 @@ export function RepairModal({
                   <ProgressBar
                     value={condVal}
                     max={100}
-                    color={color}
+                    color={getConditionColor(condVal)}
                     className={styles['gear__condition-bar']}
                   />
                 </span>

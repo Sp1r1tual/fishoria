@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createZodDto } from 'nestjs-zod';
 
-export const MarkReadSchema = z.object({
+const MarkReadSchema = z.object({
   lakeId: z
     .string()
     .min(1)

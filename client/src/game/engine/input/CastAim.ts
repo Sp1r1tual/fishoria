@@ -1,5 +1,7 @@
 import { Graphics, type Container } from 'pixi.js';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import type { ILakeConfig } from '@/common/types';
 
 import { validateCast } from '@/game/domain/mechanics/CastingSystem';
@@ -82,10 +84,7 @@ export class CastAim {
 
     const { gfx } = this;
     const step = dt / FADE_SEC;
-    gfx.alpha = Math.max(
-      0,
-      Math.min(1, gfx.alpha + (this.isUsed && isIdle ? step : -step)),
-    );
+    gfx.alpha = clamp01(gfx.alpha + (this.isUsed && isIdle ? step : -step));
     gfx.visible = gfx.alpha > 0;
     if (!gfx.visible) return;
 

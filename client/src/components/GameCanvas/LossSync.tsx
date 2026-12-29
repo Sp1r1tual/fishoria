@@ -9,7 +9,6 @@ import { InfoPopup } from '@/components/UI/InfoPopup/InfoPopup';
 import { clearLossEvent } from '@/store/slices/gameSlice';
 
 import tensionIcon from '@/assets/ui/tension_event.webp';
-import biteIcon from '@/assets/ui/bite_event.webp';
 import escapeIcon from '@/assets/ui/escape_event.webp';
 import snagIcon from '@/assets/ui/snag_event.webp';
 
@@ -17,7 +16,6 @@ import styles from './LossSync.module.css';
 
 const LOSS_ICONS: Record<ILossEvent['reason'], string> = {
   tension: tensionIcon,
-  bite: biteIcon,
   escape: escapeIcon,
   strain: escapeIcon,
   heavy: escapeIcon,

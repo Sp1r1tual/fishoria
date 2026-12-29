@@ -1,37 +1,22 @@
-import type {
-  IFishSpeciesConfig,
-  CatchResultType,
-  RigTypeType,
-} from '@/common/types';
+import type { CatchResultType, IFishCatch } from '@/common/types';
 
 import { CATCH_RESULT } from '@/common/configs/game';
 
-export function generateCatch(
-  fish: IFishSpeciesConfig,
-  weight: number,
-  baitUsed: string,
-  method: RigTypeType,
-  lakeId: string,
-  lakeName: string,
-  isTrashOverride?: boolean,
-): CatchResultType {
-  const isTrash = isTrashOverride ?? false;
+import type { Fish } from '../fish/Fish';
 
+type CatchPlaceType = Pick<
+  IFishCatch,
+  'baitUsed' | 'method' | 'lakeId' | 'lakeName'
+>;
+
+export function generateCatch(
+  { config, weight, isTrash }: Pick<Fish, 'config' | 'weight' | 'isTrash'>,
+  place: CatchPlaceType,
+): CatchResultType {
   if (isTrash) {
-    const item =
-      CATCH_RESULT.trashItems[
-        Math.floor(Math.random() * CATCH_RESULT.trashItems.length)
-      ];
-    return {
-      type: 'trash',
-      name: item,
-      weight: 0,
-      length: 0,
-      baitUsed,
-      method,
-      lakeId,
-      lakeName,
-    };
+    const { trashItems } = CATCH_RESULT;
+    const name = trashItems[Math.floor(Math.random() * trashItems.length)];
+    return { type: 'trash', name, weight: 0, length: 0, ...place };
   }
 
   const length = Math.max(
@@ -39,15 +24,5 @@ export function generateCatch(
     weight * CATCH_RESULT.lengthPerKg +
       Math.random() * CATCH_RESULT.lengthJitter,
   );
-
-  return {
-    type: 'fish',
-    species: fish,
-    weight,
-    length,
-    baitUsed,
-    method,
-    lakeId,
-    lakeName,
-  };
+  return { type: 'fish', species: config, weight, length, ...place };
 }

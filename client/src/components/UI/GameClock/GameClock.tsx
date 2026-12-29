@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+
+import { useClockTick } from '@/hooks/ui/useClockTick';
 
 import { TimeManager } from '@/game/managers/TimeManager';
-import { GameEvents } from '@/game/engine/GameEvents';
 
 import clockIcon from '@/assets/ui/clock.svg';
 
@@ -18,24 +19,12 @@ export function GameClock({
 }: IGameClockProps) {
   const timeTextRef = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    const update = () => {
-      if (!timeTextRef.current) return;
-      timeTextRef.current.innerText = TimeManager.getTime('game')
-        .toISOString()
-        .slice(11, 16);
-    };
-
-    update();
-
-    const interval = setInterval(update, 1000);
-    const unbind = GameEvents.on('timeUpdate', update);
-
-    return () => {
-      clearInterval(interval);
-      unbind();
-    };
-  }, []);
+  useClockTick(() => {
+    if (!timeTextRef.current) return;
+    timeTextRef.current.innerText = TimeManager.getTime('game')
+      .toISOString()
+      .slice(11, 16);
+  });
 
   return (
     <div className={`${styles.clock} ${className}`}>

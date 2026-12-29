@@ -120,6 +120,6 @@
 
   .role {
     padding: 1px 10px;
-    font-size: 0.7rem;
+    font-size: max(0.7rem, 11px);
   }
 }

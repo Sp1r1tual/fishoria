@@ -266,7 +266,7 @@
   }
 
   .stat dt {
-    font-size: 0.7rem;
+    font-size: max(0.7rem, 11px);
   }
 
   .stat dd {
@@ -301,7 +301,7 @@
   }
 
   .story {
-    font-size: 0.76rem;
+    font-size: max(0.76rem, 11px);
   }
 }
 
@@ -312,7 +312,7 @@
   }
 
   .name {
-    font-size: 0.79rem;
+    font-size: max(0.79rem, 11px);
   }
 
   .worth {
@@ -321,7 +321,7 @@
   }
 
   .story {
-    font-size: 0.72rem;
+    font-size: max(0.72rem, 11px);
   }
 }
 
@@ -352,7 +352,7 @@
   }
 
   .stat dt {
-    font-size: 0.72rem;
+    font-size: max(0.72rem, 11px);
   }
 
   .stat dd {

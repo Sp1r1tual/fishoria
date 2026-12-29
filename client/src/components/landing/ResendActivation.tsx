@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
 import { useResendActivationMutation } from '@/queries/auth.queries';
-import { getAuthErrorText } from '@/common/utils/auth-error.util';
 
 import { AuthNotice } from './AuthNotice';
+import { RequestError } from './RequestError';
 
 import styles from './AuthForm.module.css';
 
@@ -21,9 +21,7 @@ export const ResendActivation = ({ email }: { email: string }) => {
 
   return (
     <>
-      {error && (
-        <AuthNotice type="error">{getAuthErrorText(t, error)}</AuthNotice>
-      )}
+      <RequestError error={error} />
       <button
         type="button"
         className={styles.link}

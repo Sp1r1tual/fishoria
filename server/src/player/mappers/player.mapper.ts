@@ -1,4 +1,14 @@
-import { IQuestCondition } from '../../quest/entities/quest.entity';
+import type { IQuestCondition } from '../../quest/entities/quest.entity';
+import { getConditionLabel } from '../../quest/utils/condition-label.util';
+
+/** In the language of the player, in English or in whatever there is. */
+const pickTranslation = <T extends { language?: string }>(
+  translations: T[],
+  language: string,
+): T | undefined =>
+  translations.find((t) => t.language === language) ||
+  translations.find((t) => t.language === 'en') ||
+  translations[0];
 
 interface IRawAchievement {
   id: string;
@@ -37,10 +47,7 @@ export const mapPlayerProfile = <
     ).map((pa) => {
       const achievement = pa.achievement || {};
       const translations = achievement.translations || [];
-      const translation =
-        translations.find((t) => t.language === userLang) ||
-        translations.find((t) => t.language === 'en') ||
-        translations[0];
+      const translation = pickTranslation(translations, userLang);
 
       return {
         ...pa,
@@ -59,29 +66,15 @@ export const mapPlayerProfile = <
     ).map((pq) => {
       const quest = pq.quest || ({} as IRawQuest);
       const translations = quest.translations || [];
-      const translation =
-        translations.find((t) => t.language === userLang) ||
-        translations.find((t) => t.language === 'en') ||
-        translations[0];
+      const translation = pickTranslation(translations, userLang);
 
       const title = translation?.title || 'Quest';
       const language = translation?.language || 'en';
 
       const rawConditions = (quest.conditions as IQuestCondition[]) || [];
-      const conditions = rawConditions.map((c) => {
-        if (!c) return c;
-
-        const labelObj =
-          c.label && typeof c.label === 'object'
-            ? (c.label as Record<string, string>)
-            : null;
-
-        const label = labelObj
-          ? labelObj[language] || labelObj['en'] || ''
-          : (c.label as string) || '';
-
-        return { ...c, label };
-      });
+      const conditions = rawConditions.map(
+        (c) => c && { ...c, label: getConditionLabel(c.label, language) },
+      );
 
       return {
         ...pq,

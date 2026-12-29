@@ -7,10 +7,15 @@ import {
 import { PlayerProfile, Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma/prisma.service';
+import { isLure } from '../../common/utils/lure.util';
 import { QuestEntity } from '../../quest/entities/quest.entity';
 import { AchievementEntity } from '../../achievements/entities/achievement.entity';
 import { PlayerEntity } from '../../player/entities/player.entity';
-import { FULL_PROFILE_INCLUDE } from '../../player/constants/player.constants';
+import { EQUIPPED_FIELDS } from '../../player/constants/player.constants';
+import {
+  findFullProfile,
+  lockProfile,
+} from '../../player/utils/profile-queries.util';
 import { CatchDto } from '../dto/catch.dto';
 import { BreakDto } from '../dto/break-gear.dto';
 
@@ -25,6 +30,18 @@ export type VerifiedCatch = Omit<
   reelDamage: number;
   tackleStrengthExceeded: boolean;
 };
+
+type EquippedGear = Pick<
+  PlayerProfile,
+  'id' | (typeof EQUIPPED_FIELDS)[keyof typeof EQUIPPED_FIELDS]
+>;
+
+/** A shorter line is thrown away. */
+const MIN_LINE_METERS = 10;
+
+const toNumbers = (json?: Prisma.JsonValue) => ({
+  ...(json as Record<string, number> | null | undefined),
+});
 
 /** Shorter than the quickest honest catch: about 3 s from cast to shore. */
 const CATCH_COOLDOWN_MS = 2000;
@@ -71,58 +88,20 @@ export class GameEntity {
     body: VerifiedCatch,
     xpGain: number,
   ) {
+    const profileId = profile.id;
+
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profile.id} FOR UPDATE`;
+      await lockProfile(tx, profileId);
 
       const cooldownStart = new Date(Date.now() - CATCH_COOLDOWN_MS);
-      const recent = await tx.fishCatch.findFirst({
-        where: { profileId: profile.id, caughtAt: { gte: cooldownStart } },
-        select: { id: true },
-      });
-      // Selling deletes the kept fish, so the catch itself may be gone. The
-      // lake statistics are written only by a catch and survive the sale.
-      const recentStat =
-        recent ??
-        (await tx.lakeStatistic.findFirst({
-          where: { profileId: profile.id, updatedAt: { gte: cooldownStart } },
-          select: { id: true },
-        }));
-
-      if (recentStat) {
-        throw new HttpException(
-          'game.errors.catchTooFast',
-          HttpStatus.TOO_MANY_REQUESTS,
-        );
-      }
-
-      if (body.baitUsed.startsWith('lure_')) {
-        const lure = await tx.gearItem.findFirst({
-          where: { profileId: profile.id, itemId: body.baitUsed },
-          select: { uid: true },
-        });
-        if (!lure) {
-          throw new BadRequestException('game.errors.invalidCatch');
-        }
-      } else {
-        const bait = await tx.consumableItem.findFirst({
-          where: {
-            profileId: profile.id,
-            itemId: body.baitUsed,
-            itemType: 'bait',
-            quantity: { gt: 0 },
-          },
-          select: { id: true },
-        });
-        if (!bait) {
-          throw new BadRequestException('game.errors.invalidCatch');
-        }
-      }
+      await this.refuseTooFastCatch(tx, profileId, cooldownStart);
+      await this.refuseCatchWithoutBait(tx, profileId, body.baitUsed);
 
       // Released fish and trash are only kept for the cooldown check above;
       // drop the older ones so the table does not grow forever.
       await tx.fishCatch.deleteMany({
         where: {
-          profileId: profile.id,
+          profileId,
           isReleased: true,
           caughtAt: { lt: cooldownStart },
         },
@@ -130,7 +109,7 @@ export class GameEntity {
 
       await tx.fishCatch.create({
         data: {
-          profileId: profile.id,
+          profileId,
           speciesId: body.speciesId,
           speciesName: body.speciesName,
           weight: body.weight,
@@ -143,347 +122,262 @@ export class GameEntity {
         },
       });
 
-      await this.questEntity.updateQuestProgress(tx, profile.id, {
+      await this.questEntity.updateQuestProgress(tx, profileId, {
         method: body.method,
         speciesId: body.speciesId,
         lakeId: body.lakeId,
       });
 
-      if (!body.baitUsed.startsWith('lure_')) {
-        await tx.consumableItem.updateMany({
-          where: {
-            profileId: profile.id,
-            itemId: body.baitUsed,
-            itemType: 'bait',
-            quantity: { gt: 0 },
-          },
-          data: { quantity: { decrement: 1 } },
-        });
+      if (!isLure(body.baitUsed)) {
+        await this.spendBait(tx, profileId, body.baitUsed);
       }
 
-      await this.playerEntity.addXp(tx, profile.id, xpGain);
+      await this.playerEntity.addXp(tx, profileId, xpGain);
 
       // Re-read under the lock: an equip may have landed since `profile` was read.
       const current = await tx.playerProfile.findUnique({
-        where: { id: profile.id },
-        select: { equippedRodUid: true, equippedReelUid: true },
+        where: { id: profileId },
       });
-      const equippedRodUid = current?.equippedRodUid ?? null;
-      const equippedReelUid = current?.equippedReelUid ?? null;
-
-      const rodDamage = body.rodDamage;
-      const reelDamage = body.reelDamage;
-
-      if (rodDamage > 0 && equippedRodUid) {
-        const rodItem = await tx.gearItem.findUnique({
-          where: { uid: equippedRodUid },
-        });
-
-        if (rodItem?.condition !== null && rodItem?.condition !== undefined) {
-          const newCondition = Math.max(0, rodItem.condition - rodDamage);
-
-          await tx.gearItem.update({
-            where: { uid: equippedRodUid },
-            data: { condition: newCondition, isBroken: newCondition === 0 },
-          });
-
-          if (newCondition === 0) {
-            await tx.playerProfile.update({
-              where: { id: profile.id },
-              data: { equippedRodUid: null },
-            });
-          }
-        }
+      if (current) {
+        await this.wearGear(tx, current, 'rod', body.rodDamage);
+        await this.wearGear(tx, current, 'reel', body.reelDamage);
       }
 
-      if (reelDamage > 0 && equippedReelUid) {
-        const reelItem = await tx.gearItem.findUnique({
-          where: { uid: equippedReelUid },
-        });
+      if (!body.isTrash) await this.addToLakeStatistic(tx, profileId, body);
 
-        if (reelItem?.condition !== null && reelItem?.condition !== undefined) {
-          const newCondition = Math.max(0, reelItem.condition - reelDamage);
-
-          await tx.gearItem.update({
-            where: { uid: equippedReelUid },
-            data: { condition: newCondition, isBroken: newCondition === 0 },
-          });
-
-          if (newCondition === 0) {
-            await tx.playerProfile.update({
-              where: { id: profile.id },
-              data: { equippedReelUid: null },
-            });
-          }
-        }
+      if (body.isTrophy) {
+        await this.achievementEntity.award(tx, profileId, 'sportsman_fisher');
       }
-
-      if (!body.isTrash) {
-        const existingStat = await tx.lakeStatistic.findUnique({
-          where: {
-            profileId_lakeId: { profileId: profile.id, lakeId: body.lakeId },
-          },
-        });
-
-        if (existingStat) {
-          const records =
-            (existingStat.records as Record<string, number>) || {};
-          const minWeights =
-            (existingStat.minWeights as Record<string, number>) || {};
-          const speciesCounts =
-            (existingStat.speciesCounts as Record<string, number>) || {};
-          const speciesWeights =
-            (existingStat.speciesWeights as Record<string, number>) || {};
-
-          records[body.speciesId] = Math.max(
-            records[body.speciesId] || 0,
-            body.weight,
-          );
-          minWeights[body.speciesId] =
-            minWeights[body.speciesId] !== undefined
-              ? Math.min(minWeights[body.speciesId], body.weight)
-              : body.weight;
-          speciesCounts[body.speciesId] =
-            (speciesCounts[body.speciesId] || 0) + 1;
-          speciesWeights[body.speciesId] =
-            (speciesWeights[body.speciesId] || 0) + body.weight;
-
-          await tx.lakeStatistic.update({
-            where: { id: existingStat.id },
-            data: {
-              totalCaught: existingStat.totalCaught + 1,
-              totalWeight: existingStat.totalWeight + body.weight,
-              records,
-              minWeights,
-              speciesCounts,
-              speciesWeights,
-            },
-          });
-        } else {
-          await tx.lakeStatistic.create({
-            data: {
-              profileId: profile.id,
-              lakeId: body.lakeId,
-              totalCaught: 1,
-              totalWeight: body.weight,
-              records: { [body.speciesId]: body.weight },
-              minWeights: { [body.speciesId]: body.weight },
-              speciesCounts: { [body.speciesId]: 1 },
-              speciesWeights: { [body.speciesId]: body.weight },
-            },
-          });
-        }
-      }
-
-      await this.achievementEntity.checkAndAssignCatchAchievements(
-        tx,
-        profile.id,
-        body.isTrophy,
-      );
-
       if (body.tackleStrengthExceeded) {
-        await this.achievementEntity.checkAndAssignOnTheEdgeAchievement(
-          tx,
-          profile.id,
-        );
+        await this.achievementEntity.award(tx, profileId, 'on_the_edge');
       }
     });
 
-    return await this.findProfileWithFullInclude(profile.id);
+    return findFullProfile(this.prisma, profileId);
   }
 
-  async executeBreakGearTx(profile: PlayerProfile, body: BreakDto) {
+  async executeBreakGearTx({ id: profileId }: PlayerProfile, body: BreakDto) {
+    const { type, baitId } = body;
+    const isRigLost = type === 'line' || type === 'hook';
+
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profile.id} FOR UPDATE`;
+      await lockProfile(tx, profileId);
 
-      const currentProfile = await tx.playerProfile.findUnique({
-        where: { id: profile.id },
+      const profile = await tx.playerProfile.findUnique({
+        where: { id: profileId },
       });
-      if (!currentProfile) return;
+      if (!profile) return;
 
-      const rodDamage = body.rodDamage ?? 0;
-      const reelDamage = body.reelDamage ?? 0;
-
-      if (
-        rodDamage > 0 &&
-        currentProfile.equippedRodUid &&
-        body.type !== 'rod'
-      ) {
-        const rodItem = await tx.gearItem.findUnique({
-          where: { uid: currentProfile.equippedRodUid },
-        });
-
-        if (rodItem?.condition !== null && rodItem?.condition !== undefined) {
-          const newCondition = Math.max(0, rodItem.condition - rodDamage);
-
-          await tx.gearItem.update({
-            where: { uid: currentProfile.equippedRodUid },
-            data: { condition: newCondition, isBroken: newCondition === 0 },
-          });
-
-          if (newCondition === 0) {
-            await tx.playerProfile.update({
-              where: { id: profile.id },
-              data: { equippedRodUid: null },
-            });
-
-            currentProfile.equippedRodUid = null;
-          }
-        }
+      if (type !== 'rod') {
+        await this.wearGear(tx, profile, 'rod', body.rodDamage);
+      }
+      if (type !== 'reel') {
+        await this.wearGear(tx, profile, 'reel', body.reelDamage);
       }
 
-      if (
-        reelDamage > 0 &&
-        currentProfile.equippedReelUid &&
-        body.type !== 'reel'
-      ) {
-        const reelItem = await tx.gearItem.findUnique({
-          where: { uid: currentProfile.equippedReelUid },
-        });
-
-        if (reelItem?.condition !== null && reelItem?.condition !== undefined) {
-          const newCondition = Math.max(0, reelItem.condition - reelDamage);
-
-          await tx.gearItem.update({
-            where: { uid: currentProfile.equippedReelUid },
-            data: { condition: newCondition, isBroken: newCondition === 0 },
-          });
-
-          if (newCondition === 0) {
-            await tx.playerProfile.update({
-              where: { id: profile.id },
-              data: { equippedReelUid: null },
-            });
-
-            currentProfile.equippedReelUid = null;
-          }
-        }
+      if (isRigLost) await this.loseHook(tx, profile);
+      if (baitId && (isRigLost || type === 'bait')) {
+        await this.spendBait(tx, profileId, baitId);
       }
+      if (type === 'line') await this.loseLine(tx, profile, body.lostMeters);
 
-      if (body.type === 'line' || body.type === 'hook') {
-        if (currentProfile.equippedHookUid) {
-          const brokenHook = await tx.gearItem.findUnique({
-            where: { uid: currentProfile.equippedHookUid },
-          });
-
-          await tx.gearItem.delete({
-            where: { uid: currentProfile.equippedHookUid },
-          });
-
-          let nextHookUid: string | null = null;
-          if (brokenHook) {
-            const nextItem = await tx.gearItem.findFirst({
-              where: {
-                profileId: profile.id,
-                itemType: 'hook',
-                itemId: brokenHook.itemId,
-                uid: { not: currentProfile.equippedHookUid },
-              },
-            });
-            if (nextItem) nextHookUid = nextItem.uid;
-          }
-
-          await tx.playerProfile.update({
-            where: { id: profile.id },
-            data: { equippedHookUid: nextHookUid },
-          });
-        }
+      let isBroken = isRigLost;
+      if (type === 'rod' || type === 'reel') {
+        isBroken = await this.breakEquipped(tx, profile, type);
       }
-
-      if (
-        body.type === 'line' ||
-        body.type === 'hook' ||
-        body.type === 'bait'
-      ) {
-        if (body.baitId) {
-          await tx.consumableItem.updateMany({
-            where: {
-              profileId: profile.id,
-              itemId: body.baitId,
-              itemType: 'bait',
-              quantity: { gt: 0 },
-            },
-            data: { quantity: { decrement: 1 } },
-          });
-        }
-      }
-
-      const lostMeters = body.lostMeters ?? 0;
-      if (
-        body.type === 'line' &&
-        currentProfile.equippedLineUid &&
-        lostMeters > 0
-      ) {
-        const line = await tx.gearItem.findFirst({
-          where: { uid: currentProfile.equippedLineUid },
-        });
-
-        if (line && line.meters !== null) {
-          const remaining = Math.max(0, line.meters - lostMeters);
-
-          if (remaining < 10) {
-            await tx.gearItem.delete({ where: { uid: line.uid } });
-            await tx.playerProfile.update({
-              where: { id: profile.id },
-              data: { equippedLineUid: null },
-            });
-          } else {
-            await tx.gearItem.update({
-              where: { uid: line.uid },
-              data: { meters: remaining },
-            });
-          }
-        }
-      }
-
-      let gearBroken = false;
-      if (body.type === 'rod' && currentProfile.equippedRodUid) {
-        await tx.gearItem.update({
-          where: { uid: currentProfile.equippedRodUid },
-          data: { isBroken: true, condition: 0 },
-        });
-
-        await tx.playerProfile.update({
-          where: { id: profile.id },
-          data: { equippedRodUid: null },
-        });
-
-        gearBroken = true;
-      }
-
-      if (body.type === 'reel' && currentProfile.equippedReelUid) {
-        await tx.gearItem.update({
-          where: { uid: currentProfile.equippedReelUid },
-          data: { isBroken: true, condition: 0 },
-        });
-
-        await tx.playerProfile.update({
-          where: { id: profile.id },
-          data: { equippedReelUid: null },
-        });
-
-        gearBroken = true;
-      }
-
-      if (body.type === 'line' || body.type === 'hook') {
-        gearBroken = true;
-      }
-
-      if (gearBroken) {
-        await this.achievementEntity.checkAndAssignRecklessAchievement(
-          tx,
-          profile.id,
-        );
+      if (isBroken) {
+        await this.achievementEntity.award(tx, profileId, 'reckless');
       }
     });
 
-    return await this.findProfileWithFullInclude(profile.id);
+    return findFullProfile(this.prisma, profileId);
   }
 
-  private async findProfileWithFullInclude(profileId: string) {
-    return await this.prisma.playerProfile.findUnique({
+  private async refuseTooFastCatch(
+    tx: Prisma.TransactionClient,
+    profileId: string,
+    cooldownStart: Date,
+  ) {
+    // Selling deletes the kept fish, so the catch itself may be gone. The
+    // lake statistics are written only by a catch and survive the sale.
+    const recent =
+      (await tx.fishCatch.findFirst({
+        where: { profileId, caughtAt: { gte: cooldownStart } },
+        select: { id: true },
+      })) ??
+      (await tx.lakeStatistic.findFirst({
+        where: { profileId, updatedAt: { gte: cooldownStart } },
+        select: { id: true },
+      }));
+
+    if (recent) {
+      throw new HttpException(
+        'game.errors.catchTooFast',
+        HttpStatus.TOO_MANY_REQUESTS,
+      );
+    }
+  }
+
+  private async refuseCatchWithoutBait(
+    tx: Prisma.TransactionClient,
+    profileId: string,
+    baitId: string,
+  ) {
+    const owned = isLure(baitId)
+      ? await tx.gearItem.findFirst({
+          where: { profileId, itemId: baitId },
+          select: { uid: true },
+        })
+      : await tx.consumableItem.findFirst({
+          where: {
+            profileId,
+            itemId: baitId,
+            itemType: 'bait',
+            quantity: { gt: 0 },
+          },
+          select: { id: true },
+        });
+
+    if (!owned) throw new BadRequestException('game.errors.invalidCatch');
+  }
+
+  private async spendBait(
+    tx: Prisma.TransactionClient,
+    profileId: string,
+    baitId: string,
+  ) {
+    await tx.consumableItem.updateMany({
+      where: {
+        profileId,
+        itemId: baitId,
+        itemType: 'bait',
+        quantity: { gt: 0 },
+      },
+      data: { quantity: { decrement: 1 } },
+    });
+  }
+
+  private async unequip(
+    tx: Prisma.TransactionClient,
+    profileId: string,
+    slot: keyof typeof EQUIPPED_FIELDS,
+  ) {
+    await tx.playerProfile.update({
       where: { id: profileId },
-      include: FULL_PROFILE_INCLUDE,
+      data: { [EQUIPPED_FIELDS[slot]]: null },
+    });
+  }
+
+  private async wearGear(
+    tx: Prisma.TransactionClient,
+    profile: EquippedGear,
+    slot: 'rod' | 'reel',
+    damage = 0,
+  ) {
+    const uid = profile[EQUIPPED_FIELDS[slot]];
+    if (damage <= 0 || !uid) return;
+
+    const item = await tx.gearItem.findUnique({ where: { uid } });
+    if (!item || item.condition === null) return;
+
+    const condition = Math.max(0, item.condition - damage);
+    const isBroken = condition === 0;
+    await tx.gearItem.update({ where: { uid }, data: { condition, isBroken } });
+    if (isBroken) await this.unequip(tx, profile.id, slot);
+  }
+
+  private async breakEquipped(
+    tx: Prisma.TransactionClient,
+    profile: EquippedGear,
+    slot: 'rod' | 'reel',
+  ): Promise<boolean> {
+    const uid = profile[EQUIPPED_FIELDS[slot]];
+    if (!uid) return false;
+
+    await tx.gearItem.update({
+      where: { uid },
+      data: { isBroken: true, condition: 0 },
+    });
+    await this.unequip(tx, profile.id, slot);
+    return true;
+  }
+
+  /** The next hook of the same kind takes the place of the lost one. */
+  private async loseHook(
+    tx: Prisma.TransactionClient,
+    { id: profileId, equippedHookUid: uid }: EquippedGear,
+  ) {
+    if (!uid) return;
+
+    const lost = await tx.gearItem.findUnique({ where: { uid } });
+    await tx.gearItem.delete({ where: { uid } });
+
+    const next =
+      lost &&
+      (await tx.gearItem.findFirst({
+        where: {
+          profileId,
+          itemType: 'hook',
+          itemId: lost.itemId,
+          uid: { not: uid },
+        },
+      }));
+
+    await tx.playerProfile.update({
+      where: { id: profileId },
+      data: { equippedHookUid: next?.uid ?? null },
+    });
+  }
+
+  private async loseLine(
+    tx: Prisma.TransactionClient,
+    { id: profileId, equippedLineUid: uid }: EquippedGear,
+    lostMeters = 0,
+  ) {
+    if (!uid || lostMeters <= 0) return;
+
+    const line = await tx.gearItem.findUnique({ where: { uid } });
+    if (!line || line.meters === null) return;
+
+    const meters = Math.max(0, line.meters - lostMeters);
+    if (meters < MIN_LINE_METERS) {
+      await tx.gearItem.delete({ where: { uid } });
+      await this.unequip(tx, profileId, 'line');
+    } else {
+      await tx.gearItem.update({ where: { uid }, data: { meters } });
+    }
+  }
+
+  private async addToLakeStatistic(
+    tx: Prisma.TransactionClient,
+    profileId: string,
+    { lakeId, speciesId, weight }: VerifiedCatch,
+  ) {
+    const where = { profileId_lakeId: { profileId, lakeId } };
+    const stat = await tx.lakeStatistic.findUnique({ where });
+
+    const records = toNumbers(stat?.records);
+    const minWeights = toNumbers(stat?.minWeights);
+    const speciesCounts = toNumbers(stat?.speciesCounts);
+    const speciesWeights = toNumbers(stat?.speciesWeights);
+
+    records[speciesId] = Math.max(records[speciesId] ?? 0, weight);
+    minWeights[speciesId] = Math.min(minWeights[speciesId] ?? weight, weight);
+    speciesCounts[speciesId] = (speciesCounts[speciesId] ?? 0) + 1;
+    speciesWeights[speciesId] = (speciesWeights[speciesId] ?? 0) + weight;
+
+    const totals = {
+      totalCaught: (stat?.totalCaught ?? 0) + 1,
+      totalWeight: (stat?.totalWeight ?? 0) + weight,
+      records,
+      minWeights,
+      speciesCounts,
+      speciesWeights,
+    };
+    await tx.lakeStatistic.upsert({
+      where,
+      create: { profileId, lakeId, ...totals },
+      update: totals,
     });
   }
 }

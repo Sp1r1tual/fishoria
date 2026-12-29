@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
-import type { IGearItemBase } from '@/common/types';
+import type { GearTypeType, IGearItemBase } from '@/common/types';
 
 import { useGear } from '@/hooks/game/useGear';
 
@@ -11,7 +12,7 @@ import { Modal } from '../UI/modals/Modal/Modal';
 import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
 import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
 import { Spinner } from '../UI/Spinner/Spinner';
-import { GearCategory } from './GearCategory';
+import { GearCategory, type IGearCategoryProps } from './GearCategory';
 import { GearSummary } from './GearSummary';
 import { RepairModal } from './RepairModal';
 
@@ -19,8 +20,7 @@ import equipmentIcon from '@/assets/ui/equipment.webp';
 
 import styles from './Gear.module.css';
 
-const GEAR_TABS = [
-  'all',
+const CATEGORY_IDS = [
   'rods',
   'reels',
   'lines',
@@ -29,6 +29,9 @@ const GEAR_TABS = [
   'bait',
   'groundbait',
 ] as const;
+type CategoryIdType = (typeof CATEGORY_IDS)[number];
+
+const GEAR_TABS = ['all', ...CATEGORY_IDS] as const;
 type GearTabType = (typeof GEAR_TABS)[number];
 
 /** All the gear at once is seven screens long on a phone. */
@@ -40,12 +43,11 @@ const getFirstTab = (): GearTabType =>
 export function Gear({ onClose }: { onClose?: () => void }) {
   const [isInfoOpen, setIsInfoOpen] = useState(false);
   const [activeTab, setActiveTab] = useState(getFirstTab);
+  const isAll = activeTab === 'all';
+  const { t } = useTranslation();
   const {
-    t,
-    isLoading,
     player,
-    activeBait,
-    activeGroundbait,
+    lists,
     itemToDelete,
     setItemToDelete,
     repairModal,
@@ -55,34 +57,13 @@ export function Gear({ onClose }: { onClose?: () => void }) {
     handleRepair,
     isRepairing,
     handleBack,
-    getRodInstances,
-    getReelInstances,
-    getLineInstances,
-    getHookInstances,
-    getGadgetInstances,
-    getOwnedBaits,
-    getOwnedGroundbaits,
-    getRepairableItems,
-    isSpinningRod,
-    hiddenHookCount,
-    repairKitUid,
   } = useGear();
-
-  const repairableItems = getRepairableItems();
-  const isAll = activeTab === 'all';
-
-  const getRepair = (itemType: 'rod' | 'reel') =>
-    repairKitUid
-      ? ({ uid }: IGearItemBase) => {
-          if (uid) void handleRepair(repairKitUid, uid, itemType);
-        }
-      : undefined;
 
   const handleShowInfo = () => {
     setIsInfoOpen(true);
   };
 
-  if (isLoading || !player) {
+  if (!player || !lists) {
     const loading = (
       <div className={styles.gear__loading}>
         <Spinner size="lg" />
@@ -104,18 +85,97 @@ export function Gear({ onClose }: { onClose?: () => void }) {
     );
   }
 
+  const { repairKitUid, isSpinningRod, hiddenHookCount } = lists;
+
+  const equipAs = (type: GearTypeType) => (item: IGearItemBase) =>
+    handleEquip(type, item, item.uid);
+  const repairAs = (type: 'rod' | 'reel') =>
+    repairKitUid
+      ? ({ uid }: IGearItemBase) => {
+          if (uid) void handleRepair(repairKitUid, uid, type);
+        }
+      : undefined;
+
+  const categories: Record<CategoryIdType, IGearCategoryProps> = {
+    rods: {
+      type: 'rod',
+      title: t('shop.tabs.rods'),
+      items: lists.rods,
+      currentUid: player.equippedRodUid,
+      onEquip: equipAs('rod'),
+      onDelete: setItemToDelete,
+      onRepair: repairAs('rod'),
+    },
+    reels: {
+      type: 'reel',
+      title: t('shop.tabs.reels'),
+      items: lists.reels,
+      currentUid: player.equippedReelUid,
+      onEquip: equipAs('reel'),
+      onDelete: setItemToDelete,
+      onRepair: repairAs('reel'),
+    },
+    lines: {
+      type: 'line',
+      title: t('shop.tabs.lines'),
+      items: lists.lines,
+      currentUid: player.equippedLineUid,
+      onEquip: equipAs('line'),
+      onDelete: setItemToDelete,
+    },
+    hooks: {
+      type: 'hook',
+      title: t('shop.tabs.hooks'),
+      items: lists.hooks,
+      currentUid: player.equippedHookUid,
+      onEquip: equipAs('hook'),
+      onDelete: setItemToDelete,
+      isSpinningActive: isSpinningRod,
+      note:
+        hiddenHookCount > 0 &&
+        t(isSpinningRod ? 'gear.hiddenHooks' : 'gear.hiddenLures', {
+          value: hiddenHookCount,
+        }),
+    },
+    gadgets: {
+      type: 'gadget',
+      title: t('shop.tabs.gadgets'),
+      items: lists.gadgets,
+      currentId: 'echo_sounder',
+      onEquip: ({ id, uid }) => {
+        if (id === 'repair_kit' && uid) {
+          setRepairModal({ isOpen: true, kitUid: uid });
+        }
+      },
+    },
+    bait: {
+      type: 'bait',
+      title: t('hud.bait'),
+      items: lists.baits,
+      currentId: player.activeBait || 'worm',
+      onEquip: equipAs('bait'),
+      isUnavailable: isSpinningRod,
+      unavailableMessage: t('gear.notAvailableForSpinning'),
+    },
+    groundbait: {
+      type: 'groundbait',
+      title: t('hud.groundbait'),
+      items: lists.groundbaits,
+      currentId: player.activeGroundbait || 'none',
+      onEquip: equipAs('groundbait'),
+    },
+  };
+
   const content = (
     <div className={styles['gear__inner']}>
       {onClose && (
-        <>
-          <ScreenHeader
-            title={t('gear.title')}
-            titleIcon={equipmentIcon}
-            onBack={() => handleBack(onClose)}
-            onInfo={handleShowInfo}
-            sticky
-          />
-        </>
+        <ScreenHeader
+          title={t('gear.title')}
+          titleIcon={equipmentIcon}
+          onBack={() => handleBack(onClose)}
+          onInfo={handleShowInfo}
+          sticky
+        />
       )}
 
       <div className={onClose ? styles.scroller : undefined}>
@@ -134,107 +194,15 @@ export function Gear({ onClose }: { onClose?: () => void }) {
               label={t('gear.title')}
               className={`${styles.cabinets} ${onClose ? styles.in_window : ''}`}
             >
-              {(activeTab === 'all' || activeTab === 'rods') && (
-                <GearCategory
-                  type="rod"
-                  title={t('shop.tabs.rods')}
-                  items={getRodInstances()}
-                  currentUid={player.equippedRodUid}
-                  onRepair={getRepair('rod')}
-                  onEquip={(item) => handleEquip('rod', item, item.uid ?? null)}
-                  onDelete={setItemToDelete}
-                  styles={styles}
-                  isInAll={isAll}
-                />
-              )}
-              {(activeTab === 'all' || activeTab === 'reels') && (
-                <GearCategory
-                  type="reel"
-                  title={t('shop.tabs.reels')}
-                  items={getReelInstances()}
-                  currentUid={player.equippedReelUid}
-                  onRepair={getRepair('reel')}
-                  onEquip={(item) =>
-                    handleEquip('reel', item, item.uid ?? null)
-                  }
-                  onDelete={setItemToDelete}
-                  styles={styles}
-                  isInAll={isAll}
-                />
-              )}
-              {(activeTab === 'all' || activeTab === 'lines') && (
-                <GearCategory
-                  type="line"
-                  title={t('shop.tabs.lines')}
-                  items={getLineInstances()}
-                  currentUid={player.equippedLineUid}
-                  onEquip={(item) =>
-                    handleEquip('line', item, item.uid ?? null)
-                  }
-                  onDelete={setItemToDelete}
-                  styles={styles}
-                  isInAll={isAll}
-                />
-              )}
-              {(activeTab === 'all' || activeTab === 'hooks') && (
-                <GearCategory
-                  type="hook"
-                  title={t('shop.tabs.hooks')}
-                  items={getHookInstances()}
-                  currentUid={player.equippedHookUid}
-                  onEquip={(item) =>
-                    handleEquip('hook', item, item.uid ?? null)
-                  }
-                  onDelete={setItemToDelete}
-                  styles={styles}
-                  isInAll={isAll}
-                  isSpinningActive={isSpinningRod}
-                  note={
-                    hiddenHookCount > 0 &&
-                    t(isSpinningRod ? 'gear.hiddenHooks' : 'gear.hiddenLures', {
-                      value: hiddenHookCount,
-                    })
-                  }
-                />
-              )}
-              {(activeTab === 'all' || activeTab === 'gadgets') && (
-                <GearCategory
-                  type="gadget"
-                  title={t('shop.tabs.gadgets')}
-                  items={getGadgetInstances()}
-                  currentId="echo_sounder"
-                  onEquip={(item) => {
-                    if (item.id === 'repair_kit' && item.uid) {
-                      setRepairModal({ isOpen: true, kitUid: item.uid });
-                    }
-                  }}
-                  styles={styles}
-                  isInAll={isAll}
-                />
-              )}
-              {(activeTab === 'all' || activeTab === 'bait') && (
-                <GearCategory
-                  type="bait"
-                  title={t('hud.bait')}
-                  items={getOwnedBaits()}
-                  currentId={activeBait}
-                  onEquip={(item) => handleEquip('bait', item)}
-                  styles={styles}
-                  isInAll={isAll}
-                  isUnavailable={isSpinningRod}
-                  unavailableMessage={t('gear.notAvailableForSpinning')}
-                />
-              )}
-              {(activeTab === 'all' || activeTab === 'groundbait') && (
-                <GearCategory
-                  type="groundbait"
-                  title={t('hud.groundbait')}
-                  items={getOwnedGroundbaits()}
-                  currentId={activeGroundbait}
-                  onEquip={(item) => handleEquip('groundbait', item)}
-                  styles={styles}
-                  isInAll={isAll}
-                />
+              {CATEGORY_IDS.map(
+                (id) =>
+                  (isAll || activeTab === id) && (
+                    <GearCategory
+                      key={id}
+                      {...categories[id]}
+                      isInAll={isAll}
+                    />
+                  ),
               )}
             </CabinWall>
           </CategoryTabs>
@@ -260,13 +228,11 @@ export function Gear({ onClose }: { onClose?: () => void }) {
 
       {repairModal.isOpen && (
         <RepairModal
-          repairableItems={repairableItems}
+          repairableItems={lists.repairable}
           kitUid={repairModal.kitUid}
           onRepair={handleRepair}
           isRepairing={isRepairing}
           onClose={() => setRepairModal({ isOpen: false, kitUid: null })}
-          styles={styles}
-          t={t}
         />
       )}
 

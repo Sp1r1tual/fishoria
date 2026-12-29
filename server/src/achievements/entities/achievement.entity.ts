@@ -3,6 +3,8 @@ import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma/prisma.service';
 
+type AchievementCode = 'reckless' | 'sportsman_fisher' | 'on_the_edge';
+
 @Injectable()
 export class AchievementEntity {
   constructor(private readonly prisma: PrismaService) {}
@@ -18,86 +20,21 @@ export class AchievementEntity {
     });
   }
 
-  async checkAndAssignCatchAchievements(
+  /** Does nothing when the player already has it. */
+  async award(
     tx: Prisma.TransactionClient,
     profileId: string,
-    isTrophy: boolean,
+    code: AchievementCode,
   ) {
-    if (isTrophy) {
-      const ach = await tx.achievement.findUnique({
-        where: { code: 'sportsman_fisher' },
-      });
+    const achievement = await tx.achievement.findUnique({ where: { code } });
+    if (!achievement) return;
 
-      if (ach) {
-        const hasAch = await tx.playerAchievement.findUnique({
-          where: {
-            profileId_achievementId: {
-              profileId,
-              achievementId: ach.id,
-            },
-          },
-        });
-
-        if (!hasAch) {
-          await tx.playerAchievement.create({
-            data: { profileId, achievementId: ach.id },
-          });
-        }
-      }
-    }
-  }
-
-  async checkAndAssignRecklessAchievement(
-    tx: Prisma.TransactionClient,
-    profileId: string,
-  ) {
-    const achCode = 'reckless';
-    const ach = await tx.achievement.findUnique({
-      where: { code: achCode },
+    const achievementId = achievement.id;
+    const awarded = await tx.playerAchievement.findUnique({
+      where: { profileId_achievementId: { profileId, achievementId } },
     });
+    if (awarded) return;
 
-    if (ach) {
-      const hasAch = await tx.playerAchievement.findUnique({
-        where: {
-          profileId_achievementId: {
-            profileId,
-            achievementId: ach.id,
-          },
-        },
-      });
-
-      if (!hasAch) {
-        await tx.playerAchievement.create({
-          data: { profileId, achievementId: ach.id },
-        });
-      }
-    }
-  }
-
-  async checkAndAssignOnTheEdgeAchievement(
-    tx: Prisma.TransactionClient,
-    profileId: string,
-  ) {
-    const achCode = 'on_the_edge';
-    const ach = await tx.achievement.findUnique({
-      where: { code: achCode },
-    });
-
-    if (ach) {
-      const hasAch = await tx.playerAchievement.findUnique({
-        where: {
-          profileId_achievementId: {
-            profileId,
-            achievementId: ach.id,
-          },
-        },
-      });
-
-      if (!hasAch) {
-        await tx.playerAchievement.create({
-          data: { profileId, achievementId: ach.id },
-        });
-      }
-    }
+    await tx.playerAchievement.create({ data: { profileId, achievementId } });
   }
 }

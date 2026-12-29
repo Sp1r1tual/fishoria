@@ -1,14 +1,11 @@
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
 import { RedisService } from '../common/redis/redis.service';
 import { QuestEntity, IQuestCondition } from './entities/quest.entity';
 import { PlayerQuestResponseDto } from './dto/quest-response.dto';
 import { PlayerProfileResponseDto } from '../player/dto/profile-response.dto';
 import { mapPlayerProfile } from '../player/mappers/player.mapper';
+import { getConditionLabel } from './utils/condition-label.util';
 
 const QUEST_DEFS_CACHE_TTL = 600;
 
@@ -63,30 +60,16 @@ export class QuestService {
       const title = translation?.title || '';
       const description = translation?.description || '';
 
-      const rawConditions =
-        (q?.conditions as unknown as IQuestCondition[]) || [];
-      const conditions = rawConditions
-        .map((c) => {
-          if (!c) return null;
-          const labelObj =
-            c.label && typeof c.label === 'object'
-              ? (c.label as Record<string, string>)
-              : null;
-
-          const label = labelObj
-            ? labelObj[language] || labelObj['en'] || ''
-            : (c.label as string) || '';
-
-          return {
-            id: c.id,
-            type: c.type,
-            value: c.value,
-            target: c.target,
-            label,
-            lakeId: c.lakeId,
-          };
-        })
-        .filter((c): c is NonNullable<typeof c> => c !== null);
+      const conditions = ((q?.conditions as IQuestCondition[]) || [])
+        .filter(Boolean)
+        .map(({ id, type, value, target, label, lakeId }) => ({
+          id,
+          type,
+          value,
+          target,
+          label: getConditionLabel(label, language),
+          lakeId,
+        }));
 
       return {
         ...pq,
@@ -106,21 +89,6 @@ export class QuestService {
   ): Promise<PlayerProfileResponseDto> {
     const profile = await this.questEntity.findProfile(userId);
     if (!profile) throw new NotFoundException('Profile not found');
-
-    const playerQuest =
-      await this.questEntity.findPlayerQuestWithDef(playerQuestId);
-
-    if (!playerQuest || playerQuest.profileId !== profile.id) {
-      throw new BadRequestException('Quest not found for this player');
-    }
-
-    if (!playerQuest.isCompleted) {
-      throw new BadRequestException('Quest is not completed yet');
-    }
-
-    if (playerQuest.isClaimed) {
-      throw new BadRequestException('Reward already claimed');
-    }
 
     const updatedProfile = await this.questEntity.executeClaimRewardTx(
       playerQuestId,

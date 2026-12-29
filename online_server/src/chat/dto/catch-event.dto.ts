@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createZodDto } from 'nestjs-zod';
 
-export const CatchEventSchema = z.object({
+const CatchEventSchema = z.object({
   fishId: z.string().max(64).optional(),
   speciesName: z.string().min(1).max(64),
   weight: z.number().positive().max(1000),

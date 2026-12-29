@@ -438,7 +438,7 @@
   .stamp {
     top: 68px;
     left: 4px;
-    font-size: 0.76rem;
+    font-size: max(0.76rem, 11px);
   }
 
   .title {
@@ -451,6 +451,6 @@
 
   .claim.claim {
     min-height: 38px;
-    font-size: 0.75rem;
+    font-size: max(0.75rem, 11px);
   }
 }

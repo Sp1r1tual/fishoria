@@ -98,7 +98,7 @@
   }
 
   .name {
-    font-size: 0.78rem;
+    font-size: max(0.78rem, 11px);
   }
 }
 
@@ -116,12 +116,12 @@
 
   .name {
     padding: 12px 4px 4px;
-    font-size: 0.72rem;
+    font-size: max(0.72rem, 11px);
   }
 
   .lock {
     inset: 0 0 14px;
-    font-size: 0.7rem;
+    font-size: max(0.7rem, 11px);
   }
 
   .lock svg {

@@ -2,6 +2,7 @@ import { useRef, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { getDepthColor, getDepthLevels } from '@/common/utils/depth-scale.util';
+import { formatDecimal } from '@/common/utils/number.util';
 
 import styles from './DebugLegend.module.css';
 
@@ -67,7 +68,7 @@ export function DebugLegend({ minDepth, maxDepth }: IDebugLegendProps) {
               style={{ background: `rgb(${getDepthColor(share).join(' ')})` }}
             />
             <span className={styles.label}>
-              {depth.toFixed(1)} {t('units.m')}
+              {formatDecimal(depth, 1)} {t('units.m')}
             </span>
           </div>
         );

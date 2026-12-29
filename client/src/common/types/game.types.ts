@@ -7,7 +7,6 @@ import type {
 export interface ILossEvent {
   reason:
     | 'tension'
-    | 'bite'
     | 'escape'
     | 'strain'
     | 'heavy'
@@ -23,7 +22,7 @@ export interface ILossEvent {
 /** The fish was too heavy: its weight and what the weakest part holds. */
 export interface IOverload {
   weight: string;
-  limit: number;
+  limit: string;
   item: string;
 }
 

@@ -1,5 +1,7 @@
 import type { Texture } from 'pixi.js';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import { paint, paintTexture } from './sprite-sheet';
 
 export const ROD_LENGTH = 280;
@@ -242,7 +244,7 @@ export interface IRodGuide {
 const getBlankRadius = (look: IRodLook, at: number): number => {
   const [from, to] = look.radius;
   const { length } = look.handle;
-  const t = Math.max(0, Math.min(1, (at - length) / (ROD_LENGTH - length)));
+  const t = clamp01((at - length) / (ROD_LENGTH - length));
   if (look.build !== 'telescopic') return from + (to - from) * t;
 
   const { count } = look.guides;

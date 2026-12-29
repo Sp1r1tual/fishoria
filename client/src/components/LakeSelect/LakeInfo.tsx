@@ -13,6 +13,7 @@ import { openWeatherModal } from '@/store/slices/uiSlice';
 
 import { FISH_SPECIES } from '@/common/configs/game';
 import { getTrophies } from '@/common/utils/trophy.util';
+import { formatRange } from '@/common/utils/number.util';
 
 import styles from './LakeInfo.module.css';
 
@@ -66,7 +67,8 @@ export function LakeInfo({
         <span className={styles.fact}>
           {t('hud.depth')}{' '}
           <b>
-            {lake.depthMap.minDepth}–{lake.depthMap.maxDepth} {t('units.m')}
+            {formatRange(lake.depthMap.minDepth, lake.depthMap.maxDepth)}{' '}
+            {t('units.m')}
           </b>
         </span>
       </div>

@@ -31,7 +31,7 @@ export function AccountSection() {
 
   return (
     <>
-      <section className={`panel ${styles.section} ${styles.stretched}`}>
+      <section className={`panel ${styles.section}`}>
         <SectionHeader title={t('settings.account')} />
         <div className={styles.centered}>
           <WoodyButton

@@ -1,4 +1,4 @@
-export interface IHelpItem {
+interface IHelpItem {
   q: string;
   a: string;
 }

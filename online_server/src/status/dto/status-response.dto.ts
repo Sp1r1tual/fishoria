@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createZodDto } from 'nestjs-zod';
 
-export const ServerStatusResponseSchema = z.object({
+const ServerStatusResponseSchema = z.object({
   status: z.string(),
   message: z.string(),
   uptime: z.number(),

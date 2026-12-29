@@ -4,7 +4,6 @@ import { useAppSelector } from '@/hooks/core/useAppStore';
 import { HUD } from '@/components/HUD/HUD';
 import { RudiCoach } from '@/components/Rudi/RudiCoach';
 import { SnagMinigame } from '@/components/UI/SnagMinigame/SnagMinigame';
-import { SceneSync } from './SceneSync';
 import { CatchSync } from './CatchSync';
 import { LakeLoader } from './LakeLoader/LakeLoader';
 
@@ -25,7 +24,6 @@ export function GameCanvas() {
   return (
     <div className={styles['game-canvas__wrapper']}>
       <div className={styles['game-canvas__viewport']}>
-        <SceneSync sceneRef={sceneRef} />
         <CatchSync sceneRef={sceneRef} />
 
         <div

@@ -58,7 +58,6 @@ const createParams = (weak: 'rod' | 'reel' | 'line' | 'hook') => {
     activeBaitId: 'worm',
     lakeId: 'forest_lake',
     lakeName: 'Forest Lake',
-    trashChance: 0,
     waterBoundaryY: 0.5,
     getDepthAt: () => 2,
   } as unknown as ReelingParams;
@@ -182,21 +181,20 @@ describe('LakeScene.toggleDebug', () => {
   it.each([undefined, () => false])('does nothing for a player', (canDebug) => {
     const { scene, onDebugToggle } = createScene(canDebug);
     scene.toggleDebug();
-    expect(scene.isDebugVisible()).toBe(false);
     expect(onDebugToggle).not.toHaveBeenCalled();
   });
 
   it('can be closed by the one who is a moderator no more', () => {
     let isModerator = true;
-    const { scene } = createScene(() => isModerator);
+    const { scene, onDebugToggle } = createScene(() => isModerator);
     scene.toggleDebug();
-    expect(scene.isDebugVisible()).toBe(true);
+    expect(onDebugToggle).toHaveBeenLastCalledWith(true);
 
     isModerator = false;
     scene.toggleDebug();
-    expect(scene.isDebugVisible()).toBe(false);
+    expect(onDebugToggle).toHaveBeenLastCalledWith(false);
     scene.toggleDebug();
-    expect(scene.isDebugVisible()).toBe(false);
+    expect(onDebugToggle).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -230,6 +228,29 @@ describe('LakeScene when a fish is hooked', () => {
     expect(scene.getPhase()).toBe('reeling');
     expect(inside.playerReeling).toBe(true);
     expect(callbacks.onPlayerReeling.mock.calls).toEqual([[true]]);
+  });
+});
+
+describe('LakeScene.setBaseDepth', () => {
+  it.each([
+    ['float', 1.5],
+    ['feeder', 5],
+  ] as const)('of a %s in the water leaves the bait at %s m', (rig, depth) => {
+    const scene = new LakeScene(
+      LAKES[0],
+      createCallbacks() as unknown as ILakeSceneCallbacks,
+      'game',
+    );
+    Object.assign(scene, {
+      phase: 'waiting',
+      hookConfig: { ...SHOP_HOOKS[0], rigType: rig },
+      groundDepthM: 5,
+      hookDepthM: 5,
+    });
+    // Any change of the player sets it again: a thrown groundbait, for one.
+    scene.setBaseDepth(150);
+    const inside = scene as unknown as { getBaitDepth(): number };
+    expect(inside.getBaitDepth()).toBe(depth);
   });
 });
 

@@ -6,7 +6,7 @@ import { ConfirmChoiceModal } from '@/components/UI/modals/ConfirmChoiceModal/Co
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
 
-const IN_WATER: GamePhaseType[] = ['casting', 'waiting', 'bite', 'snagged'];
+const IN_WATER: GamePhaseType[] = ['waiting', 'bite', 'snagged'];
 
 interface IExitConfirmProps {
   onConfirm: () => void;

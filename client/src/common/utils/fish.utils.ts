@@ -3,6 +3,8 @@ import type { IFishCatchMetadata } from '@/common/types/player.types';
 import { FISH_SPECIES } from '@/common/configs/game';
 import { CATCH_RESULT, ECONOMY } from '@/common/configs/game/system.config';
 
+import { formatDecimal } from './number.util';
+
 /** What the market pays for a fish. The server counts by the same rule. */
 export function getFishPrice(
   fish: Pick<IFishCatchMetadata, 'speciesId' | 'weight'>,
@@ -27,4 +29,4 @@ export const getMedal = (
   MEDALS.findLast((medal) => weight >= getMedalWeight(speciesId, medal));
 
 export const formatWeight = (weight: number): string =>
-  weight.toFixed(weight < 1 ? 3 : 2);
+  formatDecimal(weight, weight < 1 ? 3 : 2);

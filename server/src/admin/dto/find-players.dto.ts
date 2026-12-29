@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { createZodDto } from 'nestjs-zod';
 
-export const FindPlayersSchema = z.object({
+const FindPlayersSchema = z.object({
   query: z.string().trim().max(100).default(''),
   banned: z
     .enum(['true', 'false'])

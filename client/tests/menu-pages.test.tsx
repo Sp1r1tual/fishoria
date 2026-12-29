@@ -186,8 +186,6 @@ describe('RepairModal', () => {
         onRepair={onRepair}
         isRepairing={isRepairing}
         onClose={() => {}}
-        styles={{}}
-        t={i18n.t}
       />,
     );
     act(() => button(uk.gear_items.rod_starter.name).click());

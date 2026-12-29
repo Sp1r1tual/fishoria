@@ -1,5 +1,7 @@
 import type { IDepthMapConfig } from '@/common/types';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 export class DepthSystem {
   private config: IDepthMapConfig;
 
@@ -9,7 +11,7 @@ export class DepthSystem {
 
   getDepthAt(normX: number, normY: number): number {
     if (this.config.type === 'function' && this.config.fn) {
-      const t = Math.max(0, Math.min(1, this.config.fn(normX, normY)));
+      const t = clamp01(this.config.fn(normX, normY));
       return (
         this.config.minDepth + t * (this.config.maxDepth - this.config.minDepth)
       );

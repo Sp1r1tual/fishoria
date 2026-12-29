@@ -7,22 +7,27 @@
 const MARK = 'isBackGuard';
 
 let holders = 0;
-let isOnGuard = false;
+/** The number the router gave to the page under the guard, while it is on. */
+let guardedIdx: unknown = null;
+
+const getIdx = (state: unknown): unknown =>
+  (state as { idx?: unknown } | null)?.idx ?? 0;
 
 const isGuard = (state: unknown): boolean =>
   !!(state as Record<string, unknown> | null)?.[MARK];
 
 function putGuard(): void {
-  isOnGuard = true;
   const { state } = window.history;
+  guardedIdx = getIdx(state);
   // The router keeps its own things in the state: for it, it is the same page.
   if (!isGuard(state)) window.history.pushState({ ...state, [MARK]: true }, '');
 }
 
 function handlePop({ state }: PopStateEvent): void {
-  const wasOnGuard = isOnGuard;
-  isOnGuard = isGuard(state);
-  if (!wasOnGuard || isOnGuard) return;
+  // Not from the guard, if another page has been opened over it since.
+  const wasOnGuard = guardedIdx === getIdx(state);
+  guardedIdx = isGuard(state) ? getIdx(state) : null;
+  if (!wasOnGuard || guardedIdx !== null) return;
 
   if (holders === 0) {
     // A guard that nobody needs any more: the page under it is the same one.

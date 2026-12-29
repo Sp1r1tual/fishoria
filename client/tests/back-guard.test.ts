@@ -91,4 +91,12 @@ describe('the way back of a phone', () => {
     expect(onEscape).not.toHaveBeenCalled();
     expect(entries[place]).toMatchObject({ idx: 0 });
   });
+
+  it('does not skip a page opened after a window was closed', () => {
+    holdBack()();
+    open({ idx: 1, key: 'help' });
+    open({ idx: 2, key: 'guide' });
+    back();
+    expect(entries[place]).toMatchObject({ key: 'help' });
+  });
 });

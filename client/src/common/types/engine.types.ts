@@ -2,7 +2,6 @@ import type { TimeOfDayType, RetrieveSpeedType } from './index';
 
 export type GamePhaseType =
   | 'idle'
-  | 'casting'
   | 'waiting'
   | 'bite'
   | 'reeling'
@@ -24,7 +23,7 @@ export interface ILakeSceneCallbacks {
   onBite: () => void;
   onCatch: (result: import('./mechanics.types').CatchResultType) => void;
   onLineBroke: (lostMeters: number, type?: 'line' | 'hook') => void;
-  onGearBroke: (type?: 'rod' | 'reel') => void;
+  onGearBroke: (type: 'rod' | 'reel') => void;
   onPhaseChange: (
     phase: GamePhaseType,
     wasHooked?: boolean,
@@ -43,7 +42,6 @@ export interface ILakeSceneCallbacks {
   onGearDamaged?: (rodDamage: number, reelDamage: number) => void;
   onCastError?: (msgId: string) => void;
   onResetCast?: (phase: GamePhaseType) => void | boolean;
-  onLureDepthChange?: (depthM: number, groundDepthM: number) => void;
   onHint?: (hint: SceneHintType) => void;
 }
 

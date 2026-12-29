@@ -43,11 +43,13 @@ export const FullscreenTip: React.FC<FullscreenTipProps> = ({ onClose }) => {
     return 'fullscreen.hints.default';
   };
 
-  const containerClasses = `
-    ${styles.container} 
-    ${isMobile ? styles.isMobile : ''} 
-    ${isPortrait ? styles.isPortrait : styles.isLandscape}
-  `.trim();
+  const containerClasses = [
+    styles.container,
+    isMobile && styles.isMobile,
+    !isPortrait && styles.isLandscape,
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div className={containerClasses}>

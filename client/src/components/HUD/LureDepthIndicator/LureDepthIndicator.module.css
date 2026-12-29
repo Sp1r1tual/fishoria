@@ -60,7 +60,7 @@
 
 .depth-indicator__value {
   color: #fff;
-  font-size: 0.7rem;
+  font-size: max(0.7rem, 11px);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -94,6 +94,6 @@
   }
 
   .depth-indicator__value {
-    font-size: 0.6rem;
+    font-size: max(0.6rem, 11px);
   }
 }

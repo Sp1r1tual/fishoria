@@ -13,7 +13,7 @@ export interface IQuestCondition {
   label: string;
 }
 
-export interface IQuest {
+interface IQuest {
   id: string;
   title: string;
   description: string;

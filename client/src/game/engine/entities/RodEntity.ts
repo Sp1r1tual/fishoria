@@ -1,5 +1,7 @@
 import { Container, MeshSimple, Texture } from 'pixi.js';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import { toLight } from '../rendering/effect-mesh';
 import { LineRibbon, type BrightnessType } from '../rendering/LineRibbon';
 import {
@@ -45,6 +47,20 @@ interface IRodCallbacks {
   onDrip: (x: number, y: number, fall: number) => void;
 }
 
+interface IRodPose {
+  baseX: number;
+  baseY: number;
+  /** Where the rod leans to. */
+  aimX: number;
+  /** The end of the line. */
+  hookX: number;
+  hookY: number;
+  tension: number;
+  lineSlack: number;
+  isCast: boolean;
+  scale: number;
+}
+
 export class RodEntity {
   private readonly view = new Container();
   private readonly shade = createStrip();
@@ -58,15 +74,17 @@ export class RodEntity {
   private handleLength = 0;
   private linePlaces: { at: number; offset: number }[] = [];
 
-  baseX = 80;
-  baseY = 0;
-  hookX = 400;
-  hookY = 300;
-  aimX = 400;
-  tension = 0;
-  lineSlack = 0;
-  isCast = false;
-  scale = 1.0;
+  private pose: IRodPose = {
+    baseX: 80,
+    baseY: 0,
+    aimX: 400,
+    hookX: 400,
+    hookY: 300,
+    tension: 0,
+    lineSlack: 0,
+    isCast: false,
+    scale: 1,
+  };
 
   constructor(parent: Container, { getBrightness, onDrip }: IRodCallbacks) {
     this.getBrightness = getBrightness;
@@ -112,35 +130,17 @@ export class RodEntity {
     this.lineLight = toLight(towardsWhite(tint));
   }
 
-  update(
-    dt: number,
-    baseX: number,
-    baseY: number,
-    aimX: number,
-    lineX: number,
-    lineY: number,
-    rodTension: number,
-    lineSlack: number,
-    isCast: boolean = true,
-    scale: number = 1.0,
-  ): void {
-    this.baseX = baseX;
-    this.baseY = baseY;
-    this.aimX = aimX;
-    this.hookX = lineX;
-    this.hookY = lineY;
-    this.tension = rodTension;
-    this.lineSlack = lineSlack;
-    this.isCast = isCast;
-    this.scale = scale;
-
+  update(dt: number, pose: IRodPose): void {
+    this.pose = pose;
     if (!this.rodId) return;
+
+    const { baseX, baseY, hookX, hookY, isCast, tension, scale } = pose;
     this.bend.update(dt, {
       baseX,
       baseY,
-      hookX: isCast ? lineX : baseX,
-      hookY: lineY,
-      tension: rodTension,
+      hookX: isCast ? hookX : baseX,
+      hookY,
+      tension,
       scale,
     });
     this.placeRod();
@@ -181,13 +181,13 @@ export class RodEntity {
     const i = Math.max(0, Math.min(BEND_PIECES - 1, Math.floor(along)));
     const [from, to] =
       at < handleLength
-        ? [{ ...nodes[0], x: this.baseX, y: this.baseY }, nodes[0]]
+        ? [{ ...nodes[0], x: this.pose.baseX, y: this.pose.baseY }, nodes[0]]
         : [nodes[i], nodes[i + 1]];
     const share = at < handleLength ? at / handleLength : along - i;
     const mix = (a: number, b: number) => a + (b - a) * share;
 
-    const dir = this.aimX >= this.baseX ? 1 : -1;
-    const side = offset * Math.sqrt(this.scale) * dir;
+    const dir = this.pose.aimX >= this.pose.baseX ? 1 : -1;
+    const side = offset * Math.sqrt(this.pose.scale) * dir;
     out.x = mix(from.x, to.x) + mix(from.acrossX, to.acrossX) * side;
     out.y = mix(from.y, to.y) + mix(from.acrossY, to.acrossY) * side;
   }
@@ -198,7 +198,7 @@ export class RodEntity {
     let curve = 0;
     for (let i = Math.max(0, row - 3); i <= Math.min(BEND_PIECES, row + 1); i++)
       curve = Math.max(curve, nodes[i].curve);
-    return 1 / Math.max(1, curve * ROD_HALF_WIDTH * Math.sqrt(this.scale));
+    return 1 / Math.max(1, curve * ROD_HALF_WIDTH * Math.sqrt(this.pose.scale));
   }
 
   private readonly edge = { x: 0, y: 0 };
@@ -225,18 +225,14 @@ export class RodEntity {
   }
 
   private drawLine(dt: number): void {
-    const danger = Math.max(
-      0,
-      Math.min(
-        1,
-        (this.tension - LINE_WARN_TENSION) /
-          (LINE_CRITICAL_TENSION - LINE_WARN_TENSION),
-      ),
+    const danger = clamp01(
+      (this.pose.tension - LINE_WARN_TENSION) /
+        (LINE_CRITICAL_TENSION - LINE_WARN_TENSION),
     );
     this.guideLine.setLook(this.lineLight, danger);
     this.castLine.setLook(this.lineLight, danger);
 
-    const width = Math.sqrt(this.scale);
+    const width = Math.sqrt(this.pose.scale);
     const { guidePoints, guided } = this;
     // Two points for every stretch between the rings: its end and its sag.
     let count = 0;
@@ -247,7 +243,7 @@ export class RodEntity {
         const middle = guided[count++];
         middle.x = (last.x + point.x) / 2;
         middle.y =
-          (last.y + point.y) / 2 + (this.lineSlack * GUIDE_SAG * span) / 2;
+          (last.y + point.y) / 2 + (this.pose.lineSlack * GUIDE_SAG * span) / 2;
       }
       Object.assign(guided[count++], point);
     });
@@ -257,17 +253,18 @@ export class RodEntity {
       this.getBrightness,
     );
 
-    this.castLine.setVisible(this.isCast);
-    if (!this.isCast) {
+    this.castLine.setVisible(this.pose.isCast);
+    if (!this.pose.isCast) {
       this.rope.clear();
       return;
     }
     this.rope.update(dt, {
       tip: guidePoints[guidePoints.length - 1],
-      knot: { x: this.hookX, y: this.hookY },
-      nearY: this.hookY + (this.baseY - this.hookY) * TIP_OVER_WATER,
-      slack: this.lineSlack,
-      scale: this.scale,
+      knot: { x: this.pose.hookX, y: this.pose.hookY },
+      nearY:
+        this.pose.hookY + (this.pose.baseY - this.pose.hookY) * TIP_OVER_WATER,
+      slack: this.pose.lineSlack,
+      scale: this.pose.scale,
     });
     this.castLine.draw(
       this.rope.points,

@@ -334,8 +334,8 @@ describe('the lake', () => {
     render(<DebugLegend minDepth={minDepth} maxDepth={maxDepth} />);
     const labels = [...document.getElementsByClassName(legend.label)];
     const depths = labels.map(({ textContent }) => {
-      expect(textContent).toMatch(/^\d+\.\d м$/);
-      return parseFloat(textContent);
+      expect(textContent).toMatch(/^\d+,\d м$/);
+      return parseFloat(textContent.replace(',', '.'));
     });
 
     expect(depths[0]).toBe(minDepth);
@@ -352,7 +352,7 @@ describe('the lake', () => {
           reason: 'tension',
           itemNames: ['Гачок', 'Черв’як'],
           lostMeters: 12.4,
-          overload: { weight: '5.20', limit: 3, item: 'Нитка' },
+          overload: { weight: '5.20', limit: '3', item: 'Нитка' },
         }),
       );
     });

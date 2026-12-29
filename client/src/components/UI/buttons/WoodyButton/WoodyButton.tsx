@@ -1,6 +1,4 @@
-import { useCallback } from 'react';
-
-import { useClickSound } from '@/hooks/audio/useSoundEffect';
+import { useClickWithSound } from '@/hooks/audio/useClickWithSound';
 
 import styles from './WoodyButton.module.css';
 
@@ -12,7 +10,6 @@ interface WoodyButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>
   isTile?: boolean;
   isBackBtn?: boolean;
   mobileOnly?: boolean;
-  desktopOnly?: boolean;
   className?: string;
   children?: React.ReactNode;
   playSound?: boolean;
@@ -29,7 +26,6 @@ export const WoodyButton = ({
   isTile = false,
   isBackBtn = false,
   mobileOnly = false,
-  desktopOnly = false,
   className = '',
   children,
   playSound = true,
@@ -39,15 +35,7 @@ export const WoodyButton = ({
   onClick,
   ...props
 }: WoodyButtonProps) => {
-  const playClick = useClickSound();
-
-  const handleClick = useCallback(
-    (e: React.MouseEvent<HTMLButtonElement>) => {
-      if (playSound) playClick();
-      if (onClick) onClick(e);
-    },
-    [playSound, playClick, onClick],
-  );
+  const handleClick = useClickWithSound(onClick, playSound);
 
   const buttonClasses = [
     styles['woody-button'],
@@ -56,13 +44,12 @@ export const WoodyButton = ({
     isTile ? styles['tile-style'] : '',
     isBackBtn ? styles['back-nav-btn'] : '',
     mobileOnly ? styles['mobile-only'] : '',
-    desktopOnly ? styles['desktop-only'] : '',
     isShining ? styles['shining-effect'] : '',
     isSquare ? styles['square-style'] : '',
     className,
   ]
-    .join(' ')
-    .trim();
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <button className={buttonClasses} onClick={handleClick} {...props}>

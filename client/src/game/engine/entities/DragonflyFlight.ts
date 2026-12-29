@@ -1,5 +1,7 @@
 import { randomIn } from '@/game/utils/random';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import { BEAT_FRAMES, REST_FRAMES } from '../rendering/dragonfly-textures';
 
 const FIRST_PAUSE_SEC = [20, 50] as const;
@@ -259,10 +261,7 @@ export class DragonflyFlight {
     if (this.twitchTimer < -TWITCH_LENGTH_SEC)
       this.twitchTimer = randomIn(TWITCH_SEC);
     const isTwitching = this.twitchTimer < 0;
-    this.droop = Math.max(
-      0,
-      Math.min(1, this.droop + (isTwitching ? -5 : DROOP_PER_SEC) * dt),
-    );
+    this.droop = clamp01(this.droop + (isTwitching ? -5 : DROOP_PER_SEC) * dt);
     this.frame = BEAT_FRAMES + Math.round(this.droop * (REST_FRAMES - 1));
 
     if (this.timer > 0) return;

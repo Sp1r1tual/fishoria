@@ -31,7 +31,7 @@ describe('GameEntity.executeCatchFishTx', () => {
         $transaction: (run: (client: typeof tx) => Promise<void>) => run(tx),
       } as unknown as Deps[0],
       { updateQuestProgress: jest.fn() } as unknown as Deps[1],
-      { checkAndAssignCatchAchievements: jest.fn() } as unknown as Deps[2],
+      { award: jest.fn() } as unknown as Deps[2],
       { addXp: jest.fn() } as unknown as Deps[3],
     );
     const catchFish = () =>

@@ -2,8 +2,11 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma/prisma.service';
-import { FULL_PROFILE_INCLUDE } from '../../player/constants/player.constants';
-import { getXpNeededForLevel } from '../../player/utils/player-experience.util';
+import { gainXp } from '../../player/utils/player-experience.util';
+import {
+  findFullProfile,
+  lockProfile,
+} from '../../player/utils/profile-queries.util';
 import { TRASH_ITEMS } from '../../common/configs/game.config';
 
 export interface IQuestCondition {
@@ -14,6 +17,31 @@ export interface IQuestCondition {
   label: string | { uk: string; en: string };
   lakeId?: string;
 }
+
+interface ICatchData {
+  method: string;
+  speciesId: string;
+  lakeId: string;
+}
+
+const isMet = (
+  { type, value, lakeId }: IQuestCondition,
+  caught: ICatchData,
+): boolean => {
+  const isTrash = TRASH_ITEMS.includes(caught.speciesId);
+  switch (type) {
+    case 'CATCH_METHOD':
+      return !isTrash && value.toLowerCase() === caught.method.toLowerCase();
+    case 'CATCH_SPECIES':
+      return value === caught.speciesId;
+    case 'CATCH_SPECIES_ON_LAKE':
+      return value === caught.speciesId && lakeId === caught.lakeId;
+    case 'CATCH_TRASH':
+      return isTrash;
+    default:
+      return false;
+  }
+};
 
 @Injectable()
 export class QuestEntity {
@@ -44,16 +72,9 @@ export class QuestEntity {
     });
   }
 
-  async findPlayerQuestWithDef(playerQuestId: string) {
-    return this.prisma.playerQuest.findUnique({
-      where: { id: playerQuestId },
-      include: { quest: true },
-    });
-  }
-
   async executeClaimRewardTx(playerQuestId: string, profileId: string) {
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profileId} FOR UPDATE`;
+      await lockProfile(tx, profileId);
 
       const playerQuest = await tx.playerQuest.findUnique({
         where: { id: playerQuestId },
@@ -79,15 +100,6 @@ export class QuestEntity {
         throw new BadRequestException('Profile not found');
       }
 
-      let newXp = currentProfile.xp + playerQuest.quest.xpReward;
-      let newLevel = currentProfile.level;
-      let xpNeeded = getXpNeededForLevel(newLevel);
-      while (newXp >= xpNeeded) {
-        newXp -= xpNeeded;
-        newLevel += 1;
-        xpNeeded = getXpNeededForLevel(newLevel);
-      }
-
       await tx.playerQuest.update({
         where: { id: playerQuestId },
         data: { isClaimed: true },
@@ -96,20 +108,19 @@ export class QuestEntity {
       await tx.playerProfile.update({
         where: { id: profileId },
         data: {
-          xp: newXp,
-          level: newLevel,
+          ...gainXp(currentProfile, playerQuest.quest.xpReward),
           money: { increment: playerQuest.quest.moneyReward },
         },
       });
     });
 
-    return await this.findProfileWithFullInclude(profileId);
+    return findFullProfile(this.prisma, profileId);
   }
 
   async updateQuestProgress(
     tx: Prisma.TransactionClient,
     profileId: string,
-    catchData: { method: string; speciesId: string; lakeId: string },
+    caught: ICatchData,
   ) {
     const activeQuests = await tx.playerQuest.findMany({
       where: { profileId, isCompleted: false },
@@ -117,81 +128,28 @@ export class QuestEntity {
     });
 
     for (const pq of activeQuests) {
-      const questDef = pq.quest;
       const conditions =
-        (questDef.conditions as unknown as IQuestCondition[]) || [];
-      const currentProgress = (pq.progress as Record<string, number>) || {};
+        (pq.quest.conditions as unknown as IQuestCondition[]) || [];
+      const progress = (pq.progress as Record<string, number>) || {};
 
-      let updated = false;
-
-      for (const cond of conditions) {
-        if (
-          cond.type === 'CATCH_METHOD' &&
-          cond.value.toLowerCase() === catchData.method.toLowerCase() &&
-          !TRASH_ITEMS.includes(catchData.speciesId)
-        ) {
-          const prev = currentProgress[cond.id] || 0;
-          if (prev < cond.target) {
-            currentProgress[cond.id] = prev + 1;
-            updated = true;
-          }
-        }
-
-        if (
-          cond.type === 'CATCH_SPECIES' &&
-          cond.value === catchData.speciesId
-        ) {
-          const prev = currentProgress[cond.id] || 0;
-          if (prev < cond.target) {
-            currentProgress[cond.id] = prev + 1;
-            updated = true;
-          }
-        }
-
-        if (
-          cond.type === 'CATCH_SPECIES_ON_LAKE' &&
-          cond.value === catchData.speciesId &&
-          cond.lakeId === catchData.lakeId
-        ) {
-          const prev = currentProgress[cond.id] || 0;
-          if (prev < cond.target) {
-            currentProgress[cond.id] = prev + 1;
-            updated = true;
-          }
-        }
-
-        if (
-          cond.type === 'CATCH_TRASH' &&
-          TRASH_ITEMS.includes(catchData.speciesId)
-        ) {
-          const prev = currentProgress[cond.id] || 0;
-          if (prev < cond.target) {
-            currentProgress[cond.id] = prev + 1;
-            updated = true;
-          }
-        }
+      let isUpdated = false;
+      for (const condition of conditions) {
+        const done = progress[condition.id] || 0;
+        if (done >= condition.target || !isMet(condition, caught)) continue;
+        progress[condition.id] = done + 1;
+        isUpdated = true;
       }
+      if (!isUpdated) continue;
 
-      if (updated) {
-        const isCompleted = conditions.every(
-          (c: IQuestCondition) => (currentProgress[c.id] || 0) >= c.target,
-        );
-
-        await tx.playerQuest.update({
-          where: { id: pq.id },
-          data: {
-            progress: currentProgress,
-            isCompleted,
-          },
-        });
-      }
+      await tx.playerQuest.update({
+        where: { id: pq.id },
+        data: {
+          progress,
+          isCompleted: conditions.every(
+            ({ id, target }) => (progress[id] || 0) >= target,
+          ),
+        },
+      });
     }
-  }
-
-  private async findProfileWithFullInclude(profileId: string) {
-    return await this.prisma.playerProfile.findUnique({
-      where: { id: profileId },
-      include: FULL_PROFILE_INCLUDE,
-    });
   }
 }

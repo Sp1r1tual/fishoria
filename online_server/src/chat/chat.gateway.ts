@@ -79,12 +79,7 @@ export class ChatGateway
     // The exceptions filter does not cover lifecycle hooks: a Redis failure
     // here would be an unhandled rejection and stop the process.
     try {
-      await this.detachSocket(client.id, user.id, lakeId);
-
-      const roomState = await this.chatService.getLakeRoomState(lakeId);
-      this.server.to(lakeId).emit('chat:room_state', roomState);
-
-      await this.broadcastAllLakesStats();
+      await this.leaveLake(client.id, meta);
     } catch (error) {
       this.logger.error(`Failed to clean up after ${client.id}`, error);
     }
@@ -103,6 +98,17 @@ export class ChatGateway
     if (!stillInLake) {
       await this.chatService.removeOnlineUser(lakeId, userId);
     }
+  }
+
+  private async leaveLake(socketId: string, { user, lakeId }: ISocketMeta) {
+    await this.detachSocket(socketId, user.id, lakeId);
+    await this.sendRoomState(lakeId);
+    await this.broadcastAllLakesStats();
+  }
+
+  private async sendRoomState(lakeId: string) {
+    const roomState = await this.chatService.getLakeRoomState(lakeId);
+    this.server.to(lakeId).emit('chat:room_state', roomState);
   }
 
   private async broadcastAllLakesStats() {
@@ -138,10 +144,7 @@ export class ChatGateway
       await this.detachSocket(client.id, chatUser.id, existing.lakeId);
       client.leave(existing.lakeId);
 
-      const oldRoomState = await this.chatService.getLakeRoomState(
-        existing.lakeId,
-      );
-      this.server.to(existing.lakeId).emit('chat:room_state', oldRoomState);
+      await this.sendRoomState(existing.lakeId);
     }
 
     client.join(lakeId);
@@ -183,12 +186,7 @@ export class ChatGateway
     const { user, lakeId } = meta;
     client.leave(lakeId);
 
-    await this.detachSocket(client.id, user.id, lakeId);
-
-    const roomState = await this.chatService.getLakeRoomState(lakeId);
-    this.server.to(lakeId).emit('chat:room_state', roomState);
-
-    await this.broadcastAllLakesStats();
+    await this.leaveLake(client.id, meta);
 
     this.logger.debug(
       `User ${user.username} explicitly left lake ${lakeId} (${client.id})`,

@@ -1,5 +1,7 @@
 import type { ILakeConfig } from '@/common/types';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import type { DepthSystem } from '../engine/systems/DepthSystem';
 
 export interface IWaterArea {
@@ -18,8 +20,6 @@ export function getWaterArea({
   return { minY: Math.min(...ys), maxY: Math.max(...ys) };
 }
 
-const clamp = (share: number) => Math.max(0, Math.min(1, share));
-
 export const getDepthInArea = (
   depthSystem: DepthSystem,
   { minY, maxY }: IWaterArea,
@@ -27,6 +27,6 @@ export const getDepthInArea = (
   ny: number,
 ): number =>
   depthSystem.getDepthAt(
-    clamp(nx),
-    clamp((ny - minY) / (maxY - minY || 0.001)),
+    clamp01(nx),
+    clamp01((ny - minY) / (maxY - minY || 0.001)),
   );

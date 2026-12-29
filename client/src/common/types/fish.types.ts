@@ -1,13 +1,13 @@
 import type { BaitTypeType, GroundbaitTypeType, WeatherType } from './index';
 
-export interface IFishBehaviorTraits {
+interface IFishBehaviorTraits {
   aggression: number;
   curiosity: number;
   fear: number;
   mobility: number;
 }
 
-export interface IActivityByTimeOfDay {
+interface IActivityByTimeOfDay {
   morning: number;
   day: number;
   evening: number;
@@ -27,7 +27,7 @@ export interface IRetrieveStyle {
  * Where the fish keeps: on the bottom, not far from it, or in the open water
  * above any depth. Without a layer it only has a range of depths.
  */
-export type WaterLayerType = 'bottom' | 'nearBottom' | 'open';
+type WaterLayerType = 'bottom' | 'nearBottom' | 'open';
 
 export type FightStyleType =
   'dasher' | 'runner' | 'puller' | 'dodger' | 'sleeper' | 'fading';

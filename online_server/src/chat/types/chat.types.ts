@@ -1,8 +1,8 @@
-export type UserRole = 'PLAYER' | 'MODERATOR';
+type UserRole = 'PLAYER' | 'MODERATOR';
 
-export type EChatMessageType = 'chat' | 'system';
+type EChatMessageType = 'chat' | 'system';
 
-export type EFishingMethod = 'float' | 'spinning' | 'feeder';
+type EFishingMethod = 'float' | 'spinning' | 'feeder';
 
 export interface IChatUser {
   id: string;
@@ -39,12 +39,6 @@ export interface ICatchEventPayload {
   lakeId: string;
   lakeName: string;
   method: EFishingMethod;
-}
-
-export interface IJoinPayload {
-  userId: string;
-  token: string;
-  lakeId: string;
 }
 
 export interface IChatRoomState {

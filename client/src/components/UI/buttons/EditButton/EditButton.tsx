@@ -1,8 +1,5 @@
+import { LineIcon } from '../../icons/LineIcon';
 import { CircleButton } from '../CircleButton/CircleButton';
-
-import pencilIcon from '@/assets/ui/pencil.webp';
-
-import styles from './EditButton.module.css';
 
 interface IEditButtonProps {
   onClick: (e: React.MouseEvent) => void;
@@ -22,9 +19,13 @@ export const EditButton = ({
       variant="brown"
       size={size}
       onClick={onClick}
-      className={`${styles.edit_btn} ${className}`}
+      className={className}
       title={title}
-      icon={<img src={pencilIcon} alt="" className={styles.edit_btn__icon} />}
+      icon={
+        <LineIcon size={14} strokeWidth={2.6}>
+          <path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z" />
+        </LineIcon>
+      }
     />
   );
 };

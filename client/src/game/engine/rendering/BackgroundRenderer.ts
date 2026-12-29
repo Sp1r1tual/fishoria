@@ -1,5 +1,7 @@
 import { Container, Graphics, Texture, type Renderer } from 'pixi.js';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import type { ILakeConfig, TimeOfDayType, WeatherType } from '@/common/types';
 
 import {
@@ -166,7 +168,7 @@ export class BackgroundRenderer {
       const column = Math.max(0, Math.min(columns - 2, Math.floor(across)));
       const row = Math.max(0, Math.min(rows - 2, Math.floor(down)));
       const [h, v] = [across - column, down - row].map((share) =>
-        Math.max(0, Math.min(1, share)),
+        clamp01(share),
       );
       const i = row * columns + column;
       return (

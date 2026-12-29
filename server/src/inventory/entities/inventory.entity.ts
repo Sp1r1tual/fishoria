@@ -2,7 +2,7 @@ import { Injectable, BadRequestException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma/prisma.service';
-import { FULL_PROFILE_INCLUDE } from '../../player/constants/player.constants';
+import { lockProfile } from '../../player/utils/profile-queries.util';
 
 @Injectable()
 export class InventoryEntity {
@@ -48,13 +48,12 @@ export class InventoryEntity {
     return this.prisma.playerProfile.update({
       where: { id: profileId },
       data,
-      include: FULL_PROFILE_INCLUDE,
     });
   }
 
   async executeRepairTx(targetUid: string, kitUid: string, profileId: string) {
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profileId} FOR UPDATE`;
+      await lockProfile(tx, profileId);
 
       const kit = await tx.gearItem.findUnique({ where: { uid: kitUid } });
       const targetItem = await tx.gearItem.findUnique({
@@ -106,8 +105,6 @@ export class InventoryEntity {
         });
       }
     });
-
-    return await this.findProfileWithFullInclude(profileId);
   }
 
   async executeDeleteGearTx(
@@ -116,7 +113,7 @@ export class InventoryEntity {
     updateData: Record<string, string | null>,
   ) {
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profileId} FOR UPDATE`;
+      await lockProfile(tx, profileId);
       await tx.gearItem.delete({ where: { uid } });
 
       if (Object.keys(updateData).length > 0) {
@@ -126,8 +123,6 @@ export class InventoryEntity {
         });
       }
     });
-
-    return await this.findProfileWithFullInclude(profileId);
   }
 
   async executeConsumeTx(
@@ -136,7 +131,7 @@ export class InventoryEntity {
     profileId: string,
   ) {
     await this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT 1 FROM player_profiles WHERE id = ${profileId} FOR UPDATE`;
+      await lockProfile(tx, profileId);
 
       const item = await tx.consumableItem.findUnique({
         where: { id: consumableId },
@@ -149,15 +144,6 @@ export class InventoryEntity {
         where: { id: consumableId },
         data: { quantity: { decrement: decrementBy } },
       });
-    });
-
-    return await this.findProfileWithFullInclude(profileId);
-  }
-
-  private async findProfileWithFullInclude(profileId: string) {
-    return await this.prisma.playerProfile.findUnique({
-      where: { id: profileId },
-      include: FULL_PROFILE_INCLUDE,
     });
   }
 }

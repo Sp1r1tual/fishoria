@@ -1,5 +1,7 @@
 import { Geometry, UniformGroup, type Container } from 'pixi.js';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import {
   createEffectMesh,
   destroyEffectMesh,
@@ -122,12 +124,8 @@ export class LineRibbon {
       const share = at / (count - 1);
       const half = (width[0] + (width[1] - width[0]) * share) / 2;
       const reach = (half + SOFT_PX) / length;
-      const isBright = Math.max(
-        0,
-        Math.min(
-          1,
-          (getBrightness(x, y) - SWITCH.from) / (SWITCH.to - SWITCH.from),
-        ),
+      const isBright = clamp01(
+        (getBrightness(x, y) - SWITCH.from) / (SWITCH.to - SWITCH.from),
       );
       places.set(
         [x - dy * reach, y + dx * reach, x + dy * reach, y - dx * reach],

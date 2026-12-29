@@ -21,6 +21,7 @@ import {
   TROPHY_WEIGHT_RATIO,
 } from '../common/configs/fish.config';
 import { RedisService } from '../common/redis/redis.service';
+import { isLure } from '../common/utils/lure.util';
 import { mapPlayerProfile } from '../player/mappers/player.mapper';
 import {
   addCatchTime,
@@ -116,8 +117,7 @@ export class GameService {
     const lakeSpecies = LAKE_SPECIES[body.lakeId];
     if (!lakeSpecies || !isLakeOpen) return refuse('closed lake');
 
-    const isLure = body.baitUsed.startsWith('lure_');
-    if ((body.method === 'spinning') !== isLure) {
+    if ((body.method === 'spinning') !== isLure(body.baitUsed)) {
       return refuse('bait of another method');
     }
 

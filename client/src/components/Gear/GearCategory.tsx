@@ -8,7 +8,7 @@ import { GearFilter, type GearFilterType } from '../UI/GearFilter/GearFilter';
 import { Cabinet, EmptyShelf, ShelfNote } from '../UI/Cabinet/Cabinet';
 import { ItemGrid } from '../UI/ItemCard/ItemCard';
 
-interface IGearCategoryProps {
+export interface IGearCategoryProps {
   type: GearTypeType;
   title: string;
   items: IGearItemBase[];
@@ -16,7 +16,6 @@ interface IGearCategoryProps {
   currentUid?: string | null;
   onEquip?: (item: IGearItemBase) => void;
   onDelete?: (item: IGearItemBase) => void;
-  styles: Record<string, string>;
   isUnavailable?: boolean;
   unavailableMessage?: string;
   isSpinningActive?: boolean;
@@ -35,7 +34,6 @@ export function GearCategory({
   currentUid,
   onEquip,
   onDelete,
-  styles,
   isUnavailable,
   unavailableMessage,
   isSpinningActive,
@@ -100,8 +98,6 @@ export function GearCategory({
               onDelete={onDelete}
               onRepair={onRepair}
               isRepairable={type === 'rod' || type === 'reel'}
-              styles={styles}
-              t={t}
               name={translate(item, 'name') || item.id}
               description={translate(item, 'description')}
               equippedLabel={

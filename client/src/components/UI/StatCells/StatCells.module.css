@@ -32,7 +32,7 @@
   .cells li {
     gap: 0;
     padding: 4px;
-    font-size: 0.7rem;
+    font-size: max(0.7rem, 11px);
   }
 
   .cells strong {

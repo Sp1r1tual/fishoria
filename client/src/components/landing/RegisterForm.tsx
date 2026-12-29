@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import type { IRegisterData } from '@/common/types';
 
 import { useRegisterMutation } from '@/queries/auth.queries';
-import { getAuthErrorText } from '@/common/utils/auth-error.util';
 import {
   emailRules,
   passwordRules,
@@ -15,9 +14,10 @@ import {
 
 import { AuthField } from './AuthField';
 import { AuthForm } from './AuthForm';
-import { AuthNotice } from './AuthNotice';
+import { EmailField } from './EmailField';
 import { LegalNotice } from './LegalNotice';
 import { NewPasswordFields } from './NewPasswordFields';
+import { RequestError } from './RequestError';
 
 import styles from './AuthForm.module.css';
 
@@ -68,9 +68,7 @@ export const RegisterForm = ({
         </>
       }
     >
-      {error && (
-        <AuthNotice type="error">{getAuthErrorText(t, error)}</AuthNotice>
-      )}
+      <RequestError error={error} />
 
       <AuthField
         label={t('landing.register.username')}
@@ -82,14 +80,7 @@ export const RegisterForm = ({
         placeholder="Fisher_123"
         {...register('username', usernameRules)}
       />
-      <AuthField
-        label={t('landing.login.email')}
-        error={errors.email}
-        type="email"
-        autoComplete="username"
-        placeholder="mail@example.com"
-        {...register('email', emailRules)}
-      />
+      <EmailField field={register('email', emailRules)} error={errors.email} />
       <NewPasswordFields
         errors={errors}
         password={register('password', passwordRules)}

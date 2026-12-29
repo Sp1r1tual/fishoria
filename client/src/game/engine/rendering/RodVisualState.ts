@@ -7,12 +7,10 @@ interface IRodVisualInput {
   hookY: number;
   castX: number;
   floatKnot: { x: number; y: number } | null;
-  canvasWidth: number;
   canvasHeight: number;
   safeLeft: number;
   renderScale: number;
   tension: ITensionState;
-  isSpinning: boolean;
   playerReeling: boolean;
   groundDepthM: number;
   currentLureDepthM: number;
@@ -49,7 +47,6 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     safeLeft,
     renderScale,
     tension,
-    isSpinning,
     playerReeling,
     groundDepthM,
     currentLureDepthM,
@@ -64,6 +61,7 @@ export function computeRodVisuals(input: IRodVisualInput): IRodVisualOutput {
     fishStrength,
   } = input;
 
+  const isSpinning = rigType === 'spinning';
   const isCombat = phase === 'reeling';
   const minBaseX = safeLeft + 70 * renderScale;
   const baseX = isCast

@@ -1,4 +1,6 @@
-import { BufferImageSource, Texture } from 'pixi.js';
+import type { Texture } from 'pixi.js';
+
+import { createPixelTexture } from './pixel-texture';
 
 /** A power of two: the transform below knows no other sizes. */
 const SIZE = 256;
@@ -178,15 +180,9 @@ let pixels: Uint8ClampedArray | null = null;
 /** The picture is counted once; every scene has its own texture of it. */
 export function createRippleTexture(): Texture {
   pixels ??= paintRipples();
-  return new Texture({
-    source: new BufferImageSource({
-      resource: pixels,
-      width: SIZE,
-      height: SIZE,
-      format: 'rgba8unorm',
-      alphaMode: 'no-premultiply-alpha',
-      addressMode: 'repeat',
-      autoGenerateMipmaps: true,
-    }),
+  return createPixelTexture(pixels, SIZE, {
+    alphaMode: 'no-premultiply-alpha',
+    addressMode: 'repeat',
+    autoGenerateMipmaps: true,
   });
 }

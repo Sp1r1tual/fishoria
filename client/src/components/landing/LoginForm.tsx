@@ -4,14 +4,15 @@ import { useForm } from 'react-hook-form';
 import type { ILoginData, ILoginResponse } from '@/common/types';
 
 import { useLoginMutation } from '@/queries/auth.queries';
-import { getAuthErrorText, isAuthError } from '@/common/utils/auth-error.util';
+import { isAuthError } from '@/common/utils/auth-error.util';
 import { emailRules, requiredRules } from '@/common/utils/auth-rules.util';
 
-import { AuthField } from './AuthField';
 import { AuthForm } from './AuthForm';
 import { AuthNotice } from './AuthNotice';
+import { EmailField } from './EmailField';
 import { GoogleButton } from './GoogleButton';
 import { PasswordField } from './PasswordField';
+import { RequestError } from './RequestError';
 import { ResendActivation } from './ResendActivation';
 
 import styles from './AuthForm.module.css';
@@ -72,22 +73,13 @@ export const LoginForm = ({
         </AuthNotice>
       )}
 
-      {error && (
-        <AuthNotice type="error">{getAuthErrorText(t, error)}</AuthNotice>
-      )}
+      <RequestError error={error} />
       {isAuthError(error, 'googleAccount') && <GoogleButton />}
       {isAuthError(error, 'emailNotActivated') && variables && (
         <ResendActivation email={variables.email} />
       )}
 
-      <AuthField
-        label={t('landing.login.email')}
-        error={errors.email}
-        type="email"
-        autoComplete="username"
-        placeholder="mail@example.com"
-        {...register('email', emailRules)}
-      />
+      <EmailField field={register('email', emailRules)} error={errors.email} />
       <PasswordField
         label={t('landing.login.password')}
         error={errors.password}

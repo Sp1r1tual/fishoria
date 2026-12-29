@@ -1,10 +1,10 @@
 import type { UserRole, RigTypeType } from './index';
 
-export type FishingMethodType = RigTypeType;
+type FishingMethodType = RigTypeType;
 
-export type ChatMessageTypeType = 'chat' | 'system';
+type ChatMessageTypeType = 'chat' | 'system';
 
-export interface IChatUser {
+interface IChatUser {
   id: string;
   username: string;
   avatar: string | null;

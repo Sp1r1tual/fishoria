@@ -1,3 +1,5 @@
+import { isLure } from '../utils/lure.util';
+
 /**
  * Server-side price registry.
  * Must stay in sync with client configs (gear.config.ts, bait.config.ts, groundbait.config.ts).
@@ -147,7 +149,7 @@ export function getShopItemType(itemId: string): ShopItemType | null {
   if (itemId.startsWith('rod_')) return 'rod';
   if (itemId.startsWith('reel_')) return 'reel';
   if (itemId.startsWith('line_')) return 'line';
-  if (itemId.startsWith('hook_') || itemId.startsWith('lure_')) return 'hook';
+  if (itemId.startsWith('hook_') || isLure(itemId)) return 'hook';
 
   return null;
 }

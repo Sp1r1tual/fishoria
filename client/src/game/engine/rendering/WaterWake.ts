@@ -8,6 +8,8 @@ import {
   type WebGLRenderer,
 } from 'pixi.js';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import { createEffectMesh, destroyEffectMesh, uniform } from './effect-mesh';
 
 /** A far wave is thinner than a pixel of the screen, hence so many of them. */
@@ -212,7 +214,7 @@ export class WaterWake {
     const from = boat ? { ...boat } : { x: 0, y: 0 };
     if (!boat || !target) return { from, to: from, way: 0 };
 
-    const plane = getPlane(Math.max(0, Math.min(1, boat.y)));
+    const plane = getPlane(clamp01(boat.y));
     const x = target.x - boat.x;
     const y = target.y - boat.y;
     const left = Math.hypot(

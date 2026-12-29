@@ -45,22 +45,22 @@ describe('InputHandler', () => {
     canvas = document.createElement('canvas');
     aim = new CastAim(new Container(), LAKES[0]);
     handler = new InputHandler(
-      canvas,
-      { renderer: { width: 100, height: 100 } } as ConstructorParameters<
-        typeof InputHandler
-      >[1],
-      on.cast,
-      on.hook,
-      on.reelStart,
-      on.reelStop,
-      on.relaxStart,
-      on.relaxStop,
-      vi.fn(),
-      vi.fn(),
-      () => phase,
-      () => false,
+      {
+        canvas,
+        renderer: { width: 100, height: 100 },
+      } as unknown as ConstructorParameters<typeof InputHandler>[0],
       aim,
-      on.castAtAim,
+      {
+        getPhase: () => phase,
+        isSpinning: () => false,
+        cast: on.cast,
+        castAtAim: on.castAtAim,
+        hook: on.hook,
+        reel: (isOn) => (isOn ? on.reelStart : on.reelStop)(),
+        relax: (isOn) => (isOn ? on.relaxStart : on.relaxStop)(),
+        setSpeed: vi.fn(),
+        toggleDebug: vi.fn(),
+      },
     );
   });
 

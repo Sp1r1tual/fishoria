@@ -339,7 +339,7 @@
 
   .tag .footer button {
     padding-inline: 4px;
-    font-size: 0.7rem;
+    font-size: max(0.7rem, 11px);
     letter-spacing: 0;
   }
 

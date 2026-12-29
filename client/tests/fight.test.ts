@@ -113,7 +113,6 @@ const fight = (
         activeBaitId: 'worm',
         lakeId: 'forest_lake',
         lakeName: 'Forest Lake',
-        trashChance: 0,
         waterBoundaryY: WATER_Y,
         getDepthAt: () => 2,
         isPositionAllowed: isInWater,

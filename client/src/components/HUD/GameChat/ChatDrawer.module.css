@@ -25,7 +25,7 @@
   min-width: 17px;
   padding: 1px 4px;
   color: #1a1204;
-  font-size: 0.65rem;
+  font-size: max(0.65rem, 11px);
   font-weight: 900;
   line-height: 1.35;
   text-align: center;
@@ -44,7 +44,7 @@
   overflow: hidden;
   color: #e8eef6;
   font: inherit;
-  font-size: 0.76rem;
+  font-size: max(0.76rem, 11px);
   line-height: 1.35;
   text-align: left;
   text-overflow: ellipsis;
@@ -97,7 +97,7 @@
   padding-top: var(--safe-top);
   padding-right: var(--safe-right);
   color: #e8eef6;
-  font-size: 0.78rem;
+  font-size: max(0.78rem, 11px);
   background: rgba(15, 24, 44, 0.86);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

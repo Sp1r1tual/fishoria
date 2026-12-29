@@ -135,7 +135,7 @@ export function QuestItem({
       <div className={styles.footer}>
         <div className={styles.rewards}>
           {quest.moneyReward > 0 && (
-            <span className={`${styles.reward} ${styles.money}`}>
+            <span className={styles.reward}>
               <img src={coinIcon} alt="" />
               {formatNumber(quest.moneyReward)}
             </span>

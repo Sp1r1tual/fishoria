@@ -1,5 +1,7 @@
 import { Sprite, UniformGroup, type Container } from 'pixi.js';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import type { ISkyConfig } from '@/common/types';
 
 import { randomIn } from '@/game/utils/random';
@@ -193,7 +195,7 @@ export class NightSky {
 
   private getSkyline(x: number): number {
     const { skyline } = this.sky;
-    const place = Math.max(0, Math.min(1, x / this.width));
+    const place = clamp01(x / this.width);
     return skyline[Math.round(place * (skyline.length - 1))] * this.height;
   }
 

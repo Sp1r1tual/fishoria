@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { FISH_SPECIES, LAKES } from '@/common/configs/game';
+import { formatRange } from '@/common/utils/number.util';
 
 import { SegmentedSwitch } from '@/components/UI/SegmentedSwitch/SegmentedSwitch';
 
@@ -47,7 +48,12 @@ export const Waters = () => {
         <p className={styles.depth}>
           {t('hud.depth')}{' '}
           <b>
-            {lake.depthMap.minDepth}–{lake.depthMap.maxDepth} {t('units.m')}
+            {formatRange(
+              lake.depthMap.minDepth,
+              lake.depthMap.maxDepth,
+              i18n.language,
+            )}{' '}
+            {t('units.m')}
           </b>
           <span>{t('lakeSelect.opensAt', { level: lake.unlockLevel })}</span>
         </p>

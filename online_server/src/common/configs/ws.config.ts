@@ -13,7 +13,7 @@ const getAllowedOrigins = (): string[] =>
  * Requests without an Origin header do not come from a browser page, so they
  * cannot ride on a victim's cookies. Any page that does send one must be ours.
  */
-export const isAllowedOrigin = (origin: string | undefined): boolean =>
+const isAllowedOrigin = (origin: string | undefined): boolean =>
   !origin || getAllowedOrigins().includes(trimSlash(origin));
 
 /**

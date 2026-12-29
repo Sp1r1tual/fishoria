@@ -1,18 +1,13 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type KeyboardEvent as ReactKeyboardEvent,
-  type PointerEvent,
-} from 'react';
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useClickSound } from '@/hooks/audio/useSoundEffect';
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
+import { useClockTick } from '@/hooks/ui/useClockTick';
+import { useEscape } from '@/hooks/ui/useEscape';
 import { updateSettings } from '@/store/slices/settingsSlice';
 import { addToast } from '@/store/slices/uiSlice';
 
-import { GameEvents } from '@/game/engine/GameEvents';
 import { TimeManager } from '@/game/managers/TimeManager';
 
 import { WeatherPicker } from './WeatherPicker';
@@ -56,33 +51,8 @@ export function TimePlayer({ onClose }: ITimePlayerProps) {
   /** Measured once for a move: at every step it would hold the page. */
   const lineRef = useRef({ top: 0, height: 1 });
 
-  useEffect(() => {
-    const update = () => setMinute(getMinute());
-    const timer = setInterval(update, 1000);
-    const unbind = GameEvents.on('timeUpdate', update);
-    return () => {
-      clearInterval(timer);
-      unbind();
-    };
-  }, []);
-
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  });
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || document.querySelector('[aria-modal="true"]'))
-        return;
-      e.preventDefault();
-      e.stopPropagation();
-      onCloseRef.current();
-    };
-    // Capture phase, so the panel sees Escape before the screen does.
-    window.addEventListener('keydown', handleKeyDown, true);
-    return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, []);
+  useClockTick(() => setMinute(getMinute()));
+  useEscape(onClose);
 
   const windTo = (wanted: number) => {
     const next = Math.max(0, Math.min(DAY_MINUTES - 1, wanted));
@@ -125,7 +95,7 @@ export function TimePlayer({ onClose }: ITimePlayerProps) {
     if (e.currentTarget.hasPointerCapture(e.pointerId)) windToPointer(e);
   };
 
-  const handleKeyDown = (e: ReactKeyboardEvent) => {
+  const handleKeyDown = (e: KeyboardEvent) => {
     const step = KEY_STEPS[e.key];
     if (!step || isOnline) return;
     e.preventDefault();

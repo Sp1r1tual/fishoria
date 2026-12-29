@@ -9,6 +9,8 @@ import type {
   WeatherType,
 } from '@/common/types';
 
+import { clamp01 } from '@/common/utils/math.util';
+
 import {
   BITE_DETECTION,
   BOTTOM_LAYERS,
@@ -85,7 +87,7 @@ function getLayerScore(
   if (layer !== 'bottom' && layer !== 'nearBottom') return 1;
   const { near, far, rest } = BOTTOM_LAYERS[layer];
   const share = (aboveBottomM - near) / (far - near);
-  return 1 - (1 - rest) * Math.max(0, Math.min(1, share));
+  return 1 - (1 - rest) * clamp01(share);
 }
 
 export function getPlaceScore(

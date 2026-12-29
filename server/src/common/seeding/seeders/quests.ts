@@ -1,4 +1,6 @@
-import { PrismaClient, Prisma } from '@prisma/client';
+import { PrismaClient } from '@prisma/client';
+
+import { toTranslations } from './translations';
 
 export async function seedQuests(prisma: PrismaClient) {
   const quests = [
@@ -270,9 +272,9 @@ export async function seedQuests(prisma: PrismaClient) {
         'https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/sign/Game/quests_icons/quest_6_master_of_pasture.webp?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zYWEzNmIwMC1mZDM5LTRjNzYtOGY4NC1jOTk0NWE1OGJjYjYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJHYW1lL3F1ZXN0c19pY29ucy9xdWVzdF82X21hc3Rlcl9vZl9wYXN0dXJlLndlYnAiLCJpYXQiOjE3NzcwMjE2NzQsImV4cCI6NDg5OTA4NTY3NH0.YDtj4D4T01VTxDFZK-Gxy8fDgItwoW1bkr8zrGuYsus',
     },
     {
-      title: { uk: 'Майстер Рибхозу', en: 'Master of Fish Farm' },
+      title: { uk: 'Майстер Рибгоспу', en: 'Master of Fish Farm' },
       description: {
-        uk: 'Виловити по 1 екземпляру кожного виду риб, що живуть у Рибхозі',
+        uk: 'Виловити по 1 екземпляру кожного виду риб, що живуть у Рибгоспі',
         en: 'Catch at least one specimen of every fish species in the Fish Farm Reservoir',
       },
       conditions: [
@@ -694,57 +696,26 @@ export async function seedQuests(prisma: PrismaClient) {
       },
     });
 
-    const createInput: Prisma.QuestCreateInput = {
+    const translations = toTranslations(quest);
+    const data = {
       imageUrl: quest.imageUrl,
-      conditions: quest.conditions as unknown as Prisma.InputJsonValue,
+      conditions: quest.conditions,
       xpReward: quest.xpReward,
       moneyReward: quest.moneyReward,
       order: quest.order,
-      translations: {
-        create: [
-          {
-            language: 'en',
-            title: quest.title.en,
-            description: quest.description.en,
-          },
-          {
-            language: 'uk',
-            title: quest.title.uk,
-            description: quest.description.uk,
-          },
-        ],
-      },
     };
 
     if (existing) {
       await prisma.quest.update({
         where: { id: existing.id },
         data: {
-          imageUrl: quest.imageUrl,
-          conditions: quest.conditions as unknown as Prisma.InputJsonValue,
-          xpReward: quest.xpReward,
-          moneyReward: quest.moneyReward,
-          order: quest.order,
-          translations: {
-            deleteMany: {},
-            create: [
-              {
-                language: 'en',
-                title: quest.title.en,
-                description: quest.description.en,
-              },
-              {
-                language: 'uk',
-                title: quest.title.uk,
-                description: quest.description.uk,
-              },
-            ],
-          },
+          ...data,
+          translations: { deleteMany: {}, create: translations },
         },
       });
     } else {
       await prisma.quest.create({
-        data: createInput,
+        data: { ...data, translations: { create: translations } },
       });
     }
   }

@@ -221,7 +221,7 @@
   .fact {
     min-height: 28px;
     padding: 0 7px;
-    font-size: 0.74rem;
+    font-size: max(0.74rem, 11px);
   }
 
   .clock {

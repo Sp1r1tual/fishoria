@@ -44,7 +44,7 @@
 }
 
 .picker__label {
-  font-size: 0.65rem;
+  font-size: max(0.65rem, 11px);
   color: #fbbf24;
   text-transform: uppercase;
   font-weight: 700;
@@ -138,7 +138,7 @@
   }
   .picker__step {
     padding: 6px 4px;
-    font-size: 0.75rem;
+    font-size: max(0.75rem, 11px);
     gap: 6px;
   }
   .picker__icon {
@@ -157,7 +157,7 @@
   padding: 16px 4px;
   text-align: center;
   color: rgba(255, 255, 255, 0.4);
-  font-size: 0.65rem;
+  font-size: max(0.65rem, 11px);
   font-style: italic;
   width: 100%;
   display: flex;

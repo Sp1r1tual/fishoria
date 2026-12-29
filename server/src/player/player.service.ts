@@ -19,6 +19,7 @@ import {
   PRESET_AVATARS,
 } from '../common/configs/starter-kit';
 
+import { EQUIPPED_FIELDS } from './constants/player.constants';
 import { mapPlayerProfile } from './mappers/player.mapper';
 import { UpdateProfileDto } from './dto/update-profile.dto';
 import {
@@ -42,7 +43,6 @@ export class PlayerService {
   async getProfile(
     userId: string,
     language?: string,
-    isMe = true,
   ): Promise<PlayerProfileResponseDto> {
     const user = await this.playerEntity.findUser(userId);
     if (!user) {
@@ -51,84 +51,53 @@ export class PlayerService {
 
     const lang = normalizeLanguage(language, user.language);
 
-    const rawProfile = await this.playerEntity.findProfile(userId);
+    const known =
+      (await this.playerEntity.findProfile(userId)) ??
+      (await this.createProfile(userId));
+    if (!known) throw new NotFoundException('Player profile not found');
 
-    let profile = mapPlayerProfile(
-      rawProfile,
-      lang,
-    ) as unknown as PlayerProfileResponseDto | null;
+    const granted = await this.playerEntity.applyDailyRewardIfDue(
+      known.id,
+      (state) => this.getDueDailyReward(state, new Date()),
+    );
+    const profile = granted?.profile ?? known;
+    await this.syncQuests(profile.id, profile.playerQuests.length);
 
-    if (!profile) {
-      if (!isMe) {
-        throw new NotFoundException('Player profile not found');
-      }
+    return {
+      ...mapPlayerProfile(profile, lang),
+      ...(granted && { dailyReward: granted.reward }),
+    } as unknown as PlayerProfileResponseDto;
+  }
 
-      try {
-        const createdProfile = (await this.playerEntity.createProfile({
-          user: { connect: { id: userId } },
-          money: STARTER_MONEY,
-          level: STARTER_LEVEL,
-          xp: STARTER_XP,
-          gearItems: {
-            create: STARTER_GEAR_ITEMS.map((item) => ({ ...item })),
-          },
-          consumables: {
-            create: STARTER_CONSUMABLES.map((item) => ({ ...item })),
-          },
-        })) as unknown as PlayerProfileResponseDto;
+  private async createProfile(userId: string) {
+    try {
+      const { id, gearItems } = await this.playerEntity.createProfile({
+        user: { connect: { id: userId } },
+        money: STARTER_MONEY,
+        level: STARTER_LEVEL,
+        xp: STARTER_XP,
+        gearItems: { create: STARTER_GEAR_ITEMS.map((item) => ({ ...item })) },
+        consumables: {
+          create: STARTER_CONSUMABLES.map((item) => ({ ...item })),
+        },
+      });
 
-        const rod = createdProfile.gearItems.find((g) => g.itemType === 'rod');
-        const reel = createdProfile.gearItems.find(
-          (g) => g.itemType === 'reel',
-        );
-        const line = createdProfile.gearItems.find(
-          (g) => g.itemType === 'line',
-        );
-        const hook = createdProfile.gearItems.find(
-          (g) => g.itemType === 'hook',
-        );
-
-        profile = (await this.playerEntity.updateProfile(createdProfile.id, {
-          equippedRodUid: rod?.uid,
-          equippedReelUid: reel?.uid,
-          equippedLineUid: line?.uid,
-          equippedHookUid: hook?.uid,
-        })) as unknown as PlayerProfileResponseDto;
-      } catch (e: unknown) {
-        if ((e as { code?: string })?.code === 'P2002') {
-          profile = (await this.playerEntity.findProfile(
-            userId,
-          )) as unknown as PlayerProfileResponseDto;
-        } else {
-          throw e;
-        }
-      }
-    }
-
-    if (isMe && profile) {
-      const granted = await this.playerEntity.applyDailyRewardIfDue(
-        profile.id,
-        (state) => this.getDueDailyReward(state, new Date()),
+      return await this.playerEntity.updateProfile(
+        id,
+        Object.fromEntries(
+          Object.entries(EQUIPPED_FIELDS).map(([itemType, field]) => [
+            field,
+            gearItems.find((item) => item.itemType === itemType)?.uid,
+          ]),
+        ),
       );
-
-      if (granted) {
-        profile = {
-          ...(mapPlayerProfile(
-            granted.profile,
-            lang,
-          ) as unknown as PlayerProfileResponseDto),
-          dailyReward: granted.reward,
-        } as unknown as PlayerProfileResponseDto;
+    } catch (e: unknown) {
+      // A request sent at the same time has already created it.
+      if ((e as { code?: string })?.code === 'P2002') {
+        return this.playerEntity.findProfile(userId);
       }
-
-      await this.syncQuests(profile.id, profile.playerQuests?.length ?? 0);
+      throw e;
     }
-
-    if (!profile) {
-      throw new NotFoundException('Player profile not found');
-    }
-
-    return profile;
   }
 
   private getDueDailyReward(

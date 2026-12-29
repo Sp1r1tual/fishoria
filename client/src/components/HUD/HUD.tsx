@@ -8,8 +8,6 @@ import {
   useRef,
 } from 'react';
 
-import type { IOwnedGearItem } from '@/common/types';
-
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 import { LakeInfo } from './LakeInfo/LakeInfo';
 import { TensionIndicator } from './TensionIndicator/TensionIndicator';
@@ -31,9 +29,8 @@ import { GameEvents } from '@/game/engine/GameEvents';
 import { TimeManager } from '@/game/managers/TimeManager';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
-import { getLakeById } from '@/common/configs/game';
-import { SHOP_HOOKS, SHOP_RODS } from '@/common/configs/game';
-import { TIME_SYSTEM } from '@/common/configs/game/system.config';
+import { getLakeById, TIME_SYSTEM } from '@/common/configs/game';
+import { isTackleReady, resolveEquippedGear } from '@/common/utils/gear.util';
 
 import { LineIcon } from '../UI/icons/LineIcon';
 
@@ -74,41 +71,9 @@ export function HUD({
   const isModerator = useAppSelector(selectIsModerator);
   const currentLakeId = useAppSelector((s) => s.game.currentLakeId);
 
-  const rodInstance = player?.gearItems.find(
-    (g: IOwnedGearItem) => g.uid === player.equippedRodUid,
-  );
-
-  const rodConfig = rodInstance
-    ? SHOP_RODS.find((r) => r.id === rodInstance.itemId)
-    : null;
-
-  const reelInstance = player?.gearItems.find(
-    (g: IOwnedGearItem) => g.uid === player.equippedReelUid,
-  );
-
-  const lineInstance = player?.gearItems.find(
-    (g: IOwnedGearItem) => g.uid === player.equippedLineUid,
-  );
-
-  const hookInstance = player?.gearItems.find(
-    (g: IOwnedGearItem) => g.uid === player.equippedHookUid,
-  );
-
-  const hookConfig = hookInstance
-    ? SHOP_HOOKS.find((h) => h.id === hookInstance.itemId)
-    : null;
-
-  const playerRodIsBroken = rodInstance?.condition === 0;
-  const playerRodCategory = rodConfig?.rodCategory;
-  const playerReelIsBroken = reelInstance?.condition === 0;
-
-  const hasRod = !!rodInstance;
-  const hasReel = !!reelInstance;
-  const hasLine = !!lineInstance;
-  const hasHook = !!hookInstance;
-
-  const hasEchoSounder = player?.hasEchoSounder ?? false;
-  const hookRigType = hookConfig?.rigType;
+  const gear = player && resolveEquippedGear(player);
+  const isSpinningRod = gear?.rod?.rodCategory === 'spinning';
+  const needsAttention = !gear || !isTackleReady(gear);
 
   const curLake = currentLakeId ? getLakeById(currentLakeId) : null;
 
@@ -138,17 +103,6 @@ export function HUD({
     sceneRef.current?.toggleEchoSounder();
   }, [sceneRef]);
 
-  const isGearBroken = playerRodIsBroken || playerReelIsBroken;
-  const isGearMissing = !hasRod || !hasReel || !hasLine || !hasHook;
-  const isSpinningRod = playerRodCategory === 'spinning';
-  const isGearMismatch =
-    hasRod &&
-    hasHook &&
-    ((isSpinningRod && hookRigType !== 'spinning') ||
-      (!isSpinningRod && hookRigType === 'spinning'));
-
-  const needsAttention = isGearBroken || isGearMissing || isGearMismatch;
-
   const showTop = !bottomOnly;
   const showBottom = !topOnly;
 
@@ -166,8 +120,7 @@ export function HUD({
     };
 
     updateTime();
-    const unsub = GameEvents.on('timeUpdate', updateTime);
-    return () => unsub();
+    return GameEvents.on('timeUpdate', updateTime);
   }, []);
 
   const hudClass = [
@@ -256,7 +209,7 @@ export function HUD({
             sceneRef={sceneRef}
             isSpinningRod={isSpinningRod}
             needsAttention={needsAttention}
-            hasEchoSounder={hasEchoSounder}
+            hasEchoSounder={player?.hasEchoSounder ?? false}
             isEchoSounderActive={isEchoSounderActive}
             onToggleEchoSounder={handleToggleEchoSounder}
           />

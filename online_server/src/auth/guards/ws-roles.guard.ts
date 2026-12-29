@@ -7,7 +7,7 @@ import {
 import { WsException } from '@nestjs/websockets';
 import { Reflector } from '@nestjs/core';
 
-export const ROLES_KEY = 'roles';
+const ROLES_KEY = 'roles';
 export const RequireRoles = (...roles: string[]) =>
   SetMetadata(ROLES_KEY, roles);
 
