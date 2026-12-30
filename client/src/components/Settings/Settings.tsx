@@ -29,12 +29,12 @@ export function Settings() {
       <div className={styles.columns}>
         <div className={styles.column}>
           <AudioSection />
-          <NotificationsSection />
-          <NewsletterSection />
-        </div>
-        <div className={styles.column}>
           <NetworkSection />
           <LocalizationSection />
+        </div>
+        <div className={styles.column}>
+          <NotificationsSection />
+          <NewsletterSection />
           <AccountSection />
           <DangerZoneSection />
         </div>

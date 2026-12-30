@@ -165,10 +165,17 @@ button {
   hyphens: manual;
 }
 
-.panel-inset {
+.panel-inset,
+.panel-stage {
   background: var(--inset-bg);
   border: 1px solid var(--inset-border);
   border-radius: var(--radius-md);
+}
+
+.panel-stage {
+  position: relative;
+  width: 100%;
+  background: var(--item-stage-bg);
 }
 
 * {

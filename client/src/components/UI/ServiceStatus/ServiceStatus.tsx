@@ -1,4 +1,4 @@
-import type { ConnectionStatusType } from '@/common/types';
+import type { NetworkStatusType } from '@/common/types';
 import { activateOnKey } from '@/common/utils/a11y.util';
 
 import { OnlineDot } from '../OnlineDot/OnlineDot';
@@ -6,7 +6,7 @@ import { OnlineDot } from '../OnlineDot/OnlineDot';
 import styles from './ServiceStatus.module.css';
 
 interface ServiceStatusProps {
-  status: ConnectionStatusType;
+  status: NetworkStatusType;
   label?: string;
   onClick?: () => void;
   className?: string;

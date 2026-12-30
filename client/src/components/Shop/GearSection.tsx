@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import type {
   GearItemType,
-  GearTypeType,
   IGearItemDisplay,
+  ShopGearType,
 } from '@/common/types';
 
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
@@ -15,26 +15,26 @@ import { Cabinet } from '../UI/Cabinet/Cabinet';
 import { ItemCard, ItemGrid } from '../UI/ItemCard/ItemCard';
 import { GearFilter, type GearFilterType } from '../UI/GearFilter/GearFilter';
 
+import { GEAR_SHOP } from '@/common/configs/game';
+
 import styles from './Shop.module.css';
 
 interface IGearSectionProps {
   title: string;
-  items: GearItemType[];
-  type: GearTypeType;
+  type: ShopGearType;
   onBuy: (item: GearItemType) => void;
   money: number;
-  ownedCountFn: (type: GearTypeType, id: string) => number;
+  countOwned: (id: string) => number;
   isOwnedOnce: (item: GearItemType) => boolean;
   defaultFilter: GearFilterType;
 }
 
 export function GearSection({
   title,
-  items,
   type,
   onBuy,
   money,
-  ownedCountFn,
+  countOwned,
   isOwnedOnce,
   defaultFilter,
 }: IGearSectionProps) {
@@ -42,6 +42,7 @@ export function GearSection({
   const formatNumber = useFormatNumber();
   const [filter, setFilter] = useState(defaultFilter);
 
+  const items: GearItemType[] = GEAR_SHOP[type];
   const filteredItems = items.filter((item) => {
     const { rodCategory, rigType } = item as IGearItemDisplay;
     if (filter === 'all') return true;
@@ -60,7 +61,7 @@ export function GearSection({
     >
       <ItemGrid type={type}>
         {filteredItems.map((item) => {
-          const ownedCount = ownedCountFn(type, item.id);
+          const ownedCount = countOwned(item.id);
           const isOwned = isOwnedOnce(item);
           const missing = isOwned ? 0 : Math.max(0, item.price - money);
 

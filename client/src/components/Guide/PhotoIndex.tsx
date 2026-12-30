@@ -5,7 +5,7 @@ import type { IFishSpeciesConfig, ILakeConfig } from '@/common/types';
 
 import { useCenteredItem } from '@/hooks/ui/useCenteredItem';
 
-import { hyphenate } from '@/common/utils/hyphenate.util';
+import { hyphenate, hyphenateName } from '@/common/utils/hyphenate.util';
 
 import styles from './Guide.module.css';
 
@@ -79,7 +79,7 @@ export function PhotoIndex({
               onClick={() => onChoose(id)}
             >
               <img src={imageUrl} alt="" loading="lazy" draggable={false} />
-              <span>{hyphenate(t(`fish.${id}.name`))}</span>
+              <span>{hyphenateName(t(`fish.${id}.name`), 11)}</span>
             </button>
           ))}
         </div>

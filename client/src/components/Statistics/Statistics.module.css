@@ -15,6 +15,11 @@
   font-weight: 900;
 }
 
+.totals small {
+  display: none;
+  font-size: 1em;
+}
+
 .totals i {
   margin: 0 8px;
   opacity: 0.6;
@@ -38,6 +43,10 @@
 
   .totals > span {
     display: none;
+  }
+
+  .totals small {
+    display: inline;
   }
 
   .totals i {

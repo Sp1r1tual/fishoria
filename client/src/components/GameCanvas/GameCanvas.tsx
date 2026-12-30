@@ -1,7 +1,8 @@
 import { useGameScene } from '@/hooks/game/useGameScene';
 import { useAppSelector } from '@/hooks/core/useAppStore';
 
-import { HUD } from '@/components/HUD/HUD';
+import { HUDBottom } from '@/components/HUD/HUDBottom';
+import { HUDTop } from '@/components/HUD/HUDTop';
 import { RudiCoach } from '@/components/Rudi/RudiCoach';
 import { SnagMinigame } from '@/components/UI/SnagMinigame/SnagMinigame';
 import { CatchSync } from './CatchSync';
@@ -36,9 +37,8 @@ export function GameCanvas() {
           lakeId={currentLakeId}
           isVisible={isLoading}
         />
-        <HUD
+        <HUDTop
           sceneRef={sceneRef}
-          topOnly
           debugActive={debugActive}
           isLoading={isLoading}
         />
@@ -46,9 +46,8 @@ export function GameCanvas() {
       </div>
 
       <div className={styles['game-canvas__hud-tray']}>
-        <HUD
+        <HUDBottom
           sceneRef={sceneRef}
-          bottomOnly
           debugActive={debugActive}
           isEchoSounderActive={isEchoSounderActive}
         />

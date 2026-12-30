@@ -166,14 +166,8 @@ export function createSceneCallbacks({
   };
 
   return {
-    onTensionChange: (
-      value,
-      broken,
-      isOverloaded,
-      escapeProgress,
-      isFishPulling,
-      strain = 0,
-    ) => {
+    onTensionChange: (tension, isFishPulling) => {
+      const { value, strain, isOverloaded, isBroken, escapeProgress } = tension;
       getAudio().onTensionChange(value, isFishPulling);
       GameEvents.emit('tension', {
         value,
@@ -196,9 +190,9 @@ export function createSceneCallbacks({
         shownWarnings.add('overload');
         showToast('warning', 'game.overload_warning', describeOverload());
       }
-      if (Math.abs(lastTension - value) > 0.05 || broken) {
+      if (Math.abs(lastTension - value) > 0.05 || isBroken) {
         lastTension = value;
-        dispatch(setTension({ value, broken }));
+        dispatch(setTension({ value, broken: isBroken }));
       }
     },
     onDepthChange: (depthM) => {

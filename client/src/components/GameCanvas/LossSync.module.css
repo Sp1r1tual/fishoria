@@ -1,20 +1,15 @@
 .icon {
-  display: block;
-  width: 72px;
-  height: 72px;
+  position: absolute;
+  inset: 14px;
+  width: calc(100% - 28px);
+  height: calc(100% - 28px);
   object-fit: contain;
+  filter: drop-shadow(0 8px 10px rgba(3, 10, 24, 0.5));
 }
 
 .lost {
   margin-top: 10px;
+  color: #ffb4b4;
   font-size: 0.9em;
-  font-weight: 600;
-  opacity: 0.8;
-}
-
-@media (max-height: 500px) {
-  .icon {
-    width: 52px;
-    height: 52px;
-  }
+  font-weight: 700;
 }

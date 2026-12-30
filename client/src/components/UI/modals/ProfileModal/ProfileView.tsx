@@ -1,12 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import type {
-  ConnectionStatusType,
-  IPublicPlayerProfile,
-} from '@/common/types';
+import type { NetworkStatusType, IPublicPlayerProfile } from '@/common/types';
 
 import { FriendPanel } from '../../../Friends/FriendPanel';
-import { OnlineDot } from '../../OnlineDot/OnlineDot';
 import { WoodyButton } from '../../buttons/WoodyButton/WoodyButton';
 import { ProfileHero } from './ProfileHero';
 import { ProfileTrophies } from './ProfileTrophies';
@@ -19,7 +15,7 @@ import styles from './ProfileModal.module.css';
 interface IProfileViewProps {
   player: IPublicPlayerProfile;
   isOwn: boolean;
-  status: ConnectionStatusType;
+  status: NetworkStatusType;
   onEdit?: () => void;
 }
 
@@ -40,10 +36,10 @@ export function ProfileView({
         username={user.username}
         role={user.role || 'PLAYER'}
         isAvatarLink
+        status={status}
       >
         <p className={styles.since}>{t('mainMenu.level', { level })}</p>
         <p className={styles.since}>
-          <OnlineDot status={status} />
           {t('profile.since', {
             date: formatDate(createdAt || user.createdAt),
           })}

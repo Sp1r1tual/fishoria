@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type {
-  IPublicPlayerProfile,
-  ConnectionStatusType,
-} from '@/common/types';
+import type { IPublicPlayerProfile, NetworkStatusType } from '@/common/types';
 
 import { Modal } from '../Modal/Modal';
 import { FriendButton } from '@/components/Friends/FriendButton';
@@ -44,14 +41,14 @@ export function ProfileModal({
 
   const isOwn = !!player && player.user.id === own?.user.id;
 
-  const getStatus = (): ConnectionStatusType => {
-    if (!onlineMode || !player) return 'offline';
+  const getStatus = (): NetworkStatusType => {
+    if (!onlineMode || !player) return 'disabled';
     if (isOwn) return connectionStatus;
     const isFriendHere = !!friendsOnline && player.user.id in friendsOnline;
     return isFriendHere ||
       roomState?.users?.some(({ id }) => id === player.user.id)
       ? 'online'
-      : 'offline';
+      : 'disabled';
   };
 
   const handleClose = () => {

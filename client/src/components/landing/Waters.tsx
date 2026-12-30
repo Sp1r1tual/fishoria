@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { FISH_SPECIES, LAKES } from '@/common/configs/game';
+import { getLakeById, LAKES } from '@/common/configs/game';
+import { getLakeFish } from '@/common/utils/lake.util';
 import { formatRange } from '@/common/utils/number.util';
 
 import { SegmentedSwitch } from '@/components/UI/SegmentedSwitch/SegmentedSwitch';
@@ -19,7 +20,7 @@ export const Waters = () => {
   const [lakeId, setLakeId] = useState(LAKES[0].id);
   const [half, setHalf] = useState<(typeof HALVES)[number]>('day');
 
-  const lake = LAKES.find(({ id }) => id === lakeId) ?? LAKES[0];
+  const lake = getLakeById(lakeId) ?? LAKES[0];
   const { bgImageUrl, thumbnailUrl } = lake.timeOfDayConfig[half];
   const name = t(`lakes.${lake.id}.name`);
 
@@ -58,22 +59,17 @@ export const Waters = () => {
           <span>{t('lakeSelect.opensAt', { level: lake.unlockLevel })}</span>
         </p>
         <ul className={styles.fish} aria-label={t('lakeSelect.fish')}>
-          {lake.fishSpawns.species?.map(({ speciesId, maxWeight }) => {
-            const { imageUrl, weightRange } = FISH_SPECIES[speciesId];
-            return (
-              <li key={speciesId}>
-                <img src={imageUrl} alt="" loading="lazy" />
-                <span>{t(`fish.${speciesId}.name`)}</span>
-                <small>
-                  {t('landing.waters.upTo', {
-                    weight: (maxWeight ?? weightRange.max).toLocaleString(
-                      i18n.language,
-                    ),
-                  })}
-                </small>
-              </li>
-            );
-          })}
+          {getLakeFish(lake).map(({ species: { id, imageUrl }, maxWeight }) => (
+            <li key={id}>
+              <img src={imageUrl} alt="" loading="lazy" />
+              <span>{t(`fish.${id}.name`)}</span>
+              <small>
+                {t('landing.waters.upTo', {
+                  weight: maxWeight.toLocaleString(i18n.language),
+                })}
+              </small>
+            </li>
+          ))}
         </ul>
       </div>
 

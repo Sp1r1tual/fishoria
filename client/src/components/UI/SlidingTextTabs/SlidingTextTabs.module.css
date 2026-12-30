@@ -52,7 +52,26 @@
 }
 
 @media (pointer: coarse) {
+  .tabs-container {
+    gap: 4px;
+  }
+
   .tab-button {
-    padding-block: 14px 8px;
+    min-width: 40px;
+    padding: 12px 6px;
+  }
+
+  .underline {
+    bottom: 5px;
+  }
+}
+
+@media (max-height: 480px) {
+  .tab-button {
+    padding-block: 7px;
+  }
+
+  .underline {
+    bottom: 2px;
   }
 }

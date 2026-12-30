@@ -476,31 +476,31 @@ describe('the shop', () => {
   const BUYS: [string, (shop: ShopType) => void, object, string][] = [
     [
       'bait',
-      (shop) => shop.handleBuyBait('worm'),
+      (shop) => shop.buyBait('bait', 'worm', 5),
       { itemId: 'worm', itemType: 'bait', quantity: 5 },
       uk.baits.worm.name,
     ],
     [
       'groundbait',
-      (shop) => shop.handleBuyGroundbait('vanillin'),
+      (shop) => shop.buyBait('groundbait', 'vanillin', 5),
       { itemId: 'vanillin', itemType: 'groundbait', quantity: 5 },
       uk.groundbaits.vanillin.name,
     ],
     [
       'a rod',
-      (shop) => shop.handleBuyGear('rod', rod),
+      (shop) => shop.buyGear('rod', rod),
       { itemId: rod.id, itemType: 'rod', quantity: 1 },
       (uk.gear_items as Record<string, { name: string }>)[rod.id].name,
     ],
     [
       'a repair kit',
-      (shop) => shop.handleBuyGadget(kit),
+      (shop) => shop.buyGear('gadget', kit),
       { itemId: 'repair_kit', itemType: 'repair_kit', quantity: 1 },
       uk.gear_items.repair_kit.name,
     ],
     [
       'the echo sounder',
-      (shop) => shop.handleBuyGadget(sounder),
+      (shop) => shop.buyGear('gadget', sounder),
       { itemId: 'echo_sounder', itemType: 'gadget', quantity: 1 },
       uk.gear_items.echo_sounder.name,
     ],
@@ -526,8 +526,7 @@ describe('the shop', () => {
       money: 99999,
     });
     const shop = probe(useShop);
-    act(() => shop.current.setQty('worm', 99));
-    act(() => shop.current.handleBuyBait('worm'));
+    act(() => shop.current.buyBait('bait', 'worm', 99));
     expect(shop.current.modal.isOpen).toBe(true);
     expect(requests).toEqual([]);
   });
@@ -553,7 +552,7 @@ describe('the shop', () => {
 
   const buyRod = async (bought: { itemId: string; itemType: string }) => {
     const shop = probe(useShop);
-    act(() => shop.current.handleBuyGear('rod', rod));
+    act(() => shop.current.buyGear('rod', rod));
     act(() => void shop.current.modal.onConfirm());
     await settle();
     const profile = createProfile();
@@ -617,7 +616,7 @@ describe('the shop', () => {
       hasEchoSounder: true,
     });
     const shop = probe(useShop);
-    act(() => shop.current.handleBuyGadget(sounder));
+    act(() => shop.current.buyGear('gadget', sounder));
     expect(toasts()).toEqual([uk.shop.alreadyOwned]);
   });
 
@@ -625,10 +624,9 @@ describe('the shop', () => {
     const { current } = probe(useShop);
     expect(current.baitCounts).toEqual({ worm: 2, maggot: 1 });
     expect(current.groundbaitCounts).toEqual({});
-    expect(current.getOwnedCount('bait', 'worm')).toBe(2);
-    expect(current.getOwnedCount('hook', floatHook)).toBe(2);
-    expect(current.getOwnedCount('gadget', 'repair_kit')).toBe(1);
-    expect(current.getOwnedCount('gadget', 'echo_sounder')).toBe(0);
+    expect(current.countOwned(floatHook)).toBe(2);
+    expect(current.countOwned('repair_kit')).toBe(1);
+    expect(current.countOwned('echo_sounder')).toBe(0);
   });
 });
 

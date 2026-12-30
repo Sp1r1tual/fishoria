@@ -40,7 +40,7 @@ export function LakeInfo({
   const chatStatus = useAppSelector((s) => s.online.connectionStatus);
   const online = useAppSelector((s) => s.online.lakesOnlineStats[lake.id]);
 
-  const fish = getTrophies(lake.id, stats);
+  const fish = getTrophies(lake, stats);
   const caughtCount = fish.filter(({ record }) => record).length;
 
   return (

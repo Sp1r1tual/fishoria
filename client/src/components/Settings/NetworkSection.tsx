@@ -38,7 +38,7 @@ export function NetworkSection() {
     }
   };
 
-  const statusType = !onlineMode ? 'offline' : connectionStatus;
+  const statusType = onlineMode ? connectionStatus : 'disabled';
 
   const handleReconnect = () => {
     if (retryNow()) dispatch(setConnectionStatus('connecting'));

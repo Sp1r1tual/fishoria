@@ -1,42 +1,10 @@
 import type { IBuyItemPayload, GearTypeType } from '@/common/types';
 
 import { ShopService } from '../services/shop.service';
-import {
-  BAITS,
-  GROUNDBAITS,
-  SHOP_RODS,
-  SHOP_REELS,
-  SHOP_LINES,
-  SHOP_HOOKS,
-  SHOP_GADGETS,
-} from '@/common/configs/game';
 import { getFishPrice } from '@/common/utils/fish.utils';
+import { findGoods } from '@/common/utils/gear.util';
 
 import { useProfileMutation } from './profile.mutation';
-
-const getItemPrice = (itemId: string, itemType: string): number => {
-  switch (itemType) {
-    case 'bait':
-      return (BAITS as Record<string, { price: number }>)[itemId]?.price ?? 0;
-    case 'groundbait':
-      return (
-        (GROUNDBAITS as Record<string, { price: number }>)[itemId]?.price ?? 0
-      );
-    case 'rod':
-      return SHOP_RODS.find((r) => r.id === itemId)?.price ?? 0;
-    case 'reel':
-      return SHOP_REELS.find((r) => r.id === itemId)?.price ?? 0;
-    case 'line':
-      return SHOP_LINES.find((l) => l.id === itemId)?.price ?? 0;
-    case 'hook':
-      return SHOP_HOOKS.find((h) => h.id === itemId)?.price ?? 0;
-    case 'gadget':
-    case 'repair_kit':
-      return SHOP_GADGETS.find((g) => g.id === itemId)?.price ?? 0;
-    default:
-      return 0;
-  }
-};
 
 const ITEMS_WITH_CONDITION = ['rod', 'reel', 'repair_kit'];
 const NEW_LINE_METERS = 300;
@@ -46,7 +14,7 @@ export const useBuyMutation = () =>
     mutationFn: ShopService.buy,
     predict: (profile, { itemId, itemType, quantity }) => {
       const count = quantity || 1;
-      profile.money -= getItemPrice(itemId, itemType) * count;
+      profile.money -= (findGoods(itemType, itemId)?.price ?? 0) * count;
 
       if (itemType === 'bait' || itemType === 'groundbait') {
         const owned = profile.consumables.find(

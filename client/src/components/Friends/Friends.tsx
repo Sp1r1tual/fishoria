@@ -8,6 +8,7 @@ import { useIOSInputFix } from '@/hooks/ui/useIOSInputFix';
 
 import { ErrorView } from '../UI/ErrorView/ErrorView';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
+import { SearchField } from '../UI/SearchField/SearchField';
 import { Spinner } from '../UI/Spinner/Spinner';
 import { PeopleIcon } from '../UI/icons/PeopleIcon';
 import { ProfileModal } from '../UI/modals/ProfileModal/ProfileModal';
@@ -134,16 +135,11 @@ export function Friends() {
   return (
     <ScreenContainer title={t('friends.title')} onBack={goBack} width="md">
       <div className={styles.page}>
-        <input
-          type="search"
-          className={styles.search}
+        <SearchField
+          label={t('friends.search')}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={t('friends.search')}
-          aria-label={t('friends.search')}
           maxLength={MAX_QUERY}
-          autoComplete="off"
-          enterKeyHint="search"
           spellCheck={false}
           {...inputProps}
         />

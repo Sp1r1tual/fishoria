@@ -9,9 +9,13 @@ import { PageLayout } from '@/layouts/PageLayout';
 
 import * as Pages from './pages';
 
+/** Until the page comes, the loader of index.html hides everything. */
+const hydrateFallbackElement = <></>;
+
 export const router = createBrowserRouter([
   {
     path: '/server-unavailable',
+    hydrateFallbackElement,
     lazy: Pages.ServerUnavailablePage,
     handle: {
       title: (t: TFunction) => `Fishoria | ${t('serverUnavailable.title')}`,
@@ -21,6 +25,7 @@ export const router = createBrowserRouter([
   },
   {
     path: CLOSED_PATH,
+    hydrateFallbackElement,
     lazy: Pages.MaintenancePage,
     handle: {
       title: (t: TFunction) => `Fishoria | ${t('maintenance.title')}`,
@@ -31,6 +36,7 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <AuthLayout />,
+    hydrateFallbackElement,
     errorElement: <ErrorElement />,
     children: [
       {

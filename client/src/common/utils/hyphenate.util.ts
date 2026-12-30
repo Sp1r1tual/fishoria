@@ -3,8 +3,10 @@ const CONSONANT = 'бвгґджзклмнпрстфхцчшщ';
 
 const SOFT_HYPHEN = '\u00ad';
 const MIN_PART = 3;
+const LONG_WORD = 9;
+const LONG_NAME = 13;
 
-const WORD = new RegExp(`[${VOWEL}${CONSONANT}йь]{7,}`, 'gi');
+const WORD = new RegExp(`[${VOWEL}${CONSONANT}йь]+`, 'gi');
 
 const getKind = (letter = '') =>
   VOWEL.includes(letter) ? 'v' : CONSONANT.includes(letter) ? 'c' : 'x';
@@ -37,5 +39,11 @@ const breakWord = (word: string) => {
 };
 
 /** Browsers break Ukrainian words without a hyphen, `hyphens: auto` or not. */
-export const hyphenate = (text: string): string =>
-  text.replace(WORD, breakWord);
+export const hyphenate = (text: string, longWord = LONG_WORD): string =>
+  text.replace(WORD, (word) =>
+    word.length < longWord ? word : breakWord(word),
+  );
+
+/** The words of a name go to the next line: only the longest are broken. */
+export const hyphenateName = (name: string, longWord = LONG_NAME): string =>
+  hyphenate(name, longWord);

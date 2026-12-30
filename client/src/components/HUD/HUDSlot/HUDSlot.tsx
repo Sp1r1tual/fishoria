@@ -10,6 +10,8 @@ interface IHUDSlotProps {
   isExpanded?: boolean;
   disabled?: boolean;
   attention?: boolean;
+  /** The player does not have the thing yet: a press offers to buy it. */
+  isForSale?: boolean;
 }
 
 /**
@@ -26,6 +28,7 @@ export function HUDSlot({
   isExpanded,
   disabled = false,
   attention = false,
+  isForSale = false,
 }: IHUDSlotProps) {
   const circleClass = [
     styles['hud-slot__circle'],
@@ -34,6 +37,8 @@ export function HUDSlot({
   ]
     .filter(Boolean)
     .join(' ');
+
+  const marker = attention ? '!' : isForSale ? '+' : null;
 
   return (
     <div className={styles['hud-slot']}>
@@ -49,8 +54,12 @@ export function HUDSlot({
         aria-expanded={isExpanded}
       >
         {children}
-        {attention && (
-          <span className={styles['hud-slot__attention-marker']}>!</span>
+        {marker && (
+          <span
+            className={`${styles['hud-slot__marker']} ${attention ? '' : styles['hud-slot__marker--sale']}`}
+          >
+            {marker}
+          </span>
         )}
       </button>
       {badge !== undefined && (

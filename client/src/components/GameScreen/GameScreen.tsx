@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { useIsPortrait } from '@/hooks/ui/useIsPortrait';
 
@@ -20,7 +19,6 @@ export function GameScreen() {
   const dispatch = useAppDispatch();
   const screen = useAppSelector((s) => s.ui.screen);
   const isPortrait = useIsPortrait();
-  const { t } = useTranslation();
 
   const isGameActive = useAppSelector(selectIsAtLake);
 
@@ -29,7 +27,7 @@ export function GameScreen() {
 
   return (
     <>
-      {isGameActive && isPortrait && <PortraitOverlay t={t} />}
+      {isGameActive && isPortrait && <PortraitOverlay />}
 
       {screen === 'mainMenu' && <MainMenu />}
       {screen === 'lakeSelect' && <LakeSelect />}

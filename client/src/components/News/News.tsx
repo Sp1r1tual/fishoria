@@ -5,6 +5,7 @@ import { useNewsState } from '@/hooks/game/useNewsState';
 import { useGoBack } from '@/hooks/ui/useGoBack';
 
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
+import { CheckAllIcon } from '../UI/icons/CheckAllIcon';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ErrorView } from '../UI/ErrorView/ErrorView';
 import { NewsCard } from './NewsCard';
@@ -42,6 +43,10 @@ export function News() {
           <WoodyButton
             variant="green"
             size="sm"
+            className={styles.read_all}
+            icon={<CheckAllIcon />}
+            title={t('news.markAllRead')}
+            aria-label={t('news.markAllRead')}
             onClick={markAllAsRead}
             label={t('news.markAllRead')}
           />

@@ -4,6 +4,8 @@ import type {
   ILineConfig,
   IReelConfig,
   IGadgetConfig,
+  IGearByType,
+  ShopGearType,
 } from '../../types';
 
 import rodStarter from '@/assets/gear/rod_starter.webp';
@@ -226,6 +228,22 @@ export const SHOP_HOOKS: IHookConfig[] = [
     icon: hookBarbed,
   },
   {
+    id: 'hook_tungsten',
+    price: 1500,
+    maxWeight: 82.0,
+    quality: 0.99,
+    rigType: 'float',
+    icon: hookTungsten,
+  },
+  {
+    id: 'hook_kraken',
+    price: 2500,
+    maxWeight: 100.0,
+    quality: 0.99,
+    rigType: 'float',
+    icon: hookKraken,
+  },
+  {
     id: 'hook_feeder_basic',
     price: 120,
     maxWeight: 15.0,
@@ -240,6 +258,22 @@ export const SHOP_HOOKS: IHookConfig[] = [
     quality: 0.98,
     rigType: 'feeder',
     icon: hookFeederPro,
+  },
+  {
+    id: 'hook_feeder_heavy',
+    price: 1700,
+    maxWeight: 80.0,
+    quality: 0.99,
+    rigType: 'feeder',
+    icon: hookFeederHeavy,
+  },
+  {
+    id: 'hook_feeder_titan',
+    price: 2700,
+    maxWeight: 100.0,
+    quality: 0.99,
+    rigType: 'feeder',
+    icon: hookFeederTitan,
   },
   {
     id: 'lure_vibrotail',
@@ -267,38 +301,6 @@ export const SHOP_HOOKS: IHookConfig[] = [
     rigType: 'spinning',
     lureType: 'wobbler',
     icon: wLure,
-  },
-  {
-    id: 'hook_tungsten',
-    price: 1500,
-    maxWeight: 82.0,
-    quality: 0.99,
-    rigType: 'float',
-    icon: hookTungsten,
-  },
-  {
-    id: 'hook_kraken',
-    price: 2500,
-    maxWeight: 100.0,
-    quality: 0.99,
-    rigType: 'float',
-    icon: hookKraken,
-  },
-  {
-    id: 'hook_feeder_heavy',
-    price: 1700,
-    maxWeight: 80.0,
-    quality: 0.99,
-    rigType: 'feeder',
-    icon: hookFeederHeavy,
-  },
-  {
-    id: 'hook_feeder_titan',
-    price: 2700,
-    maxWeight: 100.0,
-    quality: 0.99,
-    rigType: 'feeder',
-    icon: hookFeederTitan,
   },
   {
     id: 'lure_spoon_heavy',
@@ -440,13 +442,26 @@ export const SHOP_REELS: IReelConfig[] = [
 
 export const SHOP_GADGETS: IGadgetConfig[] = [
   {
-    id: 'echo_sounder',
-    price: 5000,
-    icon: echoSounderIcon,
-  },
-  {
     id: 'repair_kit',
     price: 350,
     icon: repairKitIcon,
   },
+  {
+    id: 'echo_sounder',
+    price: 5000,
+    icon: echoSounderIcon,
+  },
 ];
+
+export const GEAR_SHOP: { [T in ShopGearType]: IGearByType[T][] } = {
+  rod: SHOP_RODS,
+  reel: SHOP_REELS,
+  line: SHOP_LINES,
+  hook: SHOP_HOOKS,
+  gadget: SHOP_GADGETS,
+};
+
+export const findGear = <T extends ShopGearType>(
+  type: T,
+  id?: string,
+): IGearByType[T] | undefined => GEAR_SHOP[type].find((item) => item.id === id);

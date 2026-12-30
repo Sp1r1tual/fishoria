@@ -3,10 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 import { useGameAudio } from '@/hooks/audio/useGameAudio';
 
-import type { IFishCatchMetadata } from '@/common/types/player.types';
-
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { CabinBackdrop, WoodenTag } from '../UI/Cabin/Cabin';
+import { Coins } from '../UI/Coins/Coins';
 import { Medal } from '../UI/Medal/Medal';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { ScrollRail } from '../UI/ScrollRail/ScrollRail';
@@ -21,13 +20,15 @@ import { useSellMutation } from '@/queries/shop.queries';
 
 import { FISH_SPECIES } from '@/common/configs/game';
 import { getBaitName } from '@/common/utils/bait.util';
-import { getFishPrice, getMedal } from '@/common/utils/fish.utils';
-import { formatDecimal } from '@/common/utils/number.util';
+import {
+  formatWeight,
+  getFishPrice,
+  getMedal,
+} from '@/common/utils/fish.utils';
 
-import coinIcon from '@/assets/ui/coin.webp';
 import keepnetIcon from '@/assets/ui/keepnet.webp';
 
-import { hyphenate } from '@/common/utils/hyphenate.util';
+import { hyphenateName } from '@/common/utils/hyphenate.util';
 
 import styles from './Inventory.module.css';
 
@@ -39,20 +40,17 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
   const sellMutation = useSellMutation();
 
   const money = player?.money ?? 0;
-  const inventory = (player?.fishCatches ?? []).filter(
-    (f: IFishCatchMetadata) => !f.isReleased,
-  );
+  const inventory = (player?.fishCatches ?? [])
+    .filter(({ isReleased }) => !isReleased)
+    .sort((a, b) => b.weight - a.weight);
 
   const { onPurchase } = useGameAudio(false);
   const { t } = useTranslation();
   const formatNumber = useFormatNumber();
 
-  const totalWeight = inventory.reduce(
-    (s: number, f: IFishCatchMetadata) => s + f.weight,
-    0,
-  );
+  const totalWeight = inventory.reduce((sum, { weight }) => sum + weight, 0);
   const totalValue = inventory.reduce(
-    (s: number, f: IFishCatchMetadata) => s + getFishPrice(f),
+    (sum, fish) => sum + getFishPrice(fish),
     0,
   );
 
@@ -98,7 +96,10 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
 
   const stats = [
     { label: t('inventory.fish'), value: inventory.length },
-    { label: t('inventory.totalKg'), value: formatDecimal(totalWeight, 3) },
+    {
+      label: t('inventory.totalKg'),
+      value: totalWeight ? formatWeight(totalWeight) : 0,
+    },
     {
       label: t('inventory.sellValue'),
       value: formatNumber(totalValue, true),
@@ -129,8 +130,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
           <div key={label} className={styles.stat}>
             <dt>{label}</dt>
             <dd className={isMoney ? styles.money : ''} title={title}>
-              {isMoney && <img src={coinIcon} alt="" />}
-              {value}
+              {isMoney ? <Coins>{value}</Coins> : value}
             </dd>
           </div>
         ))}
@@ -146,7 +146,7 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
           </div>
         ) : (
           <ul ref={listRef} className={styles.catches}>
-            {inventory.map((f: IFishCatchMetadata) => {
+            {inventory.map((f) => {
               const medal = getMedal(f.speciesId, f.weight);
 
               return (
@@ -159,22 +159,21 @@ export function Inventory({ isModal = false }: { isModal?: boolean }) {
                   />
                   <WoodenTag className={styles.tag}>
                     <p className={styles.name}>
-                      {hyphenate(t(`fish.${f.speciesId}.name`))}
+                      {hyphenateName(t(`fish.${f.speciesId}.name`))}
                       {medal && (
                         <Medal medal={medal} className={styles.medal} />
                       )}
                     </p>
                     <p className={styles.worth}>
                       <span title={t('inventory.table.weight')}>
-                        {formatDecimal(f.weight, 3)} {t('units.kg')}
+                        {formatWeight(f.weight)} {t('units.kg')}
                       </span>
-                      <span
+                      <Coins
                         className={styles.money}
                         title={t('inventory.table.value')}
                       >
-                        <img src={coinIcon} alt="" />
                         {formatNumber(getFishPrice(f))}
-                      </span>
+                      </Coins>
                     </p>
                     <p className={styles.story}>
                       <span title={t('inventory.table.bait')}>

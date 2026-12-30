@@ -51,3 +51,5 @@ export interface IChatHistoryResponse {
 
 export type ConnectionStatusType =
   'online' | 'offline' | 'connecting' | 'error';
+/** Turned off by the player: it is not a failure. */
+export type NetworkStatusType = ConnectionStatusType | 'disabled';

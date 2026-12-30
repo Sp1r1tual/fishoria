@@ -8,11 +8,11 @@ import { useMediaQuery } from '@/hooks/ui/useMediaQuery';
 
 import { CabinBackdrop, CabinWall } from '../UI/Cabin/Cabin';
 import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
+import { SearchField } from '../UI/SearchField/SearchField';
 import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { SideNav } from '../UI/SideNav/SideNav';
 import { SectionHeader } from '../UI/SectionHeader/SectionHeader';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
-import { SearchIcon } from '../UI/icons/SearchIcon';
 import { HelpQuestion } from './HelpQuestion';
 import { HELP_TOPICS } from './Help.config';
 import { searchHelp, type IHelpMatch, type IHelpTopic } from './help-search';
@@ -95,21 +95,15 @@ export function Help() {
     >
       <CabinWall label={t('help.title')} className={styles.content}>
         <div className={`panel ${styles.top}`}>
-          <label className={styles.search}>
-            <SearchIcon />
-            <input
-              type="search"
-              value={search}
-              placeholder={t('help.search')}
-              aria-label={t('help.search')}
-              autoComplete="off"
-              enterKeyHint="search"
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setOpenId(null);
-              }}
-            />
-          </label>
+          <SearchField
+            label={t('help.search')}
+            className={styles.search}
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setOpenId(null);
+            }}
+          />
           <WoodyButton
             variant="green"
             className={styles.guide}

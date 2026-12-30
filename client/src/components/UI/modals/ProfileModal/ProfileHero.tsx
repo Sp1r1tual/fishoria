@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { UserRole } from '@/common/types';
+import type { NetworkStatusType, UserRole } from '@/common/types';
 
 import { SkeletonImage } from '../../skeletons/SkeletonImage/SkeletonImage';
 
@@ -14,6 +14,7 @@ interface IProfileHeroProps {
   username: string;
   role: UserRole;
   isAvatarLink?: boolean;
+  status?: NetworkStatusType;
   children?: ReactNode;
 }
 
@@ -22,6 +23,7 @@ export function ProfileHero({
   username,
   role,
   isAvatarLink = false,
+  status,
   children,
 }: IProfileHeroProps) {
   const { t } = useTranslation();
@@ -52,6 +54,14 @@ export function ProfileHero({
           </a>
         ) : (
           picture
+        )}
+        {status && (
+          <span
+            className={`${styles.status} ${styles[status]}`}
+            title={t(
+              `online.status.${status === 'disabled' ? 'offline' : status}`,
+            )}
+          />
         )}
       </div>
 

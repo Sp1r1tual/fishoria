@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import type { ConnectionStatusType } from '@/common/types';
+import type { NetworkStatusType } from '@/common/types';
 
 import styles from './OnlineDot.module.css';
 
 interface OnlineDotProps {
-  status: ConnectionStatusType;
+  status: NetworkStatusType;
   size?: 'md' | 'sm';
   className?: string;
 }

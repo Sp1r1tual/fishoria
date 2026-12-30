@@ -86,8 +86,8 @@
 }
 
 .picture {
-  width: 96px;
-  height: 96px;
+  width: 168px;
+  height: 120px;
   object-fit: contain;
 }
 
@@ -153,8 +153,8 @@
   }
 
   .picture {
-    width: 56px;
-    height: 56px;
+    width: 112px;
+    height: 76px;
   }
 
   .title {

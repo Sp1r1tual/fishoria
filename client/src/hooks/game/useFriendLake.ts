@@ -11,7 +11,7 @@ import {
   selectIsAtLake,
 } from '@/store/slices/uiSlice';
 
-import { LAKES } from '@/common/configs/game';
+import { getLakeById } from '@/common/configs/game';
 import { isLakeUnlocked } from '@/common/utils/lake.util';
 
 /** The way to the lake where a friend fishes now. */
@@ -24,7 +24,7 @@ export function useFriendLake() {
   const isAtLake = useAppSelector(selectIsAtLake);
 
   const getLake = (friendId: string) => {
-    const lake = LAKES.find(({ id }) => id === online?.[friendId]);
+    const lake = getLakeById(online?.[friendId]);
     if (!lake || !player || isAtLake) return undefined;
     return { ...lake, isLocked: !isLakeUnlocked(player, lake) };
   };

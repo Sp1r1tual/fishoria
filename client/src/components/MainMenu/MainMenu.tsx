@@ -30,6 +30,7 @@ import {
 import { usePlayerQuery } from '@/queries/player.queries';
 
 import { getXpNeededForLevel } from '@/common/utils/experience.util';
+import { isQuestReady } from '@/common/utils/quest.util';
 import { resolveAvatarImg } from '@/common/utils/avatar.util';
 import { getMenuActions } from './MainMenu.config';
 
@@ -71,10 +72,10 @@ export function MainMenu() {
   const network = onlineMode ? connectionStatus : 'disabled';
   const networkText = `${t('common.status')}: ${t(`online.status.${network}`)}`;
 
-  const menuActions = getMenuActions(t);
-  const hasUnclaimedQuests = player?.playerQuests?.some(
-    (pq) => pq.isCompleted && !pq.isClaimed,
-  );
+  const badges: Record<string, boolean | undefined> = {
+    'btn-quests': player?.playerQuests?.some(isQuestReady),
+    'btn-news': hasUnread,
+  };
 
   return (
     <main className={`screen ${styles['main-menu']}`}>
@@ -90,6 +91,8 @@ export function MainMenu() {
         size="sm"
         className={`${styles['main-menu__news-btn']} ${styles['desktop-only']}`}
         title={t('mainMenu.news')}
+        aria-label={t('mainMenu.news')}
+        label={t('mainMenu.news')}
         onClick={() => navigate('/news')}
         badge={hasUnread}
       >
@@ -181,30 +184,21 @@ export function MainMenu() {
           />
 
           <div className={styles['main-menu__grid']}>
-            {menuActions.map((item) => (
-              <WoodyButton
-                key={item.id}
-                id={item.id}
-                variant="brown"
-                isTile={true}
-                icon={item.icon}
-                label={item.label}
-                onClick={() => navigate(item.path)}
-                badge={
-                  item.id === 'btn-quests' ? hasUnclaimedQuests : undefined
-                }
-              />
-            ))}
-            <WoodyButton
-              id="btn-news"
-              variant="brown"
-              isTile={true}
-              icon={newsIcon}
-              label={t('mainMenu.news')}
-              mobileOnly={true}
-              onClick={() => navigate('/news')}
-              badge={hasUnread}
-            />
+            {getMenuActions(t).map(
+              ({ id, icon, label, path, isMobileOnly }) => (
+                <WoodyButton
+                  key={id}
+                  id={id}
+                  variant="brown"
+                  isTile
+                  icon={icon}
+                  label={label}
+                  mobileOnly={isMobileOnly}
+                  onClick={() => navigate(path)}
+                  badge={badges[id]}
+                />
+              ),
+            )}
           </div>
         </nav>
       </div>

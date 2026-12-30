@@ -13,7 +13,7 @@
 }
 
 .dot--sm {
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .dot--online {
@@ -36,4 +36,8 @@
 .dot--error,
 .dot--offline {
   color: #ef4444;
+}
+
+.dot--disabled {
+  color: #94a3b8;
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import coinIcon from '@/assets/ui/coin.webp';
+import { Coins } from '../UI/Coins/Coins';
 
 import styles from './Shop.module.css';
 
@@ -16,17 +16,8 @@ export function Price({ isShort, children }: IPriceProps) {
   const { t } = useTranslation();
 
   return (
-    <span
-      className={`${styles.price} ${isShort ? styles['price--short'] : ''}`}
-    >
-      {children ? (
-        <>
-          <img src={coinIcon} alt="" />
-          {children}
-        </>
-      ) : (
-        t('shop.starter')
-      )}
+    <span className={isShort ? styles['price--short'] : ''}>
+      {children ? <Coins>{children}</Coins> : t('shop.starter')}
     </span>
   );
 }

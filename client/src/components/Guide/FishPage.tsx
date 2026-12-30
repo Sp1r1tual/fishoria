@@ -9,7 +9,7 @@ import { useSwipe } from '@/hooks/ui/useSwipe';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { ChevronIcon } from '../UI/icons/ChevronIcon';
 
-import { BAITS, GROUNDBAITS, LAKES, SHOP_HOOKS } from '@/common/configs/game';
+import { BAITS, findGear, GROUNDBAITS, LAKES } from '@/common/configs/game';
 import { getBaitName } from '@/common/utils/bait.util';
 import { formatRange } from '@/common/utils/number.util';
 
@@ -18,7 +18,7 @@ import { hyphenate } from '@/common/utils/hyphenate.util';
 import styles from './Guide.module.css';
 
 const getBaitIcon = (id: string) =>
-  BAITS[id]?.icon ?? SHOP_HOOKS.find((hook) => hook.id === id)?.icon;
+  BAITS[id]?.icon ?? findGear('hook', id)?.icon;
 
 interface IFactProps {
   label: string;

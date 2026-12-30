@@ -1,4 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
+import type { PlayerProfile } from '@prisma/client';
 
 import { InventoryEntity } from './entities/inventory.entity';
 import { PlayerService } from '../player/player.service';
@@ -8,8 +9,18 @@ import { isBaitId, isGroundbaitId } from '../common/configs/prices.config';
 
 const NO_GROUNDBAIT = 'none';
 
-type InventoryTargetType =
-  'rod' | 'reel' | 'line' | 'hook' | 'bait' | 'groundbait';
+type GearTargetType = 'rod' | 'reel' | 'line' | 'hook';
+
+interface IEquip {
+  targetType: GearTargetType | 'bait' | 'groundbait';
+  uid?: string | null;
+  targetId?: string | null;
+}
+
+type EquippedStateType = Pick<
+  PlayerProfile,
+  'id' | 'activeBait' | 'equippedRodUid' | 'equippedHookUid'
+>;
 
 @Injectable()
 export class InventoryService {
@@ -24,131 +35,131 @@ export class InventoryService {
     return profile;
   }
 
-  async equipGear(
-    userId: string,
-    equips: {
-      targetType: InventoryTargetType;
-      uid?: string | null;
-      targetId?: string | null;
-    }[],
-  ) {
+  async equipGear(userId: string, equips: IEquip[]) {
     const profile = await this.getOwnProfile(userId);
 
     const updateData: Record<string, string | null> = {};
-    const equippedItems: Record<
-      string,
-      { itemId: string; isBroken?: boolean }
-    > = {};
+    let newHookItemId: string | undefined;
 
-    for (const action of equips) {
-      if (action.targetType === 'bait') {
-        // activeBait is NOT NULL: an empty value is a bad request, not a 500.
-        const baitId = action.targetId || action.uid;
-        if (!baitId) {
-          throw new BadRequestException('Bait is required');
-        }
-
-        if (isLure(baitId)) {
-          const lure = await this.inventoryEntity.findGearByItemId(
-            profile.id,
-            baitId,
-          );
-          if (!lure) {
-            throw new BadRequestException(`Lure not in inventory: ${baitId}`);
-          }
-        } else if (!isBaitId(baitId)) {
-          throw new BadRequestException(`Unknown bait: ${baitId}`);
-        }
-
-        updateData.activeBait = baitId;
-        continue;
-      }
-
-      if (action.targetType === 'groundbait') {
-        const groundbaitId = action.targetId || action.uid || NO_GROUNDBAIT;
-        if (groundbaitId !== NO_GROUNDBAIT && !isGroundbaitId(groundbaitId)) {
-          throw new BadRequestException(`Unknown groundbait: ${groundbaitId}`);
-        }
-
-        updateData.activeGroundbait = groundbaitId;
-        continue;
-      }
-
-      if (action.uid !== null && action.uid !== undefined) {
-        const item = await this.inventoryEntity.findGearItem(
-          action.uid,
+    for (const { targetType, targetId, uid } of equips) {
+      if (targetType === 'bait') {
+        updateData.activeBait = await this.checkBait(
           profile.id,
-          action.targetType,
+          targetId || uid,
         );
-
-        if (!item)
-          throw new BadRequestException(
-            `Item not found in inventory: ${action.uid}`,
-          );
-
-        if (item.isBroken) {
-          throw new BadRequestException(
-            `Cannot equip broken item: ${action.uid}`,
-          );
+      } else if (targetType === 'groundbait') {
+        updateData.activeGroundbait = this.checkGroundbait(targetId || uid);
+      } else {
+        if (uid !== null && uid !== undefined) {
+          const item = await this.findWholeItem(profile.id, uid, targetType);
+          if (targetType === 'hook') newHookItemId = item.itemId;
         }
-
-        equippedItems[action.targetType] = item;
+        updateData[EQUIPPED_FIELDS[targetType]] = uid || null;
       }
-
-      updateData[EQUIPPED_FIELDS[action.targetType]] = action.uid || null;
     }
 
-    let rodItemId: string | undefined = equippedItems.rod?.itemId;
-    if (
-      !rodItemId &&
-      profile.equippedRodUid &&
-      updateData.equippedRodUid !== null
-    ) {
-      const item = await this.inventoryEntity.findGearItem(
-        profile.equippedRodUid,
-        profile.id,
-        'rod',
+    await this.checkPair(profile, updateData, newHookItemId);
+
+    await this.inventoryEntity.updateProfile(profile.id, updateData);
+    return this.playerService.getProfile(userId);
+  }
+
+  private async checkBait(
+    profileId: string,
+    baitId?: string | null,
+  ): Promise<string> {
+    // activeBait is NOT NULL: an empty value is a bad request, not a 500.
+    if (!baitId) throw new BadRequestException('Bait is required');
+
+    if (isLure(baitId)) {
+      const lure = await this.inventoryEntity.findGearByItemId(
+        profileId,
+        baitId,
       );
-      rodItemId = item?.itemId;
+      if (!lure) {
+        throw new BadRequestException(`Lure not in inventory: ${baitId}`);
+      }
+    } else if (!isBaitId(baitId)) {
+      throw new BadRequestException(`Unknown bait: ${baitId}`);
     }
+    return baitId;
+  }
 
-    const finalBaitId = updateData.activeBait ?? profile.activeBait;
-    const isSpinningRod = !!rodItemId?.includes('spinning');
-    const isLureBait = isLure(finalBaitId);
+  private checkGroundbait(id?: string | null): string {
+    const groundbaitId = id || NO_GROUNDBAIT;
+    if (groundbaitId !== NO_GROUNDBAIT && !isGroundbaitId(groundbaitId)) {
+      throw new BadRequestException(`Unknown groundbait: ${groundbaitId}`);
+    }
+    return groundbaitId;
+  }
 
-    // A leftover mismatch is a normal state: the last lure may have been lost
-    // together with the line. Only a request that touches the bait or the hook
-    // has to end up with a matching pair, or the player could not even put on
-    // a new line. Casting with a mismatch is blocked on its own.
+  private async findWholeItem(
+    profileId: string,
+    uid: string,
+    type: GearTargetType,
+  ) {
+    const item = await this.inventoryEntity.findGearItem(uid, profileId, type);
+    if (!item) {
+      throw new BadRequestException(`Item not found in inventory: ${uid}`);
+    }
+    if (item.isBroken) {
+      throw new BadRequestException(`Cannot equip broken item: ${uid}`);
+    }
+    return item;
+  }
+
+  private async findItemId(
+    profileId: string,
+    uid: string | null,
+    type: GearTargetType,
+  ): Promise<string | undefined> {
+    if (!uid) return undefined;
+    const item = await this.inventoryEntity.findGearItem(uid, profileId, type);
+    return item?.itemId;
+  }
+
+  /**
+   * A leftover mismatch is a normal state: the last lure may have been lost
+   * together with the line. Only a request that touches the bait or the hook
+   * has to end up with a matching pair, or the player could not even put on a
+   * new line. Casting with a mismatch is blocked on its own.
+   */
+  private async checkPair(
+    profile: EquippedStateType,
+    updateData: Record<string, string | null>,
+    newHookItemId?: string,
+  ): Promise<void> {
     const changesBait = updateData.activeBait !== undefined;
+    const baitId = updateData.activeBait ?? profile.activeBait;
+    const isLureBait = isLure(baitId);
 
     // With a new rod in the same request the bait was picked for the old one:
     // a player without lures has nothing else to go with a spinning rod.
-    if (rodItemId && changesBait && !updateData.equippedRodUid) {
-      if (isSpinningRod && !isLureBait) {
-        throw new BadRequestException('Spinning rod can only use lures');
-      }
-      if (!isSpinningRod && isLureBait) {
-        throw new BadRequestException('Classic rod cannot use lures');
+    if (changesBait && updateData.equippedRodUid === undefined) {
+      const rodItemId = await this.findItemId(
+        profile.id,
+        profile.equippedRodUid,
+        'rod',
+      );
+      if (rodItemId && rodItemId.includes('spinning') !== isLureBait) {
+        throw new BadRequestException(
+          isLureBait
+            ? 'Classic rod cannot use lures'
+            : 'Spinning rod can only use lures',
+        );
       }
     }
 
     if (isLureBait && (changesBait || updateData.equippedHookUid)) {
-      const hookUid = updateData.equippedHookUid || profile.equippedHookUid;
-      const hookItem = hookUid
-        ? await this.inventoryEntity.findGearItem(hookUid, profile.id, 'hook')
-        : null;
-      const hookItemId = equippedItems.hook?.itemId || hookItem?.itemId;
-
-      if (hookItemId !== finalBaitId) {
+      const hookItemId =
+        newHookItemId ??
+        (await this.findItemId(profile.id, profile.equippedHookUid, 'hook'));
+      if (hookItemId !== baitId) {
         throw new BadRequestException(
           'Selection must match equipped lure hook',
         );
       }
     }
-
-    await this.inventoryEntity.updateProfile(profile.id, updateData);
-    return this.playerService.getProfile(userId);
   }
 
   async repairGear(

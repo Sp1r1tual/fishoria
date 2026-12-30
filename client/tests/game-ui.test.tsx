@@ -4,7 +4,7 @@ import { Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  BAIT_IDS,
+  BAITS,
   getLakeById,
   LAKES,
   SHOP_HOOKS,
@@ -19,7 +19,8 @@ import { PortraitOverlay } from '@/components/GameCanvas/PortraitOverlay';
 import { Gear } from '@/components/Gear/Gear';
 import { ActionControl } from '@/components/HUD/ActionControl/ActionControl';
 import { DebugTerminal } from '@/components/HUD/DebugTerminal/DebugTerminal';
-import { HUD } from '@/components/HUD/HUD';
+import { HUDBottom } from '@/components/HUD/HUDBottom';
+import { HUDTop } from '@/components/HUD/HUDTop';
 import overload from '@/components/HUD/OverloadOverlay/OverloadOverlay.module.css';
 import { Picker } from '@/components/HUD/Picker/Picker';
 import { Shop } from '@/components/Shop/Shop';
@@ -191,8 +192,8 @@ describe('the lake', () => {
     store.dispatch(setCurrentLake(lake.id));
     renderApp(
       <>
-        <HUD sceneRef={sceneRef} topOnly debugActive />
-        <HUD sceneRef={sceneRef} bottomOnly debugActive />
+        <HUDTop sceneRef={sceneRef} debugActive />
+        <HUDBottom sceneRef={sceneRef} debugActive />
       </>,
       { player },
     );
@@ -212,8 +213,8 @@ describe('the lake', () => {
     store.dispatch(setCurrentLake(lake.id));
     renderApp(
       <>
-        <HUD sceneRef={sceneRef} topOnly />
-        <HUD sceneRef={sceneRef} bottomOnly />
+        <HUDTop sceneRef={sceneRef} />
+        <HUDBottom sceneRef={sceneRef} />
       </>,
       { player },
     );
@@ -236,7 +237,7 @@ describe('the lake', () => {
     ['MODERATOR', true],
   ])('%s: the debug button is there: %s', (role, isThere) => {
     store.dispatch(setUser({ id: 'u1', role } as IUser));
-    renderApp(<HUD sceneRef={sceneRef} bottomOnly />, { player });
+    renderApp(<HUDBottom sceneRef={sceneRef} />, { player });
     const debugButton = document.querySelector(
       `[aria-label="${uk.debug.title}"]`,
     );
@@ -250,7 +251,7 @@ describe('the lake', () => {
     [10000, false],
     [100, true],
   ])('offers the echo sounder at the lake: %s coins', (money, isRefused) => {
-    renderApp(<HUD sceneRef={sceneRef} bottomOnly />, {
+    renderApp(<HUDBottom sceneRef={sceneRef} />, {
       player: { ...player, money, hasEchoSounder: false },
     });
     click(button(`${uk.gear_items.echo_sounder.name}: ${uk.shop.buy}`));
@@ -359,7 +360,7 @@ describe('the lake', () => {
     });
     renderApp(<LossSync />);
     expect(document.body.textContent).toContain(
-      'Втрачено: «Гачок», «Черв’як» і 12 м ліски',
+      'Втрачено: «Гачок», «Черв’як» і 12 м волосіні',
     );
     expect(document.body.textContent).toContain(
       'важила 5.20 кг, а снасть тримає до 3 кг. Найслабше в ній: «Нитка»',
@@ -373,7 +374,7 @@ describe('the lake', () => {
     const lures = SHOP_HOOKS.map(({ id }) => id).filter(isLure);
     expect(lures).not.toEqual([]);
 
-    for (const id of [...BAIT_IDS, ...lures]) {
+    for (const id of [...Object.keys(BAITS), ...lures]) {
       expect(getBaitName(i18n.t, id)).not.toContain(id);
     }
   });
@@ -509,7 +510,7 @@ describe('windows of the menu', () => {
     };
 
     setBrowser(true);
-    renderApp(<PortraitOverlay t={i18n.t} />, { player });
+    renderApp(<PortraitOverlay />, { player });
     expect(document.body.textContent).not.toContain(uk.portrait.locked);
     await act(async () => button(uk.portrait.turn).click());
     expect(requestFullscreen).toHaveBeenCalledOnce();

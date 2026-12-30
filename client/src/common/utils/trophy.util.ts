@@ -1,9 +1,10 @@
-import type { ILakeStatMetadata } from '@/common/types';
+import type { ILakeConfig, ILakeStatMetadata } from '@/common/types';
 
-import { FISH_SPECIES, LAKES } from '@/common/configs/game';
+import { FISH_SPECIES } from '@/common/configs/game';
 
 import { getMedal, type MedalType } from './fish.utils';
 import { parseStat } from './lake-stats.util';
+import { getLakeFish } from './lake.util';
 
 export interface ITrophy {
   speciesId: string;
@@ -14,8 +15,9 @@ export interface ITrophy {
   medal?: MedalType;
 }
 
+/** The places on the wall are for good: a new record does not move them. */
 export function getTrophies(
-  lakeId: string,
+  lake: ILakeConfig,
   stats?: ILakeStatMetadata,
 ): ITrophy[] {
   const records = parseStat(stats?.records);
@@ -23,10 +25,8 @@ export function getTrophies(
   const counts = parseStat(stats?.speciesCounts);
   const weights = parseStat(stats?.speciesWeights);
 
-  const residents =
-    LAKES.find(({ id }) => id === lakeId)?.fishSpawns.species ?? [];
   const ids = new Set([
-    ...residents.map(({ speciesId }) => speciesId),
+    ...getLakeFish(lake).map(({ species }) => species.id),
     ...Object.keys(records),
   ]);
 
@@ -42,6 +42,5 @@ export function getTrophies(
         totalWeight: weights[speciesId] ?? record ?? 0,
         medal: record ? getMedal(speciesId, record) : undefined,
       };
-    })
-    .sort((a, b) => (b.record ?? 0) - (a.record ?? 0));
+    });
 }

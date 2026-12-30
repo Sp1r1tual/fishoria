@@ -15,11 +15,16 @@ import { QuestItem } from './QuestsItem';
 
 import { useQuests } from '@/queries/quest.queries';
 
+import { LAKES } from '@/common/configs/game';
+import { isQuestReady } from '@/common/utils/quest.util';
+
 import questsIcon from '@/assets/ui/quests.webp';
 
 import styles from './Quests.module.css';
 
-const isReady = (pq: IPlayerQuest) => pq.isCompleted && !pq.isClaimed;
+/** Those of the lakes have a place, and the others are before them all. */
+const getLakeIndex = ({ quest }: IPlayerQuest) =>
+  LAKES.findIndex(({ id }) => id === quest.conditions[0]?.lakeId);
 
 export function Quests() {
   const goBack = useGoBack();
@@ -32,13 +37,14 @@ export function Quests() {
     rawQuests &&
     [...rawQuests].sort(
       (a, b) =>
-        Number(isReady(b)) - Number(isReady(a)) ||
+        Number(isQuestReady(b)) - Number(isQuestReady(a)) ||
+        getLakeIndex(a) - getLakeIndex(b) ||
         a.quest.order - b.quest.order,
     );
   const active = quests?.filter((pq) => !pq.isClaimed) ?? [];
   const claimed = quests?.filter((pq) => pq.isClaimed) ?? [];
   const doneCount = quests?.filter((pq) => pq.isCompleted).length ?? 0;
-  const readyCount = active.filter(isReady).length;
+  const readyCount = active.filter(isQuestReady).length;
 
   const renderList = (list: IPlayerQuest[]) =>
     list.map((pq) => (

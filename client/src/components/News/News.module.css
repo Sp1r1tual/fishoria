@@ -289,3 +289,14 @@
     display: none;
   }
 }
+
+@media (max-width: 480px) {
+  .read_all.read_all {
+    width: 44px;
+    padding: 6px;
+  }
+
+  .read_all > span + span {
+    display: none;
+  }
+}

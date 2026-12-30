@@ -49,7 +49,7 @@ import { CastAim } from '../input/CastAim';
 import { InputHandler } from '../input/InputHandler';
 import { validateCast } from '@/game/domain/mechanics/CastingSystem';
 import { detectSectorBite } from '@/game/domain/mechanics/SectorBiteDetection';
-import { getLureMultiplier } from '@/game/domain/mechanics/bite-factors';
+import { explainSilence } from '@/game/domain/mechanics/silence';
 import { ReelRhythm } from '@/game/domain/mechanics/ReelRhythm';
 import { LureFollower } from '@/game/domain/mechanics/LureFollower';
 import { updateSpinningLure } from '@/game/domain/mechanics/SpinningLureSystem';
@@ -122,6 +122,7 @@ const OTHER_PICTURES_AFTER_SEC = 6;
 const WAKE = { sec: 0.16, retrieve: 0.12 };
 
 const SECTOR_PX = 50;
+const ANY_DEPTH = { min: 0, max: 100 };
 const SETTLE_AFTER_CAST_SEC = 1.2;
 /** The waves of the rod and the float are drawn by sines of the time. */
 const TIME_LOOP_SEC = 2000 * Math.PI;
@@ -131,6 +132,7 @@ export class LakeScene implements IScene {
   private app!: Application;
   private fishLayer!: Container;
   private uiLayer!: Container;
+  private huntLayer!: Container;
 
   private bgRenderer!: BackgroundRenderer;
   private sectorSystem!: SectorSystem;
@@ -233,37 +235,59 @@ export class LakeScene implements IScene {
     this.app = app;
 
     this.updateTimeOfDay();
+    await this.loadPictures();
 
-    const bgUrls = [
+    const bgLayer = this.createLayers();
+    this.createTackle();
+    this.createNature(bgLayer);
+
+    const { width: W, height: H } = app.screen;
+    this.hookX = W / 2;
+    this.hookY = H / 2;
+    this.lastW = W;
+    this.lastH = H;
+
+    this.bgRenderer.drawBackground(W, H, this.timeOfDay, this.weather);
+    this.bgRenderer.drawObstacles(W, H);
+    this.nature.resize(W, H);
+
+    this.inputHandler = this.createInput();
+    this.callbacks.onTimeOfDayChange?.(this.timeOfDay);
+  }
+
+  private async loadPictures(): Promise<void> {
+    const { timeOfDayConfig, fishSpawns } = this.config;
+    const urls = [
       ...new Set(
-        Object.values(this.config.timeOfDayConfig).map((t) => t.bgImageUrl),
+        Object.values(timeOfDayConfig).map(({ bgImageUrl }) => bgImageUrl),
       ),
     ];
-    const bgUrl = this.config.timeOfDayConfig[this.timeOfDay].bgImageUrl;
 
-    retainBackgrounds(bgUrls);
+    retainBackgrounds(urls);
     try {
-      await loadBackground(bgUrl);
+      await loadBackground(timeOfDayConfig[this.timeOfDay].bgImageUrl);
     } catch (error) {
-      releaseBackgrounds(bgUrls);
+      releaseBackgrounds(urls);
       throw error;
     }
-    this.backgroundUrls = bgUrls;
+    this.backgroundUrls = urls;
 
-    for (const { speciesId } of this.config.fishSpawns.species || []) {
+    for (const { speciesId } of fishSpawns.species || []) {
       const imageUrl = FISH_SPECIES[speciesId]?.imageUrl;
       if (imageUrl) new Image().src = imageUrl;
     }
+  }
 
+  /** The order of all that is drawn is the order in which it is created. */
+  private createLayers(): Container {
+    const { width: W, height: H } = this.app.screen;
     const bgLayer = new Container();
     this.fishLayer = new Container();
     this.uiLayer = new Container();
     this.strikeHint = new StrikeHint(this.uiLayer);
+    this.strikeHint.resize(W, H);
     this.castAim = new CastAim(this.uiLayer, this.config);
-
-    stage.addChild(bgLayer);
-    stage.addChild(this.fishLayer);
-    stage.addChild(this.uiLayer);
+    this.stage.addChild(bgLayer, this.fishLayer, this.uiLayer);
 
     this.bgRenderer = new BackgroundRenderer(bgLayer, this.config);
     this.bgRenderer.setPicture(this.timeOfDay);
@@ -274,16 +298,10 @@ export class LakeScene implements IScene {
       this.bgRenderer.reflections,
       (x, y, strength) => this.bgRenderer.addWave(x, y, strength),
     );
-    const huntLayer = this.fishLayer.addChild(new Container());
-
-    const W = app.screen.width;
-    const H = app.screen.height;
-
-    this.strikeHint.resize(W, H);
+    this.huntLayer = this.fishLayer.addChild(new Container());
 
     this.depthSystem = new DepthSystem(this.config.depthMap);
     this.sectorSystem = this.createSectorSystem(W, H);
-
     this.debugLayer = new DebugLayer(
       this.uiLayer,
       this.app,
@@ -291,7 +309,10 @@ export class LakeScene implements IScene {
       this.sectorSystem,
       this.config,
     );
+    return bgLayer;
+  }
 
+  private createTackle(): void {
     this.rod = new RodEntity(this.uiLayer, {
       getBrightness: (x, y) => this.bgRenderer.getBrightness(x, y),
       onDrip: (x, y, fall) =>
@@ -314,12 +335,14 @@ export class LakeScene implements IScene {
       this.bgRenderer.reflections,
       (x, y, strength) => this.bgRenderer.addWave(x, y, strength),
     );
+  }
 
+  private createNature(bgLayer: Container): void {
     this.nature = new LakeNature(
       { far: bgLayer, near: this.fishLayer },
       this.bgRenderer,
       this.config,
-      W,
+      this.app.screen.width,
     );
     this.lensDrops = new LensDrops(this.stage);
     this.groundbaitEffect = new GroundbaitEffect(
@@ -332,27 +355,22 @@ export class LakeScene implements IScene {
       },
     );
     this.wildlife = new LakeWildlife(
-      { far: bgLayer, water: huntLayer, near: this.uiLayer },
+      { far: bgLayer, water: this.huntLayer, near: this.uiLayer },
       this.bgRenderer,
       this.splashEffect,
       this.config,
     );
+  }
 
-    this.hookX = W / 2;
-    this.hookY = H / 2;
-    this.lastW = W;
-    this.lastH = H;
-
-    this.bgRenderer.drawBackground(W, H, this.timeOfDay, this.weather);
-    this.bgRenderer.drawObstacles(W, H);
-    this.nature.resize(W, H);
-
-    this.inputHandler = new InputHandler(app, this.castAim, {
+  private createInput(): InputHandler {
+    return new InputHandler(this.app, this.castAim, {
       getPhase: () => this.phase,
       isSpinning: () => this.isSpinning,
       cast: (place) => this.cast(place),
-      castAtAim: () =>
-        this.cast(this.castAim.take(app.screen.width, app.screen.height)),
+      castAtAim: () => {
+        const { width, height } = this.app.screen;
+        this.cast(this.castAim.take(width, height));
+      },
       hook: () => this.hookFishExternal(),
       reel: (isOn) => this.setPlayerReeling(isOn),
       relax: (isOn) => {
@@ -364,8 +382,6 @@ export class LakeScene implements IScene {
       },
       toggleDebug: () => this.toggleDebug(),
     });
-
-    this.callbacks.onTimeOfDayChange?.(this.timeOfDay);
   }
 
   setGear(
@@ -394,9 +410,26 @@ export class LakeScene implements IScene {
     return this.hookConfig?.rigType === 'spinning';
   }
 
+  private get isCast(): boolean {
+    return this.phase !== 'idle';
+  }
+
+  private get isLineLost(): boolean {
+    return this.phase === 'caught' || this.phase === 'broken';
+  }
+
+  private get isFloatOut(): boolean {
+    return (
+      this.hookConfig?.rigType === 'float' &&
+      this.isCast &&
+      this.phase !== 'reeling' &&
+      !this.isLineLost
+    );
+  }
+
   /** Where the rig is now, while it is in the water. */
   private get rigPlace(): IScreenPoint | null {
-    return this.phase === 'idle' ? null : { x: this.hookX, y: this.hookY };
+    return this.isCast ? { x: this.hookX, y: this.hookY } : null;
   }
 
   private updateTimeOfDay(): boolean {
@@ -504,59 +537,24 @@ export class LakeScene implements IScene {
   }
 
   private cast(pixel: IScreenPoint): void {
-    if (!this.isGearReady) {
-      this.callbacks.onCastError?.(this.getGearError());
+    const error = this.getCastError();
+    if (error) {
+      this.callbacks.onCastError?.(error);
       return;
     }
-
-    if (!this.isSpinning && !this.baitAvailable) {
-      this.callbacks.onCastError?.('error.no_bait');
-      return;
-    }
-
     if (this.availableLineM < WATER_LENGTH_M) {
       this.callbacks.onCastError?.('error.low_line');
     }
+    if (!this.takeOutRig()) return;
 
-    if (this.phase !== 'idle') {
-      this.flushGearWear();
-      const shouldAbort = this.callbacks.onResetCast?.(this.phase);
-      const isSnagged = this.resetCast(true);
-      if (isSnagged) return;
-      if (shouldAbort) {
-        // The bait is gone and the rod is out of the water: the HUD must know,
-        // or it would not let another bait be picked.
-        this.callbacks.onPhaseChange(this.phase);
-        return;
-      }
-    } else {
-      this.resetCast(true);
-    }
-
-    const W = this.app.screen.width;
-    const H = this.app.screen.height;
-
-    const target = validateCast(
-      pixel,
-      W,
-      H,
-      this.config.allowedCastArea,
-      this.config.environment.waterBoundaryY,
-    );
-    if (!target) {
+    const landing = this.getLanding(pixel);
+    if (!landing) {
       this.callbacks.onPhaseChange('idle');
       return;
     }
 
-    const wantedM = this.getShoreDistance(target.pixelY) * WATER_LENGTH_M;
-    this.castDistanceM = Math.min(wantedM, this.availableLineM);
-    if (wantedM > this.availableLineM) {
-      const share = this.availableLineM / WATER_LENGTH_M;
-      target.pixelY = H - share * this.getWaterHeight(H);
-    }
-
-    this.castX = target.pixelX;
-    this.castY = target.pixelY;
+    this.castX = landing.x;
+    this.castY = landing.y;
     this.hookX = this.castX;
     this.hookY = this.castY;
 
@@ -582,11 +580,54 @@ export class LakeScene implements IScene {
       this.hookX,
       this.hookY,
       power * 0.35,
-      getRenderScale(W),
+      getRenderScale(this.app.screen.width),
     );
 
     this.callbacks.onCast?.();
     this.callbacks.onPhaseChange(this.phase);
+  }
+
+  /** Before a new cast. False, when there will be none. */
+  private takeOutRig(): boolean {
+    if (this.phase === 'idle') {
+      this.resetCast(true);
+      return true;
+    }
+
+    this.flushGearWear();
+    const shouldAbort = this.callbacks.onResetCast?.(this.phase);
+    const isSnagged = this.resetCast(true);
+    if (isSnagged) return false;
+    // The bait is gone and the rod is out of the water: the HUD must know, or
+    // it would not let another bait be picked.
+    if (shouldAbort) this.callbacks.onPhaseChange(this.phase);
+    return !shouldAbort;
+  }
+
+  /** Not farther than the line lets. */
+  private getLanding(pixel: IScreenPoint): IScreenPoint | null {
+    const { width: W, height: H } = this.app.screen;
+    const target = validateCast(
+      pixel,
+      W,
+      H,
+      this.config.allowedCastArea,
+      this.config.environment.waterBoundaryY,
+    );
+    if (!target) return null;
+
+    const wantedM = this.getShoreDistance(target.pixelY) * WATER_LENGTH_M;
+    this.castDistanceM = Math.min(wantedM, this.availableLineM);
+    if (wantedM <= this.availableLineM) {
+      return { x: target.pixelX, y: target.pixelY };
+    }
+    const share = this.availableLineM / WATER_LENGTH_M;
+    return { x: target.pixelX, y: H - share * this.getWaterHeight(H) };
+  }
+
+  private getCastError(): string | null {
+    if (!this.isGearReady) return this.getGearError();
+    return this.isSpinning || this.baitAvailable ? null : 'error.no_bait';
   }
 
   private getGearError(): string {
@@ -652,8 +693,7 @@ export class LakeScene implements IScene {
   }
 
   playGroundbaitThrow(kind: GroundbaitTypeType): void {
-    const W = this.app.screen.width;
-    const H = this.app.screen.height;
+    const { width: W, height: H } = this.app.screen;
     this.groundbaitEffect.spawn(W, H, kind);
   }
 
@@ -669,8 +709,7 @@ export class LakeScene implements IScene {
   setWeather(type: WeatherType): void {
     this.weather = type;
     if (this.bgRenderer && this.app) {
-      const W = this.app.screen.width;
-      const H = this.app.screen.height;
+      const { width: W, height: H } = this.app.screen;
       this.bgRenderer.drawBackground(W, H, this.timeOfDay, type);
     }
   }
@@ -746,8 +785,7 @@ export class LakeScene implements IScene {
 
     this.phase = 'idle';
 
-    const W = this.app.renderer.width;
-    const H = this.app.renderer.height;
+    const { width: W, height: H } = this.app.screen;
     this.hookX = W / 2;
     this.hookY = H / 2;
     this.castX = this.hookX;
@@ -761,7 +799,7 @@ export class LakeScene implements IScene {
     this.potentialBiter = null;
     this.playerRelaxing = false;
     this.tension = createTension();
-    this.callbacks.onTensionChange(0, false, false, 0, false, 0);
+    this.callbacks.onTensionChange(this.tension, false);
     if (!suppressPhaseEvent) {
       this.callbacks.onPhaseChange(this.phase);
     }
@@ -851,9 +889,7 @@ export class LakeScene implements IScene {
   }
 
   update(deltaTime: number): void {
-    const isCast = this.phase !== 'idle';
-    const W = this.app.screen.width;
-    const H = this.app.screen.height;
+    const { width: W, height: H } = this.app.screen;
 
     this.expireGroundbait();
     this.askOtherPictures();
@@ -867,7 +903,7 @@ export class LakeScene implements IScene {
 
     this.debugLayer.update(deltaTime);
     this.updateStrikeHint(deltaTime);
-    this.castAim.update(deltaTime, W, H, !isCast);
+    this.castAim.update(deltaTime, W, H, !this.isCast);
     this.updateSurroundings(deltaTime, W, H);
 
     this.interest = this.updatePhase(deltaTime, W, H);
@@ -879,8 +915,12 @@ export class LakeScene implements IScene {
     this.groundbaitEffect.update(deltaTime, rodTint);
     this.bubbleEffect.update(deltaTime, getBubbleScale(W), rodTint);
     this.updateWildlife(deltaTime, W, H);
-    this.spawnBubbles(deltaTime, W, H, isCast);
-    this.updateTackle(deltaTime, W, H, isCast);
+    this.spawnBubbles(deltaTime, W, H);
+
+    const scale = getRenderScale(W);
+    this.updateRig(deltaTime, scale);
+    this.updateHookedFish(deltaTime, scale);
+    this.updateRod(deltaTime, H, scale);
   }
 
   private updateSurroundings(deltaTime: number, W: number, H: number): void {
@@ -919,13 +959,8 @@ export class LakeScene implements IScene {
     return from + growth * (1 - this.getShoreDistance(y));
   }
 
-  private spawnBubbles(
-    deltaTime: number,
-    W: number,
-    H: number,
-    isCast: boolean,
-  ): void {
-    const digger = isCast ? this.potentialBiter?.config.id : undefined;
+  private spawnBubbles(deltaTime: number, W: number, H: number): void {
+    const digger = this.isCast ? this.potentialBiter?.config.id : undefined;
     if (
       digger &&
       BOTTOM_FEEDERS.has(digger) &&
@@ -942,7 +977,7 @@ export class LakeScene implements IScene {
     const place = this.findWaterPlace(W, H);
     if (!place) return;
     const isByRig =
-      isCast &&
+      this.isCast &&
       Math.hypot(place.x - this.hookX, place.y - this.hookY) <
         BUBBLES_OFF_RIG * getRenderScale(W);
     if (isByRig) return;
@@ -960,34 +995,21 @@ export class LakeScene implements IScene {
     return place && { x: place.x * W, y: place.y * H };
   }
 
-  /** The rod, the line and what is on its end. */
-  private updateTackle(
-    deltaTime: number,
-    W: number,
-    H: number,
-    isCast: boolean,
-  ): void {
-    const { phase, hookX, hookY, bgRenderer } = this;
-    const renderScale = getRenderScale(W);
-    const perspective = this.getPerspective(hookY, 0.55, 0.3);
-    const isLineLost = phase === 'caught' || phase === 'broken';
+  private updateRig(deltaTime: number, renderScale: number): void {
+    const { phase, hookX: x, hookY: y, bgRenderer, isFloatOut } = this;
+    const perspective = this.getPerspective(y, 0.55, 0.3);
 
-    const isFloatOut =
-      this.hookConfig?.rigType === 'float' &&
-      isCast &&
-      phase !== 'reeling' &&
-      !isLineLost;
     this.hook.update(
-      isCast && !isFloatOut && !isLineLost
-        ? { x: hookX, y: hookY, scale: perspective * renderScale }
+      this.isCast && !isFloatOut && !this.isLineLost
+        ? { x, y, scale: perspective * renderScale }
         : null,
       bgRenderer.rodTint,
     );
     this.float.update(
       isFloatOut
         ? {
-            x: hookX,
-            y: hookY,
+            x,
+            y,
             scale: perspective * Math.sqrt(renderScale),
             isBite: phase === 'bite',
             interest: phase === 'waiting' ? this.interest : 0,
@@ -1000,31 +1022,44 @@ export class LakeScene implements IScene {
       bgRenderer.rodTint,
       bgRenderer.nightShare,
     );
+  }
 
-    const hooked = phase === 'reeling' ? this.hookedFish : null;
-    const fish = hooked?.isTrash ? null : hooked;
+  /** The one that is being pulled out; trash casts no shadow. */
+  private get fishOnHook(): Fish | null {
+    const hooked = this.phase === 'reeling' ? this.hookedFish : null;
+    return hooked?.isTrash ? null : hooked;
+  }
+
+  private updateHookedFish(deltaTime: number, renderScale: number): void {
+    const { phase, hookX: x, hookY: y, fishOnHook: fish } = this;
+
     this.fishShadow.update(
       fish && {
-        x: hookX,
-        y: hookY,
+        x,
+        y,
         weight: fish.weight,
-        shoreDistance: this.getShoreDistance(hookY),
+        shoreDistance: this.getShoreDistance(y),
         runPower: fish.fight.drive,
         heading: getHeading(fish.fight),
-        scale: perspective * renderScale,
+        scale: this.getPerspective(y, 0.55, 0.3) * renderScale,
       },
       phase === 'escaped' || phase === 'broken',
       deltaTime,
-      bgRenderer.sceneTint,
+      this.bgRenderer.sceneTint,
     );
+  }
+
+  private updateRod(deltaTime: number, H: number, renderScale: number): void {
+    const { phase, isCast, fishOnHook } = this;
+    const fight = phase === 'reeling' ? this.hookedFish?.fight : undefined;
 
     const goal = computeRodVisuals({
       phase,
       isCast,
-      hookX,
-      hookY,
+      hookX: this.hookX,
+      hookY: this.hookY,
       castX: this.castX,
-      floatKnot: isFloatOut ? this.float.knot : null,
+      floatKnot: this.isFloatOut ? this.float.knot : null,
       canvasHeight: H,
       safeLeft: this.safeLeft,
       renderScale,
@@ -1038,16 +1073,14 @@ export class LakeScene implements IScene {
       biteSec: this.hookedFish?.stateTimer ?? 0,
       time: this.totalTime,
       timeSinceCast: this.timeSinceCast,
-      runPower: hooked ? getRunPower(hooked.fight) : 0,
-      slackPower: hooked
-        ? getSlackPower(hooked.fight) * (1 - hooked.fight.reelPower)
-        : 0,
-      fishStrength: fish ? getStrength(fish.weight) : 0,
+      runPower: fight ? getRunPower(fight) : 0,
+      slackPower: fight ? getSlackPower(fight) * (1 - fight.reelPower) : 0,
+      fishStrength: fishOnHook ? getStrength(fishOnHook.weight) : 0,
     });
-    this.rodMotion.update(deltaTime, goal, !!hooked);
+    this.rodMotion.update(deltaTime, goal, !!fight);
 
     const { baseX, tension, slack } = this.rodMotion;
-    this.rod.setTint(bgRenderer.rodTint);
+    this.rod.setTint(this.bgRenderer.rodTint);
     this.rod.update(deltaTime, {
       baseX,
       baseY: H,
@@ -1275,8 +1308,9 @@ export class LakeScene implements IScene {
       retrieveSpeed: this.currentRetrieveSpeed,
       isOnBottom: this.isBaitOnBottom(),
       activeGroundbait: this.getWorkingGroundbait(),
-      getPreferredDepthRange: (speciesId: string) =>
-        this.getPreferredDepthRange(speciesId),
+      getPreferredDepthRange: (speciesId) =>
+        this.sectorSystem.getConfigForSpecies(speciesId)?.preferredDepthRange ??
+        ANY_DEPTH,
       waitingSec: this.timeSinceCast,
       potentialBiterSpeciesId: this.potentialBiter?.config.id,
     });
@@ -1429,24 +1463,7 @@ export class LakeScene implements IScene {
     if (!fish) return;
 
     fish.stateTimer += deltaTime;
-    fish.biteDriftTimer -= deltaTime;
-
-    if (fish.biteDriftTimer <= 0) {
-      const isPulling = Math.random() < 0.75;
-      if (isPulling) {
-        const speed = 15 + Math.random() * 20;
-        const angle = Math.random() * Math.PI * 2;
-        fish.biteDriftX = Math.cos(angle) * speed;
-        fish.biteDriftY = Math.sin(angle) * (speed * 0.3);
-      } else {
-        fish.biteDriftX = 0;
-        fish.biteDriftY = 0;
-      }
-      fish.biteDriftTimer = 0.8 + Math.random() * 1.2;
-    }
-
-    const x = fish.position.x + fish.biteDriftX * deltaTime;
-    const y = fish.position.y + fish.biteDriftY * deltaTime;
+    const { x, y } = fish.dragBait(deltaTime);
     const { width, height } = this.app.screen;
     if (this.sectorSystem.getSectorAt(x / width, y / height)) {
       fish.position = { x, y };
@@ -1597,29 +1614,23 @@ export class LakeScene implements IScene {
     const { silentHintSec } = BITE_DETECTION;
     if (wasSilentSec >= silentHintSec || this.silentSec < silentHintSec) return;
 
-    const rigType = this.hookConfig?.rigType;
-    const takesBait = (speciesId: string) => {
-      const species = FISH_SPECIES[speciesId];
-      if (!species) return false;
-      return rigType === 'spinning'
-        ? getLureMultiplier(species, this.activeBait) > 0
-        : species.preferredBaits.includes(this.activeBait);
-    };
+    const { width, height } = this.app.screen;
     const sector = this.sectorSystem.getSectorAt(
-      this.hookX / this.app.screen.width,
-      this.hookY / this.app.screen.height,
+      this.hookX / width,
+      this.hookY / height,
     );
-
-    let hint: SceneHintType = 'place';
-    if (!this.config.fishSpawns.species?.some((s) => takesBait(s.speciesId))) {
-      hint = 'bait';
-    } else if (
-      rigType !== 'feeder' &&
-      sector?.availabilityList.some(([speciesId]) => takesBait(speciesId))
-    ) {
-      hint = rigType === 'spinning' ? 'lureDepth' : 'depth';
-    }
-    this.callbacks.onHint?.(hint);
+    this.callbacks.onHint?.(
+      explainSilence({
+        bait: this.activeBait,
+        rigType: this.hookConfig?.rigType,
+        residents: (this.config.fishSpawns.species ?? []).map(
+          ({ speciesId }) => speciesId,
+        ),
+        nearby: (sector?.availabilityList ?? []).map(
+          ([speciesId]) => speciesId,
+        ),
+      }),
+    );
   }
 
   private getGroundDepthAt(x: number, y: number): number {
@@ -1646,17 +1657,6 @@ export class LakeScene implements IScene {
     return this.thrownGroundbait
       ? (GROUNDBAITS[this.thrownGroundbait.id] ?? null)
       : null;
-  }
-
-  private getPreferredDepthRange(speciesId: string): {
-    min: number;
-    max: number;
-  } {
-    for (const s of this.config.fishSpawns.species || []) {
-      if (s.speciesId === speciesId) return s.preferredDepthRange;
-    }
-
-    return { min: 0, max: 100 };
   }
 
   private updateStrikeHint(deltaTime: number): void {

@@ -19,10 +19,10 @@ interface IConsumable {
 interface IConsumableSectionProps {
   title: string;
   items: IConsumable[];
-  namespace: 'baits' | 'groundbaits';
+  type: 'bait' | 'groundbait';
   money: number;
   ownedCounts: Record<string, number>;
-  qtys: Record<string, number>;
+  getQty: (id: string) => number;
   onQtyChange: (id: string, qty: number) => void;
   onBuy: (id: string) => void;
 }
@@ -30,21 +30,22 @@ interface IConsumableSectionProps {
 export function ConsumableSection({
   title,
   items,
-  namespace,
+  type,
   money,
   ownedCounts,
-  qtys,
+  getQty,
   onQtyChange,
   onBuy,
 }: IConsumableSectionProps) {
   const { t, i18n } = useTranslation();
   const formatNumber = useFormatNumber();
+  const namespace = `${type}s`;
 
   return (
     <Cabinet title={title} hasAwning>
-      <ItemGrid type={namespace === 'baits' ? 'bait' : 'groundbait'} isWide>
+      <ItemGrid type={type} isWide>
         {items.map((item) => {
-          const qty = qtys[item.id] ?? 1;
+          const qty = getQty(item.id);
           const name = t(`${namespace}.${item.id}.name`);
           const descriptionKey = `${namespace}.${item.id}.description`;
           const ownedCount = ownedCounts[item.id] ?? 0;

@@ -7,8 +7,9 @@ import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 import { ItemCard } from '@/components/UI/ItemCard/ItemCard';
 import { ConditionBar } from '@/components/Gear/ConditionBar';
 import { activateOnKey } from '@/common/utils/a11y.util';
-import { hyphenate } from '@/common/utils/hyphenate.util';
+import { hyphenateName } from '@/common/utils/hyphenate.util';
 import { isLure } from '@/common/utils/bait.util';
+import { isWornOut } from '@/common/utils/gear.util';
 
 import { getConditionColor } from './condition-color';
 
@@ -27,6 +28,45 @@ interface IGearItemProps {
   actionLabel?: string;
 }
 
+/** How worn the thing is, or how much line is left. */
+function GearState({
+  item,
+  isBroken,
+}: {
+  item: IGearItemBase;
+  isBroken: boolean;
+}) {
+  const { t } = useTranslation();
+
+  if (item.meters != null) {
+    const meters = Math.floor(item.meters);
+    const total = item.totalLength ?? 100;
+    return (
+      <ConditionBar
+        value={meters}
+        max={total}
+        label={`${t('gear.line')}: ${meters} / ${total} ${t('units.m')}`}
+        color={getConditionColor(meters, total * 0.3)}
+      />
+    );
+  }
+
+  const isHook = isLure(item.id) || item.id.startsWith('hook_');
+  if (item.condition == null || isHook) return null;
+
+  const condition = Math.floor(item.condition);
+  return (
+    <ConditionBar
+      value={condition}
+      max={100}
+      label={
+        isBroken ? t('hud.broken') : `${t('gear.condition')}: ${condition}%`
+      }
+      color={getConditionColor(condition)}
+    />
+  );
+}
+
 export function GearItem({
   item,
   isSelected,
@@ -40,28 +80,56 @@ export function GearItem({
   actionLabel,
 }: IGearItemProps) {
   const { t } = useTranslation();
-  const isBroken =
-    item.isBroken || (item.condition != null && item.condition <= 0);
-
-  const conditionVal =
-    item.condition != null && item.meters == null
-      ? Math.floor(item.condition)
-      : null;
-
-  const isHook = isLure(item.id) || item.id.startsWith('hook_');
-
-  const lineLengthVal = item.meters != null ? Math.floor(item.meters) : null;
-  const lineTotalVal = item.meters != null ? (item.totalLength ?? 100) : null;
-
+  const isBroken = isWornOut(item);
   const canEquip = !isSelected && !isBroken && !!onEquip;
+
+  const renderFooter = () => {
+    if (isBroken && isRepairable && onRepair) {
+      return (
+        <WoodyButton
+          variant="brown"
+          size="sm"
+          className={styles['gear-item__action']}
+          label={t('gear.repair')}
+          onClick={() => onRepair(item)}
+        />
+      );
+    }
+    if (isBroken) {
+      return (
+        <div
+          className={`${styles['gear-item__state']} ${styles['gear-item__state--broken']}`}
+        >
+          {isRepairable ? t('gear.needsKit') : t('hud.broken')}
+        </div>
+      );
+    }
+    if (isSelected) {
+      return (
+        <div className={styles['gear-item__state']}>✓ {equippedLabel}</div>
+      );
+    }
+    return (
+      actionLabel &&
+      canEquip && (
+        <WoodyButton
+          variant="green"
+          size="sm"
+          tabIndex={-1}
+          className={styles['gear-item__action']}
+          label={actionLabel}
+        />
+      )
+    );
+  };
 
   return (
     <ItemCard
       icon={item.icon}
       name={
         <>
-          {hyphenate(name)}
-          {item.count !== undefined && item.count > 1 && item.id !== 'none' && (
+          {hyphenateName(name)}
+          {item.count !== undefined && item.count > 1 && (
             <span className={styles['gear-item__count']}> ×{item.count}</span>
           )}
         </>
@@ -84,36 +152,7 @@ export function GearItem({
           />
         )
       }
-      footer={
-        isBroken && isRepairable && onRepair ? (
-          <WoodyButton
-            variant="brown"
-            size="sm"
-            className={styles['gear-item__action']}
-            label={t('gear.repair')}
-            onClick={() => onRepair(item)}
-          />
-        ) : isBroken ? (
-          <div
-            className={`${styles['gear-item__state']} ${styles['gear-item__state--broken']}`}
-          >
-            {isRepairable ? t('gear.needsKit') : t('hud.broken')}
-          </div>
-        ) : isSelected ? (
-          <div className={styles['gear-item__state']}>✓ {equippedLabel}</div>
-        ) : (
-          actionLabel &&
-          canEquip && (
-            <WoodyButton
-              variant="green"
-              size="sm"
-              tabIndex={-1}
-              className={styles['gear-item__action']}
-              label={actionLabel}
-            />
-          )
-        )
-      }
+      footer={renderFooter()}
       role="button"
       tabIndex={canEquip ? 0 : -1}
       onKeyDown={activateOnKey}
@@ -124,27 +163,7 @@ export function GearItem({
       }}
       style={{ cursor: canEquip ? 'pointer' : 'default' }}
     >
-      {conditionVal !== null && !isHook && (
-        <ConditionBar
-          value={conditionVal}
-          max={100}
-          label={
-            isBroken
-              ? t('hud.broken')
-              : `${t('gear.condition')}: ${conditionVal}%`
-          }
-          color={getConditionColor(conditionVal)}
-        />
-      )}
-
-      {lineLengthVal !== null && lineTotalVal !== null && (
-        <ConditionBar
-          value={lineLengthVal}
-          max={lineTotalVal}
-          label={`${t('gear.line')}: ${lineLengthVal} / ${lineTotalVal} ${t('units.m')}`}
-          color={getConditionColor(lineLengthVal, lineTotalVal * 0.3)}
-        />
-      )}
+      <GearState item={item} isBroken={isBroken} />
     </ItemCard>
   );
 }

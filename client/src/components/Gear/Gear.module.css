@@ -177,10 +177,15 @@
 }
 
 .gear__repair-list {
-  padding: 8px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+@media (min-width: 600px) {
+  .gear__repair-list:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .gear__repair-empty {
@@ -247,18 +252,36 @@
 }
 
 .gear__repair-item-cond {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.8rem;
-  margin-top: 4px;
+  color: #e6d9c4;
+  font-size: 0.85rem;
+  margin-top: 2px;
 }
 
 @media (max-height: 480px) {
   .gear__inner {
-    gap: 10px;
+    gap: 8px;
   }
 
-  .gear__container {
-    --bar-gap: 12px;
+  .gear__container,
+  .scroller .gear__container {
+    --bar-gap: 7px;
+  }
+
+  .scroller .gear__container {
+    padding-top: 4px;
+  }
+
+  .summary {
+    padding: 1px 12px;
+    font-size: 0.86rem;
+  }
+
+  .gear__repair-list {
+    gap: 7px;
+  }
+
+  .gear__repair-item {
+    padding: 7px 10px;
   }
 
   .scroller {

@@ -124,11 +124,11 @@
   }
 }
 
-.hud-slot__attention-marker {
+.hud-slot__marker {
   position: absolute;
   top: -5px;
   right: -5px;
-  background: #ef4444;
+  background: #d62f2f;
   color: white;
   width: 18px;
   height: 18px;
@@ -141,4 +141,8 @@
   border: 2px solid white;
   pointer-events: none;
   z-index: 10;
+}
+
+.hud-slot__marker--sale {
+  background: #2f8a45;
 }

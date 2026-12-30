@@ -50,6 +50,7 @@
 }
 
 .icon {
+  --weather-backing: transparent;
   flex-shrink: 0;
   width: 104px;
   height: 104px;

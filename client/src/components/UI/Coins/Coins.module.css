@@ -1,0 +1,14 @@
+/* `:where`: the place that shows it may set its own gap. */
+:where(.coins) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.coins img {
+  flex-shrink: 0;
+  width: var(--coin, 1.25em);
+  height: var(--coin, 1.25em);
+  object-fit: contain;
+}

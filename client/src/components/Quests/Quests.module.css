@@ -45,6 +45,7 @@
 }
 
 .column {
+  container-type: inline-size;
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
@@ -90,8 +91,9 @@
 .sheet.sheet_ready::before {
   box-shadow:
     inset 0 0 26px rgba(150, 108, 50, 0.28),
-    0 1px 1px rgba(50, 24, 4, 0.45),
-    0 0 24px 9px rgba(255, 226, 138, 0.85);
+    0 0 0 2px #d9982b,
+    0 0 15px 3px rgba(255, 214, 110, 0.8),
+    3px 7px 12px rgba(50, 24, 4, 0.5);
 }
 
 .message {
@@ -162,6 +164,22 @@
   font-size: 0.92rem;
   font-weight: 600;
   line-height: 1.35;
+}
+
+/* A narrow sheet: the text beside the picture would be a column of words. */
+@container (width < 330px) {
+  .sheet:not(.sheet_claimed) .info {
+    display: contents;
+  }
+
+  .sheet:not(.sheet_claimed) .title {
+    align-self: center;
+  }
+
+  .sheet:not(.sheet_claimed) .description {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
 }
 
 .progress,
@@ -269,18 +287,9 @@
 }
 
 .reward {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   color: #3a2410;
   font-size: 1.12rem;
   font-weight: 900;
-}
-
-.reward img {
-  width: 23px;
-  height: 23px;
-  object-fit: contain;
 }
 
 .xp {
@@ -367,7 +376,7 @@
 }
 
 .sheet_claimed .rewards {
-  opacity: 0.65;
+  opacity: 0.88;
 }
 
 .sheet_claimed .reward {
@@ -437,9 +446,13 @@
   }
 
   .stamp {
-    top: 68px;
-    left: 4px;
-    font-size: max(0.76rem, 11px);
+    top: 70px;
+    left: 5px;
+    padding: 0 3px;
+    font-size: 11px;
+    letter-spacing: 0;
+    border-width: 2px;
+    border-style: solid;
   }
 
   .title {

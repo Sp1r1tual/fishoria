@@ -204,7 +204,7 @@ export async function seedQuests(prisma: PrismaClient) {
           value: 'american_catfish',
           target: 1,
           label: {
-            uk: 'Зловити американського сомика',
+            uk: 'Зловити канального сомика',
             en: 'Catch an American Catfish',
           },
         },
@@ -655,7 +655,7 @@ export async function seedQuests(prisma: PrismaClient) {
           value: 'beluga',
           target: 1,
           label: {
-            uk: 'Зловити бєлугу чорноморську',
+            uk: 'Зловити білугу чорноморську',
             en: 'Catch a Black Sea Beluga',
           },
         },

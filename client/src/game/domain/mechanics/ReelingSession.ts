@@ -128,14 +128,7 @@ export function updateReelingPhase(
   });
 
   const isRunning = isTakingLine(fight);
-  callbacks.onTensionChange(
-    tension.value,
-    tension.isBroken,
-    tension.isOverloaded,
-    tension.escapeProgress,
-    isRunning,
-    tension.strain,
-  );
+  callbacks.onTensionChange(tension, isRunning);
 
   const wearMulti = 1.0 + tension.value * GEAR_WEAR.tensionWearMultiplier;
   let accumRodWear =

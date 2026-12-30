@@ -38,7 +38,7 @@ export const InfoPopup = ({
       onClose={closeOnOverlayClick ? onConfirm : undefined}
       header={
         icon && (
-          <div className={styles.iconWrapper}>
+          <div className={`panel-stage ${styles.picture}`}>
             {typeof icon === 'string' ? <span>{icon}</span> : icon}
           </div>
         )
@@ -50,10 +50,7 @@ export const InfoPopup = ({
               {secondaryLabel}
             </WoodyButton>
           )}
-          <WoodyButton
-            variant={type === 'danger' ? 'red' : 'green'}
-            onClick={onConfirm}
-          >
+          <WoodyButton variant="green" onClick={onConfirm}>
             {confirmLabel}
           </WoodyButton>
         </>

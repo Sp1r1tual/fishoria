@@ -72,8 +72,16 @@ export interface IGadgetConfig {
   icon: string;
 }
 
-export type GearItemType =
-  IRodConfig | IReelConfig | ILineConfig | IHookConfig | IGadgetConfig;
+export interface IGearByType {
+  rod: IRodConfig;
+  reel: IReelConfig;
+  line: ILineConfig;
+  hook: IHookConfig;
+  gadget: IGadgetConfig;
+}
+export type ShopGearType = keyof IGearByType;
+export type GearItemType = IGearByType[ShopGearType];
+
 export type GearTypeType =
   | 'rod'
   | 'reel'

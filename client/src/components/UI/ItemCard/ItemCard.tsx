@@ -7,7 +7,7 @@ import { formatDecimal } from '@/common/utils/number.util';
 import { WoodenTag } from '../Cabin/Cabin';
 import { ItemIcon } from '../ItemIcon/ItemIcon';
 
-import { hyphenate } from '@/common/utils/hyphenate.util';
+import { hyphenate, hyphenateName } from '@/common/utils/hyphenate.util';
 
 import styles from './ItemCard.module.css';
 
@@ -105,7 +105,7 @@ export function ItemCard({
 
       <WoodenTag isPlain className={styles.tag}>
         <div className={styles.name}>
-          {typeof name === 'string' ? hyphenate(name) : name}
+          {typeof name === 'string' ? hyphenateName(name) : name}
         </div>
         {owned && <div className={styles.owned}>{owned}</div>}
         {children}

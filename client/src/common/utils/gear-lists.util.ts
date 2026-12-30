@@ -1,46 +1,29 @@
-import type {
-  IGearItemBase,
-  IOwnedGearItem,
-  IPlayerProfile,
-} from '@/common/types';
+import type { IGearItemBase, IPlayerProfile } from '@/common/types';
 
 import {
   BAITS,
+  findGear,
   GROUNDBAITS,
-  SHOP_GADGETS,
   SHOP_HOOKS,
   SHOP_LINES,
   SHOP_REELS,
   SHOP_RODS,
 } from '../configs/game';
 import { countBaits, isLure } from './bait.util';
+import { findGoods } from './gear.util';
 
 const REPAIR_KIT = 'repair_kit';
 const FULL_LINE_METERS = 300;
-const KIND_ORDER = ['float', 'spinning', 'feeder'];
-
-const SHOPS: Partial<Record<string, readonly { id: string }[]>> = {
-  rod: SHOP_RODS,
-  reel: SHOP_REELS,
-  line: SHOP_LINES,
-  hook: SHOP_HOOKS,
-  [REPAIR_KIT]: SHOP_GADGETS,
-};
-
-const getKind = ({ itemId, itemType }: IOwnedGearItem) =>
-  itemId === REPAIR_KIT ? REPAIR_KIT : itemType;
 
 const isWhole = ({ condition }: IGearItemBase) => (condition ?? 100) >= 100;
 const isFullLine = ({ meters, totalLength }: IGearItemBase) =>
   meters === null || (meters ?? 0) >= (totalLength ?? FULL_LINE_METERS);
 
-const byPrice = (a: IGearItemBase, b: IGearItemBase) =>
-  (a.price ?? 0) - (b.price ?? 0);
-const byKindAndPrice =
-  (getItemKind: (item: IGearItemBase) => string | undefined) =>
-  (a: IGearItemBase, b: IGearItemBase) =>
-    KIND_ORDER.indexOf(getItemKind(a) ?? '') -
-      KIND_ORDER.indexOf(getItemKind(b) ?? '') || byPrice(a, b);
+/** The things lie as in the shop: kind after kind, the cheapest first. */
+const byShop =
+  (shop: readonly { id: string }[]) => (a: IGearItemBase, b: IGearItemBase) =>
+    shop.findIndex(({ id }) => id === a.id) -
+    shop.findIndex(({ id }) => id === b.id);
 
 /**
  * New things of one kind lie in one stack, without a word about their state.
@@ -69,7 +52,7 @@ const stack = (
 /** All that the player has, as the gear page shows it. */
 export function sortOwnedGear(player: IPlayerProfile) {
   const owned = player.gearItems.flatMap((item): IGearItemBase[] => {
-    const base = SHOPS[getKind(item)]?.find(({ id }) => id === item.itemId);
+    const base = findGoods(item.itemType, item.itemId);
     return base ? [{ ...base, ...item, id: item.itemId }] : [];
   });
   const pick = (type: string) =>
@@ -77,7 +60,7 @@ export function sortOwnedGear(player: IPlayerProfile) {
       type === REPAIR_KIT ? id === type : itemType === type,
     );
 
-  const rods = pick('rod').sort(byKindAndPrice((rod) => rod.rodCategory));
+  const rods = pick('rod').sort(byShop(SHOP_RODS));
   const isSpinningRod =
     rods.find(({ uid }) => uid === player.equippedRodUid)?.rodCategory ===
     'spinning';
@@ -91,7 +74,7 @@ export function sortOwnedGear(player: IPlayerProfile) {
     ...kit,
     condition: kit.condition ?? 100,
   }));
-  const echoSounder = SHOP_GADGETS.find(({ id }) => id === 'echo_sounder');
+  const echoSounder = findGear('gadget', 'echo_sounder');
   // The least worn one mends the most.
   const [bestKit] = [...kits].sort((a, b) => b.condition - a.condition);
 
@@ -99,12 +82,12 @@ export function sortOwnedGear(player: IPlayerProfile) {
 
   return {
     rods,
-    reels: pick('reel').sort(byPrice),
+    reels: pick('reel').sort(byShop(SHOP_REELS)),
     lines: stack(pick('line'), isFullLine, player.equippedLineUid).sort(
-      byPrice,
+      byShop(SHOP_LINES),
     ),
     hooks: stack(hooks, isWhole, player.equippedHookUid).sort(
-      byKindAndPrice((hook) => hook.rigType),
+      byShop(SHOP_HOOKS),
     ),
     hiddenHookCount: allHooks.length - hooks.length,
     gadgets:
@@ -113,14 +96,15 @@ export function sortOwnedGear(player: IPlayerProfile) {
       .filter(([id]) => baitCounts[id] > 0 && isLure(id) === isSpinningRod)
       .map(([id, bait]) => ({ ...bait, id, count: baitCounts[id] })),
     groundbaits: Object.entries(GROUNDBAITS)
-      .filter(([id]) => groundbaitCounts[id] > 0 || id === 'none')
-      .map(([id, mix]) => ({ ...mix, id, count: groundbaitCounts[id] ?? 0 })),
-    repairable: owned.filter(
-      ({ itemType, condition }) =>
-        (itemType === 'rod' || itemType === 'reel') &&
-        condition !== undefined &&
-        condition < 100,
-    ),
+      .filter(([id]) => groundbaitCounts[id] > 0)
+      .map(([id, mix]) => ({ ...mix, id, count: groundbaitCounts[id] })),
+    repairable: owned
+      .filter(
+        (item) =>
+          (item.itemType === 'rod' || item.itemType === 'reel') &&
+          !isWhole(item),
+      )
+      .sort((a, b) => (a.condition ?? 0) - (b.condition ?? 0)),
     repairKitUid: bestKit?.uid,
     isSpinningRod,
   };

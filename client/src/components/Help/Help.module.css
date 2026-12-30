@@ -14,59 +14,11 @@
 }
 
 .search {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  min-height: 50px;
-  padding: 0 14px;
-  color: #7a4e1a;
-  background: url('@/assets/board/paper.webp') 50% 0 / 512px;
-  border: 2px solid #c08a45;
-  border-radius: 8px;
-  box-shadow:
-    inset 0 2px 5px rgba(96, 58, 16, 0.35),
-    0 2px 6px rgba(12, 5, 0, 0.5);
-  cursor: text;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
-}
-
-.search svg {
-  flex-shrink: 0;
-}
-
-.search input {
-  flex: 1;
-  align-self: stretch;
-  min-width: 0;
-  color: #2f1c0a;
-  font-family: var(--font-sans);
-  /* Smaller text in a field makes iOS zoom the whole page in. */
-  font-size: max(1rem, 16px);
-  font-weight: 700;
-  background: none;
-  border: 0;
-}
-
-.search input::placeholder {
-  color: #80603a;
-  opacity: 1;
-}
-
-.search input:focus {
-  outline: none;
-}
-
-.search:focus-within {
-  border-color: var(--clr-accent);
-  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
-}
-
-.search input::-webkit-search-cancel-button {
-  cursor: pointer;
+  --search-icon: #7a4e1a;
+  --search-bg: url('@/assets/board/paper.webp') 50% 0 / 512px;
+  --search-border: #c08a45;
+  --search-text: #2f1c0a;
+  --search-hint: #80603a;
 }
 
 .guide.guide {
@@ -219,7 +171,6 @@
     padding: 8px;
   }
 
-  .search,
   .guide.guide {
     min-height: 40px;
   }

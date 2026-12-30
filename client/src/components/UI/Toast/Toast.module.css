@@ -69,6 +69,7 @@
 }
 
 .toast__close {
+  position: relative;
   background: transparent;
   border: none;
   color: var(--clr-muted);
@@ -77,6 +78,12 @@
   padding: 0 4px;
   line-height: 1;
   transition: color 0.2s;
+}
+
+.toast__close::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
 }
 
 @media (hover: hover) {

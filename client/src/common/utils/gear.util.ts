@@ -7,36 +7,27 @@ import type {
   IPlayerProfile,
   IReelConfig,
   IRodConfig,
+  ShopGearType,
   IOwnedGearItem,
 } from '../types';
-import {
-  BAITS,
-  SHOP_HOOKS,
-  SHOP_LINES,
-  SHOP_REELS,
-  SHOP_RODS,
-} from '../configs/game';
+import { BAITS, findGear, GROUNDBAITS, SHOP_HOOKS } from '../configs/game';
 import { countBaits, isLure } from './bait.util';
+
+type TackleType = Exclude<ShopGearType, 'gadget'>;
+
+export const isWornOut = ({
+  isBroken,
+  condition,
+}: Pick<IGearItemBase, 'isBroken' | 'condition'>): boolean =>
+  !!isBroken || (condition != null && condition <= 0);
 
 const preserveValidGearSelection = (
   localUid: string | null,
   serverUid: string | null,
-  allGearItems: IOwnedGearItem[],
+  gearItems: IOwnedGearItem[],
 ) => {
-  if (!localUid) return serverUid;
-  const item = allGearItems.find((gi: IOwnedGearItem) => gi.uid === localUid);
-
-  if (
-    item &&
-    !item.isBroken &&
-    (item.condition === undefined ||
-      item.condition === null ||
-      item.condition > 0)
-  ) {
-    return localUid;
-  }
-
-  return serverUid;
+  const item = gearItems.find(({ uid }) => uid === localUid);
+  return item && !isWornOut(item) ? localUid : serverUid;
 };
 
 export const updateProfilePreservingGear = (
@@ -74,46 +65,40 @@ export const updateProfilePreservingGear = (
   };
 };
 
-const findOwned = (player: IPlayerProfile, uid: string | null) =>
-  uid ? player.gearItems.find((g: IOwnedGearItem) => g.uid === uid) : undefined;
+const findEquipped = <T extends TackleType>(
+  player: IPlayerProfile,
+  type: T,
+  uid: string | null,
+) => {
+  const owned = player.gearItems.find((item) => item.uid === uid);
+  const config = owned && findGear(type, owned.itemId);
+  return config ? { ...config, ...owned } : null;
+};
 
 export const resolveEquippedGear = (player: IPlayerProfile) => {
-  const rodInst = findOwned(player, player.equippedRodUid);
-  const reelInst = findOwned(player, player.equippedReelUid);
-  const lineInst = findOwned(player, player.equippedLineUid);
-  const hookInst = findOwned(player, player.equippedHookUid);
-
-  const rodCfg = rodInst && SHOP_RODS.find((r) => r.id === rodInst.itemId);
-  const reelCfg = reelInst && SHOP_REELS.find((r) => r.id === reelInst.itemId);
-  const lineCfg = lineInst && SHOP_LINES.find((l) => l.id === lineInst.itemId);
-  const hookCfg = hookInst && SHOP_HOOKS.find((h) => h.id === hookInst.itemId);
-
-  const rod = rodCfg ? { ...rodCfg, ...rodInst } : null;
-  const reel = reelCfg ? { ...reelCfg, ...reelInst } : null;
-  const line = lineCfg ? { ...lineCfg, ...lineInst } : null;
-  const hook = hookCfg ? { ...hookCfg, ...hookInst } : null;
+  const rod = findEquipped(player, 'rod', player.equippedRodUid);
+  const reel = findEquipped(player, 'reel', player.equippedReelUid);
+  const line = findEquipped(player, 'line', player.equippedLineUid);
+  const hook = findEquipped(player, 'hook', player.equippedHookUid);
+  const limits = [rod, reel, line, hook].map((part) => part?.maxWeight);
 
   return {
     rod,
     reel,
     line,
     hook,
-    hookItemId: hookInst?.itemId ?? null,
-    lineMeters: lineInst?.meters ?? lineCfg?.totalLength ?? 0,
-    maxWeight: Math.min(
-      rod?.maxWeight ?? Infinity,
-      reel?.maxWeight ?? Infinity,
-      line?.maxWeight ?? Infinity,
-      hook?.maxWeight ?? Infinity,
-    ),
+    hookItemId: hook?.itemId ?? null,
+    lineMeters: line?.meters ?? line?.totalLength ?? 0,
+    maxWeight: Math.min(...limits.map((limit) => limit ?? Infinity)),
   };
 };
 
-export const isWornOut = ({
-  isBroken,
-  condition,
-}: Pick<IGearItemBase, 'isBroken' | 'condition'>): boolean =>
-  !!isBroken || condition === 0;
+/** Anything that is sold, by the type under which the server knows it. */
+export const findGoods = (type: GearTypeType, id: string) => {
+  if (type === 'bait') return BAITS[id];
+  if (type === 'groundbait') return GROUNDBAITS[id];
+  return findGear(type === 'repair_kit' ? 'gadget' : type, id);
+};
 
 /** Whether it can be cast: a spinning rod goes only with a lure. */
 export const isTackleReady = ({
@@ -147,8 +132,7 @@ export const resolveActiveBait = (player: IPlayerProfile) => {
   const id = player.activeBait || 'worm';
   const isAvailable = isLure(id)
     ? player.gearItems.some((g: IOwnedGearItem) => g.itemId === id)
-    : (player.consumables.find((c) => c.itemId === id && c.itemType === 'bait')
-        ?.quantity ?? 0) > 0;
+    : countBaits(player.consumables).baitCounts[id] > 0;
 
   return { id, isAvailable };
 };
@@ -185,8 +169,7 @@ export const getEquips = (
   if (type !== 'rod') return equips;
 
   const activeBait = player.activeBait || 'worm';
-  const isSpinning =
-    SHOP_RODS.find((rod) => rod.id === id)?.rodCategory === 'spinning';
+  const isSpinning = findGear('rod', id)?.rodCategory === 'spinning';
 
   if (isSpinning) {
     const lure = isLure(activeBait)

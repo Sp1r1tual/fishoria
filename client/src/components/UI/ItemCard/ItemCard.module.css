@@ -202,7 +202,20 @@
 }
 
 .corner button {
+  width: 26px;
+  height: 26px;
+  overflow: visible;
   background: rgba(30, 14, 4, 0.82);
+}
+
+.corner button::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+}
+
+.hanging .corner {
+  top: 0;
 }
 
 .tag {
@@ -366,7 +379,7 @@
   }
 
   .grid.grid.hanging {
-    --thing: 80px;
+    --thing: 70px;
   }
 
   .grid.grid.small {

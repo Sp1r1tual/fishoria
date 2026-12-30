@@ -1,13 +1,12 @@
 import { useTranslation } from 'react-i18next';
 
+import { Coins } from '../Coins/Coins';
 import { CircleButton } from '../buttons/CircleButton/CircleButton';
 import { PlusIcon } from '../icons/PlusIcon';
 
 import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 import { addToast } from '@/store/slices/uiSlice';
-
-import coinIcon from '@/assets/ui/coin.webp';
 
 import styles from './Balance.module.css';
 
@@ -28,10 +27,9 @@ export function Balance({ money, className = '' }: IBalanceProps) {
 
   return (
     <div className={`${styles.balance} ${className}`}>
-      <span className={styles.sum}>
-        <img src={coinIcon} alt={t('shop.yourBalance')} />
+      <Coins className={styles.sum} alt={t('shop.yourBalance')}>
         {formatNumber(money)}
-      </span>
+      </Coins>
       <CircleButton
         variant="green"
         size="sm"

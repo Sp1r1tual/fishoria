@@ -18,7 +18,7 @@ const CLOUD_COLORS = {
   night: { cloudy: ['#d3def0', '#8398ba'], rain: ['#b3c2da', '#677c9f'] },
 };
 
-const BACKING = '#0a1530';
+const BACKING = 'var(--weather-backing, #0a1530)';
 const RAYS = [0, 45, 90, 135, 180, 225, 270, 315];
 
 export function WeatherIcon({

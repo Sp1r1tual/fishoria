@@ -7,16 +7,12 @@ import cornIcon from '@/assets/ui/corn.webp';
 import doughIcon from '@/assets/ui/dough.webp';
 import liveBaitIcon from '@/assets/ui/live_bait.webp';
 
-export const BAIT_IDS = [
-  'worm',
-  'maggot',
-  'bread',
-  'corn',
-  'dough',
-  'live_bait',
-] as const;
-
 export const BAITS: Record<string, IBaitConfig> = {
+  bread: {
+    id: 'bread',
+    price: 1,
+    icon: breadIcon,
+  },
   worm: {
     id: 'worm',
     price: 2,
@@ -27,20 +23,15 @@ export const BAITS: Record<string, IBaitConfig> = {
     price: 2,
     icon: maggotIcon,
   },
-  bread: {
-    id: 'bread',
-    price: 1,
-    icon: breadIcon,
+  dough: {
+    id: 'dough',
+    price: 2,
+    icon: doughIcon,
   },
   corn: {
     id: 'corn',
     price: 5,
     icon: cornIcon,
-  },
-  dough: {
-    id: 'dough',
-    price: 2,
-    icon: doughIcon,
   },
   live_bait: {
     id: 'live_bait',

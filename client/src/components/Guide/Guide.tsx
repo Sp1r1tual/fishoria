@@ -10,7 +10,8 @@ import { ScreenContainer } from '../UI/ScreenContainer/ScreenContainer';
 import { FishPage } from './FishPage';
 import { PhotoIndex } from './PhotoIndex';
 
-import { FISH_SPECIES, LAKES } from '@/common/configs/game';
+import { getLakeById, LAKES } from '@/common/configs/game';
+import { getAllFish, getLakeFish } from '@/common/utils/lake.util';
 
 import guideIcon from '@/assets/ui/guide.webp';
 
@@ -19,11 +20,8 @@ import styles from './Guide.module.css';
 const ALL = 'all';
 
 const getFishOf = (lakeId: string) => {
-  const residents = LAKES.find(({ id }) => id === lakeId)?.fishSpawns.species;
-  return Object.values(FISH_SPECIES).filter(
-    ({ id }) =>
-      lakeId === ALL || residents?.some(({ speciesId }) => speciesId === id),
-  );
+  const lake = getLakeById(lakeId);
+  return lake ? getLakeFish(lake).map(({ species }) => species) : getAllFish();
 };
 
 export function Guide() {
@@ -67,7 +65,7 @@ export function Guide() {
           <div className={styles.pages}>
             <PhotoIndex
               key={lakeId}
-              lake={LAKES.find(({ id }) => id === lakeId)}
+              lake={getLakeById(lakeId)}
               fishList={fishList}
               chosenId={fish.id}
               onChoose={(id) => {

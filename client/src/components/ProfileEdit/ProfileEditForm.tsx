@@ -1,27 +1,20 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
 
 import type { IPlayerProfile } from '@/common/types';
 
-import { useClickSound } from '@/hooks/audio/useSoundEffect';
 import { useAppDispatch } from '@/hooks/core/useAppStore';
 import { useIOSInputFix } from '@/hooks/ui/useIOSInputFix';
 
-import { LineIcon } from '../UI/icons/LineIcon';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
 import { ProfileHero } from '../UI/modals/ProfileModal/ProfileHero';
+import { AvatarPicker } from './AvatarPicker';
+import { useAvatarChoice } from './useAvatarChoice';
 
 import { useUpdateProfileMutation } from '@/queries/player.queries';
 import { addToast } from '@/store/slices/uiSlice';
 
-import { AvatarService } from '@/services/avatar.service';
-
-import {
-  AVATARS,
-  isExternalAvatarUrl,
-  resolveAvatarImg,
-} from '@/common/utils/avatar.util';
+import { USERNAME_LENGTH } from '@/common/utils/auth-rules.util';
 
 import styles from './ProfileEdit.module.css';
 
@@ -30,110 +23,38 @@ interface ProfileEditFormProps {
   onClose: () => void;
 }
 
-const MAX_NAME_LENGTH = 20;
+const NAME_CHARS = /^[a-zA-Z0-9а-яА-ЯёЁіІїЇєЄґҐ\s_-]+$/;
+
+const getNameError = (name: string) => {
+  const { min, max } = USERNAME_LENGTH;
+  if (name.length < min || name.length > max) return 'profile.errorLength';
+  return NAME_CHARS.test(name) ? null : 'profile.errorChars';
+};
 
 export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
-  const playClick = useClickSound();
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
   const updateProfileMutation = useUpdateProfileMutation();
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const { inputProps } = useIOSInputFix();
+  const avatar = useAvatarChoice(player.user);
 
   const [username, setUsername] = useState(player.user.username || '');
   const [usernameError, setUsernameError] = useState<string | null>(null);
 
-  const currentAvatar = player.user.avatar || 'profile_01.webp';
-  const isCurrentExternal = isExternalAvatarUrl(currentAvatar);
-
-  const [selectedAvatar, setSelectedAvatar] = useState(
-    isCurrentExternal ? 'custom' : currentAvatar,
-  );
-  const [customPreview, setCustomPreview] = useState<string | null>(() => {
-    if (isCurrentExternal) return currentAvatar;
-    return localStorage.getItem(`last_custom_avatar_${player.user.id}`);
-  });
-
-  const [customPicture, setCustomPicture] = useState<Blob | null>(null);
-  const [isPreparing, setIsPreparing] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (customPreview && isExternalAvatarUrl(customPreview)) {
-      localStorage.setItem(
-        `last_custom_avatar_${player.user.id}`,
-        customPreview,
-      );
-    }
-  }, [customPreview, player.user.id]);
-
-  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const input = e.currentTarget;
-    const file = input.files?.[0];
-    if (!file) return;
-
-    setUploadError(null);
-    setIsPreparing(true);
-    try {
-      // At once, not on saving: by then a phone may have taken back the
-      // access to a photo from its gallery.
-      const picture = await AvatarService.prepare(file);
-      setCustomPreview(URL.createObjectURL(picture));
-      setCustomPicture(picture);
-      setSelectedAvatar('custom');
-    } catch (err: unknown) {
-      setUploadError(t((err as Error).message));
-    } finally {
-      setIsPreparing(false);
-      // Otherwise picking the same file again would change nothing.
-      input.value = '';
-    }
-  };
+  const name = username.trim();
+  const isPending = updateProfileMutation.isPending || avatar.isLoading;
+  const hasChanges = name !== (player.user.username || '') || avatar.isChanged;
 
   const handleSave = async () => {
-    setUploadError(null);
-    setUsernameError(null);
+    const errorKey = getNameError(name);
+    setUsernameError(errorKey && t(errorKey));
+    if (errorKey) return;
 
-    const trimmedUsername = username.trim();
-
-    if (
-      trimmedUsername.length < 3 ||
-      trimmedUsername.length > MAX_NAME_LENGTH
-    ) {
-      setUsernameError(t('profile.errorLength'));
-      return;
-    }
-
-    const nameRegex = /^[a-zA-Z0-9а-яА-ЯёЁіІїЇєЄґҐ\s_-]+$/;
-    if (!nameRegex.test(trimmedUsername)) {
-      setUsernameError(t('profile.errorChars'));
-      return;
-    }
-
-    let avatarValue = selectedAvatar;
-
-    if (selectedAvatar === 'custom') {
-      if (customPicture) {
-        try {
-          setIsUploading(true);
-          const publicUrl = await AvatarService.upload(customPicture);
-          avatarValue = publicUrl;
-          setCustomPicture(null);
-          setCustomPreview(publicUrl);
-        } catch (err: unknown) {
-          setUploadError(t((err as Error).message));
-          return;
-        } finally {
-          setIsUploading(false);
-        }
-      } else if (customPreview) {
-        avatarValue = customPreview;
-      }
-    }
+    const avatarValue = await avatar.upload();
+    if (avatarValue === null) return;
 
     updateProfileMutation.mutate(
-      { username: trimmedUsername, avatar: avatarValue },
+      { username: name, avatar: avatarValue },
       {
         onSuccess: () => {
           dispatch(
@@ -145,31 +66,6 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
     );
   };
 
-  const isPending =
-    updateProfileMutation.isPending || isUploading || isPreparing;
-
-  const hasChanges =
-    username.trim() !== (player.user.username || '') ||
-    (selectedAvatar === 'custom' &&
-      (customPicture !== null || !isCurrentExternal)) ||
-    (selectedAvatar !== 'custom' && selectedAvatar !== currentAvatar);
-
-  const avatars = [
-    ...AVATARS.map(({ id, img }, index) => ({
-      id,
-      img,
-      label: `${t('profile.avatar')} ${index + 1}`,
-    })),
-    ...(customPreview
-      ? [{ id: 'custom', img: customPreview, label: t('profile.ownAvatar') }]
-      : []),
-  ];
-
-  const chooseAvatar = (id: string) => {
-    playClick();
-    setSelectedAvatar(id);
-  };
-
   return (
     <form
       className={styles.form}
@@ -179,12 +75,8 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
       }}
     >
       <ProfileHero
-        avatar={
-          selectedAvatar === 'custom' && customPreview
-            ? customPreview
-            : resolveAvatarImg(selectedAvatar)
-        }
-        username={username.trim() || '…'}
+        avatar={avatar.img}
+        username={name || '…'}
         role={player.user.role || 'PLAYER'}
       />
 
@@ -192,7 +84,7 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
         <label htmlFor="profile-username" className={styles.label}>
           {t('profile.name')}
           <span>
-            {username.length} / {MAX_NAME_LENGTH}
+            {username.length} / {USERNAME_LENGTH.max}
           </span>
         </label>
         <input
@@ -208,7 +100,7 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
           placeholder={t('profile.namePlaceholder')}
           disabled={isPending}
           autoComplete="off"
-          maxLength={MAX_NAME_LENGTH}
+          maxLength={USERNAME_LENGTH.max}
           aria-invalid={!!usernameError}
           aria-describedby={
             usernameError ? 'profile-username-error' : undefined
@@ -221,67 +113,7 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
         )}
       </div>
 
-      <div className={styles.group}>
-        <span id="profile-avatar-label" className={styles.label}>
-          {t('profile.avatar')}
-        </span>
-        <div
-          className={styles.avatars}
-          role="group"
-          aria-labelledby="profile-avatar-label"
-        >
-          {avatars.map(({ id, img, label }) => (
-            <button
-              key={id}
-              type="button"
-              className={styles.avatar}
-              aria-pressed={selectedAvatar === id}
-              aria-label={label}
-              disabled={isPending}
-              onClick={() => chooseAvatar(id)}
-            >
-              <img src={img} alt="" referrerPolicy="no-referrer" />
-            </button>
-          ))}
-
-          <button
-            type="button"
-            className={`${styles.avatar} ${styles.upload}`}
-            aria-label={t('profile.uploadAvatar')}
-            title={t('profile.uploadAvatar')}
-            disabled={isPending}
-            onClick={() => {
-              playClick();
-              fileInputRef.current?.click();
-            }}
-          >
-            <LineIcon>
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
-            </LineIcon>
-            <span className={styles.uploadLabel}>
-              {t('profile.uploadAvatar')}
-            </span>
-          </button>
-        </div>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
-          hidden
-          onChange={(e) => void handleFileSelect(e)}
-        />
-
-        {uploadError && (
-          <p role="alert" className={styles.error}>
-            {uploadError}
-          </p>
-        )}
-        <p className={styles.note}>
-          {t('profile.avatarErrors.avatarNotice')}
-          <Link to="/terms">{t('profile.avatarErrors.avatarNoticeLink')}</Link>
-        </p>
-      </div>
+      <AvatarPicker choice={avatar} disabled={isPending} />
 
       <div className={styles.actions}>
         <WoodyButton
@@ -295,13 +127,13 @@ export function ProfileEditForm({ player, onClose }: ProfileEditFormProps) {
           type="submit"
           variant="green"
           label={
-            isUploading || isPreparing
+            avatar.isLoading
               ? t('profile.uploading')
               : isPending
                 ? t('profile.processing')
                 : t('profile.save')
           }
-          disabled={isPending || !hasChanges || !username.trim()}
+          disabled={isPending || !hasChanges || !name}
         />
       </div>
     </form>

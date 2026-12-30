@@ -11,6 +11,7 @@ export interface IQuestCondition {
   value: string;
   target: number;
   label: string;
+  lakeId?: string;
 }
 
 interface IQuest {
@@ -88,8 +89,8 @@ export interface IPlayerAchievement {
 export interface IDailyReward {
   day: number;
   money?: number;
-  consumables?: { itemType: string; itemId: string; quantity: number }[];
-  gearItems?: { itemType: string; itemId: string; quantity?: number }[];
+  consumables?: { itemType: GearTypeType; itemId: string; quantity: number }[];
+  gearItems?: { itemType: GearTypeType; itemId: string; quantity?: number }[];
 }
 
 export interface IPlayerProfile {

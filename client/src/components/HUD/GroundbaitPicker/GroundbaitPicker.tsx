@@ -7,7 +7,8 @@ import { Picker } from '../Picker/Picker';
 import { usePlayerQuery } from '@/queries/player.queries';
 import { useEquipMutation } from '@/queries/inventory.queries';
 
-import { GROUNDBAITS, GROUNDBAIT_IDS } from '@/common/configs/game';
+import { GROUNDBAITS } from '@/common/configs/game';
+import { countBaits } from '@/common/utils/bait.util';
 
 const EMPTY_ICON = GROUNDBAITS.vanillin.icon;
 
@@ -22,12 +23,8 @@ export function GroundbaitPicker({ phase }: IGroundbaitPickerProps) {
 
   const activeGroundbait = player?.activeGroundbait || 'none';
 
-  const countOf = (id: string) =>
-    player?.consumables.find(
-      (c) => c.itemType === 'groundbait' && c.itemId === id,
-    )?.quantity ?? 0;
-
-  const activeCount = countOf(activeGroundbait);
+  const { groundbaitCounts } = countBaits(player?.consumables);
+  const activeCount = groundbaitCounts[activeGroundbait] ?? 0;
 
   return (
     <Picker
@@ -37,11 +34,13 @@ export function GroundbaitPicker({ phase }: IGroundbaitPickerProps) {
       emptyIcon={EMPTY_ICON}
       badge={activeCount > 0 ? activeCount : undefined}
       disabled={phase !== 'idle'}
-      options={GROUNDBAIT_IDS.filter((id) => countOf(id) > 0).map((id) => ({
-        id,
-        label: `${t(`groundbaits.${id}.name`)} (${countOf(id)})`,
-        icon: GROUNDBAITS[id].icon,
-      }))}
+      options={Object.values(GROUNDBAITS)
+        .filter(({ id }) => groundbaitCounts[id] > 0)
+        .map(({ id, icon }) => ({
+          id,
+          label: `${t(`groundbaits.${id}.name`)} (${groundbaitCounts[id]})`,
+          icon,
+        }))}
       activeId={activeGroundbait}
       onPick={(id) =>
         equipMutation.mutate({ targetType: 'groundbait', targetId: id })

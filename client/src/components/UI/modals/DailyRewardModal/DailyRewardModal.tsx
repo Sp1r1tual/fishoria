@@ -8,10 +8,9 @@ import { WoodyButton } from '../../buttons/WoodyButton/WoodyButton';
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 import { usePlayerQuery, useClaimDailyReward } from '@/queries/player.queries';
 
-import { BAITS } from '@/common/configs/game/bait.config';
-import { GROUNDBAITS } from '@/common/configs/game/groundbait.config';
-import { SHOP_HOOKS } from '@/common/configs/game/gear.config';
+import { findGear } from '@/common/configs/game';
 import { DAILY_REWARDS } from '@/common/configs/game/daily-rewards.config';
+import { findGoods } from '@/common/utils/gear.util';
 
 import coinIcon from '@/assets/ui/coin.webp';
 
@@ -26,14 +25,10 @@ function getPreview(
   if (money) return { icons: [coinIcon], amount: `+${formatNumber(money)}` };
 
   const icons = [
-    ...consumables.map(({ itemType, itemId }) =>
-      itemType === 'groundbait'
-        ? GROUNDBAITS[itemId]?.icon
-        : BAITS[itemId]?.icon,
+    ...consumables.map(
+      ({ itemType, itemId }) => findGoods(itemType, itemId)?.icon,
     ),
-    ...gearItems.map(
-      ({ itemId }) => SHOP_HOOKS.find((hook) => hook.id === itemId)?.icon,
-    ),
+    ...gearItems.map(({ itemId }) => findGear('hook', itemId)?.icon),
   ];
   const count =
     consumables.reduce((sum, { quantity }) => sum + quantity, 0) +

@@ -324,17 +324,23 @@
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (min-height: 481px) {
+  .tile-style {
+    min-height: 58px;
+    font-size: 0.9rem;
+  }
+
   .tile-style .icon {
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
   }
 }
 
 @media (min-width: 1024px) and (min-height: 700px) {
   .tile-style {
     min-height: 68px;
-    font-size: 0.8rem;
+    padding-left: 10px;
+    font-size: 0.86rem;
   }
 
   .tile-style .icon {
@@ -351,13 +357,13 @@
   }
 
   .tile-style .label {
-    font-size: 0.7rem;
+    font-size: 0.72rem;
     letter-spacing: 0.02em;
   }
 
   .tile-style .icon {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
   }
 }
 
@@ -389,6 +395,29 @@
   }
 }
 
+@media (max-width: 480px) and (min-height: 740px) {
+  .tile-style {
+    flex-direction: column;
+    justify-content: center;
+    padding: 7px 6px 8px;
+    text-align: center;
+    gap: 2px;
+  }
+
+  .tile-style .label {
+    flex: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-size: 0.8rem;
+  }
+
+  .tile-style .icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
 .back-nav-btn {
   z-index: 10;
   flex-shrink: 0;
@@ -400,7 +429,7 @@
   }
 }
 
-@media (min-width: 680px) {
+@media (min-width: 1024px), (min-width: 680px) and (max-height: 480px) {
   .mobile-only {
     display: none;
   }
@@ -443,18 +472,19 @@
   }
 
   .tile-style {
-    padding: 4px 8px;
-    gap: 8px;
+    min-height: 44px;
+    padding: 4px 10px;
+    gap: 10px;
     border-radius: 10px;
   }
 
   .tile-style .label {
-    font-size: 0.72rem;
+    font-size: 0.8rem;
   }
 
   .tile-style .icon {
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
   }
 
   .badge {

@@ -12,7 +12,7 @@ import { TrophyRoom } from './TrophyRoom';
 
 import { usePlayerQuery } from '@/queries/player.queries';
 
-import { FISH_SPECIES, LAKES } from '@/common/configs/game';
+import { FISH_SPECIES, getLakeById, LAKES } from '@/common/configs/game';
 import { getCatchTotals, parseStat } from '@/common/utils/lake-stats.util';
 
 import statisticsIcon from '@/assets/ui/statistics.webp';
@@ -32,7 +32,7 @@ export function Statistics() {
     lakeStats.flatMap(({ records }) => Object.keys(parseStat(records))),
   );
   const speciesCount = Object.keys(FISH_SPECIES).length;
-  const lake = LAKES.find(({ id }) => id === lakeId) ?? LAKES[0];
+  const lake = getLakeById(lakeId) ?? LAKES[0];
 
   return (
     <ScreenContainer
@@ -51,7 +51,10 @@ export function Statistics() {
         >
           <span className={styles.totals}>
             <span>{t('profile.caught')}: </span>
-            <b>{formatNumber(totals.count)}</b>
+            <b>
+              {formatNumber(totals.count)}
+              <small> {t('statistics.fish', { count: totals.count })}</small>
+            </b>
             <i aria-hidden="true">·</i>
             <b>
               {formatNumber(Math.round(totals.weight))} {t('units.kg')}

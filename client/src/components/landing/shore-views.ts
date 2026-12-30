@@ -1,6 +1,6 @@
 import { preload } from 'react-dom';
 
-import { LAKES } from '@/common/configs/game';
+import { getLakeById, LAKES } from '@/common/configs/game';
 import type { ILakeConfig } from '@/common/types';
 
 import large from '@/assets/landing/hero_day_large.webp';
@@ -16,7 +16,7 @@ export const SHORE_VIEW = {
   sizes: 'max(100vw, 151vh)',
 };
 
-const river = LAKES.find(({ id }) => id === 'mountain_river') ?? LAKES[0];
+const river = getLakeById('mountain_river') ?? LAKES[0];
 
 export const SHORE_LAKE: ILakeConfig = {
   ...river,

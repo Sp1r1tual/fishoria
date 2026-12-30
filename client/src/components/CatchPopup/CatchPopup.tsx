@@ -10,15 +10,20 @@ import { UniversalModal } from '@/components/UI/modals/UniversalModal/UniversalM
 import { WoodyButton } from '@/components/UI/buttons/WoodyButton/WoodyButton';
 
 import { useAppDispatch } from '@/hooks/core/useAppStore';
+import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 import { useCatchFishMutation } from '@/queries/game.queries';
 import { resetGame } from '@/store/slices/gameSlice';
 
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
 import { getBaitName, isLure } from '@/common/utils/bait.util';
-import { getMedal } from '@/common/utils/fish.utils';
-import { formatDecimal } from '@/common/utils/number.util';
+import {
+  formatWeight,
+  getFishPrice,
+  getMedal,
+} from '@/common/utils/fish.utils';
 
+import coinIcon from '@/assets/ui/coin.webp';
 import trashIcon from '@/assets/ui/trash_icon.webp';
 
 import styles from './CatchPopup.module.css';
@@ -31,6 +36,7 @@ interface ICatchPopupProps {
 export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
   const dispatch = useAppDispatch();
   const { t } = useTranslation();
+  const formatNumber = useFormatNumber();
   const playClick = useClickSound();
   const catchMutation = useCatchFishMutation();
 
@@ -87,7 +93,7 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
         type="default"
         title={t(`trash.${result.name}.name`)}
         header={
-          <div className={styles.trashImageContainer}>
+          <div className={`panel-stage ${styles.stage}`}>
             <img src={trashIcon} alt="" className={styles.trashImage} />
           </div>
         }
@@ -118,20 +124,21 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
       type={medal === 'gold' ? 'success' : 'info'}
       title={t(`fish.${fish.species.id}.name`)}
       description={
-        <div className={styles.statsRow}>
+        <div className={styles.result}>
+          <strong className={styles.weight}>
+            {formatWeight(fish.weight)} <small>{t('units.kg')}</small>
+          </strong>
           {medal && (
-            <>
-              <span className={styles[medal]}>{t(`medals.${medal}`)}</span>
-              <span className={styles.dot}>•</span>
-            </>
+            <span className={`${styles.award} ${styles[medal]}`}>
+              {t(`medals.${medal}`)}
+            </span>
           )}
-          <span>
-            {formatDecimal(fish.weight, 3)} {t('units.kg')}
-          </span>
         </div>
       }
       header={
-        <div className={styles.fishImageContainer}>
+        <div
+          className={`panel-stage ${styles.stage} ${medal ? styles[`stage_${medal}`] : ''}`}
+        >
           <SkeletonImage
             src={fish.species.imageUrl}
             alt=""
@@ -169,6 +176,18 @@ export function CatchPopup({ result, sceneRef }: ICatchPopupProps) {
         </p>
 
         <div className={styles.meta}>
+          <div className={styles.metaRow}>
+            <span>{t('inventory.table.value')}</span>
+            <span className={styles.price}>
+              <img src={coinIcon} alt="" />
+              {formatNumber(
+                getFishPrice({
+                  speciesId: fish.species.id,
+                  weight: fish.weight,
+                }),
+              )}
+            </span>
+          </div>
           <div className={styles.metaRow}>
             <span>{t(isLure(fish.baitUsed) ? 'hud.lure' : 'hud.bait')}</span>
             <span>{getBaitName(t, fish.baitUsed)}</span>

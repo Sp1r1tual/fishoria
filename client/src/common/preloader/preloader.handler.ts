@@ -12,6 +12,27 @@ function keepPicture(url: string): void {
   pictures.add(img);
 }
 
+/** The fraction is not known when the server does not tell the size. */
+async function readInParts(
+  response: Response,
+  onPart: (fraction: number | null) => void,
+): Promise<void> {
+  const total = Number(response.headers.get('content-length')) || 0;
+  const reader = response.body?.getReader();
+  if (!reader) {
+    await response.blob();
+    return;
+  }
+
+  let loaded = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return;
+    loaded += value.length;
+    onPart(total > 0 ? Math.min(loaded / total, 1) : null);
+  }
+}
+
 export async function loadAsset(
   url: string,
   onFraction?: (fraction: number) => void,
@@ -40,22 +61,13 @@ export async function loadAsset(
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       stillAlive();
 
-      const total = Number(response.headers.get('content-length')) || 0;
       // Safari caches a picture only when it is read in one piece.
-      const reader =
-        isSafari && !isAudio ? undefined : response.body?.getReader();
-
-      if (!reader) {
-        await response.blob();
-      } else {
-        let loaded = 0;
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) break;
+      if (isSafari && !isAudio) await response.blob();
+      else {
+        await readInParts(response, (fraction) => {
           stillAlive();
-          loaded += value.length;
-          if (total > 0) onFraction?.(Math.min(loaded / total, 1));
-        }
+          if (fraction !== null) onFraction?.(fraction);
+        });
       }
     }
 

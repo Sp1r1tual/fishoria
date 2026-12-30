@@ -29,7 +29,7 @@
 }
 
 .name {
-  color: var(--clr-muted);
+  color: #b3c0d2;
   font-size: max(0.75rem, 11px);
   font-weight: 700;
 }
@@ -77,9 +77,12 @@
   background: rgba(46, 204, 113, 0.08);
 }
 
-.claimed .icons,
+.claimed .icons {
+  opacity: 0.55;
+}
+
 .claimed .amount {
-  opacity: 0.5;
+  opacity: 0.75;
 }
 
 .check {

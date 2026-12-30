@@ -1,24 +1,19 @@
 import { useTranslation } from 'react-i18next';
 
-import type {
-  IPlayerQuest,
-  IQuestCondition,
-} from '@/common/types/player.types';
+import type { IPlayerQuest } from '@/common/types/player.types';
 
-import { ProgressBar } from '../UI/ProgressBar/ProgressBar';
-import { ExpandButton } from '../UI/buttons/ExpandButton/ExpandButton';
+import { Coins } from '../UI/Coins/Coins';
 import { SkeletonImage } from '../UI/skeletons/SkeletonImage/SkeletonImage';
 import { WoodyButton } from '../UI/buttons/WoodyButton/WoodyButton';
+import { QuestProgress } from './QuestProgress';
 
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 import { useClaimQuestReward } from '@/queries/quest.queries';
 
-import { activateOnKey } from '@/common/utils/a11y.util';
+import { hyphenate, hyphenateName } from '@/common/utils/hyphenate.util';
+import { isQuestReady } from '@/common/utils/quest.util';
 
-import coinIcon from '@/assets/ui/coin.webp';
 import questsIcon from '@/assets/ui/quests.webp';
-
-import { hyphenate } from '@/common/utils/hyphenate.util';
 
 import styles from './Quests.module.css';
 
@@ -38,42 +33,7 @@ export function QuestItem({
   const claimMutation = useClaimQuestReward();
 
   const { quest, isClaimed } = pq;
-  const isReady = pq.isCompleted && !isClaimed;
-  const conditions = quest.conditions || [];
-  const hasDetails = conditions.length > 1;
-
-  const getProgress = (cond: IQuestCondition) =>
-    Math.min(pq.progress[cond.id] || 0, cond.target);
-
-  const checkDone = (cond: IQuestCondition) => getProgress(cond) >= cond.target;
-
-  // What is left comes first.
-  const sorted = [...conditions].sort(
-    (a, b) => Number(checkDone(a)) - Number(checkDone(b)),
-  );
-
-  const value = hasDetails
-    ? conditions.filter(checkDone).length
-    : conditions.reduce((sum, cond) => sum + getProgress(cond), 0);
-  const max = hasDetails ? conditions.length : (conditions[0]?.target ?? 0);
-
-  const counter = (
-    <>
-      <span className={styles.counter}>
-        {t('quests.progress')}
-        <strong>
-          {value} / {max}
-        </strong>
-        {hasDetails && <ExpandButton isExpanded={isExpanded} />}
-      </span>
-      <ProgressBar
-        value={value}
-        max={max}
-        color="green"
-        className={styles.bar}
-      />
-    </>
-  );
+  const isReady = isQuestReady(pq);
 
   return (
     <li
@@ -89,58 +49,20 @@ export function QuestItem({
       {isReady && <span className={styles.stamp}>{t('quests.completed')}</span>}
 
       <div className={styles.info}>
-        <h3 className={styles.title}>{hyphenate(quest.title)}</h3>
+        <h3 className={styles.title}>{hyphenateName(quest.title)}</h3>
         <p className={styles.description}>{hyphenate(quest.description)}</p>
       </div>
 
       {!isClaimed && (
-        <div className={styles.progress}>
-          {hasDetails ? (
-            <div
-              className={styles.toggle}
-              role="button"
-              tabIndex={0}
-              onKeyDown={activateOnKey}
-              aria-expanded={isExpanded}
-              onClick={onToggle}
-            >
-              {counter}
-            </div>
-          ) : (
-            counter
-          )}
-
-          {hasDetails && isExpanded && (
-            <ul className={`${styles.details} fade-in`}>
-              {sorted.map((cond) => {
-                const isDone = checkDone(cond);
-
-                return (
-                  <li key={cond.id} className={isDone ? styles.crossed : ''}>
-                    <span className={styles.tick} aria-hidden>
-                      {isDone && '✓'}
-                    </span>
-                    <span>{hyphenate(cond.label)}</span>
-                    {cond.target > 1 && (
-                      <strong>
-                        {getProgress(cond)} / {cond.target}
-                      </strong>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+        <QuestProgress pq={pq} isExpanded={isExpanded} onToggle={onToggle} />
       )}
 
       <div className={styles.footer}>
         <div className={styles.rewards}>
           {quest.moneyReward > 0 && (
-            <span className={styles.reward}>
-              <img src={coinIcon} alt="" />
+            <Coins className={styles.reward}>
               {formatNumber(quest.moneyReward)}
-            </span>
+            </Coins>
           )}
           {quest.xpReward > 0 && (
             <span className={`${styles.reward} ${styles.xp}`}>

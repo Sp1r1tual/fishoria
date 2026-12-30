@@ -34,6 +34,7 @@ export function RepairModal({
   return (
     <UniversalModal
       isOpen={true}
+      isWide={repairableItems.length > 1}
       title={t('gear.repairModal.title')}
       onClose={onClose}
       actions={

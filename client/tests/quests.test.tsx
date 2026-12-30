@@ -1,12 +1,14 @@
 import { act } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { LAKES } from '@/common/configs/game';
 import type { IPlayerProfile, IPlayerQuest } from '@/common/types';
 import { Quests } from '@/components/Quests/Quests';
+import { getLakeFish } from '@/common/utils/lake.util';
 import { QuestService } from '@/services/quest.service';
 
 import uk from '../public/locales/uk/translation.json';
-import { button, must, renderApp, settle, setUpPage } from './helpers';
+import { button, find, must, renderApp, settle, setUpPage } from './helpers';
 
 vi.mock('@/services/quest.service', () => ({
   QuestService: { getQuests: vi.fn(), claimReward: vi.fn() },
@@ -64,6 +66,38 @@ describe('the board of quests', () => {
       createQuest('3', [10], 10),
     ]);
     expect(getTitles()).toEqual(['Title 3', 'Title 2', 'Title 1']);
+  });
+
+  it('puts the quests of the lakes as the lakes open', async () => {
+    const createLakeQuest = (id: string, lakeId: string) => {
+      const quest = createQuest(id, [0], 1);
+      quest.quest.conditions[0].lakeId = lakeId;
+      return quest;
+    };
+    const getTitles = await show([
+      createLakeQuest('2', LAKES[2].id),
+      createLakeQuest('3', LAKES[0].id),
+      createQuest('9', [0], 10),
+    ]);
+    expect(getTitles()).toEqual(['Title 9', 'Title 3', 'Title 2']);
+  });
+
+  it('lists the fish of a lake as the guide does', async () => {
+    const fish = getLakeFish(LAKES[0]).map(({ species }) => species.id);
+    const quest = createQuest('1', [0, 0, 0], 1);
+    quest.quest.conditions.forEach((condition, i) => {
+      condition.lakeId = LAKES[0].id;
+      condition.value = fish[2 - i];
+    });
+    await show([quest]);
+    act(() => must<HTMLElement>(find('[aria-expanded]')).click());
+
+    const items = [...document.querySelectorAll('li li')];
+    expect(items.map((item) => item.textContent)).toEqual([
+      'Label 2',
+      'Label 1',
+      'Label 0',
+    ]);
   });
 
   it('stamps only a finished quest, and pays for it', async () => {

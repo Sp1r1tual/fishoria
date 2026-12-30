@@ -12,12 +12,8 @@ export type GamePhaseType =
 
 export interface ILakeSceneCallbacks {
   onTensionChange: (
-    tension: number,
-    broken: boolean,
-    isOverloaded?: boolean,
-    escapeProgress?: number,
-    isFishPulling?: boolean,
-    strain?: number,
+    tension: import('./mechanics.types').ITensionState,
+    isFishPulling: boolean,
   ) => void;
   onDepthChange: (depthM: number) => void;
   onBite: () => void;

@@ -94,18 +94,6 @@
   }
 }
 
-.price {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.price img {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-}
-
 .price--short {
   color: #a8211a;
 }

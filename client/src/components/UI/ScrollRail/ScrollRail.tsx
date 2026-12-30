@@ -39,7 +39,7 @@ export function ScrollRail({ listRef, className = '' }: IScrollRailProps) {
       list.removeEventListener('scroll', update);
       observer.disconnect();
     };
-  });
+  }, [listRef]);
 
   return (
     <span

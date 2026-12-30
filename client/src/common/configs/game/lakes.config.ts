@@ -795,5 +795,5 @@ export const LAKES: ILakeConfig[] = [
   },
 ];
 
-export const getLakeById = (id: string): ILakeConfig | undefined =>
-  LAKES.find((l) => l.id === id);
+export const getLakeById = (id?: string | null): ILakeConfig | undefined =>
+  LAKES.find((lake) => lake.id === id);

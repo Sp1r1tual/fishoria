@@ -1,4 +1,9 @@
-import { BAITS, FISH_SPECIES, GROUNDBAITS, LAKES } from '@/common/configs/game';
+import {
+  BAITS,
+  FISH_SPECIES,
+  GROUNDBAITS,
+  getLakeById,
+} from '@/common/configs/game';
 
 import biteIcon from '@/assets/ui/bite_event.webp';
 import boatIcon from '@/assets/ui/boat.webp';
@@ -15,8 +20,7 @@ import vanillinIcon from '@/assets/ui/vanillin_mix.webp';
 import wobblerIcon from '@/assets/ui/wobbler_lure.webp';
 
 const fish = (id: string) => FISH_SPECIES[id]?.imageUrl;
-const lake = (id: string) =>
-  LAKES.find((l) => l.id === id)?.timeOfDayConfig.day.thumbnailUrl;
+const lake = (id: string) => getLakeById(id)?.timeOfDayConfig.day.thumbnailUrl;
 
 /**
  * The pictures of the topics and of their questions, in the order of
@@ -28,18 +32,6 @@ export const HELP_TOPICS: {
 }[] = [
   { icon: clockIcon },
   {
-    icon: boatIcon,
-    pictures: [
-      lake('forest_lake'),
-      lake('fish_farm'),
-      lake('pasture_canal'),
-      lake('city_lake'),
-      lake('mountain_river'),
-      lake('black_sea'),
-    ],
-  },
-  { icon: depthIcon },
-  {
     icon: wobblerIcon,
     pictures: [
       equipmentIcon,
@@ -50,21 +42,7 @@ export const HELP_TOPICS: {
       fish('pike'),
     ],
   },
-  {
-    icon: guideIcon,
-    pictures: [
-      'perch',
-      'pike',
-      'carp',
-      'zander',
-      'catfish',
-      'ruffe',
-      'grass_carp',
-      'asp',
-      'bream',
-      'eel',
-    ].map(fish),
-  },
+  { icon: coinIcon, pictures: [repairIcon, equipmentIcon, coinIcon] },
   {
     icon: vanillinIcon,
     pictures: [
@@ -74,6 +52,32 @@ export const HELP_TOPICS: {
       GROUNDBAITS.dried_blood.icon,
     ],
   },
-  { icon: coinIcon, pictures: [repairIcon, equipmentIcon, coinIcon] },
+  {
+    icon: boatIcon,
+    pictures: [
+      lake('forest_lake'),
+      lake('pasture_canal'),
+      lake('city_lake'),
+      lake('fish_farm'),
+      lake('mountain_river'),
+      lake('black_sea'),
+    ],
+  },
+  {
+    icon: guideIcon,
+    pictures: [
+      'perch',
+      'pike',
+      'ruffe',
+      'bream',
+      'asp',
+      'eel',
+      'carp',
+      'grass_carp',
+      'zander',
+      'catfish',
+    ].map(fish),
+  },
+  { icon: depthIcon },
   { icon: friendsIcon },
 ];

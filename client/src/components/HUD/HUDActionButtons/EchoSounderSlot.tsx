@@ -4,16 +4,15 @@ import { ConfirmChoiceModal } from '@/components/UI/modals/ConfirmChoiceModal/Co
 import { HUDSlot } from '../HUDSlot/HUDSlot';
 
 import { useAppSelector } from '@/hooks/core/useAppStore';
-import { useShop } from '@/hooks/game/useShop';
+import { usePurchase } from '@/hooks/game/usePurchase';
 
-import { SHOP_GADGETS } from '@/common/configs/game';
+import { findGear } from '@/common/configs/game';
 
-import coinIcon from '@/assets/ui/coin.webp';
 import echoSounderIcon from '@/assets/ui/echo_sounder.webp';
 
 import styles from '@/components/HUD/HUD.module.css';
 
-const ECHO_SOUNDER = SHOP_GADGETS.find(({ id }) => id === 'echo_sounder');
+const ECHO_SOUNDER = findGear('gadget', 'echo_sounder');
 
 interface IEchoSounderSlotProps {
   isOwned: boolean;
@@ -27,7 +26,7 @@ export function EchoSounderSlot({
   onToggle,
 }: IEchoSounderSlotProps) {
   const { t } = useTranslation();
-  const { modal, closeModal, handleBuyGadget } = useShop();
+  const { modal, closeModal, buyGear } = usePurchase();
   const isFishOn = useAppSelector(
     (s) => s.game.phase === 'bite' || s.game.phase === 'reeling',
   );
@@ -40,9 +39,10 @@ export function EchoSounderSlot({
         onClick={
           isOwned
             ? onToggle
-            : () => ECHO_SOUNDER && handleBuyGadget(ECHO_SOUNDER)
+            : () => ECHO_SOUNDER && buyGear('gadget', ECHO_SOUNDER)
         }
         isPressed={isOwned ? isActive : undefined}
+        isForSale={!isOwned}
         disabled={!isOwned && isFishOn}
       >
         <img
@@ -54,11 +54,7 @@ export function EchoSounderSlot({
         />
       </HUDSlot>
 
-      <ConfirmChoiceModal
-        {...modal}
-        coinIcon={coinIcon}
-        onCancel={closeModal}
-      />
+      <ConfirmChoiceModal {...modal} onCancel={closeModal} />
     </>
   );
 }

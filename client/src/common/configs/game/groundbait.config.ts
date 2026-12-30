@@ -29,5 +29,3 @@ export const GROUNDBAITS: Record<string, IGroundbaitConfig> = {
     biteMultiplier: 1.5,
   },
 };
-
-export const GROUNDBAIT_IDS = Object.keys(GROUNDBAITS);

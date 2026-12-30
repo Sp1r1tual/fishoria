@@ -25,7 +25,7 @@ export function TrophyRoom({ lake, stats, isLocked }: ITrophyRoomProps) {
   const formatNumber = useFormatNumber();
   const [openedIndex, setOpenedIndex] = useState<number | null>(null);
 
-  const trophies = getTrophies(lake.id, stats);
+  const trophies = getTrophies(lake, stats);
   const caughtCount = trophies.filter(({ record }) => record).length;
   const [main, ...others] = trophies;
 

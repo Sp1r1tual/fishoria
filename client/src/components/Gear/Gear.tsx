@@ -1,8 +1,6 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { GearTypeType, IGearItemBase } from '@/common/types';
-
 import { useGear } from '@/hooks/game/useGear';
 
 import { CabinBackdrop, CabinWall } from '../UI/Cabin/Cabin';
@@ -13,24 +11,14 @@ import { ScreenHeader } from '../UI/ScreenHeader/ScreenHeader';
 import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
 import { ScrollRail } from '../UI/ScrollRail/ScrollRail';
 import { Spinner } from '../UI/Spinner/Spinner';
-import { GearCategory, type IGearCategoryProps } from './GearCategory';
+import { CATEGORY_IDS, getCategories } from './Gear.config';
+import { GearCategory } from './GearCategory';
 import { GearSummary } from './GearSummary';
 import { RepairModal } from './RepairModal';
 
 import equipmentIcon from '@/assets/ui/equipment.webp';
 
 import styles from './Gear.module.css';
-
-const CATEGORY_IDS = [
-  'rods',
-  'reels',
-  'lines',
-  'hooks',
-  'gadgets',
-  'bait',
-  'groundbait',
-] as const;
-type CategoryIdType = (typeof CATEGORY_IDS)[number];
 
 const GEAR_TABS = ['all', ...CATEGORY_IDS] as const;
 type GearTabType = (typeof GEAR_TABS)[number];
@@ -61,9 +49,7 @@ export function Gear({ onClose }: { onClose?: () => void }) {
     handleBack,
   } = useGear();
 
-  const handleShowInfo = () => {
-    setIsInfoOpen(true);
-  };
+  const handleShowInfo = () => setIsInfoOpen(true);
 
   if (!player || !lists) {
     const loading = (
@@ -87,86 +73,12 @@ export function Gear({ onClose }: { onClose?: () => void }) {
     );
   }
 
-  const { repairKitUid, isSpinningRod, hiddenHookCount } = lists;
-
-  const equipAs = (type: GearTypeType) => (item: IGearItemBase) =>
-    handleEquip(type, item, item.uid);
-  const repairAs = (type: 'rod' | 'reel') =>
-    repairKitUid
-      ? ({ uid }: IGearItemBase) => {
-          if (uid) void handleRepair(repairKitUid, uid, type);
-        }
-      : undefined;
-
-  const categories: Record<CategoryIdType, IGearCategoryProps> = {
-    rods: {
-      type: 'rod',
-      title: t('shop.tabs.rods'),
-      items: lists.rods,
-      currentUid: player.equippedRodUid,
-      onEquip: equipAs('rod'),
-      onDelete: setItemToDelete,
-      onRepair: repairAs('rod'),
-    },
-    reels: {
-      type: 'reel',
-      title: t('shop.tabs.reels'),
-      items: lists.reels,
-      currentUid: player.equippedReelUid,
-      onEquip: equipAs('reel'),
-      onDelete: setItemToDelete,
-      onRepair: repairAs('reel'),
-    },
-    lines: {
-      type: 'line',
-      title: t('shop.tabs.lines'),
-      items: lists.lines,
-      currentUid: player.equippedLineUid,
-      onEquip: equipAs('line'),
-      onDelete: setItemToDelete,
-    },
-    hooks: {
-      type: 'hook',
-      title: t('shop.tabs.hooks'),
-      items: lists.hooks,
-      currentUid: player.equippedHookUid,
-      onEquip: equipAs('hook'),
-      onDelete: setItemToDelete,
-      isSpinningActive: isSpinningRod,
-      note:
-        hiddenHookCount > 0 &&
-        t(isSpinningRod ? 'gear.hiddenHooks' : 'gear.hiddenLures', {
-          value: hiddenHookCount,
-        }),
-    },
-    gadgets: {
-      type: 'gadget',
-      title: t('shop.tabs.gadgets'),
-      items: lists.gadgets,
-      currentId: 'echo_sounder',
-      onEquip: ({ id, uid }) => {
-        if (id === 'repair_kit' && uid) {
-          setRepairModal({ isOpen: true, kitUid: uid });
-        }
-      },
-    },
-    bait: {
-      type: 'bait',
-      title: t('hud.bait'),
-      items: lists.baits,
-      currentId: player.activeBait || 'worm',
-      onEquip: equipAs('bait'),
-      isUnavailable: isSpinningRod,
-      unavailableMessage: t('gear.notAvailableForSpinning'),
-    },
-    groundbait: {
-      type: 'groundbait',
-      title: t('hud.groundbait'),
-      items: lists.groundbaits,
-      currentId: player.activeGroundbait || 'none',
-      onEquip: equipAs('groundbait'),
-    },
-  };
+  const categories = getCategories(t, player, lists, {
+    onEquip: handleEquip,
+    onDelete: setItemToDelete,
+    onRepair: handleRepair,
+    onOpenKit: (kitUid) => setRepairModal({ isOpen: true, kitUid }),
+  });
 
   const content = (
     <div className={styles['gear__inner']}>

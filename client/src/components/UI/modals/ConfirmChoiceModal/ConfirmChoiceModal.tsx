@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useFormatNumber } from '@/hooks/ui/useFormatNumber';
 
 import { WoodyButton } from '../../buttons/WoodyButton/WoodyButton';
+import { Coins } from '../../Coins/Coins';
 import { ItemIcon } from '../../ItemIcon/ItemIcon';
 import { Modal } from '../Modal/Modal';
 
@@ -20,7 +21,6 @@ interface IConfirmChoiceModalProps {
   icon?: string;
   price?: number;
   refusal?: string;
-  coinIcon?: string;
   isLoading?: boolean;
   confirmButtonVariant?: 'green' | 'brown' | 'red';
 }
@@ -37,7 +37,6 @@ export function ConfirmChoiceModal({
   icon,
   price,
   refusal,
-  coinIcon,
   isLoading = false,
   confirmButtonVariant = 'green',
 }: IConfirmChoiceModalProps) {
@@ -55,7 +54,7 @@ export function ConfirmChoiceModal({
     >
       <div className={styles.content}>
         {icon && (
-          <div className={styles.picture}>
+          <div className={`panel-stage ${styles.picture}`}>
             <ItemIcon icon={icon} className={styles.image} />
           </div>
         )}
@@ -68,10 +67,10 @@ export function ConfirmChoiceModal({
           </ul>
         )}
 
-        {price !== undefined && coinIcon && (
+        {price !== undefined && (
           <div className={styles.price}>
-            {t('shop.totalCost')} <img src={coinIcon} alt="" />
-            <strong>{formatNumber(price)}</strong>
+            {t('shop.totalCost')}{' '}
+            <Coins className={styles.sum}>{formatNumber(price)}</Coins>
           </div>
         )}
         {refusal && <p className={styles.refusal}>{refusal}</p>}

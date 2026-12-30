@@ -9,6 +9,7 @@ import {
   LAKES,
   LURE_FOLLOW,
 } from '@/common/configs/game';
+import { getAllFish } from '@/common/utils/lake.util';
 
 import uk from '../public/locales/uk/translation.json';
 import { button, find, renderApp, setUpPage } from './helpers';
@@ -76,9 +77,7 @@ describe('the fish guide', () => {
   });
 
   it('turns the pages in a circle', () => {
-    const names = Object.keys(FISH_SPECIES).map((id) =>
-      i18n.t(`fish.${id}.name`),
-    );
+    const names = getAllFish().map(({ id }) => i18n.t(`fish.${id}.name`));
     renderApp(<Guide />);
     expect(getName()).toBe(names[0]);
     press(uk.guide.next);

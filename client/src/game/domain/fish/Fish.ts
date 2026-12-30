@@ -19,9 +19,7 @@ export class Fish {
 
   fight: IFightState = createFight();
 
-  biteDriftX: number = 0;
-  biteDriftY: number = 0;
-  biteDriftTimer: number = 0;
+  private pull = { x: 0, y: 0, leftSec: 0 };
 
   nibblesDone: number = 0;
   targetNibbles: number = 1;
@@ -50,6 +48,25 @@ export class Fish {
       -Math.log(1 - Math.random() * (1 - Math.exp(-bigFishRarity))) /
       bigFishRarity;
     this.weight = min + share * (Math.min(max, maxOfLake) - min);
+  }
+
+  /** Where the fish drags the bait until the strike. */
+  dragBait(deltaTime: number): { x: number; y: number } {
+    this.pull.leftSec -= deltaTime;
+    if (this.pull.leftSec <= 0) {
+      const isPulling = Math.random() < 0.75;
+      const speed = isPulling ? 15 + Math.random() * 20 : 0;
+      const angle = Math.random() * Math.PI * 2;
+      this.pull = {
+        x: Math.cos(angle) * speed,
+        y: Math.sin(angle) * speed * 0.3,
+        leftSec: 0.8 + Math.random() * 1.2,
+      };
+    }
+    return {
+      x: this.position.x + this.pull.x * deltaTime,
+      y: this.position.y + this.pull.y * deltaTime,
+    };
   }
 
   setState(state: FishStateType): void {

@@ -269,7 +269,7 @@
 }
 
 .lake-info__cancel-gb {
-  background: #ef4444;
+  background: #d62f2f;
   border: none;
   color: #fff;
   width: 36px;
@@ -294,4 +294,25 @@
 
 .lake-info__cancel-gb:active {
   transform: scale(0.95);
+}
+
+@media (min-width: 1400px) {
+  .lake-info-wrapper {
+    transform: scale(1.1);
+  }
+}
+
+@media (min-width: 1800px) {
+  .lake-info-wrapper {
+    transform: scale(1.25);
+  }
+}
+
+@media (max-width: 1080px) {
+  .lake-info__groundbait-status,
+  .lake-info__activate-gb,
+  .lake-info__groundbait-timer-wrap,
+  .lake-info__groundbait-timer {
+    height: 38px;
+  }
 }

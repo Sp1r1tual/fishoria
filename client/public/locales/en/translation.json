@@ -109,7 +109,7 @@
     "minWeight": "Smallest",
     "speciesWeight": "In total",
     "count": "Caught",
-    "collection": "Species in the collection",
+    "collection": "Species collected",
     "species": "Species",
     "notCaught": "Not caught yet",
     "notCaughtHere": "Not caught here yet",
@@ -121,7 +121,9 @@
       "gold": "Gold from {{weight}} kg"
     },
     "bestMedal": "The highest award",
-    "upTo": "Grows up to {{weight}} kg"
+    "upTo": "Grows up to {{weight}} kg",
+    "fish_one": "fish",
+    "fish_other": "fish"
   },
   "inventory": {
     "title": "Keepnet",
@@ -221,64 +223,6 @@
         ]
       },
       {
-        "title": "Locations & Lakes",
-        "items": [
-          {
-            "q": "What is special about the Forest Lake?",
-            "a": "It's a natural starting location. You'll mostly find small to medium fish like Crucian, Roach, and Perch. The bottom is uneven with patches of thick vegetation where fish love to hide."
-          },
-          {
-            "q": "How is the Fish Farm different?",
-            "a": "It's an artificial reservoir with crystal clear water and high fish density. It holds valuable species like Carp, Grass Carp, and large predators. There is no current, and the chance of catching trash here is very low."
-          },
-          {
-            "q": "What should I know about the Pasture Canal?",
-            "a": "The canal features a deep central channel and steep grassy banks. It's the best place for Asp and Bream. Look for Bream near the bottom of the deeper sections, and for Asp in the upper water layers."
-          },
-          {
-            "q": "Who lives in the City Lake?",
-            "a": "It is a lake in a city park. Carp, Bream, Tench, Silver Carp and Chub bite here, and sometimes a Pond Turtle takes the hook. There is more trash here than in any other waters."
-          },
-          {
-            "q": "What should I be ready for at the Mountain River?",
-            "a": "It is a fast and clear river with Brown Trout, Grayling, Barbel, Asp, Danube Salmon and even Catfish. The fish here is cautious and energetic, so take tackle with some strength to spare."
-          },
-          {
-            "q": "What is special about the Black Sea?",
-            "a": "It is the deepest water in the game: up to 12 metres. Spiny Dogfish, Turbot, Bonito, Mullet and Horse Mackerel are found only here. So is the Beluga, the heaviest fish in the game: come with the strongest tackle."
-          }
-        ]
-      },
-      {
-        "title": "Fish Parameters",
-        "items": [
-          {
-            "q": "What is bite probability?",
-            "a": "This is the base probability that a fish will be interested in your bait. A high value represents maximum initial interest."
-          },
-          {
-            "q": "How does weight affect the game?",
-            "a": "Weight determines the fish's price in the shop and its resistance during the fight. Heavier fish are harder to pull in but much more valuable."
-          },
-          {
-            "q": "What is fish activity?",
-            "a": "It defines how active a fish is at different times. High activity indicates the perfect time to fish, while low activity means the fish will mostly ignore your bait."
-          },
-          {
-            "q": "What does aggression do?",
-            "a": "An aggressive fish takes the bait almost at once, a calm one tries it first. On the hook an aggressive fish runs more often and stretches the line harder. Besides, every species fights in its own way: see the line “On the hook” in the fish guide."
-          },
-          {
-            "q": "What is curiosity?",
-            "a": "On the hook a curious fish turns around more often and swims right at you. The line hangs and the fish is easy to lose, so reel faster."
-          },
-          {
-            "q": "How does fear affect the fish?",
-            "a": "A timid fish often runs sideways and not just away from the shore, so it is harder to lead."
-          }
-        ]
-      },
-      {
         "title": "Fishing Mechanics",
         "items": [
           {
@@ -320,47 +264,19 @@
         ]
       },
       {
-        "title": "Fish Species Tips",
+        "title": "Equipment & Economy",
         "items": [
           {
-            "q": "How to catch Perch?",
-            "a": "Perch is an active predator that bites best in the morning and evening. Vibrotails work great. Use light gear, short pulls and pauses of about a second."
+            "q": "Do rods and reels wear out?",
+            "a": "Overloading your gear during a fight can cause it to break or lose durability. Use a Repair Kit to restore your equipment before it fails."
           },
           {
-            "q": "What is the best tactic for Pike?",
-            "a": "Pike is exceptionally aggressive and makes sharp jerks. It takes well to wobblers or spoons. Use strong fishing line and avoid pulling by force when it's actively fighting – let it tire out first."
+            "q": "Why different types of fishing line?",
+            "a": "Different lines have varying strength and max load capacities. Braided cord is the strongest for heavy trophies, while monofilament and fluorocarbon are reliable all-purpose options."
           },
           {
-            "q": "How to catch a big Carp?",
-            "a": "Carp are most active during evening and night and boast incredible strength. Use a feeder rig combined with 'Pea Porridge' groundbait and cast corn or dough as bait."
-          },
-          {
-            "q": "Where to find Zander?",
-            "a": "It's a night hunter: it bites best at night and well in the evening. Fish for it in deep waters using vibrotails, to which it responds incredibly well, at a slow speed with long pauses: it takes the lure while it falls."
-          },
-          {
-            "q": "How to catch the legendary Catfish?",
-            "a": "Catfish bite best at night, less in the evening and hardly at all by day. They are the biggest freshwater fish in the game. You'll need the most powerful gear available and should target the deepest holes using live bait or large vibrotails."
-          },
-          {
-            "q": "Why am I catching so many Ruffe?",
-            "a": "Ruffe is a very active fish that bites frequently. It takes only worms and maggots, and only near the very bottom. If you want to avoid it and target bigger species, raise the bait higher or change it."
-          },
-          {
-            "q": "How to handle Grass Carp?",
-            "a": "It's a very shy and cautious fish. It requires careful casting and high power during the fight due to its natural strength and aggression."
-          },
-          {
-            "q": "What is the secret to catching Asp?",
-            "a": "Asp is a fast-water predator. Use spoons or wobblers and retrieve them quickly and steadily in the upper water layers. It strikes hard, so be ready!"
-          },
-          {
-            "q": "How to target Bream in the canal?",
-            "a": "Bream loves the deep channel at the bottom. Use a feeder rig with 'Vanillin Mix' and target depths between 1-2 meters."
-          },
-          {
-            "q": "How to find the mysterious Eel?",
-            "a": "Eel is strictly nocturnal. Fish for it at night in the canal using worms or live bait on the bottom. It's incredibly strong despite its shape."
+            "q": "How to make money fast?",
+            "a": "Every next lake pays more but needs stronger tackle: buy a rod, reel, line and hook that hold the weight of the local fish first. Grass and Silver Carp bite well by day, Zander and Catfish in the evening and at night. And do not forget the groundbait."
           }
         ]
       },
@@ -386,19 +302,105 @@
         ]
       },
       {
-        "title": "Equipment & Economy",
+        "title": "Locations & Lakes",
         "items": [
           {
-            "q": "Do rods and reels wear out?",
-            "a": "Overloading your gear during a fight can cause it to break or lose durability. Use a Repair Kit to restore your equipment before it fails."
+            "q": "What is special about the Forest Lake?",
+            "a": "It's a natural starting location. You'll mostly find small to medium fish like Crucian, Roach, and Perch. The bottom is uneven with patches of thick vegetation where fish love to hide."
           },
           {
-            "q": "Why different types of fishing line?",
-            "a": "Different lines have varying strength and max load capacities. Braided cord is the strongest for heavy trophies, while monofilament and fluorocarbon are reliable all-purpose options."
+            "q": "What should I know about the Pasture Canal?",
+            "a": "The canal features a deep central channel and steep grassy banks. It's the best place for Asp and Bream. Look for Bream near the bottom of the deeper sections, and for Asp in the upper water layers."
           },
           {
-            "q": "How to make money fast?",
-            "a": "Every next lake pays more but needs stronger tackle: buy a rod, reel, line and hook that hold the weight of the local fish first. Grass and Silver Carp bite well by day, Zander and Catfish in the evening and at night. And do not forget the groundbait."
+            "q": "Who lives in the City Lake?",
+            "a": "It is a lake in a city park. Carp, Bream, Tench, Silver Carp and Chub bite here, and sometimes a Pond Turtle takes the hook. There is more trash here than in any other waters."
+          },
+          {
+            "q": "How is the Fish Farm different?",
+            "a": "It's an artificial reservoir with crystal clear water and high fish density. It holds valuable species like Carp, Grass Carp, and large predators. There is no current, and the chance of catching trash here is very low."
+          },
+          {
+            "q": "What should I be ready for at the Mountain River?",
+            "a": "It is a fast and clear river with Brown Trout, Grayling, Barbel, Asp, Danube Salmon and even Catfish. The fish here is cautious and energetic, so take tackle with some strength to spare."
+          },
+          {
+            "q": "What is special about the Black Sea?",
+            "a": "It is the deepest water in the game: up to 12 metres. Spiny Dogfish, Turbot, Bonito, Mullet and Horse Mackerel are found only here. So is the Beluga, the heaviest fish in the game: come with the strongest tackle."
+          }
+        ]
+      },
+      {
+        "title": "Fish Species Tips",
+        "items": [
+          {
+            "q": "How to catch Perch?",
+            "a": "Perch is an active predator that bites best in the morning and evening. Vibrotails work great. Use light gear, short pulls and pauses of about a second."
+          },
+          {
+            "q": "What is the best tactic for Pike?",
+            "a": "Pike is exceptionally aggressive and makes sharp jerks. It takes well to wobblers or spoons. Use strong fishing line and avoid pulling by force when it's actively fighting – let it tire out first."
+          },
+          {
+            "q": "Why am I catching so many Ruffe?",
+            "a": "Ruffe is a very active fish that bites frequently. It takes only worms and maggots, and only near the very bottom. If you want to avoid it and target bigger species, raise the bait higher or change it."
+          },
+          {
+            "q": "How to target Bream in the canal?",
+            "a": "Bream loves the deep channel at the bottom. Use a feeder rig with 'Vanillin Mix' and target depths between 1-2 meters."
+          },
+          {
+            "q": "What is the secret to catching Asp?",
+            "a": "Asp is a fast-water predator. Use spoons or wobblers and retrieve them quickly and steadily in the upper water layers. It strikes hard, so be ready!"
+          },
+          {
+            "q": "How to find the mysterious Eel?",
+            "a": "Eel is strictly nocturnal. Fish for it at night in the canal using worms or live bait on the bottom. It's incredibly strong despite its shape."
+          },
+          {
+            "q": "How to catch a big Carp?",
+            "a": "Carp are most active during evening and night and boast incredible strength. Use a feeder rig combined with 'Pea Porridge' groundbait and cast corn or dough as bait."
+          },
+          {
+            "q": "How to handle Grass Carp?",
+            "a": "It's a very shy and cautious fish. It requires careful casting and high power during the fight due to its natural strength and aggression."
+          },
+          {
+            "q": "Where to find Zander?",
+            "a": "It's a night hunter: it bites best at night and well in the evening. Fish for it in deep waters using vibrotails, to which it responds incredibly well, at a slow speed with long pauses: it takes the lure while it falls."
+          },
+          {
+            "q": "How to catch the legendary Catfish?",
+            "a": "Catfish bite best at night, less in the evening and hardly at all by day. They are the biggest freshwater fish in the game. You'll need the most powerful gear available and should target the deepest holes using live bait or large vibrotails."
+          }
+        ]
+      },
+      {
+        "title": "Fish Parameters",
+        "items": [
+          {
+            "q": "What is bite probability?",
+            "a": "This is the base probability that a fish will be interested in your bait. A high value represents maximum initial interest."
+          },
+          {
+            "q": "How does weight affect the game?",
+            "a": "Weight determines the fish's price in the shop and its resistance during the fight. Heavier fish are harder to pull in but much more valuable."
+          },
+          {
+            "q": "What is fish activity?",
+            "a": "It defines how active a fish is at different times. High activity indicates the perfect time to fish, while low activity means the fish will mostly ignore your bait."
+          },
+          {
+            "q": "What does aggression do?",
+            "a": "An aggressive fish takes the bait almost at once, a calm one tries it first. On the hook an aggressive fish runs more often and stretches the line harder. Besides, every species fights in its own way: see the line “On the hook” in the fish guide."
+          },
+          {
+            "q": "What is curiosity?",
+            "a": "On the hook a curious fish turns around more often and swims right at you. The line hangs and the fish is easy to lose, so reel faster."
+          },
+          {
+            "q": "How does fear affect the fish?",
+            "a": "A timid fish often runs sideways and not just away from the shore, so it is harder to lead."
           }
         ]
       },
@@ -674,9 +676,9 @@
     "notAvailableForSpinning": "This section is not available while using a spinning rod.",
     "equipment_guide": "In the Gear menu, you can configure your fishing tackle. There are 3 fishing styles available: float, bottom, and spinning. Selecting a spinning rod will automatically equip a spinning lure (and vice versa). For bottom fishing, use a classic rod and choose a feeder rig in the hooks section.",
     "repairModal": {
-      "title": "Select item to repair",
+      "title": "What to repair?",
       "empty": "All your gear is in perfect condition!",
-      "durability": "Durability left: {{value}}%",
+      "durability": "Durability: {{value}}%",
       "success": "Gear item repaired"
     },
     "stats": {
@@ -692,12 +694,12 @@
     "avatar": "Choose Avatar",
     "namePlaceholder": "Enter your name",
     "save": "Save Changes",
-    "processing": "Saving...",
+    "processing": "Saving…",
     "savedSuccess": "Profile updated!",
     "errorLength": "Name must be 3-20 characters",
     "errorChars": "Name contains invalid characters",
     "uploadAvatar": "Upload",
-    "uploading": "Uploading...",
+    "uploading": "Uploading…",
     "avatarErrors": {
       "cannotOpen": "This photo can't be opened. Pick another one, JPG or PNG works best.",
       "uploadFailed": "Failed to upload avatar. Please try again.",
@@ -721,7 +723,7 @@
   },
   "portrait": {
     "rotate": "Please rotate device",
-    "hint": "The game works only in landscape mode",
+    "hint": "The lake needs the screen on its side",
     "turn": "Rotate the screen",
     "locked": "Does not rotate? Turn on auto-rotate in the settings of your phone.",
     "lockedIos": "Does not rotate? Open Control Center and turn off the orientation lock."
@@ -1005,11 +1007,11 @@
       "description": "Long-range mixture cage with extra sharp hook."
     },
     "hook_feeder_heavy": {
-      "name": "Heavy Bottom Rig 100g",
+      "name": "Heavy Bottom Rig 100 g",
       "description": "Reinforced cage and hook for deep sea bottom feeders."
     },
     "hook_feeder_titan": {
-      "name": "Trophy Bottom Rig 150g",
+      "name": "Trophy Bottom Rig 150 g",
       "description": "Industrial-grade heavy bottom rig for 100kg freshwater giants."
     },
     "line_thread": {
@@ -1017,15 +1019,15 @@
       "description": "Breaks just by looking at it."
     },
     "line_mono": {
-      "name": "Mono Line 15lb",
+      "name": "Mono Line 15 lb",
       "description": "Average cheap fishing line."
     },
     "line_fluorocarbon_basic": {
-      "name": "Fluorocarbon 25lb",
+      "name": "Fluorocarbon 25 lb",
       "description": "Nearly invisible, great for medium lakes."
     },
     "line_fluoro": {
-      "name": "Fluorocarbon 35lb",
+      "name": "Fluorocarbon 35 lb",
       "description": "Highly resilient and nearly invisible underwater."
     },
     "line_braid_light": {
@@ -1085,7 +1087,7 @@
       "description": "Fast-action blank perfect for soft baits."
     },
     "rod_spinning_classic": {
-      "name": "Medium-Light Spin",
+      "name": "Medium-Light Spinning",
       "description": "Versatile spinning rod with excellent sensitivity."
     },
     "rod_spinning_pro": {
@@ -1093,23 +1095,23 @@
       "description": "Great balance between sensitivity and strength."
     },
     "rod_spinning_advanced": {
-      "name": "Medium-Heavy spinning",
+      "name": "Medium-Heavy Spinning",
       "description": "Ultra-tough glass fiber blend for strong strikes."
     },
     "rod_spinning_ultra": {
-      "name": "Nano-Carbon spinning",
+      "name": "Nano-Carbon Spinning",
       "description": "The peak of spinning technology."
     },
     "rod_spinning_ocean": {
-      "name": "Heavy Casting spinning",
+      "name": "Heavy Casting Spinning",
       "description": "Extremely rigid backbone for fighting large marine predators."
     },
     "rod_spinning_leviathan": {
-      "name": "Trophy Saltwater spinning",
+      "name": "Trophy Saltwater Spinning",
       "description": "The ultimate spinning weapon. Capable of landing sea leviathans."
     },
     "lure_vibrotail": {
-      "name": "Vibrotail 7cm",
+      "name": "Vibrotail 7 cm",
       "description": "Classic silicone for jigging."
     },
     "lure_spoon": {
@@ -1121,7 +1123,7 @@
       "description": "Injured fish imitation for mid-depths."
     },
     "lure_spoon_heavy": {
-      "name": "Heavy Casting Spoon 45g",
+      "name": "Heavy Casting Spoon 45 g",
       "description": "Huge reflective metal lure designed for active pelagic predators."
     },
     "lure_wobbler_titan": {
@@ -1138,7 +1140,7 @@
     },
     "echo_sounder": {
       "name": "Echo Sounder",
-      "description": "Electronic device that shows fish presence and depth."
+      "description": "Shows the depth map of the lake: holes, shallows and drop-offs."
     },
     "repair_kit": {
       "name": "Repair Kit",
@@ -1682,7 +1684,7 @@
     "status": {
       "online": "Online",
       "offline": "Offline",
-      "connecting": "Connecting...",
+      "connecting": "Connecting…",
       "error": "Connection Error",
       "disabled": "Disabled"
     }
@@ -1692,8 +1694,8 @@
     "serverUnavailable": "Server currently unavailable",
     "retry": "Retry",
     "delete": "Delete",
-    "loading": "Loading...",
-    "processing": "Processing...",
+    "loading": "Loading…",
+    "processing": "Processing…",
     "close": "Close",
     "remove": "Remove",
     "howItWorks": "How it works"

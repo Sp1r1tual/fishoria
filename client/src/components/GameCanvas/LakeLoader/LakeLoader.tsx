@@ -22,7 +22,7 @@ export function LakeLoader({ lakeId, isVisible }: ILakeLoaderProps) {
 
   if (!isShown) return null;
 
-  const lake = lakeId ? getLakeById(lakeId) : undefined;
+  const lake = getLakeById(lakeId);
 
   return (
     <div

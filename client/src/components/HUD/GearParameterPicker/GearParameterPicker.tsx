@@ -12,7 +12,7 @@ import { usePlayerQuery } from '@/queries/player.queries';
 import { GameEvents } from '@/game/engine/GameEvents';
 import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 
-import { SHOP_HOOKS, SHOP_RODS, getLakeById } from '@/common/configs/game';
+import { findGear, getLakeById } from '@/common/configs/game';
 
 import depthIcon from '@/assets/ui/depth.webp';
 
@@ -43,10 +43,8 @@ export function GearParameterPicker({
   const itemIdOf = (uid: string | null | undefined) =>
     player?.gearItems.find((g) => g.uid === uid)?.itemId;
 
-  const rod = SHOP_RODS.find((r) => r.id === itemIdOf(player?.equippedRodUid));
-  const hook = SHOP_HOOKS.find(
-    (h) => h.id === itemIdOf(player?.equippedHookUid),
-  );
+  const rod = findGear('rod', itemIdOf(player?.equippedRodUid));
+  const hook = findGear('hook', itemIdOf(player?.equippedHookUid));
 
   if (rod?.rodCategory === 'spinning') {
     return (
@@ -68,7 +66,7 @@ export function GearParameterPicker({
 
   if (rod?.rodCategory !== 'float' || hook?.rigType === 'feeder') return null;
 
-  const lake = currentLakeId ? getLakeById(currentLakeId) : null;
+  const lake = getLakeById(currentLakeId);
   const maxDepthCm = Math.floor((lake?.depthMap.maxDepth ?? 3) * 100);
   const depths = Array.from(
     { length: Math.floor(maxDepthCm / DEPTH_STEP_CM) },

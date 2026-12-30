@@ -12,6 +12,11 @@
   padding: 0 var(--page-gutter);
 }
 
+.page :where(p, li, dt, dd, figcaption) {
+  -webkit-hyphens: manual;
+  hyphens: manual;
+}
+
 /* With the header above it takes exactly the first screen. `svh`: the height
    must not change when a phone hides its toolbar. */
 .hero {

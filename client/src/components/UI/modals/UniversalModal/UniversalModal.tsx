@@ -17,6 +17,7 @@ interface UniversalModalProps {
   header?: React.ReactNode;
   type?: UniversalModalType;
   description?: React.ReactNode;
+  isWide?: boolean;
 }
 
 export function UniversalModal({
@@ -28,6 +29,7 @@ export function UniversalModal({
   header,
   type = 'default',
   description,
+  isWide = false,
 }: UniversalModalProps) {
   const dialogRef = useDialog<HTMLDivElement>(isOpen, onClose);
   const titleId = useId();
@@ -44,7 +46,9 @@ export function UniversalModal({
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
-        className={`${styles.modal} ${styles[`modal--${type}`] ?? ''} dialog-in`}
+        className={`${styles.modal} ${styles[`modal--${type}`] ?? ''} ${
+          isWide ? styles.wide : ''
+        } dialog-in`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className={styles.glow} />

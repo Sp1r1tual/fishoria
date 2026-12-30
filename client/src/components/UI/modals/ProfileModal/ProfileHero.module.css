@@ -30,6 +30,30 @@
   box-shadow: 0 6px 20px rgba(3, 10, 24, 0.6);
 }
 
+.status {
+  position: absolute;
+  right: 5%;
+  bottom: 5%;
+  width: 22%;
+  aspect-ratio: 1;
+  background: #7c8ba1;
+  border: 3px solid #0d1626;
+  border-radius: 50%;
+}
+
+.online {
+  background: #28ca91;
+}
+
+.connecting {
+  background: #fbbf24;
+}
+
+.error,
+.offline {
+  background: #ef4444;
+}
+
 .info {
   display: flex;
   flex: 1;

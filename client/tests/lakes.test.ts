@@ -49,6 +49,11 @@ describe.each(LAKES)('the lake $id', (lake) => {
       pictures?.includes(lake.timeOfDayConfig.day.thumbnailUrl),
     );
     expect(topic).toBeGreaterThanOrEqual(0);
+    expect(
+      HELP_TOPICS[topic].pictures?.indexOf(
+        lake.timeOfDayConfig.day.thumbnailUrl,
+      ),
+    ).toBe(LAKES.indexOf(lake));
     for (const { help } of [en, uk]) {
       expect(help.sections[topic].items).toHaveLength(LAKES.length);
     }

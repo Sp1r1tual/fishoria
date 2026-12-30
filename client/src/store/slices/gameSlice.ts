@@ -44,7 +44,7 @@ const gameSlice = createSlice({
 
     setCurrentLake(state, action: PayloadAction<string | null>) {
       state.currentLakeId = action.payload;
-      const lake = action.payload ? getLakeById(action.payload) : null;
+      const lake = getLakeById(action.payload);
       if (lake) state.baseDepth = getDefaultFloatDepthCm(lake);
     },
 

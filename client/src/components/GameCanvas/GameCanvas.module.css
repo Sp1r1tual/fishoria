@@ -56,6 +56,7 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
+  overflow: hidden;
   background: #0d1b2a;
   display: flex;
   flex-direction: column;
@@ -69,47 +70,48 @@
     calc(32px + var(--safe-bottom)) calc(32px + var(--safe-left));
 }
 
-.game-canvas__portrait-overlay .rotate-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.game-canvas__portrait-overlay > :not(.portrait-view) {
   position: relative;
-  animation: rotateHint 2s ease-in-out infinite;
 }
 
-.game-canvas__portrait-overlay .rotate-icon::after {
-  content: '';
+.portrait-view {
   position: absolute;
-  width: 120px;
-  height: 120px;
-  background: radial-gradient(
-    circle,
-    rgba(255, 210, 127, 0.25) 0%,
-    rgba(255, 210, 127, 0) 60%
-  );
-  z-index: -1;
-  border-radius: 50%;
+  inset: -30px;
+  width: calc(100% + 60px);
+  height: calc(100% + 60px);
+  object-fit: cover;
+  filter: blur(14px) brightness(0.42);
 }
 
-.game-canvas__portrait-overlay .rotate-icon-img {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
+.rotate-icon {
+  padding: 0 24px;
+  color: #ffd27f;
+  animation: rotateHint 3s ease-in-out infinite;
+}
+
+.rotate-icon svg {
+  display: block;
+  width: 62px;
+  height: 108px;
+  fill: rgba(9, 20, 38, 0.72);
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
 }
 
 .game-canvas__portrait-overlay h2 {
-  font-size: 22px;
-  margin: 0;
-  font-weight: 600;
   color: #ffd27f;
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1.2;
 }
 
 .game-canvas__portrait-overlay p {
-  font-size: 14px;
-  margin: 0;
-  opacity: 0.7;
-  max-width: 260px;
-  line-height: 1.5;
+  max-width: 290px;
+  color: #dbe4ee;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .portrait-actions {
@@ -122,10 +124,12 @@
 
 @keyframes rotateHint {
   0%,
+  18%,
   100% {
     transform: rotate(0deg);
   }
-  50% {
+  45%,
+  80% {
     transform: rotate(-90deg);
   }
 }

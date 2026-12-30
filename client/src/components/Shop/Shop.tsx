@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { GearItemType, IGadgetConfig } from '@/common/types';
-
 import { useShop } from '@/hooks/game/useShop';
 import { useGoBack } from '@/hooks/ui/useGoBack';
 
@@ -14,19 +12,8 @@ import { CategoryTabs } from '../UI/CategoryTabs/CategoryTabs';
 import { ConsumableSection } from './ConsumableSection';
 import { GearSection } from './GearSection';
 
-import {
-  BAITS,
-  BAIT_IDS,
-  GROUNDBAITS,
-  GROUNDBAIT_IDS,
-  SHOP_RODS,
-  SHOP_REELS,
-  SHOP_LINES,
-  SHOP_HOOKS,
-  SHOP_GADGETS,
-} from '@/common/configs/game';
+import { BAITS, GROUNDBAITS } from '@/common/configs/game';
 
-import coinIcon from '@/assets/ui/coin.webp';
 import shopIcon from '@/assets/ui/shop.webp';
 
 import styles from './Shop.module.css';
@@ -42,48 +29,72 @@ const TABS = [
 ] as const;
 type TabType = (typeof TABS)[number];
 
-const RIG_ORDER = ['float', 'feeder', 'spinning'];
-const HOOKS = [...SHOP_HOOKS].sort(
-  (a, b) =>
-    RIG_ORDER.indexOf(a.rigType ?? 'float') -
-      RIG_ORDER.indexOf(b.rigType ?? 'float') || a.price - b.price,
-);
-
-const GEAR_TABS: Partial<
-  Record<
-    TabType,
-    { type: 'rod' | 'reel' | 'line' | 'hook' | 'gadget'; items: GearItemType[] }
-  >
-> = {
-  rods: { type: 'rod', items: SHOP_RODS },
-  reels: { type: 'reel', items: SHOP_REELS },
-  lines: { type: 'line', items: SHOP_LINES },
-  hooks: { type: 'hook', items: HOOKS },
-  gadgets: { type: 'gadget', items: SHOP_GADGETS },
+const BAIT_TABS = {
+  bait: Object.values(BAITS),
+  groundbait: Object.values(GROUNDBAITS),
 };
+
+const GEAR_TABS = {
+  rods: 'rod',
+  reels: 'reel',
+  lines: 'line',
+  hooks: 'hook',
+  gadgets: 'gadget',
+} as const;
 
 export function Shop() {
   const goBack = useGoBack();
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<TabType>('bait');
-  const gear = GEAR_TABS[activeTab];
-
   const {
     money,
     baitCounts,
     groundbaitCounts,
-    qtys,
-    modal,
-    closeModal,
-    setQty,
-    getOwnedCount,
-    handleBuyBait,
-    handleBuyGroundbait,
-    handleBuyGear,
-    handleBuyGadget,
+    countOwned,
     isOwnedOnce,
     favoriteRigs,
+    getQty,
+    setQty,
+    modal,
+    closeModal,
+    buyBait,
+    buyGear,
   } = useShop();
+
+  const renderShelf = () => {
+    const title = t(`shop.tabs.${activeTab}`);
+
+    if (activeTab === 'bait' || activeTab === 'groundbait') {
+      return (
+        <ConsumableSection
+          title={title}
+          type={activeTab}
+          items={BAIT_TABS[activeTab]}
+          money={money}
+          ownedCounts={activeTab === 'bait' ? baitCounts : groundbaitCounts}
+          getQty={getQty}
+          onQtyChange={setQty}
+          onBuy={(id) => buyBait(activeTab, id, getQty(id))}
+        />
+      );
+    }
+
+    const type = GEAR_TABS[activeTab];
+    return (
+      <GearSection
+        key={activeTab}
+        title={title}
+        type={type}
+        money={money}
+        countOwned={countOwned}
+        isOwnedOnce={isOwnedOnce}
+        onBuy={(item) => buyGear(type, item)}
+        defaultFilter={
+          type === 'rod' || type === 'hook' ? favoriteRigs[type] : 'all'
+        }
+      />
+    );
+  };
 
   return (
     <>
@@ -104,61 +115,13 @@ export function Shop() {
             onChange={setActiveTab}
           >
             <CabinWall label={t('shop.title')} className={styles.cabinets}>
-              {activeTab === 'bait' && (
-                <ConsumableSection
-                  title={t('shop.tabs.bait')}
-                  items={BAIT_IDS.map((id) => BAITS[id])}
-                  namespace="baits"
-                  money={money}
-                  ownedCounts={baitCounts}
-                  qtys={qtys}
-                  onQtyChange={setQty}
-                  onBuy={handleBuyBait}
-                />
-              )}
-              {activeTab === 'groundbait' && (
-                <ConsumableSection
-                  title={t('shop.tabs.groundbait')}
-                  items={GROUNDBAIT_IDS.map((id) => GROUNDBAITS[id])}
-                  namespace="groundbaits"
-                  money={money}
-                  ownedCounts={groundbaitCounts}
-                  qtys={qtys}
-                  onQtyChange={setQty}
-                  onBuy={handleBuyGroundbait}
-                />
-              )}
-              {gear && (
-                <GearSection
-                  key={activeTab}
-                  title={t(`shop.tabs.${activeTab}`)}
-                  items={gear.items}
-                  type={gear.type}
-                  onBuy={(item) =>
-                    gear.type === 'gadget'
-                      ? handleBuyGadget(item as IGadgetConfig)
-                      : handleBuyGear(gear.type, item)
-                  }
-                  money={money}
-                  ownedCountFn={getOwnedCount}
-                  isOwnedOnce={isOwnedOnce}
-                  defaultFilter={
-                    gear.type === 'rod' || gear.type === 'hook'
-                      ? favoriteRigs[gear.type]
-                      : 'all'
-                  }
-                />
-              )}
+              {renderShelf()}
             </CabinWall>
           </CategoryTabs>
         </div>
       </ScreenContainer>
 
-      <ConfirmChoiceModal
-        {...modal}
-        coinIcon={coinIcon}
-        onCancel={closeModal}
-      />
+      <ConfirmChoiceModal {...modal} onCancel={closeModal} />
     </>
   );
 }

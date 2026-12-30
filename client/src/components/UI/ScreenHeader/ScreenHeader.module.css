@@ -61,10 +61,11 @@
 }
 
 .title_icon {
-  width: 28px;
-  height: 28px;
+  width: 40px;
+  height: 40px;
+  margin-block: -4px;
   object-fit: contain;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
 }
 
 .title {
@@ -91,8 +92,8 @@
   }
 
   .title_icon {
-    width: 24px;
-    height: 24px;
+    width: 34px;
+    height: 34px;
   }
 }
 
@@ -110,8 +111,8 @@
     font-size: 1rem;
   }
   .title_icon {
-    width: 20px;
-    height: 20px;
+    width: 28px;
+    height: 28px;
   }
 }
 .sticky {

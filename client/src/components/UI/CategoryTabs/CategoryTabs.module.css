@@ -154,6 +154,12 @@
   overflow: visible;
 }
 
+@media (pointer: coarse) {
+  .row .compact {
+    min-height: 32px;
+  }
+}
+
 @media (max-height: 480px) {
   .row {
     gap: 6px;

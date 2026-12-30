@@ -17,7 +17,7 @@ import { usePlayerQuery } from '@/queries/player.queries';
 import { navigateTo } from '@/store/slices/uiSlice';
 import { setCurrentLake } from '@/store/slices/gameSlice';
 
-import { LAKES } from '@/common/configs/game';
+import { getLakeById, LAKES } from '@/common/configs/game';
 import { TimeManager } from '@/game/managers/TimeManager';
 import { isLakeUnlocked } from '@/common/utils/lake.util';
 
@@ -51,9 +51,8 @@ export function LakeSelect() {
   const isLocked = (lake: (typeof LAKES)[number]) =>
     !!player && !isLakeUnlocked(player, lake);
 
-  const lake =
-    LAKES.find(({ id }) => id === (chosen?.id ?? lastLakeId)) ?? LAKES[0];
-  const previousLake = LAKES.find(({ id }) => id === chosen?.previousId);
+  const lake = getLakeById(chosen?.id ?? lastLakeId) ?? LAKES[0];
+  const previousLake = getLakeById(chosen?.previousId);
 
   useEffect(() => preloadNeighbours(lake), [lake]);
 

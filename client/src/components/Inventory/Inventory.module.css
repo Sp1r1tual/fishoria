@@ -47,27 +47,17 @@
 }
 
 .stat dd {
+  display: flex;
+  align-items: center;
+  height: 1.5em;
   color: #fff;
   font-size: 1.2rem;
   font-weight: 900;
 }
 
-.money {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  color: var(--clr-accent);
-}
-
+.money,
 .stat .money {
   color: var(--clr-accent);
-}
-
-.money img {
-  width: 1.15em;
-  height: 1.15em;
-  object-fit: contain;
 }
 
 .pond {
@@ -234,6 +224,7 @@
   }
 
   .stats {
+    grid-template-columns: 2fr 3fr 4fr 4fr;
     padding: 3px 0;
   }
 
@@ -272,8 +263,9 @@
   }
 
   .worth {
-    gap: 0 8px;
-    font-size: 0.86rem;
+    --coin: 1.1em;
+    gap: 0 5px;
+    font-size: 0.85rem;
   }
 
   .story {
@@ -292,7 +284,6 @@
   }
 
   .worth {
-    gap: 0 6px;
     font-size: 0.8rem;
   }
 
@@ -308,7 +299,20 @@
 
   .window .catches {
     gap: 12px 10px;
-    padding: 10px 6px 8px;
+    padding: 4px 6px;
+  }
+
+  .window .fish {
+    height: 54px;
+  }
+
+  .window .tag {
+    margin-top: 10px;
+  }
+
+  .window .worth {
+    gap: 0 8px;
+    font-size: 0.86rem;
   }
 
   .inner {

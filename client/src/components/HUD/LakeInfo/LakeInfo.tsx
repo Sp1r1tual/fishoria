@@ -18,6 +18,7 @@ import type { LakeScene } from '@/game/engine/scenes/LakeScene';
 import { TimeManager } from '@/game/managers/TimeManager';
 
 import { GROUNDBAITS, GROUNDBAIT_DURATION_HOURS } from '@/common/configs/game';
+import { countBaits } from '@/common/utils/bait.util';
 
 import styles from './LakeInfo.module.css';
 
@@ -40,9 +41,7 @@ export function LakeInfo({ sceneRef }: ILakeInfoProps) {
   const consumeMutation = useConsumeMutation();
 
   const portionsLeft =
-    player?.consumables.find(
-      (c) => c.itemType === 'groundbait' && c.itemId === activeGroundbait,
-    )?.quantity ?? 0;
+    countBaits(player?.consumables).groundbaitCounts[activeGroundbait] ?? 0;
 
   const handleActivateGroundbait = () => {
     if (thrownHere || !currentLakeId || portionsLeft <= 0) return;
