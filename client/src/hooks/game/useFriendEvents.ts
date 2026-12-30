@@ -112,13 +112,26 @@ export function useFriendEvents() {
         (old) => ({ ...old, [friendId]: 0 }),
       );
 
+    const onSeen = ({ friendId, ids }: { friendId: string; ids: string[] }) => {
+      const queryKey = FRIENDS_KEYS.messages(friendId);
+      const readAt = new Date().toISOString();
+      queryClient.setQueryData<IDirectMessage[]>(queryKey, (old) =>
+        old?.map((message) =>
+          ids.includes(message.id) ? { ...message, readAt } : message,
+        ),
+      );
+      if (queryClient.isFetching({ queryKey })) refresh(queryKey);
+    };
+
     socket.on('friends:changed', onChanged);
     socket.on('dm:message', onMessage);
     socket.on('dm:read', onRead);
+    socket.on('dm:seen', onSeen);
     return () => {
       socket.off('friends:changed', onChanged);
       socket.off('dm:message', onMessage);
       socket.off('dm:read', onRead);
+      socket.off('dm:seen', onSeen);
     };
   }, [isConnected, userId, queryClient, dispatch]);
 }

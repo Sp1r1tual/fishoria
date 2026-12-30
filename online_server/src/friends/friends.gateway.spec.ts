@@ -10,12 +10,16 @@ describe('FriendsGateway', () => {
       createMessage: jest.fn((senderId: string, _: string, text: string) =>
         Promise.resolve({ id: 'm1', senderId, text }),
       ),
+      markRead: jest.fn().mockResolvedValue(['m1']),
     };
     const gateway = new FriendsGateway(service as unknown as Deps[0]);
     const emit = jest.fn();
     const to = jest.fn((_rooms: string | string[]) => ({ emit }));
     gateway.server = { to } as unknown as FriendsGateway['server'];
-    const client = { user: { sub: 'u1' } } as unknown as SendArgs[0];
+    const client = {
+      user: { sub: 'u1' },
+      to: () => ({ emit: jest.fn() }),
+    } as unknown as SendArgs[0];
     const send = () =>
       gateway.handleSend(client, { friendId: 'u2', text: 'hi' });
     return { service, gateway, client, send, to, emit };
@@ -39,6 +43,20 @@ describe('FriendsGateway', () => {
     await expect(send()).resolves.toEqual({ ok: false });
     expect(service.createMessage).not.toHaveBeenCalled();
     expect(emit).not.toHaveBeenCalled();
+  });
+
+  it('tells the writer which messages are read, once', async () => {
+    const { service, gateway, client, to, emit } = setUp();
+    await gateway.handleRead(client, { friendId: 'u2' });
+    expect(to.mock.calls).toEqual([['user:u2']]);
+    expect(emit).toHaveBeenCalledWith('dm:seen', {
+      friendId: 'u1',
+      ids: ['m1'],
+    });
+
+    service.markRead.mockResolvedValue([]);
+    await gateway.handleRead(client, { friendId: 'u2' });
+    expect(emit).toHaveBeenCalledTimes(1);
   });
 
   it('tells every player about a change, but not many times', () => {

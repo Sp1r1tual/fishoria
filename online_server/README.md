@@ -90,6 +90,7 @@ Between friends, in the same namespace:
 | `dm:send`             | In   | `{ friendId, text }` | Send a message, up to 300 symbols. Answers with `{ ok }`   |
 | `dm:unread`           | In   | –                    | Answers with the numbers of unread messages by friends     |
 | `dm:read`             | Both | `{ friendId }`       | The messages of a friend are read; also told to other tabs |
+| `dm:seen`             | Out  | `{ friendId, ids }`  | The friend has read these messages of the player           |
 | `dm:message`          | Out  | `DirectMessage`      | A new message, to both friends                             |
 | `friends:notify`      | In   | `{ friendId }`       | The API has changed something between the two players      |
 | `friends:changed`     | Out  | –                    | Ask the API for the lists of friends again                 |

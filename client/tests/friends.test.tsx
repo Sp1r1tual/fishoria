@@ -313,6 +313,45 @@ describe('messages of friends', () => {
     expect(find('button').textContent).toBe(`${texts.title}1`);
   });
 
+  it('shows which of the own messages the friend has read', async () => {
+    await start();
+    vi.spyOn(FriendsService, 'getMessages').mockResolvedValue([
+      message('m1', 'Anna', 'Hello'),
+      message('m2', 'me', 'Hi'),
+      message('m3', 'me', 'Are you here?'),
+    ]);
+    act(() => {
+      store.dispatch(openConversation({ id: 'Anna', username: 'Anna' }));
+    });
+    await settle();
+    const marks = () =>
+      [...document.querySelectorAll('[role="log"] [role="img"]')].map((mark) =>
+        mark.getAttribute('aria-label'),
+      );
+    expect(marks()).toEqual([texts.delivered, texts.delivered]);
+    tell('dm:seen', { friendId: 'Anna', ids: ['m2'] });
+    await settle();
+    expect(marks()).toEqual([texts.read, texts.delivered]);
+  });
+
+  it('does not read a message while the page is hidden', async () => {
+    const markRead = vi
+      .spyOn(FriendsService, 'markRead')
+      .mockImplementation(() => {});
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    await start();
+    act(() => {
+      store.dispatch(openConversation({ id: 'Anna', username: 'Anna' }));
+    });
+    tell('dm:message', message('m2', 'Anna', 'Are you here?'));
+    await settle();
+    expect(markRead).not.toHaveBeenCalled();
+
+    hidden.mockReturnValue(false);
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(markRead).toHaveBeenCalledWith('Anna');
+  });
+
   it('closes the messages when the friendship is over', async () => {
     await start();
     act(() => {

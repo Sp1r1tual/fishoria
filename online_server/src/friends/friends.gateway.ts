@@ -115,8 +115,13 @@ export class FriendsGateway implements OnGatewayConnection {
     @MessageBody() { friendId }: FriendDto,
   ) {
     const userId = client.user.sub;
-    await this.friendsService.markRead(userId, friendId);
+    const ids = await this.friendsService.markRead(userId, friendId);
     // The other tabs of the same player have it read too.
     client.to(getRoom(userId)).emit('dm:read', { friendId });
+    if (ids.length > 0) {
+      this.server
+        .to(getRoom(friendId))
+        .emit('dm:seen', { friendId: userId, ids });
+    }
   }
 }

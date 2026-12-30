@@ -10,6 +10,7 @@ const MESSAGE_SELECT = {
   senderId: true,
   text: true,
   createdAt: true,
+  readAt: true,
 } as const;
 
 /** The row of two players is the same from both sides. */
@@ -75,15 +76,18 @@ export class FriendsService {
     return message;
   }
 
-  async markRead(userId: string, friendId: string): Promise<void> {
-    await this.prisma.directMessage.updateMany({
+  /** The ids of the messages that have not been read before. */
+  async markRead(userId: string, friendId: string): Promise<string[]> {
+    const messages = await this.prisma.directMessage.updateManyAndReturn({
       where: {
         ...getPair(userId, friendId),
         senderId: friendId,
         readAt: null,
       },
       data: { readAt: new Date() },
+      select: { id: true },
     });
+    return messages.map(({ id }) => id);
   }
 
   /** How many messages wait for the player, by friends. */

@@ -90,12 +90,29 @@
   border-radius: 14px 14px 4px;
 }
 
-.text time {
+.meta {
+  display: flex;
   float: right;
+  align-items: center;
+  gap: 4px;
   margin: 5px 0 0 10px;
   color: rgba(255, 255, 255, 0.7);
   font-size: max(0.7rem, 11px);
   font-variant-numeric: tabular-nums;
+}
+
+.mark {
+  width: 18px;
+  height: 12px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.read {
+  color: #9fe0ff;
 }
 
 .input {

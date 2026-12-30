@@ -28,6 +28,7 @@ export interface IDirectMessage {
   senderId: string;
   text: string;
   createdAt: string;
+  readAt?: string | null;
 }
 
 export interface IIncomingDirectMessage extends IDirectMessage {

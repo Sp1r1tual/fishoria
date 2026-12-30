@@ -614,6 +614,8 @@
     "blockShort": "Block",
     "blockQuestion": "Block {{name}}? You will stop being friends, your messages will be deleted, and you won't see theirs in the lake chat.",
     "unblocked": "{{name}} is unblocked",
+    "read": "Read",
+    "delivered": "Sent",
     "noMessages": "It's quiet here. Write something!",
     "messagesError": "Failed to load messages",
     "emptyShort": "No friends yet. Tap a name in the chat to add a player.",

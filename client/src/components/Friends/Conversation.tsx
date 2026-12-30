@@ -9,8 +9,10 @@ import { Modal } from '../UI/modals/Modal/Modal';
 import { Spinner } from '../UI/Spinner/Spinner';
 import { FriendNetworkNote } from './FriendNetworkNote';
 import { FriendPlace } from './FriendPlace';
+import { ReadMark } from './ReadMark';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/core/useAppStore';
+import { usePageVisible } from '@/hooks/core/usePageVisible';
 import {
   FRIENDS_KEYS,
   useFriendsQuery,
@@ -39,6 +41,8 @@ export function Conversation({ friend }: { friend: ConversationType }) {
   const { data: messages, isError } = useMessagesQuery(friend.id);
   const unread = useUnreadMessages()[friend.id] ?? 0;
 
+  const isVisible = usePageVisible();
+
   const close = () => dispatch(closeConversation());
 
   // The other one may end the friendship while the messages are open.
@@ -48,13 +52,13 @@ export function Conversation({ friend }: { friend: ConversationType }) {
   }, [isOver, dispatch]);
 
   useEffect(() => {
-    if (!isConnected || unread === 0) return;
+    if (!isConnected || !isVisible || unread === 0) return;
     FriendsService.markRead(friend.id);
     queryClient.setQueryData<Record<string, number>>(
       FRIENDS_KEYS.unread,
       (old) => ({ ...old, [friend.id]: 0 }),
     );
-  }, [isConnected, unread, friend.id, queryClient]);
+  }, [isConnected, isVisible, unread, friend.id, queryClient]);
 
   const lastId = messages?.at(-1)?.id;
   useEffect(() => {
@@ -83,17 +87,21 @@ export function Conversation({ friend }: { friend: ConversationType }) {
     }
     return (
       <ol ref={listRef} className={styles.list} role="log">
-        {messages.map(({ id, senderId, text, createdAt }, index) => {
+        {messages.map(({ id, senderId, text, createdAt, readAt }, index) => {
+          const isMine = senderId !== friend.id;
           const day = formatDate(createdAt);
           const isNewDay = day !== formatDate(messages[index - 1]?.createdAt);
           return (
-            <li key={id} className={senderId === friend.id ? '' : styles.mine}>
+            <li key={id} className={isMine ? styles.mine : ''}>
               {isNewDay && <p className={styles.day}>{day}</p>}
               <p className={styles.text}>
                 {text}
-                <time dateTime={createdAt}>
-                  {formatDate(createdAt, 'time')}
-                </time>
+                <span className={styles.meta}>
+                  <time dateTime={createdAt}>
+                    {formatDate(createdAt, 'time')}
+                  </time>
+                  {isMine && <ReadMark isRead={!!readAt} />}
+                </span>
               </p>
             </li>
           );
