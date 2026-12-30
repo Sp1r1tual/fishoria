@@ -2,7 +2,9 @@
 
 The API of the game: accounts, players, catches, the shop, quests, friends, letters. NestJS 11, Prisma 7, PostgreSQL.
 
-![Admin Dashboard](https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/sign/Game/marketing/admin_dashboard.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zYWEzNmIwMC1mZDM5LTRjNzYtOGY4NC1jOTk0NWE1OGJjYjYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJHYW1lL21hcmtldGluZy9hZG1pbl9kYXNoYm9hcmQucG5nIiwiaWF0IjoxNzc3MDY4NjQ4LCJleHAiOjQ4OTkxMzI2NDh9.gaquxpyxEoCTHpWaFACzdsihhNMzYA3c2B8MJY9PzCc)
+![The moderators' panel](https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/public/Game/marketing/admin_dashboard.png)
+
+_The players and the numbers in the picture are made up._
 
 ## What It Does
 

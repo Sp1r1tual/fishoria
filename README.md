@@ -3,7 +3,7 @@
 A fishing game for the browser, on a computer or a phone: lakes drawn with WebGL, fish with habits of their own, and a fight that the tackle may not survive. In Ukrainian and English.
 
 <p align="center">
-  <img src="https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/sign/Game/marketing/fishoria_collage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zYWEzNmIwMC1mZDM5LTRjNzYtOGY4NC1jOTk0NWE1OGJjYjYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJHYW1lL21hcmtldGluZy9maXNob3JpYV9jb2xsYWdlLnBuZyIsImlhdCI6MTc3NzQ1Mzc4NSwiZXhwIjo0ODk5NTE3Nzg1fQ.CuE7diecGr4zCkOVmHzMv3Qd7z9QBcgG2Uola_5ptxU" alt="Fishoria" />
+  <img src="https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/public/Game/marketing/fishoria_collage.png" alt="Fishoria" />
 </p>
 
 ## The Game
