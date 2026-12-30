@@ -12,7 +12,9 @@ The Player module is responsible for managing the player's profile, progress (XP
 - **Mapping & localization**: Smart transformation of database data (translations, quest conditions) based on the user's language.
 - **Profile updates**: Avatar and nickname changes with validation.
 - **Language switching**: Dedicated endpoint for changing the user's display language.
-- **Profile reset**: Full profile deletion and recreation for testing/debugging.
+- **Daily rewards**: A gift for the first visit of a day, better with every day in a row, up to the seventh.
+- **Public profile**: Other players see only the name, avatar, role, level and achievements.
+- **Profile reset**: The player starts from the beginning.
 - **Moderator tools**: Money injection endpoint restricted to `MODERATOR` role.
 
 ## 🛠 Technical Details
@@ -23,18 +25,18 @@ The level calculation logic is encapsulated in `player-experience.util.ts`:
 
 ```typescript
 // XP required for next level:
-const xpNeeded = Math.floor(100 * Math.pow(level, 1.5));
+const xpNeeded = Math.floor(100 * Math.pow(level, 1.7));
 ```
 
-Examples: Level 1 → 100 XP, Level 5 → 1118 XP, Level 10 → 3162 XP.
+Examples: Level 1 → 100 XP, Level 5 → 1542 XP, Level 10 → 5011 XP. `xp` is counted from the start of the level.
 
-When experience is added (via `addXp`), the system loops: if XP exceeds the threshold, the level is incremented and the remaining XP carries over. This supports **multi-level jumps** – if a single catch or quest reward earns enough XP for multiple levels, all are applied.
+When experience is added (`gainXp`), the system loops: if XP exceeds the threshold, the level is incremented and the remaining XP carries over. This supports **multi-level jumps** – if a single catch or quest reward earns enough XP for multiple levels, all are applied.
 
 ### 2. Profile Creation & Starter Kit
 
 On first `getProfile` call, if no profile exists:
 
-1. A new `PlayerProfile` is created with starting values from `starter-kit.ts` (100 gold, Level 1, 0 XP).
+1. A new `PlayerProfile` is created with starting values from `starter-kit.ts` (1000 coins, Level 1, 0 XP).
 2. All starter gear and consumables are attached.
 3. The first rod, reel, line, and hook are automatically equipped.
 4. **Race condition handling**: If a `P2002` (unique constraint) error occurs during creation (concurrent requests), the existing profile is fetched instead.
@@ -56,41 +58,49 @@ Every time `getProfile` is called, the server:
 2. Compares against the number of quests the player has.
 3. If new quests have appeared that the player doesn't have yet, they are assigned automatically via `createMany` with `skipDuplicates: true`.
 
-### 5. Query Optimization (`FULL_PROFILE_INCLUDE`)
+### 5. Daily Rewards
+
+`getProfile` gives the reward when the last visit was on another day, under the lock of the profile, so two requests at once do not give it twice. `consecutiveDays` goes from 1 to 7 and starts again; a missed day starts it from 1. The rewards are in `daily-rewards.config.ts`, and the answer has `dailyReward` once, with that very visit.
+
+### 6. Avatars
+
+`POST /player/avatar` takes a picture up to 5 MB (PNG, JPEG, WebP, GIF), puts it into Supabase Storage and returns `{ publicUrl }`. The avatar changes only with `POST /player/update`, which accepts a built-in picture, the player's own upload or what is already set: other players load this address, so it must not lead anywhere else.
+
+### 7. Query Optimization (`FULL_PROFILE_INCLUDE`)
 
 A single constant `FULL_PROFILE_INCLUDE` is used to fetch all profile data in one query:
 
-- `gearItems`, `consumables`, `fishCatches`, `lakeStats`
+- `gearItems`, `consumables`, `fishCatches` (without the released), `lakeStats`
 - `playerQuests` (with `quest` → `translations`)
 - `playerAchievements` (with `achievement` → `translations`)
-- `user` (selected fields: `id`, `email`, `username`, `avatar`, `role`, `isActivated`, `language`)
+- `user` (selected fields: `id`, `email`, `username`, `avatar`, `role`, `isActivated`, `language`, `createdAt`)
 
-### 6. Profile Response Enrichment
+### 8. Profile Response Enrichment
 
 The `GET /player/profile` endpoint appends `expiresIn` (JWT access token TTL in milliseconds) to the response, enabling the frontend to schedule token refresh.
 
 ## 📡 Endpoints
 
-| Method | Path                | Description                                       | Access    |
-| :----- | :------------------ | :------------------------------------------------ | :-------- |
-| `GET`  | `/player/profile`   | Retrieve the full player profile (with expiresIn) | User      |
-| `GET`  | `/player/profile/:userId` | Retrieve another user's profile               | User      |
-| `POST` | `/player/update`    | Update profile data (username, avatar)            | User      |
-| `POST` | `/player/language`  | Change the user's display language                | User      |
-| `POST` | `/player/reset`     | Delete and recreate the player profile            | User      |
-| `POST` | `/player/add-money` | Add currency to a player's balance                | Moderator |
-| `POST` | `/player/avatar`    | Upload avatar image (multipart/form-data)         | User      |
+| Method | Path                      | Description                                       | Access    |
+| :----- | :------------------------ | :------------------------------------------------ | :-------- |
+| `GET`  | `/player/profile`         | Retrieve the full player profile (with expiresIn) | User      |
+| `GET`  | `/player/profile/:userId` | What others may see of a player                   | User      |
+| `POST` | `/player/update`          | Update profile data (username, avatar)            | User      |
+| `POST` | `/player/language`        | Change the user's display language                | User      |
+| `POST` | `/player/reset`           | Delete and recreate the player profile            | User      |
+| `POST` | `/player/add-money`       | Add currency to a player's balance                | Moderator |
+| `POST` | `/player/avatar`          | Upload avatar image (multipart/form-data)         | User      |
 
-All endpoints return the updated profile or operation result.
+`add-money` returns the public profile when the coins go to another player, `language` returns `{ success, language }`, the rest the whole profile.
 
 ### Query Parameters
 
-- `GET /player/profile?lang=uk|en` (optional) – forces localization for quests/achievements mapping. If omitted, the server uses the language from the JWT (when applicable).
+- `GET /player/profile?lang=uk|en` (optional) – forces localization for quests/achievements mapping. If omitted, the server uses the language of the account.
 
 ## 📦 Schemas & DTOs
 
 - **PlayerProfileResponseDto** (Zod): Describes the full profile structure – includes gear items, consumables, fish catches, lake stats, player quests (with localized conditions), player achievements (with localized text), and user info.
-- **UpdateProfileDto**: `username?` (string, 3-20 chars), `avatar?` (string URL).
+- **UpdateProfileDto**: `username?` (string, 3-20 chars), `avatar?` (a built-in name or an address, see above).
 - **UpdateLanguageDto**: `language` (enum: `en` | `uk`).
 - **AddMoneyDto**: `targetUserId?` (UUID, optional – defaults to the moderator's own account), `amount` (integer, 1–1,000,000).
 

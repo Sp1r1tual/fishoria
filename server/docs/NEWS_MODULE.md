@@ -5,9 +5,11 @@ The News module is designed for managing game announcements, news, and updates.
 ## 🚀 Key Features
 
 - **Multilingual support**: Each news item can have translations in multiple languages (`uk`, `en`). The system automatically returns the correct version based on the requested language.
-- **Publication status**: Draft support via the `isPublished` field. Players only see published news.
+- **Publication status**: Players see only news with `isPublished`. News is published at once; to hide one, change the field in the database.
 - **Media**: Image support for each news item via `imageUrl`.
-- **Automatic flattening**: The server flattens the translation structure before sending it to the client.
+- **Cache**: The list is kept in Redis for 10 minutes for each language (`cache:news:<lang>`) and dropped when news is created.
+- **Pages**: With `page` and `limit` the answer is `{ data, hasMore }`, without them the whole list.
+- **Newsletter**: Subscribers get fresh news by email, see [SCHEDULED_TASKS.md](SCHEDULED_TASKS.md).
 - **Language query parameter**: Language can be specified via `?lang=` query parameter.
 - **Role-based creation**: Only users with the `MODERATOR` role can create news.
 
@@ -38,14 +40,13 @@ When creating a news item via `POST /news`, the system accepts objects with tran
 {
   "title": { "uk": "Заголовок", "en": "Title" },
   "content": { "uk": "Текст", "en": "Text" },
-  "imageUrl": "https://...",
-  "isPublished": true
+  "imageUrl": "https://..."
 }
 ```
 
 This allows creating a news item for all language versions of the site in a single request. The system iterates over all keys in the `title` object to determine the available languages and creates a `NewsTranslation` record for each.
 
-> Note: `isPublished` is optional. If omitted, the stored value depends on the database default.
+> At least the languages `uk` and `en` are known; any other key is refused.
 
 ### 4. Ordering
 
@@ -61,7 +62,8 @@ Published news is returned sorted by `createdAt` in descending order (newest fir
 
 ### Query Parameters
 
-- `lang` (optional, string) – Language code for translations (e.g., `uk`, `en`). Defaults to `en`.
+- `lang` (optional) – `uk` or `en`. Anything else counts as `en`.
+- `page`, `limit` (optional, list only) – numbers from 1.
 
 ## 📦 Schemas
 
@@ -69,4 +71,4 @@ Published news is returned sorted by `createdAt` in descending order (newest fir
 
 ## 💡 Developer Tip
 
-When creating news through the admin panel, always provide both languages (`uk`, `en`) to ensure the best experience for all players. The news creation requires the `MODERATOR` role – use `@Roles('MODERATOR')` decorator with `RolesGuard`.
+The moderators' panel has no form for news: send `POST /news`, for example from `/docs`. Always provide both languages (`uk`, `en`) to ensure the best experience for all players. The news creation requires the `MODERATOR` role – use `@Roles('MODERATOR')` decorator with `RolesGuard`.

@@ -37,24 +37,13 @@ What is still up to the client: which fish it was and how the fight ended.
 Experience formula:
 
 ```typescript
-const xpGain = Math.ceil(weight * 25 * FISH_SPECIES_MULTIPLIERS[speciesId]);
+const xpGain = Math.max(
+  10,
+  Math.ceil(weight * 25 * FISH_SPECIES_MULTIPLIERS[speciesId]),
+);
 ```
 
-Species-specific multipliers are defined in `prices.config.ts`:
-
-| Species      | Multiplier |
-| :----------- | :--------- |
-| `perch`      | 1.5        |
-| `pike`       | 1.6        |
-| `carp`       | 1.5        |
-| `crucian`    | 1.4        |
-| `roach`      | 1.5        |
-| `zander`     | 1.8        |
-| `ruffe`      | 3          |
-| `catfish`    | 1.5        |
-| `grass_carp` | 1.3        |
-
-Unknown species default to `1.0`.
+Trash gives 10 XP. The multipliers of the species are in `FISH_SPECIES_MULTIPLIERS` (`prices.config.ts`), from 0.9 for the silver carp to 20 for the red mullet: small and rare fish have the highest ones. The price in the shop uses them too.
 
 ### 3. Lake Statistics (Lake Diary)
 
@@ -69,9 +58,9 @@ Every catch updates the global location statistics for the player's profile:
 
 A fish is considered a trophy if:
 
-- `weight >= maxWeight * 0.75` (where `maxWeight` is the maximum possible weight for that species).
+- `weight >= maxWeight * TROPHY_WEIGHT_RATIO`: 0.35 of the greatest weight of the species, the same as the bronze medal of the client.
 
-Trophy catches trigger the `sportsman_fisher` achievement check.
+Trophy catches award `sportsman_fisher`, and those heavier than the tackle holds `on_the_edge`.
 
 ### 5. Catch Transaction Lifecycle
 
@@ -81,8 +70,8 @@ Trophy catches trigger the `sportsman_fisher` achievement check.
 4. **Bait consumption**: Non-lure bait is decremented by 1 from consumables.
 5. **XP award**: Experience is added with automatic level-up checking.
 6. **Gear wear**: Rod and reel durability is reduced. At 0%, they are marked `isBroken` and auto-unequipped.
-7. **Lake stats update**: Create or update `LakeStatistic` record with new data.
-8. **Achievement check**: Trophy catches trigger `sportsman_fisher` check.
+7. **Lake stats update**: Create or update `LakeStatistic` record with new data. Trash is not counted.
+8. **Achievements**: See the trophy logic above.
 
 ### 6. Break & Snap Mechanics (`breakGear`)
 
@@ -104,9 +93,9 @@ The break system handles five types of gear failure:
 
 Three fishing methods are supported:
 
-- `FLOAT` – Classic float fishing.
-- `SPINNING` – Spinning rod fishing (uses lures).
-- `FEEDER` – Feeder fishing method.
+- `float` – Classic float fishing.
+- `spinning` – Spinning rod fishing (uses lures).
+- `feeder` – Feeder fishing method.
 
 ## 📡 Endpoints
 
@@ -116,7 +105,7 @@ Three fishing methods are supported:
 | `POST` | `/game/catch` | Register a successful fish catch                                     | User   |
 | `POST` | `/game/break` | Register a gear break (when the fish got away)                       | User   |
 
-Both endpoints return the updated full player profile.
+`catch` and `break` return the updated full player profile.
 
 ## 🛡 Security & Validation
 
@@ -125,11 +114,9 @@ Both endpoints return the updated full player profile.
 
 ## 📦 Schemas
 
-- **CatchDto**: `speciesId`, `speciesName`, `weight`, `length`, `lakeId`, `lakeName`, `baitUsed`, `method` (FLOAT/SPINNING/FEEDER), `rodDamage?`, `reelDamage?`, `isReleased?`. Sent but ignored: `maxWeight?`, `sizeRank?`, `tackleStrengthExceeded?`.
+- **CatchDto**: `speciesId`, `speciesName`, `weight`, `length`, `lakeId`, `lakeName`, `baitUsed`, `method` (float/spinning/feeder), `rodDamage?`, `reelDamage?`, `isReleased?`. Sent but ignored: `maxWeight?`, `sizeRank?`, `tackleStrengthExceeded?`.
 - **BreakDto**: `type` (rod/reel/line/hook/bait), `baitId?`, `lostMeters?`, `rodDamage?`, `reelDamage?`.
 
 ## 💡 Developer Tip
 
 The client is responsible for calculating wear values (`rodDamage`, `reelDamage`) based on the in-game situation, but the server always verifies that the data is realistic. Gear breakage automatically clears the corresponding `equipped*Uid` fields in the player's profile.
-
-Both endpoints return a fully mapped player profile (with localized quests and achievements) to keep the client in sync.

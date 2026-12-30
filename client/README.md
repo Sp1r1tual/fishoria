@@ -1,148 +1,99 @@
 # Fishoria – Client
 
-**The frontend application for the interactive web-based fishing simulator.** Built with React 19 and PixiJS 8 for a smooth and engaging fishing experience directly in your browser.
-
----
-
-## About the Client
-
-This repository contains the client-side code for Fishoria. It combines a custom WebGL game engine (built on PixiJS) with a modern React UI to deliver high-fidelity fishing gameplay. The architecture separates the game engine (rendering, physics, fish behavior) from the application layer (state, routing, API), enabling both to evolve independently.
-
----
-
-## Features
-
-- **Dynamic Game World** – real-time WebGL rendering of lakes, weather effects, and underwater ecosystems via PixiJS 8
-- **Realistic Fishing Mechanics** – interactive bite detection, line tension physics, reeling simulation, snag mechanics, and catch results
-- **Advanced Fish AI** – steering behaviors, depth preferences, bait attraction, and species-specific activity patterns
-- **Dynamic Weather** – rain, clouds, wind, and day/night cycles that affect gameplay and audio atmosphere
-- **Full Economy UI** – shop, inventory, equipment, and keepnet management with real-time updates
-- **Player Dashboard** – statistics, achievements, quest progress, and lake diary
-- **Profile Customization** – personalized player profiles with custom avatar uploads (Supabase storage) and local persistence for quick switching
-- **Immersive Audio** – Web Audio API with ambient tracks, SFX, and volume control (iOS-compatible via GainNodes)
-- **Premium UI/UX** – responsive design with smooth CSS transitions, skeleton loading, and scroll-reveal animations
-- **Multi-language Support** – full localization (Ukrainian / English) via i18next with dynamic language switching
-- **Touch-Friendly** – universal Pointer Events for seamless gameplay on tablets and mobile devices
-- **Real-time Multiplayer & Chat** – live global chat and catch notifications powered by Socket.io
-- **Debug Terminal** – in-game command shell for testing and moderation
-
----
+The game and its website: a scene on PixiJS 8 inside a React 19 application.
 
 ## Tech Stack
 
-| Category          | Technology                                                                         |
-| :---------------- | :--------------------------------------------------------------------------------- |
-| **UI Framework**  | [React 19](https://react.dev/) with React Compiler (auto-memoization)              |
-| **Bundler**       | [Vite 8](https://vite.dev/) with Rolldown                                          |
-| **Rendering**     | [PixiJS 8](https://pixijs.com/) – WebGL 2D graphics engine                         |
-| **State**         | [Redux Toolkit](https://redux-toolkit.js.org/) – global game state                 |
-| **Data Fetching** | [TanStack Query v5](https://tanstack.com/query) – server state, caching, mutations |
-| **Routing**       | [React Router 7](https://reactrouter.com/)                                         |
-| **i18n**          | [i18next](https://www.i18next.com/)                                                |
-| **Forms**         | [React Hook Form](https://react-hook-form.com/)                                    |
-| **Content**       | [React Markdown](https://github.com/remarkjs/react-markdown) – rich text rendering |
-| **Real-time**     | [Socket.io Client](https://socket.io/) – WebSocket communication                   |
-| **Language**      | TypeScript 5                                                                       |
+| Category        | Technology                                                      |
+| :-------------- | :-------------------------------------------------------------- |
+| **UI**          | [React 19](https://react.dev/) with React Compiler, CSS Modules |
+| **Bundler**     | [Vite 8](https://vite.dev/) with Rolldown                       |
+| **Rendering**   | [PixiJS 8](https://pixijs.com/) and shaders of our own          |
+| **State**       | [Redux Toolkit](https://redux-toolkit.js.org/)                  |
+| **Server data** | [TanStack Query 5](https://tanstack.com/query), axios           |
+| **Routing**     | [React Router 7](https://reactrouter.com/)                      |
+| **Real-time**   | [Socket.IO client](https://socket.io/)                          |
+| **Texts**       | [i18next](https://www.i18next.com/): `public/locales/{uk,en}`   |
+| **Forms, news** | [React Hook Form](https://react-hook-form.com/), react-markdown |
+| **Tests**       | [Vitest](https://vitest.dev/) with happy-dom                    |
 
----
+## Structure
 
-## State Management
+```
+src/
+├── game/           # The game without React
+│   ├── domain/     # Rules: fish, bites, tension, the fight, wear
+│   ├── engine/     # The scene: rendering, effects, tackle, input
+│   └── managers/   # The time and the weather
+├── components/     # Pages and their parts; the shared ones are in UI/
+├── hooks/          # audio, core, game, ui
+├── queries/        # TanStack Query: reading and changing data
+├── services/       # Requests to the API, sockets
+├── store/          # Redux slices
+├── common/         # Configs of fish, lakes and gear, types, utils
+├── router/, layouts/, http/, providers/
+└── assets/         # Pictures and music
+```
 
-### Redux Slices (Global UI State)
+- `game/domain` knows nothing of the screen, so the tests can play whole fights.
+- The scene tells the rest of the game what has happened through callbacks (`hooks/game/scene-callbacks.ts`), and what changes every frame through `GameEvents`, past React.
+- The configs in `common/configs/game` repeat the prices and the limits of the server. `tests/server-parity.test.ts` fails when they differ.
 
-| Slice           | Responsibilities                                         |
-| :-------------- | :------------------------------------------------------- |
-| `authSlice`     | Authentication state, tokens, login status               |
-| `gameSlice`     | Active lake, fishing state, cast position, current catch |
-| `settingsSlice` | Audio volume, language preference, UI preferences        |
-| `uiSlice`       | Modal visibility, active panel, navigation state         |
-| `newsSlice`     | Cached news items, read status                           |
+## State
 
-### TanStack Query (Server State)
+| Slice           | What it keeps                                                     |
+| :-------------- | :---------------------------------------------------------------- |
+| `authSlice`     | Whether the player has signed in, and who it is                   |
+| `gameSlice`     | The lake, the phase of fishing, the catch or the loss             |
+| `onlineSlice`   | The connection, the chat of the lake, how many are at every lake  |
+| `settingsSlice` | Sound, language, online mode, notifications, own time and weather |
+| `uiSlice`       | The screen, toasts, the open profile and conversation             |
+| `newsSlice`     | Which news has been read                                          |
 
-All server interactions go through `queries/` hooks which handle:
+All that belongs to the player comes from the API through `queries/`. Buying, selling, equipping and the like show their result at once and correct it by the answer.
 
-- **Optimistic updates** – inventory and catch results update the UI instantly before the server confirms
-- **Automatic retry** – failed requests are retried with exponential backoff
-- **Cache invalidation** – mutations automatically refetch affected queries
-- **Loading states** – skeleton loaders powered by `react-loading-skeleton`
+## Playing Online
 
----
+With the online mode on, the client connects to the `/chat` and `/game` namespaces of the [online server](../online_server/README.md): the chat and the catches at the lake, friends and messages, the time and weather common to all. With it off, or when there is no connection, the game goes on: only the common things are missing.
 
-## Real-time Architecture
-
-The client communicates with the **Online Server** via WebSockets (Socket.io) to provide a shared experience.
-
-### Socket Instances
-
-- **Status Socket** – tracked globally via `useServerStatus` hook to detect server availability and wake up the instance (e.g., on Render).
-- **Chat Socket** – established only when the player enters a lake. Handles messages and "catch events" (notifying others when you land a fish).
-
-### Connection States
-
-The UI reacts to the `online.connectionStatus` state:
-
-- `online` – all real-time features enabled.
-- `offline` – fallback to single-player mode.
-- `connecting` / `error` – visual indicators in HUD and settings.
-
----
+Sockets sign in with the cookie of the session. When the session is refreshed, they connect again (`services/socket.service.ts`).
 
 ## Getting Started
 
-### 1. Installation
-
 ```bash
-cd client
 yarn install
-```
-
-### 2. Environment Variables
-
-```bash
 cp .env.example .env
-```
-
-Configure the API URLs:
-
-```dotenv
-VITE_API_URL=http://localhost:5000
-VITE_ONLINE_SERVER_URL=http://localhost:5001
-```
-
-### 3. Development Mode
-
-```bash
 yarn dev
 ```
 
-The application will be available at `http://localhost:5173`.
+| Variable                 | Example                 |
+| :----------------------- | :---------------------- |
+| `VITE_API_URL`           | `http://localhost:5000` |
+| `VITE_ONLINE_SERVER_URL` | `http://localhost:5001` |
 
-### 4. Production Build
+The game opens at `http://localhost:5173`. Sign-in needs the running API.
 
-```bash
-yarn build
-yarn preview  # Preview locally
-```
+## Scripts
 
----
+| Command                            | Description                                         |
+| :--------------------------------- | :-------------------------------------------------- |
+| `yarn dev`                         | Dev server                                          |
+| `yarn build`                       | Lint, types and the production build                |
+| `yarn preview`                     | Open the production build locally                   |
+| `yarn test` / `test:watch`         | Tests                                               |
+| `yarn test:types`                  | Types of the tests                                  |
+| `yarn lint` / `lint:fix`           | ESLint                                              |
+| `yarn format` / `format:check`     | Prettier                                            |
+| `yarn knip`                        | Unused code and dependencies                        |
+| `yarn convert`                     | Pictures to WebP                                    |
+| `yarn align:night`, `measure:lake` | For a new lake: see [NEW_LAKE.md](docs/NEW_LAKE.md) |
 
-## Available Scripts
+Every text goes to both languages. `yarn translations:check` in the root finds the missing and the unused ones.
 
-| Command                  | Description                       |
-| :----------------------- | :-------------------------------- |
-| `yarn dev`               | Start Vite dev server with HMR    |
-| `yarn build`             | Lint + compile + production build |
-| `yarn preview`           | Preview production build locally  |
-| `yarn test`              | Run unit tests (Vitest)           |
-| `yarn test:types`        | Type-check the tests              |
-| `yarn lint` / `lint:fix` | ESLint check / auto-fix           |
-| `yarn format`            | Format with Prettier              |
-| `yarn format:check`      | Check formatting without changes  |
-| `yarn convert`           | Convert images to WebP (sharp)    |
-| `yarn knip`              | Detect unused code & dependencies |
+## Documentation
 
----
+- [A new lake](docs/NEW_LAKE.md)
+- [Commands of the debug terminal](docs/CLIENT_IN_GAME_TERMINAL_COMMANDS.md)
 
 ## License
 

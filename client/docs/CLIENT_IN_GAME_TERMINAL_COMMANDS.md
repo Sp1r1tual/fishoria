@@ -1,10 +1,10 @@
-# WFG Debug Shell Commands
+# The Debug Terminal
 
-The debug shell is an advanced tool for game state manipulation and testing.
+For moderators only: it opens on a lake together with the readings of the scene.
 
 ## How to Toggle
 
-Press `~`, `` ` ``, or `ё` while in a lake scene to open/close the shell.
+Press `` ` ``, `'` or `ё` on a lake, or the `</>` button of the bottom bar.
 
 ## Terminal Features
 
@@ -16,20 +16,19 @@ Press `~`, `` ` ``, or `ё` while in a lake scene to open/close the shell.
 
 ### Environment
 
+With the online mode on, these change the time and weather **for all players**; with it off, only for yourself.
+
 - `weather <clear|cloudy|rain>`
-  - Immediately shifts the current lake weather.
   - _Example:_ `weather rain`
-- `time [hour]`
-  - Sets the current game system time (hour: 0-23).
-  - If no argument is provided, displays the current system time.
-  - _Example:_ `time 12` (sets time to constants and noon).
+- `time [0–23 | reset]`
+  - Sets the hour. `reset` brings the usual time back, and without an argument it shows the time now.
+  - _Example:_ `time 12`
 
 ### Economics
 
-- `add-coins <amount>` (or `add-money`)
-  - **Moderator Only**: Injects the specified amount into the player's balance.
-  - Requires a Moderator role verified via JWT on the server.
-  - _Example:_ `add-coins 50000`
+- `add-money [user id] <amount>`
+  - Gives coins to you or, with an id, to another player: up to 1,000,000 at once.
+  - _Example:_ `add-money 50000`
 
 ### Utility
 
@@ -46,8 +45,8 @@ Press `~`, `` ` ``, or `ё` while in a lake scene to open/close the shell.
 
 - `Enter` : Execute current command.
 - `↑` / `↓` : Cycle command history.
-- `~` / `` ` `` : Toggle Shell.
+- `` ` `` : Close the terminal.
 
 ### Security
 
-Roles are managed via secure JWT tokens. The server validates all administrative commands, and the client receives the user's role through a dedicated session cookie (`Role`) to enable or disable UI features like specific terminal commands, while keeping the main profile response clean.
+The terminal is only hidden from players; the servers check the `MODERATOR` role of the session for every command.

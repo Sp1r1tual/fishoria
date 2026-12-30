@@ -1,89 +1,28 @@
 # 📧 Fishoria API: Mail Module
 
-The Mail module handles sending system messages to players via email (SMTP).
+Sends letters to players through Gmail, in Ukrainian or English: the language is that of the account.
 
-## 🚀 Key Features
+## 📬 Letters
 
-- **Transactional emails**: Sending registration confirmations and password reset requests.
-- **Localization**: Email bodies are localized via templates; subjects currently switch to Ukrainian only when `lang === 'ua'` (see note below).
-- **Styled templates**: HTML templates are used to produce professional-looking emails.
-- **Error logging**: Every failed send attempt is recorded in the server's system logs with full stack traces.
-- **Error propagation**: Failed sends throw `InternalServerErrorException` to notify the calling code.
+| Method                         | When                                                | A failure           |
+| :----------------------------- | :-------------------------------------------------- | :------------------ |
+| `sendActivationMail`           | After registration, and when the player asks again  | Error to the player |
+| `sendPasswordResetMail`        | The player asks for a new password                  | Error to the player |
+| `sendPasswordChangedMail`      | The password has been changed                       | Only logged         |
+| `sendBanMail`, `sendUnbanMail` | A moderator has banned or unbanned the player       | Only logged         |
+| `sendActivationReminder`       | The account is about to be deleted as not activated | Only logged         |
+| `sendNews`, `sendComeback`     | The newsletter, only to those who have agreed       | Only logged         |
+| `sendReport`                   | Weekly, to the owner of the game, in Ukrainian      | Only logged         |
+
+The last three rows are sent on schedule: see [SCHEDULED_TASKS.md](SCHEDULED_TASKS.md).
 
 ## 🛠 Technical Details
 
-### 1. Transport (`Nodemailer`)
-
-The service uses `Nodemailer` configured for **Gmail**. Authentication credentials (`SMTP_USER`, `SMTP_PASSWORD`) are loaded from the environment via `ConfigService`.
-
-```typescript
-this.transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: configService.get('SMTP_USER'),
-    pass: configService.get('SMTP_PASSWORD'),
-  },
-});
-```
-
-### 2. Templating
-
-The email body is not hardcoded in the service. Instead, template functions from the `src/mail/templates` folder are used:
-
-- `getActivationTemplate(link, projectName, lang)` – styled HTML for account activation.
-- `getPasswordResetTemplate(link, projectName, lang)` – styled HTML for password reset.
-- `getBanTemplate(reason, projectName, lang)` – styled HTML for ban notification.
-- `getUnbanTemplate(projectName, lang)` – styled HTML for unban notification.
-
-This makes it easy to update email designs without touching the business logic.
-
-### 3. Language Handling
-
-Each send method includes a language check:
-
-```typescript
-const isUa = lang === 'ua'; // Uses 'ua' code for subject selection
-```
-
-The email subject is selected dynamically based on the language:
-
-| Email Type     | English Subject                    | Ukrainian Subject               |
-| :------------- | :--------------------------------- | :------------------------------ |
-| Activation     | `Activate your account - Fishoria` | `Активація акаунту - Fishoria`  |
-| Password Reset | `Password Reset - Fishoria`        | `Відновлення паролю - Fishoria` |
-| Ban            | `Account Suspended - Fishoria`     | `Блокування акаунту - Fishoria` |
-| Unban          | `Account Unbanned - Fishoria`      | `Акаунт розблоковано - Fishoria` |
-
-The language parameter is also passed through to the template function for body localization.
-
-### 4. Error Handling
-
-Both send methods wrap the `transporter.sendMail` call in a try/catch:
-
-- **Logging**: Uses NestJS `Logger.error()` with the full error stack trace.
-- **Exception**: Throws `InternalServerErrorException('Failed to send email')` so that the calling service (Auth) can handle the failure.
-
-## 📡 Service Methods
-
-| Method                  | Parameters       | Description                                         |
-| :---------------------- | :--------------- | :-------------------------------------------------- |
-| `sendActivationMail`    | `to, link, lang` | Email for confirming an address after registration. |
-| `sendPasswordResetMail` | `to, link, lang` | Email with a link to set a new password.            |
-| `sendBanMail`           | `to, reason, lang` | Email notifying the user about a ban.             |
-| `sendUnbanMail`         | `to, lang`       | Email notifying the user about an unban.            |
-
-### Integration Points
-
-- **`sendActivationMail`** is called from `AuthService.register()` with the activation link: `{API_URL}/auth/activate/{activationLink}`.
-- **`sendPasswordResetMail`** is called from `AuthService.requestPasswordReset()` with the reset link: `{CLIENT_URL}/reset-password?token={token}`.
-
-## 📦 Dependencies
-
-- `nodemailer`: Core library for SMTP communication.
-- `@nestjs/config`: For secure storage of mail credentials.
+- **Transport**: Nodemailer with the Gmail service, `SMTP_USER` and `SMTP_PASSWORD`. The password is an App Password of the Google account, not its own one.
+- **Who receives**: every method takes the player (`email`, `language`, `username?`), so a letter always knows its language.
+- **Templates**: `templates/letters.ts` holds the texts with the subjects of both languages, `templates/layout.ts` the common look (`renderLetter`). Whatever came from a player or a moderator goes through `escapeHtml`.
+- **Links**: activation leads to `{API_URL}/auth/activate/{link}`, a password reset to `{CLIENT_URL}/reset-password?token={token}`, unsubscribing to `{API_URL}/newsletter/unsubscribe`.
 
 ## 💡 Developer Tip
 
-When deploying to production, make sure "App Passwords" is enabled in your Google account settings if you are using Gmail as the SMTP server.
-
-Note: The language code for Ukrainian in email subjects uses `'ua'` (not `'uk'` as in the rest of the system). If the rest of the app passes `uk`, the subject will remain English even though the template is localized using `lang`. Consider normalizing to `uk` in `MailService`.
+A letter that the player waits for uses `sendRequired`, which throws. Anything else uses `send`, which returns whether the letter has left: an action must not fail because of a letter about it.

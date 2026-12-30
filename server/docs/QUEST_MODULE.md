@@ -15,18 +15,19 @@ The Quest module manages the full lifecycle of quests: from progress tracking to
 
 ### 1. Game Condition Types (`IQuestCondition`)
 
-The system supports three core task types, automatically tracked during each catch:
+The system supports four task types, automatically tracked during each catch:
 
 - `CATCH_METHOD`: Catching fish using a specific method (value matches: `FLOAT`, `SPINNING`, `FEEDER`).
 - `CATCH_SPECIES`: Catching a specific fish species by its ID (value matches `speciesId`).
-- `CATCH_SPECIES_ON_LAKE`: Catching a specific fish species on a strictly defined lake (value matches `speciesId` AND `lakeId` matches `cond.lakeId`).
+- `CATCH_SPECIES_ON_LAKE`: Catching a specific fish species on a strictly defined lake (value matches `speciesId` AND `lakeId` matches).
+- `CATCH_TRASH`: Pulling out trash. Trash does not count for `CATCH_METHOD`.
 
 ### Condition Interface
 
 ```typescript
 interface IQuestCondition {
   id: string; // Unique condition ID within the quest
-  type: string; // CATCH_METHOD | CATCH_SPECIES | CATCH_SPECIES_ON_LAKE
+  type: string; // CATCH_METHOD | CATCH_SPECIES | CATCH_SPECIES_ON_LAKE | CATCH_TRASH
   value: string; // Value to match (method name or species ID)
   target: number; // Required count to complete
   label: string | { uk: string; en: string }; // Display label (localizable)
@@ -48,13 +49,13 @@ When `executeClaimRewardTx` is executed:
 - **Atomicity**: Currency (`moneyReward`) and XP (`xpReward`) are credited in a single transaction with profile locking (`FOR UPDATE`).
 - **Double validation**: Inside the transaction, the system re-checks that the quest is completed and not yet claimed to prevent duplicate rewards.
 - **Race condition protection**: `SELECT ... FOR UPDATE` locks the player's profile at the database level until the reward is fully distributed.
-- **Multi-level scaling**: If the XP from a quest is enough to advance multiple levels at once, the system calculates each level sequentially using `getXpNeededForLevel(level) = Math.floor(100 * Math.pow(level, 1.5))`, accounting for the increasing XP threshold at each level.
+- **Multi-level scaling**: If the XP from a quest is enough to advance multiple levels at once, the system calculates each level sequentially using `getXpNeededForLevel(level) = Math.floor(100 * Math.pow(level, 1.7))`, accounting for the increasing XP threshold at each level.
 
 ### 4. Localization Mapping
 
 The `getPlayerQuests` service method:
 
-1. Fetches player quests with quest translations filtered by language.
+1. Fetches the progress of the player, and the quests in their language from the Redis cache (`cache:quest_defs:<lang>`, 10 minutes) or the database.
 2. For each quest, extracts `title` and `description` from the first available translation (empty strings if none found).
 3. For each condition, resolves the `label` – if it's a JSON object `{ uk: "...", en: "..." }`, picks the label matching the user's language with English fallback.
 4. Returns flattened quest objects with direct `title`, `description`, and localized `conditions`.
@@ -72,6 +73,10 @@ Both endpoints require JWT authentication. The claim endpoint accepts `playerQue
 
 - **PlayerQuestResponseDto** (Zod): Returns quest details along with the player's current progress – includes `id`, `profileId`, `questId`, `progress`, `isCompleted`, `isClaimed`, and nested `quest` object with localized `title`, `description`, `conditions`, `xpReward`, `moneyReward`, `imageUrl`.
 - **PlayerProfileResponseDto**: Returned by the claim endpoint – full profile with updated XP, level, and money.
+
+## 📋 Order
+
+The server returns the quests as they come. The client sorts them: the ready ones first, then by `order`, then the quests of the lakes as the lakes open.
 
 ## 💡 Developer Tip
 

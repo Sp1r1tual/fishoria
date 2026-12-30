@@ -26,9 +26,9 @@ Supported values: `en` | `uk` (validated by `UpdateLanguageDto`).
 
 This is the heart of the system. When a client requests data, the mapper:
 
-1. Retrieves translations from the database, pre-filtered by the user's language at the query level (`where: { language }`).
+1. Retrieves translations from the database, at the query level only in the needed language (`where: { language }`); the profile takes all of them and chooses itself.
 2. Selects the first available translation from the result set.
-3. If no translation exists for that language – returns empty strings (for profile mapper) or falls back to English (`en`) where applicable.
+3. If there is no translation for that language, the profile falls back to English and then to any other; the lists of news, quests and achievements return empty strings.
 4. Flattens the structure: instead of a `translations: [...]` array, the frontend receives direct `title` and `description` fields.
 
 This approach is used consistently across all modules:
@@ -61,28 +61,17 @@ The mapper automatically unpacks such JSON and returns the string in the require
 
 The server does not return raw error text. Instead, it returns i18n keys (e.g., `landing.auth.errors.incorrectPassword`). This allows the frontend to display messages independently using its local JSON dictionaries.
 
-Known error keys:
+The keys are grouped by module: `landing.auth.*` and `auth.*` for the account, `profile.*`, `game.errors.*`, `shop.errors.*`, `friends.errors.*`, `admin.errors.*`. A new key needs a text in both languages of the client; `yarn translations:check` in the root finds the missing ones.
 
-- `landing.auth.errors.userNotFound`
-- `landing.auth.errors.googleAccount` (password login attempted on Google-only account)
-- `landing.auth.errors.incorrectPassword`
-- `landing.auth.errors.emailNotActivated`
-- `landing.auth.errors.accountBanned`
-- `landing.auth.errors.userAlreadyExists`
-- `landing.auth.errors.invalidActivationLink`
-- `landing.auth.errors.invalidResetToken`
-- `auth.resetLinkSent`
-- `auth.passwordUpdated`
+Two answers are not keys: `GAME_CLOSED` (see [CLOSURE_MODULE.md](CLOSURE_MODULE.md)) and `ACCOUNT_BANNED:::<reason>`.
 
-### Email Localization
+### Letters
 
-Email subjects and templates are localized using a simple check:
+Every letter is written in both languages in `mail/templates/letters.ts` and is sent in the language of the account. See [MAIL_MODULE.md](MAIL_MODULE.md).
 
-```typescript
-const isUa = lang === 'ua'; // Note: uses 'ua' code for Ukrainian in emails
-```
+### Unknown Languages
 
-Both activation and password reset emails have Ukrainian and English versions of subjects and template content.
+`normalizeLanguage` turns anything but `uk` and `en` into `en`, so `?lang=` cannot fill the cache with new keys. `ua`, as older clients called Ukrainian, is still understood in letters.
 
 ## 📡 How to Change the Language?
 

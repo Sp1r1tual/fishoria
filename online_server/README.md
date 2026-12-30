@@ -1,87 +1,75 @@
-# Fishoria Online Server (Socket.IO)
+# Fishoria – Online Server
 
-Real-time WebSocket server for **Fishoria**. Handles live chat, game events, and server status tracking with cross-service synchronization.
+What players share in real time: the chat and the catches at a lake, friends and private messages, one time and weather for all. NestJS 11 and Socket.IO.
 
----
-
-## Features
-
-- **Live Multi-room Chat** – Isolated chat rooms for each lake with message persistence (last 50 messages) via Redis.
-- **Real-time Game Events** – Instant broadcasting of fish catches and other player activities across the lake.
-- **Global Game Sync** – Synchronizes virtual game time and weather across all connected clients via Redis state caching.
-- **Advanced Security** – JWT-based socket authentication, identity verification, Role-based Access Control (RBAC), and real-time ban checks using the shared Redis ban cache.
-- **Performance Optimized** – Built on Socket.io with Redis-backed state management for low-latency interactions.
-
----
+The game works without it: only these things are missing.
 
 ## Tech Stack
 
-| Category       | Technology                                                                     |
-| :------------- | :----------------------------------------------------------------------------- |
-| **Framework**  | [NestJS 11](https://nestjs.com/)                                               |
-| **Real-time**  | [Socket.io](https://socket.io/)                                                |
-| **ORM**        | [Prisma 7](https://www.prisma.io/)                                             |
-| **Database**   | [PostgreSQL (Supabase)](https://supabase.com/)                                 |
-| **Caching**    | [Redis (Upstash)](https://upstash.com/)                                        |
-| **Validation** | [Zod 4](https://zod.dev/) & [nestjs-zod](https://github.com/risen7/nestjs-zod) |
-| **Auth**       | [@nestjs/jwt](https://github.com/nestjs/jwt) – JWT                             |
-| **Language**   | TypeScript 5                                                                   |
-
----
+| Category       | Technology                                                                             |
+| :------------- | :------------------------------------------------------------------------------------- |
+| **Framework**  | [NestJS 11](https://nestjs.com/), [Socket.IO](https://socket.io/)                      |
+| **Database**   | PostgreSQL through [Prisma 7](https://www.prisma.io/), the same as the API has         |
+| **Redis**      | [Upstash](https://upstash.com/): the chat, bans                                        |
+| **Validation** | [Zod 4](https://zod.dev/) with [nestjs-zod](https://github.com/BenLorantfy/nestjs-zod) |
 
 ## Getting Started
 
-### 1. Installation
-
 ```bash
-cd online_server
 yarn install
-```
-
-### 2. Environment Variables
-
-```bash
 cp .env.example .env
-```
-
-| Variable       | Description                        |
-| :------------- | :--------------------------------- |
-| `PORT`         | Server port (default: `5001`)      |
-| `CLIENT_URL`   | Allowed CORS origin                |
-| `DATABASE_URL` | Main PostgreSQL connection         |
-| `REDIS_URL`    | Redis connection string            |
-| `JWT_SECRET`   | Shared secret for token validation |
-
-### 3. Database Setup
-
-```bash
-# Generate Prisma client based on shared schema
 yarn prisma:generate
-```
-
-### 4. Run Development
-
-```bash
 yarn dev
 ```
 
-The server will be available at `ws://localhost:5001`.
+The server listens on `localhost:5001`.
 
----
+| Variable                                             | Description                                    |
+| :--------------------------------------------------- | :--------------------------------------------- |
+| `PORT`                                               | `5001`                                         |
+| `CLIENT_URL`, `API_URL`                              | The client (the allowed origin) and the API    |
+| `DATABASE_URL`, `POOLER_DATABASE_URL`                | The database of the API                        |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | The Redis of the API                           |
+| `JWT_SECRET`                                         | The same as in the API, which gives the tokens |
 
-## Socket Events Reference
+They are checked on start. The tables are changed only by the migrations of `server`; `prisma/schema.prisma` here must be the same as there.
 
-### Namespace: `/chat`
+## Scripts
 
-| Event               | Type | Payload                   | Description                      |
-| :------------------ | :--- | :------------------------ | :------------------------------- |
-| `chat:join`         | In   | `JoinDto`                 | Join a lake room (requires JWT)  |
-| `chat:send_message` | In   | `SendMessageDto`          | Send message to current lake     |
-| `chat:history`      | Out  | `IChatMessage[]`          | Last 50 messages (on join)       |
-| `chat:message`      | Out  | `IChatMessage`            | New message broadcast            |
-| `chat:room_state`   | Out  | `{ onlineCount: number }` | Online users in the current lake |
+`yarn dev`, `build`, `start:prod`, `test`, `lint`, `lint:fix`, `format`, `prisma:generate`, `prisma:studio`, `knip`.
 
-Between friends, in the same namespace:
+## Signing In
+
+A socket is checked once, when it connects: the token comes from the cookie of the session, and a banned player is refused. Events then trust `socket.data.user`. After the session is refreshed, the client connects again.
+
+- `/chat` needs a signed-in player.
+- `/game` is open to all, but its commands need the `MODERATOR` role.
+- `/status` is open to all.
+
+## Events
+
+"In" comes from the client, "Out" goes to it.
+
+### `/chat`: a lake
+
+| Event                  | Type | Payload                                                      | Description                                          |
+| :--------------------- | :--- | :----------------------------------------------------------- | :--------------------------------------------------- |
+| `chat:join`            | In   | `{ lakeId }`                                                 | Come to a lake; the previous one is left             |
+| `chat:leave`           | In   | –                                                            | Leave the lake                                       |
+| `chat:send_message`    | In   | `{ text }`                                                   | Up to 100 symbols, one in 2 s. Answers with `{ ok }` |
+| `chat:delete_message`  | In   | `{ messageId }`                                              | A message of their own; a moderator deletes any      |
+| `chat:catch_event`     | In   | `{ fishId?, speciesName, weight, lakeId, lakeName, method }` | Tell the lake about a catch, one in 5 s              |
+| `chat:mark_read`       | In   | `{ lakeId, messageId, type }`                                | Read up to here; `type` is `chat` or `system`        |
+| `chat:history`         | Out  | the last 50 messages and catches, `readPointers`             | After joining                                        |
+| `chat:message`         | Out  | a message                                                    | To the lake                                          |
+| `chat:message_deleted` | Out  | `{ messageId }`                                              | To the lake                                          |
+| `chat:event`           | Out  | a catch                                                      | To the lake                                          |
+| `chat:user_joined`     | Out  | `{ user, lakeId, timestamp }`                                | To the lake                                          |
+| `chat:room_state`      | Out  | who is at the lake, and how many                             | To the lake, when it changes                         |
+| `chat:all_lakes_stats` | Out  | how many players are at every lake                           | To everyone                                          |
+| `chat:error`           | Out  | `{ message }`                                                | What went wrong                                      |
+
+### `/chat`: friends
 
 | Event                 | Type | Payload              | Description                                                |
 | :-------------------- | :--- | :------------------- | :--------------------------------------------------------- |
@@ -95,44 +83,33 @@ Between friends, in the same namespace:
 | `friends:notify`      | In   | `{ friendId }`       | The API has changed something between the two players      |
 | `friends:changed`     | Out  | –                    | Ask the API for the lists of friends again                 |
 
-### Namespace: `/status`
+### `/game`
 
-| Event           | Type | Description                        |
-| :-------------- | :--- | :--------------------------------- |
-| `status:check`  | In   | Request current server boot status |
-| `status:update` | Out  | Broadcast of boot phase changes    |
+| Event                    | Type | Payload                                                  | Description                                             |
+| :----------------------- | :--- | :------------------------------------------------------- | :------------------------------------------------------ |
+| `game:world`             | Out  | the time of the server, and what moderators have changed | On connecting and after every change                    |
+| `game:admin:set_time`    | In   | `{ hour }`: 0–23 or `null`                               | Set the hour for all; `null` brings the usual time back |
+| `game:admin:set_weather` | In   | `{ weather }`                                            | `clear`, `cloudy` or `rain`, for all                    |
 
-### Namespace: `/game`
+### `/status`
 
-| Event | Type | Payload | Description |
-| :----------------------- | :--- | :------------------ | :-------------------------------------------------- | --------- | ------------------------------------------------- |
-| `game:world` | Out | `IWorldChange`, now | What moderators have changed in the time and weather |
-| `game:admin:set_time` | In | `{ hour: number }` | Set global game time (requires ADMIN/MODERATOR JWT) |
-| `game:admin:set_weather` | In | `{ weather: 'clear' | 'cloudy'                                            | 'rain' }` | Set global weather (requires ADMIN/MODERATOR JWT) |
+| Event           | Type | Payload                                  | Description                       |
+| :-------------- | :--- | :--------------------------------------- | :-------------------------------- |
+| `server:status` | Out  | `{ status, message, uptime, timestamp }` | On connecting and when it changes |
 
----
+There is also `GET /status`: the client wakes a sleeping server with it.
 
-## Architecture
+## Structure
 
 ```
 src/
-├── auth/           # JWT Validation, WsAuthGuard & WsRolesGuard
-├── chat/           # Room logic, messaging & Redis history
-├── friends/        # Messages between friends and notices about requests
-├── game/           # Global game state sync (time & weather)
-├── status/         # Boot phase tracking & status gateway
-├── common/         # Redis & Prisma shared services
-└── main.ts         # Server entry point with status triggers
+├── auth/      # Checking the token on connecting, guards
+├── chat/      # The chat of the lakes, who is where
+├── friends/   # Messages between friends, notices
+├── game/      # The common time and weather
+├── status/    # The state of the server
+└── common/    # Prisma, Redis, settings, errors
 ```
-
-### Authorization Flow
-
-1. Client connects to `/chat`.
-2. Client emits `chat:join` with a JWT `token`.
-3. `WsAuthGuard` verifies the token and checks the **Redis Ban Cache**.
-4. If valid, the user is joined to the lake room and receives chat history.
-
----
 
 ## License
 

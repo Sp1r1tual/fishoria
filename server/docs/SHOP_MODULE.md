@@ -15,11 +15,11 @@ The Shop module manages the in-game economy, allowing players to purchase gear a
 
 ### 1. Pricing System
 
-- **Items**: Gear prices are loaded from `prices.config.ts` via `getItemPrice(itemId)`. Throws an error if the item ID is unknown.
+- **Items**: Gear prices are loaded from `prices.config.ts` via `getItemPrice(itemId)`. An unknown item is refused. The client has the same prices in its configs.
 - **Fish catch**: The sell price is calculated dynamically:
 
 ```typescript
-sellPrice = Math.ceil(weight * 7 * FISH_SPECIES_MULTIPLIERS[speciesId]);
+sellPrice = Math.ceil(weight * 11 * FISH_SPECIES_MULTIPLIERS[speciesId]);
 ```
 
 Species multipliers (examples): `catfish` 1.5×, `pike` 1.6×, `zander` 1.8×, `carp` 1.5×, `roach` 1.5×, `ruffe` 3×. Small fish have the highest ones, so that a catch is always worth more than its bait.
@@ -51,6 +51,8 @@ The following mechanisms protect the economy from manipulation:
 
 - **Row-level locking**: Every purchase or sale begins with `SELECT ... FOR UPDATE`, locking the player's profile at the database level until the operation is complete.
 - **Double balance check**: After locking, the balance is re-verified inside the transaction to prevent race conditions.
+- **The type must match**: `itemType` has to be the one the item is sold as (`getShopItemType`), so a rod cannot be bought as bait.
+- **Free items**: What costs nothing is given only while the player has no unbroken one.
 - **Ownership checks under the lock**: Owning the echo sounder already, and the limit on free items, are checked inside the transaction, so two purchases at the same time cannot both pass.
 
 ### 5. Fish Selling
@@ -74,7 +76,7 @@ Both endpoints return the updated full player profile.
 
 ## 📦 Schemas & DTOs
 
-- **BuyDto** (Zod): `itemId` (string), `itemType` (enum: `rod`, `reel`, `line`, `hook`, `bait`, `groundbait`, `gadget`, `repair_kit`), `quantity?` (positive integer, defaults to 1).
+- **BuyDto** (Zod): `itemId` (string), `itemType` (enum: `rod`, `reel`, `line`, `hook`, `bait`, `groundbait`, `gadget`, `repair_kit`), `quantity?` (1–99, defaults to 1; more than one only of bait and groundbait).
 
 ## 💡 Developer Tip
 
@@ -82,4 +84,4 @@ When adding new item categories to `prices.config.ts`, always verify that:
 
 1. The item ID has a price entry in `ITEM_PRICES`.
 2. The item type matches the allowed `itemType` values in `BuyDto`.
-3. If the item needs special handling (like `echo_sounder`), add the logic in `ShopEntity.executeBuyGearTx`.
+3. A new prefix is known to `getShopItemType`, and if the item needs special handling (like `echo_sounder`), add the logic in `ShopEntity.executeBuyGearTx`.

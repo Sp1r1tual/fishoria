@@ -7,8 +7,8 @@ The Achievements module provides a system of in-game achievements that are autom
 - **Automatic awarding**: Achievement checks are integrated directly into the game loop (fish catching and gear breakage).
 - **Special conditions**: Support for achievements not only for catching fish, but also for "reckless" behavior or using broken equipment.
 - **Localization**: Achievement names and descriptions are fetched from the database based on the user's language.
-- **Backward compatibility**: Achievements are awarded atomically within the same transaction as the fish catch.
-- **Dedicated listing**: Players can retrieve the full list of all available achievements with localized text via a dedicated endpoint.
+- **Atomicity**: Achievements are awarded atomically within the same transaction as the fish catch.
+- **Dedicated listing**: `GET /achievements` returns all of them; the list is kept in Redis for 10 minutes for each language.
 
 ## 🛠 Technical Details
 

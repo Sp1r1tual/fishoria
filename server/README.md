@@ -1,130 +1,83 @@
 # Fishoria – API Server
 
-**The robust backend engine powering the Fishoria interactive fishing simulator.** Built with NestJS 11 and Prisma 7 for high performance, scalability, and type-safe database interactions.
-
----
+The API of the game: accounts, players, catches, the shop, quests, friends, letters. NestJS 11, Prisma 7, PostgreSQL.
 
 ![Admin Dashboard](https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/sign/Game/marketing/admin_dashboard.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zYWEzNmIwMC1mZDM5LTRjNzYtOGY4NC1jOTk0NWE1OGJjYjYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJHYW1lL21hcmtldGluZy9hZG1pbl9kYXNoYm9hcmQucG5nIiwiaWF0IjoxNzc3MDY4NjQ4LCJleHAiOjQ4OTkxMzI2NDh9.gaquxpyxEoCTHpWaFACzdsihhNMzYA3c2B8MJY9PzCc)
 
----
+## What It Does
 
-## About the API
+- **Accounts** – email with activation, Google, password reset; short sessions in `httpOnly` cookies with rotated refresh tokens
+- **Players** – profile, level, starter kit, daily rewards, avatars in Supabase Storage
+- **Catches** – the client tells what was caught, and the server checks that it could be
+- **Gear and shop** – equipping, wear, repair, buying, selling the catch
+- **Quests, achievements, news** – in Ukrainian and English
+- **Friends** – requests, blocking, search, comparing catches
+- **Letters** – the account, news by consent, reminders; tasks on schedule
+- **Moderators' panel** at `/admin` – numbers, players, bans, closing the game for works, these documents
 
-This repository contains the server-side code for Fishoria. It manages game state, player progression, authentication, and provides a secure RESTful API for the frontend client. The architecture is designed to be modular and scalable, ensuring a smooth experience even as the player base grows.
-
-The server also features a built-in **Admin Dashboard** at the root URL with real-time player statistics and an integrated Internal Wiki that renders documentation from the `docs/` directory.
-
----
-
-## Features
-
-- **Secure Authentication** – multi-strategy auth including Google OAuth 2.0, JWT with refresh token rotation, and Local login with email activation
-- **CSRF Protection** – automatic CSRF token middleware + guard for cookie-based clients, bypassed for Bearer token (mobile)
-- **Player Management** – comprehensive profile handling, auto-generated starter kits, catch statistics, and XP-based level progression
-- **Cloud Storage Integration** – secure avatar management via Supabase Storage with support for direct uploads and automated external URL synchronization
-- **Game Logic Engine** – authoritative handling of fishing results, gear durability, bait consumption, lake diary, and trophy detection
-- **Inventory System** – management of rods, reels, lines, hooks, lures, repair kits, bait, and groundbait with batch equip support
-- **In-Game Economy** – shop for purchasing gear/consumables and selling fish with species-specific price multipliers
-- **Progression Tracking** – achievements (automatic awarding) and quests system (3 condition types) with atomic reward distribution
-- **Localization (i18n)** – full multilingual support (Ukrainian / English) at the database level via translation tables
-- **Security & Optimization** – rate limiting (Throttler), password hashing (bcrypt), Redis ban cache, row-level locking for all transactions
-- **Communication** – automated email notifications (activation, password reset) via Nodemailer with localized HTML templates
-- **Content Management** – news system with draft/publish status, localized content, and role-based creation (Moderator)
-- **Admin Dashboard** – server-rendered HTML dashboard with player stats, player search, bans with automated email notifications, closing the game for technical works, and internal wiki
-
----
+The description of the API (Swagger) is at `/docs`.
 
 ## Tech Stack
 
-| Category       | Technology                                                                     |
-| :------------- | :----------------------------------------------------------------------------- |
-| **Framework**  | [NestJS 11](https://nestjs.com/)                                               |
-| **ORM**        | [Prisma 7](https://www.prisma.io/) with `@prisma/adapter-pg`                   |
-| **Database**   | [PostgreSQL (Supabase)](https://supabase.com/)                                 |
-| **Caching**    | [Redis (Upstash)](https://upstash.com/) – REST-based                           |
-| **Validation** | [Zod 4](https://zod.dev/) & [nestjs-zod](https://github.com/risen7/nestjs-zod) |
-| **Auth**       | [Passport.js](https://www.passportjs.org/) – JWT, Google OAuth, Local          |
-| **Mailing**    | [Nodemailer](https://nodemailer.com/) – Gmail SMTP                             |
-| **Markdown**   | [marked](https://marked.js.org/) – for admin wiki rendering                    |
-| **Language**   | TypeScript 5                                                                   |
-
----
+| Category       | Technology                                                                                |
+| :------------- | :---------------------------------------------------------------------------------------- |
+| **Framework**  | [NestJS 11](https://nestjs.com/)                                                          |
+| **Database**   | [PostgreSQL (Supabase)](https://supabase.com/) through [Prisma 7](https://www.prisma.io/) |
+| **Redis**      | [Upstash](https://upstash.com/): bans, strict limits, caches, the pace of catches         |
+| **Files**      | Supabase Storage: avatars                                                                 |
+| **Validation** | [Zod 4](https://zod.dev/) with [nestjs-zod](https://github.com/BenLorantfy/nestjs-zod)    |
+| **Sign-in**    | [Passport](https://www.passportjs.org/): JWT, Google, email                               |
+| **Mail**       | [Nodemailer](https://nodemailer.com/) through Gmail                                       |
+| **Hosting**    | [Vercel](https://vercel.com/), with its schedules                                         |
 
 ## Getting Started
 
-### 1. Installation
-
 ```bash
-cd server
 yarn install
-```
-
-### 2. Environment Variables
-
-```bash
 cp .env.example .env
+yarn prisma migrate deploy
+yarn prisma:generate
+yarn prisma:seed
+yarn dev
 ```
 
-Configure all required variables – see `.env.example` for descriptions. Key groups:
+The API listens on `http://localhost:5000`.
+
+> The seed writes news, quests and achievements. Run it, `prisma:migrate` and `prisma:push` only on a database of your own.
 
 | Group        | Variables                                                                                                                     |
 | :----------- | :---------------------------------------------------------------------------------------------------------------------------- |
 | **Server**   | `PORT`, `NODE_ENV`                                                                                                            |
-| **URLs**     | `API_URL`, `CLIENT_URL`, `COOKIE_DOMAIN`                                                                                      |
+| **URLs**     | `API_URL`, `CLIENT_URL`, `COOKIE_DOMAIN` (optional)                                                                           |
 | **Database** | `DATABASE_URL`, `POOLER_DATABASE_URL`                                                                                         |
+| **Storage**  | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` (optional: own avatars do not work without them)                                  |
 | **Redis**    | `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`                                                                          |
 | **Google**   | `GOOGLE_CLIENT_ID`, `GOOGLE_SECRET`, `GOOGLE_CALLBACK_URL`                                                                    |
 | **JWT**      | `JWT_SECRET`, `JWT_ACCESS_TOKEN_EXPIRATION`, `JWT_REFRESH_TOKEN_EXPIRATION`, `JWT_RESET_SECRET`, `JWT_RESET_TOKEN_EXPIRATION` |
 | **Mail**     | `SMTP_USER`, `SMTP_PASSWORD`                                                                                                  |
+| **Schedule** | `CRON_SECRET` (optional: the tasks do not run without it)                                                                     |
 
-> All variables are validated on startup via Zod. The server will refuse to start if any required variable is missing or invalid.
+They are checked on start: without a required one the server does not run.
 
-### 3. Database Setup
+## Scripts
 
-```bash
-# Apply migrations
-yarn prisma:migrate
+| Command                                 | Description                                  |
+| :-------------------------------------- | :------------------------------------------- |
+| `yarn dev`                              | Watch mode                                   |
+| `yarn build` / `start:prod`             | Lint, types and the build / run it           |
+| `yarn test` / `test:watch` / `test:cov` | Tests (Jest)                                 |
+| `yarn lint` / `lint:fix`                | ESLint                                       |
+| `yarn format`                           | Prettier                                     |
+| `yarn knip`                             | Unused code and dependencies                 |
+| `yarn prisma:generate`                  | Generate the Prisma client                   |
+| `yarn prisma:migrate`                   | Create and apply a migration in development  |
+| `yarn prisma:push`                      | Bring the schema to the database without one |
+| `yarn prisma:seed`                      | Write news, quests and achievements          |
+| `yarn prisma:studio`                    | Look into the database                       |
 
-# Generate Prisma client
-yarn prisma:generate
+After a change of `prisma/schema.prisma` copy it to `online_server` and generate the client in both.
 
-# Seed the database (news, quests, achievements)
-yarn prisma:seed
-```
-
-### 4. Development Mode
-
-```bash
-yarn dev
-```
-
-The API will be available at `http://localhost:5000`.
-
----
-
-## Available Scripts
-
-| Command                | Description                              |
-| :--------------------- | :--------------------------------------- |
-| `yarn dev`             | Start in watch mode                      |
-| `yarn build`           | Lint + compile TypeScript + NestJS build |
-| `yarn start:prod`      | Run production build                     |
-| `yarn lint`            | Run ESLint                               |
-| `yarn lint:fix`        | Run ESLint with auto-fix                 |
-| `yarn format`          | Format code with Prettier                |
-| `yarn prisma:generate` | Generate Prisma client                   |
-| `yarn prisma:migrate`  | Run database migrations                  |
-| `yarn prisma:push`     | Push schema to DB (no migration)         |
-| `yarn prisma:studio`   | Open Prisma Studio GUI                   |
-| `yarn prisma:seed`     | Seed database with initial data          |
-| `yarn test`            | Run Jest tests                           |
-| `yarn knip`            | Check for unused dependencies/exports    |
-
----
-
-## Architecture Highlights
-
-### Modular Design
+## Architecture
 
 Each game feature is encapsulated in its own NestJS module following a consistent pattern:
 
@@ -137,38 +90,37 @@ module/
 └── dto/                   # Request/response schemas (Zod)
 ```
 
-### Transaction Safety
+### Transactions
 
-All financial and game-critical operations use **row-level locking** (`SELECT ... FOR UPDATE`) within Prisma `$transaction` blocks. This prevents:
+All that changes money, gear or progress uses **row-level locking** (`SELECT ... FOR UPDATE`) within Prisma `$transaction` blocks. This prevents:
 
 - Duplicate rewards from concurrent requests
 - Race conditions during purchases/sales
-- Inventory corruption during equip/repair operations
+- Gear spoiled by repairing and deleting at once
 
-### Security Layers
+### The Way of a Request
 
 ```
-Request → CsrfMiddleware → CsrfGuard → ThrottlerGuard → ClosureGuard → JwtAuthGuard → RolesGuard → Controller
+CsrfMiddleware → CsrfGuard → ThrottlerGuard → ClosureGuard → JwtAuthGuard → RolesGuard → Controller
 ```
 
-1. **ThrottlerGuard** – 100 req/min global, tighter on auth endpoints (5-10 req/min)
-2. **CsrfMiddleware** – generates `XSRF-TOKEN` cookie on first request
-3. **CsrfGuard** – validates `x-xsrf-token` header (skipped for Bearer / GET / public routes)
-4. **ClosureGuard** – refuses players while the game is closed for technical works
-5. **JwtAuthGuard** – validates JWT from Cookie or Bearer header, checks Redis ban status
-6. **RolesGuard** – validates `UserRole` (PLAYER / MODERATOR) when `@Roles()` is applied
-
----
+1. **CsrfMiddleware** – gives the `XSRF-TOKEN` cookie
+2. **CsrfGuard** – compares it with the `x-xsrf-token` header; not for reading, `Bearer` tokens and public routes
+3. **ThrottlerGuard** – 100 requests a minute, 3–10 for sign-in and letters. The strict limits are counted in Redis, together for all copies of the server
+4. **ClosureGuard** – refuses players while the game is closed for works
+5. **JwtAuthGuard** – the token from the cookie or the header, and the ban
+6. **RolesGuard** – where `@Roles()` asks for `MODERATOR`
 
 ## Documentation
 
-Detailed module documentation is available in the `docs/` directory and via the Admin Dashboard:
+Detailed module documentation is in `docs/` and in the moderators' panel:
 
 | Document                                                  | Description                       |
 | :-------------------------------------------------------- | :-------------------------------- |
 | [AUTH_MODULE.md](docs/AUTH_MODULE.md)                     | Authentication & authorization    |
 | [ADMIN_MODULE.md](docs/ADMIN_MODULE.md)                   | Admin dashboard & moderation      |
 | [CLOSURE_MODULE.md](docs/CLOSURE_MODULE.md)               | Closing the game for works        |
+| [FRIENDS_MODULE.md](docs/FRIENDS_MODULE.md)               | Friends, blocking, search         |
 | [PLAYER_MODULE.md](docs/PLAYER_MODULE.md)                 | Player profiles & progression     |
 | [GAME_MODULE.md](docs/GAME_MODULE.md)                     | Fishing mechanics & transactions  |
 | [INVENTORY_MODULE.md](docs/INVENTORY_MODULE.md)           | Equipment & consumable management |
@@ -176,7 +128,8 @@ Detailed module documentation is available in the `docs/` directory and via the 
 | [QUEST_MODULE.md](docs/QUEST_MODULE.md)                   | Quest system & rewards            |
 | [ACHIEVEMENTS_MODULE.md](docs/ACHIEVEMENTS_MODULE.md)     | Achievement system                |
 | [NEWS_MODULE.md](docs/NEWS_MODULE.md)                     | News & announcements              |
-| [MAIL_MODULE.md](docs/MAIL_MODULE.md)                     | Email services                    |
+| [MAIL_MODULE.md](docs/MAIL_MODULE.md)                     | Letters                           |
+| [SCHEDULED_TASKS.md](docs/SCHEDULED_TASKS.md)             | Newsletter and other daily tasks  |
 | [LOCALIZATION.md](docs/LOCALIZATION.md)                   | i18n system                       |
 | [COMMON_INFRASTRUCTURE.md](docs/COMMON_INFRASTRUCTURE.md) | Shared services & configs         |
 | [DATABASE_ARCHITECTURE.md](docs/DATABASE_ARCHITECTURE.md) | Database design & models          |

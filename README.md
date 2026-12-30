@@ -1,229 +1,97 @@
 # Fishoria – A Fishing Simulator in Your Browser
 
-**Fishoria** is not just another browser game. It is a highly interactive, state-of-the-art web-based fishing simulator, blending mesmerizing WebGL graphics with uncompromised gameplay realism.
-
-Feel the adrenaline rush of fighting a trophy catch, carefully select your tackle, and adapt to changing weather conditions. Fishoria is designed to deliver a genuine fishing experience directly in your browser.
-
----
+A fishing game for the browser, on a computer or a phone: lakes drawn with WebGL, fish with habits of their own, and a fight that the tackle may not survive. In Ukrainian and English.
 
 <p align="center">
   <img src="https://ysmdydtvfgtffymgillf.supabase.co/storage/v1/object/sign/Game/marketing/fishoria_collage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8zYWEzNmIwMC1mZDM5LTRjNzYtOGY4NC1jOTk0NWE1OGJjYjYiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJHYW1lL21hcmtldGluZy9maXNob3JpYV9jb2xsYWdlLnBuZyIsImlhdCI6MTc3NzQ1Mzc4NSwiZXhwIjo0ODk5NTE3Nzg1fQ.CuE7diecGr4zCkOVmHzMv3Qd7z9QBcgG2Uola_5ptxU" alt="Fishoria" />
 </p>
 
----
+## The Game
 
-## Why Will Fishoria Hook You From the First Minute?
+- **Six waters, 36 species.** From the Forest Lake to the Black Sea. The next one opens at its level.
+- **Three ways to fish.** Float, feeder and spinning: each has its own bite, tackle and feel.
+- **Fish with habits.** Depth, bait, groundbait, weather and the time of day decide who comes. A lure must be led the way the predator likes.
+- **A real fight.** The strength of a fish grows with its weight. The line, the rod and the reel wear out and break.
+- **A living lake.** Day and night, rain and mist, birds, fireflies, falling stars, and sounds that follow them.
+- **Progress.** Levels, quests, achievements, daily rewards, a trophy room, a fish guide, a shop and gear to repair.
+- **Together.** A chat and news of catches at every lake, one time and weather for all, friends, private messages, comparing trophies. All of it can be turned off to play alone.
+- **Rudi.** A guide who shows beginners around.
 
-**Living Ecosystem & Advanced Fish AI**
-Forget boring, predictable algorithms. The fish in Fishoria have unique behavior profiles-varying in aggression, curiosity, and mobility. They adapt to environmental shifts: seeking preferred depths, reacting to weather changes, and following strict time-of-day activity cycles. Outsmarting each species requires the right strategy and perfect timing.
+## How It Is Built
 
-**The Ultimate Reeling Thrill**
-This isn't just "click-to-catch". Our reeling mini-game calculates line tension physics, dynamic fish struggle forces, and the durability of every single piece of your tackle. Experience the depth of spinning where realistic retrieval techniques-jigging, stop-and-go, or steady pulling-directly dictate your success with predators. Pull too hard? Say goodbye to your favorite lure and the trophy.
+| Folder                             | What it is                                                   | Address          |
+| :--------------------------------- | :----------------------------------------------------------- | :--------------- |
+| [`client`](./client)               | The game and the website: React 19, Vite 8, PixiJS 8         | `localhost:5173` |
+| [`server`](./server)               | The API: NestJS 11, Prisma 7, PostgreSQL, Redis              | `localhost:5000` |
+| [`online_server`](./online_server) | Chat, friends, common time and weather: NestJS 11, Socket.IO | `localhost:5001` |
 
-**Three Distinct Fishing Styles**
-Float, feeder, or spinning? Each fishing method features unique physics and behavior. Watch the micro-dips of the float, observe the tension on the feeder quiver tip, or experiment with various spinning retrieval techniques.
-
-**A Dynamic, Breathing World**
-Sun setting and the sky getting cloudy? Brace for rain! The weather completely alters ecosystem behavior, predator activity, and bite probabilities, creating a unique atmosphere accompanied by dynamic audio.
-
-**Deep Economy & Progression**
-Start with a basic float rod, but as you progress-gain experience ($XP$), complete quests, earn in-game currency, and purchase professional gear in the shop. Don't forget maintenance: every epic struggle with a monster fish progressively wears down your arsenal!
-
-**Ecosystem Surprises**
-Rewarding experiences are sometimes purely unexpected. Instead of a trophy carp, you might reel in an old boot or snag on an underwater branch. A complex quest system encourages you to explore every single corner of the lake.
-
-**Global Community & Real-time Interaction**
-Fast and secure registration (including Google OAuth), cloud saving for your profile with custom avatar uploads (Supabase Storage), and detailed statistics. Connect with other anglers through a **real-time Socket.io chat system** featuring dynamic lake-based rooms, smart Redis-powered unread message synchronization, and live catch broadcasts that create a truly living, competitive atmosphere.
-
-**Full Immersion: Visuals & Audio**
-We have polished every single detail: water droplets streaming down your screen, the iconic sound of the reel drag screaming when a fish pulls, and even meteor showers lighting up the night sky. The ambient sounds dynamically adapt to the weather.
-
----
-
-## Tech Stack
-
-### Client – Frontend Engine
-
-| Category          | Technology                                                              |
-| :---------------- | :---------------------------------------------------------------------- |
-| **UI Framework**  | [React 19](https://react.dev/) with React Compiler (auto-memoization)   |
-| **Bundler**       | [Vite 8](https://vite.dev/)                                             |
-| **Rendering**     | [PixiJS 8](https://pixijs.com/) – WebGL 2D graphics, particle systems   |
-| **State**         | [Redux Toolkit](https://redux-toolkit.js.org/) – global game state      |
-| **Data Fetching** | [TanStack Query v5](https://tanstack.com/query) – server state, caching |
-| **Routing**       | [React Router 7](https://reactrouter.com/)                              |
-| **i18n**          | [i18next](https://www.i18next.com/)                                     |
-| **Forms**         | [React Hook Form](https://react-hook-form.com/)                         |
-| **Language**      | TypeScript 5                                                            |
-
-### Server – Backend Core (API & Online)
-
-| Category       | Technology                                                                     |
-| :------------- | :----------------------------------------------------------------------------- |
-| **Framework**  | [NestJS 11](https://nestjs.com/)                                               |
-| **Real-time**  | [Socket.io](https://socket.io/) – for multiplayer & synchronization            |
-| **ORM**        | [Prisma 7](https://www.prisma.io/) with `@prisma/adapter-pg`                   |
-| **Database**   | [PostgreSQL (Supabase)](https://supabase.com/)                                 |
-| **Caching**    | [Redis (Upstash)](https://upstash.com/) – REST-based                           |
-| **Validation** | [Zod 4](https://zod.dev/) & [nestjs-zod](https://github.com/risen7/nestjs-zod) |
-| **Auth**       | [Passport.js](https://www.passportjs.org/) – JWT, Google OAuth, Local          |
-| **Mailing**    | [Nodemailer](https://nodemailer.com/) – Gmail SMTP                             |
-| **Language**   | TypeScript 5                                                                   |
-
-### DevOps & Quality
-
-| Category         | Technology                                                                      |
-| :--------------- | :------------------------------------------------------------------------------ |
-| **Monorepo Run** | [Concurrently](https://github.com/open-cli-tools/concurrently) – parallel dev   |
-| **Hosting**      | [Vercel](https://vercel.com/) – client & server deployments                     |
-| **Git Hooks**    | [Husky](https://typicode.github.io/husky/) – pre-commit automation              |
-| **Lint Staged**  | [lint-staged](https://github.com/lint-staged/lint-staged) – incremental linting |
-| **Linting**      | ESLint 9 + Prettier                                                             |
-| **Unused Code**  | [Knip](https://knip.dev/) – dead export & dependency detection                  |
-
----
+Each part has its own `package.json`, `node_modules` and `.env`. Both servers use one database, and their `schema.prisma` is the same. Everything is in TypeScript.
 
 ## Getting Started
 
-### Prerequisites
+You need **Node.js 22.12+**, **Yarn**, a **PostgreSQL** database and an **Upstash Redis** one. The free plans of [Supabase](https://supabase.com/) and [Upstash](https://upstash.com/) are enough.
 
-- **Node.js** ≥ 22.12
-- **Yarn** (package manager)
-- **PostgreSQL** database (or [Supabase](https://supabase.com/) account)
-- **Redis** instance (or [Upstash](https://upstash.com/) account)
-
-### 1. Clone & Install
+### 1. Install
 
 ```bash
-git clone https://github.com/your-repo/fishoria.git
+git clone https://github.com/Sp1r1tual/fishoria.git
 cd fishoria
 
-# Install root dependencies (Husky, lint-staged, concurrently)
 yarn install
-
-# Install client dependencies
-cd client && yarn install && cd ..
-
-# Install main server dependencies
-cd server && yarn install && cd ..
-
-# Install online server dependencies
-cd online_server && yarn install && cd ..
+yarn --cwd client install
+yarn --cwd server install
+yarn --cwd online_server install
 ```
 
-### 2. Configure Environment
+### 2. Configure
 
-```bash
-# Client
-cp client/.env.example client/.env
+Copy `.env.example` to `.env` in `client`, `server` and `online_server`, and fill it in. The README of each part tells what is needed. `DATABASE_URL`, `JWT_SECRET` and the Redis keys must be the same in both servers.
 
-# Main Server
-cp server/.env.example server/.env
-
-# Online Server
-cp online_server/.env.example online_server/.env
-```
-
-Edit the `.env` files with your credentials. See each directory's README for details.
-
-### 3. Database Setup
+### 3. Prepare the database
 
 ```bash
 cd server
-
-# Apply migrations
-yarn prisma:migrate
-
-# Generate Prisma client
+yarn prisma migrate deploy
 yarn prisma:generate
-
-# Seed initial data (news, quests, achievements)
 yarn prisma:seed
 
 cd ../online_server
-# Generate Prisma client for online server
 yarn prisma:generate
 ```
 
-### 4. Run in Development
+> The seed writes news, quests and achievements. Run it, `prisma:migrate` and `prisma:push` only on a database of your own.
 
-The easiest way to run everything at once is using the root command:
+### 4. Run
 
 ```bash
 yarn dev
 ```
 
-This will simultaneously start:
+starts all three parts at once.
 
-- **Client** dev server (`localhost:5173`)
-- **Main API** server (`localhost:5000`)
-- **Online/Socket** server (`localhost:5001`)
+## Scripts
 
----
+In the root:
 
-## Available Scripts
+| Command                   | Description                                 |
+| :------------------------ | :------------------------------------------ |
+| `yarn dev`                | Run the client and both servers             |
+| `yarn translations:check` | Find missing and unused texts of the client |
 
-### Root (Monorepo)
+In every part: `dev`, `build`, `test`, `lint`, `lint:fix`, `format`, `knip` (unused code). The rest is in the README of the part.
 
-| Command                   | Description                                               |
-| :------------------------ | :-------------------------------------------------------- |
-| `yarn dev`                | **Run Client, Server, and Online servers simultaneously** |
-| `yarn translations:check` | Check i18n translation coverage                           |
-| `yarn prepare`            | Install Husky git hooks                                   |
-
-### Client (`/client`)
-
-| Command                  | Description                       |
-| :----------------------- | :-------------------------------- |
-| `yarn dev`               | Start Vite dev server             |
-| `yarn build`             | Lint + compile + production build |
-| `yarn preview`           | Preview production build locally  |
-| `yarn test`              | Run unit tests (Vitest)           |
-| `yarn lint` / `lint:fix` | ESLint check / auto-fix           |
-| `yarn format`            | Format with Prettier              |
-| `yarn convert`           | Convert images to WebP            |
-| `yarn knip`              | Detect unused code                |
-
-### Main Server (`/server`)
-
-| Command                  | Description                   |
-| :----------------------- | :---------------------------- |
-| `yarn dev`               | Start in watch mode           |
-| `yarn build`             | Lint + compile + NestJS build |
-| `yarn start:prod`        | Run production build          |
-| `yarn test`              | Run unit tests (Jest)         |
-| `yarn lint` / `lint:fix` | ESLint check / auto-fix       |
-| `yarn format`            | Format with Prettier          |
-| `yarn prisma:migrate`    | Run database migrations       |
-| `yarn prisma:generate`   | Generate Prisma client        |
-| `yarn prisma:seed`       | Seed database                 |
-| `yarn prisma:studio`     | Open Prisma Studio GUI        |
-| `yarn knip`              | Detect unused code            |
-
-### Online Server (`/online_server`)
-
-| Command                  | Description                   |
-| :----------------------- | :---------------------------- |
-| `yarn dev`               | Start in watch mode           |
-| `yarn build`             | Lint + compile + NestJS build |
-| `yarn test`              | Run unit tests (Jest)         |
-| `yarn lint` / `lint:fix` | ESLint check / auto-fix       |
-| `yarn format`            | Format with Prettier          |
-| `yarn prisma:generate`   | Generate Prisma client        |
-
----
+Before a commit, Husky and lint-staged run ESLint and Prettier on the changed files. On a push to `main` and in pull requests, [GitHub Actions](./.github/workflows/checks.yml) check the types, the code and the tests.
 
 ## Documentation
 
-| Document                                                                       | Description                                |
-| :----------------------------------------------------------------------------- | :----------------------------------------- |
-| [Client README](./client/README.md)                                            | Frontend architecture, game engine, UI     |
-| [Server README](./server/README.md)                                            | Backend API, all endpoints, setup          |
-| [Online Server README](./online_server/README.md)                              | Socket server for multiplayer features     |
-| [In-Game Terminal Commands](./client/docs/CLIENT_IN_GAME_TERMINAL_COMMANDS.md) | Debug shell commands reference             |
-| [Server Internal Wiki](./server/docs/)                                         | 12 detailed module docs (auth, game, etc.) |
-
----
+| Document                                                               | About                                         |
+| :--------------------------------------------------------------------- | :-------------------------------------------- |
+| [Client](./client/README.md)                                           | The structure of the game, its state, scripts |
+| [A new lake](./client/docs/NEW_LAKE.md)                                | What to add for one more water                |
+| [Terminal commands](./client/docs/CLIENT_IN_GAME_TERMINAL_COMMANDS.md) | The debug terminal of moderators              |
+| [Server](./server/README.md) and [its modules](./server/docs/)         | The API, the rules, the database              |
+| [Online server](./online_server/README.md)                             | Socket events                                 |
+| [Contributing](./CONTRIBUTING.md)                                      | Before you send a change                      |
 
 ## License
 
